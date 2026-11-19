@@ -8,6 +8,8 @@
 	<string>Agentic</string>
 	<key>CFBundleExecutable</key>
 	<string>Agentic</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
 	<string>com.bernardopacheco.agentic</string>
 	<key>CFBundleInfoDictionaryVersion</key>

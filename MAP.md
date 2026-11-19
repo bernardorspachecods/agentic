@@ -44,6 +44,8 @@ Structural rules for code and documents are in [AGENTS.md](/AGENTS.md). How to d
 - [build-app.sh](/scripts/build-app.sh) builds the local `.app` bundle and signs it with `AGENTIC_CODESIGN_IDENTITY` (default ad-hoc).
 - [restart-app.sh](/scripts/restart-app.sh) closes local app instances, builds the debug app, and opens it.
 - [Agentic-Info.plist](/Resources/Agentic-Info.plist) supplies the app bundle metadata.
+- [AppIcon.svg](/Resources/Icons/AppIcon.svg) is the source of the app icon; `scripts/make-app-icon.sh` renders `Resources/AppIcon.icns` from it.
+- [MenuBarIcon.svg](/Resources/Icons/MenuBarIcon.svg) is the menu bar glyph. `Resources/Icons/options/` keeps two alternatives (`grid`, `slashes`), each with both SVGs, for a later change of icon.
 
 `.build/`, `.swiftpm/`, and `DerivedData/` hold generated build or package state, not durable context.
 

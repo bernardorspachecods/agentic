@@ -22,6 +22,8 @@ rm -rf "$app_bundle"
 mkdir -p "$app_bundle/Contents/MacOS" "$app_bundle/Contents/Resources"
 cp "$binary_directory/Agentic" "$app_bundle/Contents/MacOS/Agentic"
 cp "$repo_root/Resources/Agentic-Info.plist" "$app_bundle/Contents/Info.plist"
+cp "$repo_root/Resources/AppIcon.icns" "$app_bundle/Contents/Resources/AppIcon.icns"
+cp "$repo_root/Resources/Icons/MenuBarIcon.svg" "$app_bundle/Contents/Resources/MenuBarIcon.svg"
 
 codesign --force --sign "$signing_identity" \
     --identifier "$bundle_identifier" \
