@@ -30,6 +30,29 @@ func iTermFocusScriptChecks() -> [Outcome] {
     """
     let find = ITermWindowScripts.windowShowingTmuxPanes([40, 36, 36])
     let select = ITermWindowScripts.selectWindow(windowID: 42)
+    let selectTabScript = """
+    tell application "iTerm"
+        activate
+        set wanted to {"36", "40"}
+        repeat with w in windows
+            repeat with t in tabs of w
+                repeat with s in sessions of t
+                    try
+                        tell s
+                            set p to (get variable named "tmuxWindowPane")
+                        end tell
+                        if wanted contains (p as text) then
+                            select t
+                            select w
+                            return
+                        end if
+                    end try
+                end repeat
+            end repeat
+        end repeat
+    end tell
+    """
+    let selectTab = ITermWindowScripts.selectTabShowingTmuxPanes([40, 36, 36])
     let forbidden = ["position", "origin", "size", "bounds", "current window", "close", "delete", "to quit", "write", "create"]
     var outcomes = [
         expectEqual("iterm focus scripts: find script has the exact text (sorted, no repeats)", find, findScript),
@@ -38,12 +61,19 @@ func iTermFocusScriptChecks() -> [Outcome] {
                     ITermWindowScripts.windowShowingTmuxPanes([]).contains("set wanted to {}"), true),
         expectEqual("iterm focus scripts: a negative pane number is dropped",
                     ITermWindowScripts.windowShowingTmuxPanes([-1, 5]).contains("set wanted to {\"5\"}"), true),
+        expectEqual("iterm focus scripts: select-tab script has the exact text", selectTab, selectTabScript),
+        expectEqual("iterm focus scripts: select-tab with no panes selects nothing it can match",
+                    ITermWindowScripts.selectTabShowingTmuxPanes([]).contains("set wanted to {}"), true),
+        expect("iterm focus scripts: the select-tab script never moves or resizes",
+               !selectTab.contains("position") && !selectTab.contains("size") && !selectTab.contains("bounds"),
+               "the select-tab script names a move or a size"),
         expect("iterm focus scripts: the find script never selects or activates",
                !find.contains("select") && !find.contains("activate"), "the find script changes iTerm"),
     ]
     for word in forbidden {
-        outcomes.append(expect("iterm focus scripts: neither script contains \(word.debugDescription)",
-                               !find.contains(word) && !select.contains(word), "a script contains \(word)"))
+        outcomes.append(expect("iterm focus scripts: no script contains \(word.debugDescription)",
+                               !find.contains(word) && !select.contains(word) && !selectTab.contains(word),
+                               "a script contains \(word)"))
     }
     outcomes += [
         expectEqual("iterm window id: one id", ITermWindowScripts.parseWindowID("1234"), 1234),

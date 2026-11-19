@@ -9,6 +9,7 @@ let package = Package(
     ],
     products: [
         .executable(name: "Agentic", targets: ["AgenticApp"]),
+        .executable(name: "agentic-task", targets: ["AgenticTaskCLI"]),
         .library(name: "AgenticCore", targets: ["AgenticCore"])
     ],
     dependencies: [
@@ -30,6 +31,10 @@ let package = Package(
         ),
         .executableTarget(
             name: "AgenticFoundationRunner",
+            dependencies: ["AgenticCore"]
+        ),
+        .executableTarget(
+            name: "AgenticTaskCLI",
             dependencies: ["AgenticCore"]
         )
     ]

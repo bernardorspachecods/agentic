@@ -23,6 +23,14 @@ extension View {
         )
     }
 
+    /// The background of a board card: the system's control background, with the card's corners.
+    func boardCardBackground() -> some View {
+        background(
+            RoundedRectangle(cornerRadius: DesignSystem.boardCardCornerRadius, style: .continuous)
+                .fill(Color(nsColor: .controlBackgroundColor))
+        )
+    }
+
     /// The system bar material behind a strip that sits over content, such as the conflict banner.
     func barBackground() -> some View {
         background(.bar)

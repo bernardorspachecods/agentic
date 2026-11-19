@@ -40,8 +40,8 @@ public struct Repo: Codable, Equatable, Identifiable, Sendable {
     }
 
     /// Lowercase `a-z 0-9`, every other run as one `-`, no leading or trailing `-`, at most
-    /// `maxLength` characters, and `repo` when nothing is left.
-    static func slug(_ name: String, maxLength: Int) -> String {
+    /// `maxLength` characters, and `fallback` when nothing is left.
+    static func slug(_ name: String, maxLength: Int, fallback: String = "repo") -> String {
         let allowed = Set("abcdefghijklmnopqrstuvwxyz0123456789")
         var result = ""
         var inRun = false
@@ -55,7 +55,7 @@ public struct Repo: Codable, Equatable, Identifiable, Sendable {
             }
         }
         let bounded = trimDashes(trimDashes(result).prefix(maxLength))
-        return bounded.isEmpty ? "repo" : bounded
+        return bounded.isEmpty ? fallback : bounded
     }
 
     /// The one way to compare or store a directory's location: standardized, symbolic links

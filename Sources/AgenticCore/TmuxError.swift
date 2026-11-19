@@ -14,3 +14,15 @@ public enum TmuxError: Error, Equatable, Sendable {
     /// A tmux call succeeded but printed something the launcher cannot use.
     case unexpectedOutput(step: String, stdout: String)
 }
+
+/// The refusals of the task window calls (`TmuxLauncher.openTaskWindow`, `paneNumbers(window:)`).
+/// Kept apart from `TmuxError` so the app's message switch over `TmuxError` is unchanged. Each is
+/// thrown before any process starts.
+public enum TaskWindowError: Error, Equatable, Sendable {
+    /// The window id is not `@` followed by digits.
+    case invalidWindow(String)
+    /// The environment name is not `[A-Z_][A-Z0-9_]*`.
+    case invalidEnvironmentName(String)
+    /// The environment value (named by its key) or the command contains a line break or NUL.
+    case unsafeText(String)
+}

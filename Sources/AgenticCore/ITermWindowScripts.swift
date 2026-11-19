@@ -43,10 +43,9 @@ public enum ITermWindowScripts {
     /// tmux pane has the variable `tmuxWindowPane` equal to the pane's number; other sessions have
     /// none, so each read is guarded. Only integers are inserted, so no other text reaches the script.
     public static func windowShowingTmuxPanes(_ paneNumbers: [Int]) -> String {
-        let wanted = Set(paneNumbers.filter { $0 >= 0 }).sorted().map { "\"\($0)\"" }.joined(separator: ", ")
         return """
         tell application "iTerm"
-            set wanted to {\(wanted)}
+            set wanted to {\(wantedPanes(paneNumbers))}
             repeat with w in windows
                 repeat with t in tabs of w
                     repeat with s in sessions of t
@@ -64,6 +63,34 @@ public enum ITermWindowScripts {
         """
     }
 
+    /// A script that makes iTerm the active app, then selects the window and the tab that hold the
+    /// first session showing one of the given tmux panes (nothing is selected when none does). It
+    /// only selects: nothing is closed, moved or resized. Only integers are inserted.
+    public static func selectTabShowingTmuxPanes(_ paneNumbers: [Int]) -> String {
+        """
+        tell application "iTerm"
+            activate
+            set wanted to {\(wantedPanes(paneNumbers))}
+            repeat with w in windows
+                repeat with t in tabs of w
+                    repeat with s in sessions of t
+                        try
+                            tell s
+                                set p to (get variable named "tmuxWindowPane")
+                            end tell
+                            if wanted contains (p as text) then
+                                select t
+                                select w
+                                return
+                            end if
+                        end try
+                    end repeat
+                end repeat
+            end repeat
+        end tell
+        """
+    }
+
     /// A script that makes iTerm the active app and selects one window by its id. It selects only
     /// that window; nothing is closed, moved or resized.
     public static func selectWindow(windowID: Int) -> String {
@@ -73,6 +100,11 @@ public enum ITermWindowScripts {
             select window id \(windowID)
         end tell
         """
+    }
+
+    /// The pane numbers as AppleScript list items: sorted, no repeats, negative numbers dropped.
+    private static func wantedPanes(_ paneNumbers: [Int]) -> String {
+        Set(paneNumbers.filter { $0 >= 0 }).sorted().map { "\"\($0)\"" }.joined(separator: ", ")
     }
 
     /// The window id in the text printed by `windowShowingTmuxPanes(_:)`, or nil when it is empty

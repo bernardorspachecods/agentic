@@ -23,8 +23,8 @@ struct UsageMenuLabel: View {
     }
 }
 
-/// The panel behind the menu bar item: the usage rows, one "Open Claude" per repo, then the main
-/// window action. Renders the models and sends intents; it runs no process itself. Each action
+/// The panel behind the menu bar item: the usage rows, one "Open Claude" per repo, then the window
+/// actions ("Open Agentic" and "Open Board"). Renders the models and sends intents; it runs no process itself. Each action
 /// closes the panel first, as a native menu does; a launch error then shows as an alert.
 struct MenuBarPanel: View {
     let usage: UsageModel
@@ -45,7 +45,12 @@ struct MenuBarPanel: View {
             separator
             Button(Strings.openAgentic) {
                 panelWindow.close()
-                openMainWindow()
+                show(AgenticWindow.main)
+            }
+            .buttonStyle(MenuRowButtonStyle())
+            Button(Strings.openBoard) {
+                panelWindow.close()
+                show(AgenticWindow.board)
             }
             .buttonStyle(MenuRowButtonStyle())
         }
@@ -109,9 +114,9 @@ struct MenuBarPanel: View {
         }
     }
 
-    /// Brings the main window forward, reopening it when it was closed.
-    private func openMainWindow() {
-        openWindow(id: AgenticWindow.main)
+    /// Brings a window forward, reopening it when it was closed.
+    private func show(_ windowID: String) {
+        openWindow(id: windowID)
         NSApplication.shared.activate()
     }
 }

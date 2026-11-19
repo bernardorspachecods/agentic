@@ -129,6 +129,53 @@ enum Strings {
     static let menuNoRepos = "No repos yet. Add them in Settings."
     static let openAgentic = "Open Agentic"
 
+    // Board window
+    static let boardTitle = "Board"
+    static let boardMenuItem = "Board"
+    static let openBoard = "Open Board"
+    static let allRepositories = "All Repositories"
+    static let repositoryLabel = "Repository"
+    static let addTask = "Add To-do"
+    static let addTaskButton = "Add"
+    static let titleField = "Title"
+    static let descriptionField = "Description"
+    static let columnTodo = "To-do"
+    static let columnWorking = "Working"
+    static let columnReview = "To be merged"
+    static let columnDone = "Done"
+    static let backlogLabel = "Backlog"
+    static let showWindow = "Show Window"
+    static let markDone = "Mark Done"
+    static let deleteTask = "Delete"
+    static let deleteTaskTitle = "Delete task?"
+    static let taskWindowClosed = "The task's window is closed."
+    static let taskFolderUnreadable = "Could not read the task folder."
+    static let blankTaskTitle = "The title is empty."
+    static let taskGone = "This task is no longer on disk."
+    static let taskNotChanged = "The task could not be changed from its current status."
+
+    static func backlogOrigin(file: String) -> String {
+        "\(backlogLabel) · \(file)"
+    }
+
+    static func deleteTaskMessage(title: String) -> String {
+        "\"\(title)\" will be deleted. Its worktree, branch and tmux window are not touched."
+    }
+
+    static func unreadableTasks(count: Int, folder: String) -> String {
+        count == 1
+            ? "1 task file could not be read in \(folder)."
+            : "\(count) task files could not be read in \(folder)."
+    }
+
+    static func taskFileUnreadable(_ name: String) -> String {
+        "The task file \(name) cannot be read."
+    }
+
+    static func boardActionFailed(_ detail: String) -> String {
+        "Could not complete the action: \(detail)"
+    }
+
     // Settings window
     static let terminalTab = "Terminal"
     static let repositoriesTab = "Repositories"

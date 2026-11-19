@@ -29,12 +29,14 @@ enum TextRole {
     case menuRowDisabled
     /// Body font, white. The label of a menu bar panel row under the pointer, on the highlight.
     case menuRowHighlighted
+    /// Caption font, secondary color. The first lines of a board card's body, muted.
+    case cardBody
 
     var font: Font {
         switch self {
         case .body, .bodySecondary, .menuRow, .menuRowDisabled, .menuRowHighlighted:
             return .body
-        case .caption, .captionSecondary:
+        case .caption, .captionSecondary, .cardBody:
             return .caption
         case .groupTitle:
             return .caption.weight(.semibold)
@@ -49,7 +51,7 @@ enum TextRole {
         switch self {
         case .body, .caption, .subtitle:
             return AnyShapeStyle(HierarchicalShapeStyle.primary)
-        case .bodySecondary, .captionSecondary, .groupTitle, .explanation:
+        case .bodySecondary, .captionSecondary, .groupTitle, .explanation, .cardBody:
             return AnyShapeStyle(HierarchicalShapeStyle.secondary)
         case .menuRow:
             return AnyShapeStyle(Color.primary)

@@ -6,7 +6,7 @@ tags: [behavior, notes, saving]
 
 # Notes window
 
-The app is one window titled "Agentic". The window holds only notes: a sidebar and an editor. Repositories are managed in [Settings](/docs/behavior/settings.md) and opened from the menu bar, see [repos](/docs/behavior/repos.md); the window shows the notes of the repositories in that list. The usage panel behind the menu bar item is described in [usage](/docs/behavior/usage.md).
+The app's main window is titled "Agentic". It holds only notes: a sidebar and an editor. The app has a second window, the board of tasks, described in [board.md](/docs/behavior/board.md). Repositories are managed in [Settings](/docs/behavior/settings.md) and opened from the menu bar, see [repos](/docs/behavior/repos.md); the window shows the notes of the repositories in that list. The usage panel behind the menu bar item is described in [usage](/docs/behavior/usage.md).
 
 ## Which files are notes
 

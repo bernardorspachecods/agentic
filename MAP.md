@@ -33,7 +33,7 @@ Structural rules for code and documents are in [AGENTS.md](/AGENTS.md). How to d
 
 ## Artifact references
 
-- [Package.swift](/Package.swift) defines the products, targets, and the pinned `swift-markdown-engine` revision.
+- [Package.swift](/Package.swift) defines the products, targets, and the pinned `swift-markdown-engine` revision; the `agentic-task` product (target `AgenticTaskCLI`) is the command agents run to report task progress.
 - [AgenticInfo.swift](/Sources/AgenticCore/AgenticInfo.swift) is the first UI-independent Core type; Core holds the logic that needs no UI framework.
 - [AgenticMain.swift](/Sources/AgenticApp/AgenticMain.swift) is the SwiftUI app entry point.
 - [main.swift](/Sources/AgenticFoundationRunner/main.swift) runs the Core checks and prints `PASS` lines.

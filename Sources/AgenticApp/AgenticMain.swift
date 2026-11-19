@@ -6,6 +6,7 @@ import SwiftUI
 /// so there is only ever one.
 enum AgenticWindow {
     static let main = "main"
+    static let board = "board"
 }
 
 @main
@@ -15,6 +16,7 @@ struct AgenticMain: App {
     @State private var model: NotesModel
     @State private var reposModel: ReposModel
     @State private var usage: UsageModel
+    @State private var board: BoardModel
     private let lifecycle: AppLifecycle
     /// Presents launch errors from the menu bar panel as alerts; lives as long as the app.
     private let panelLaunchAlert: PanelLaunchAlert
@@ -26,6 +28,7 @@ struct AgenticMain: App {
         _model = State(initialValue: notes)
         _reposModel = State(initialValue: repos)
         _usage = State(initialValue: usageModel)
+        _board = State(initialValue: BoardModel(repos: { repos.repos }))
         lifecycle = AppLifecycle(notes: notes)
         panelLaunchAlert = PanelLaunchAlert(repos: repos)
         // Polling starts with the app and runs while it runs, with or without a window.
@@ -38,6 +41,11 @@ struct AgenticMain: App {
         }
         .commands {
             NotesCommands(model: model)
+            BoardCommands()
+        }
+
+        Window(Strings.boardTitle, id: AgenticWindow.board) {
+            BoardView(model: board)
         }
 
         MenuBarExtra {

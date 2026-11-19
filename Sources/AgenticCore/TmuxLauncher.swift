@@ -10,10 +10,24 @@ public enum TmuxSessionName {
     }
 }
 
+/// What `openTaskWindow` made: the id of the new window (`@12`) and whether no client displays
+/// the session, so the caller must attach it, as `TmuxLauncher.Outcome.needsAttach` does.
+public struct TaskWindowOutcome: Equatable, Sendable {
+    public let windowID: String
+    public let needsAttach: Bool
+
+    public init(windowID: String, needsAttach: Bool) {
+        self.windowID = windowID
+        self.needsAttach = needsAttach
+    }
+}
+
 /// Opens `claude` for one repo inside a tmux session dedicated to that repo. Every tmux call is
 /// an argument array sent through `runner`. The launcher runs only `has-session`, `new-session`,
 /// `new-window`, `send-keys`, `list-clients` and the read-only `list-panes`: it never kills,
 /// detaches or attaches anything, and it never touches a session it was not asked to open.
+/// `new-session` and `new-window` carry the task window's name and environment (`-n`, `-e`); only
+/// `new-session` carries a size.
 public struct TmuxLauncher: Sendable {
     /// `kind` says whether the session was new or a window was added to it. `needsAttach` is
     /// true when no client displays the session, so the caller must open a window attached to it.
@@ -68,12 +82,61 @@ public struct TmuxLauncher: Sendable {
             guard windowID.wholeMatch(of: /@[0-9]+/) != nil else {
                 throw TmuxError.unexpectedOutput(step: "new-window", stdout: windowID)
             }
-            try typeCommand(into: windowID)
+            try typeCommand(into: windowID, command)
             return Outcome(kind: .addedWindow, needsAttach: try needsAttach(target))
         }
         _ = try call("new-session", ["-d", "-s", session, "-c", directory] + sessionSizeArguments)
-        try typeCommand(into: "\(target):")
+        try typeCommand(into: "\(target):", command)
         return Outcome(kind: .createdSession, needsAttach: try needsAttach(target))
+    }
+
+    /// Opens the window of one task in the repo's session: a new window in the existing session, or
+    /// a new session when none exists. The window is named `windowName` (see `taskWindowName`), gets
+    /// `environment` (sorted by name, as `-e K=V`), starts in `directory`, and `command` is typed into
+    /// it exactly as `open` types its command. Refusals happen before any process starts.
+    public func openTaskWindow(
+        session: String, directory: String, windowName: String,
+        environment: [String: String], command: String
+    ) throws -> TaskWindowOutcome {
+        try TmuxSessionName.validate(session)
+        try Self.requireDirectory(directory)
+        let variables = try Self.environmentArguments(environment)
+        guard !command.hasLineBreakOrNUL else { throw TaskWindowError.unsafeText("command") }
+        guard TmuxLocator.isRunnableFile(tmux) else { throw TmuxError.tmuxNotExecutable(tmux.path) }
+        let name = Self.taskWindowName(windowName)
+        let format = ["-P", "-F", "#{window_id}"]
+        let target = "=\(session)"
+        let windowID: String
+        if try hasSession(target) {
+            let output = try call("new-window", ["-t", "\(target):", "-c", directory, "-n", name] + variables + format)
+            windowID = try Self.windowIDOutput(output, step: "new-window")
+        } else {
+            let output = try call(
+                "new-session",
+                ["-d", "-s", session, "-c", directory, "-n", name] + sessionSizeArguments + variables + format
+            )
+            windowID = try Self.windowIDOutput(output, step: "new-session")
+        }
+        try typeCommand(into: windowID, command)
+        return TaskWindowOutcome(windowID: windowID, needsAttach: try needsAttach(target))
+    }
+
+    /// The pane numbers of one window (`@12`), from `list-panes -t <window>`. Read only. A window id
+    /// that is not `@` followed by digits is refused before any process starts.
+    public func paneNumbers(window: String) throws -> [Int] {
+        guard window.wholeMatch(of: /@[0-9]+/) != nil else { throw TaskWindowError.invalidWindow(window) }
+        guard TmuxLocator.isRunnableFile(tmux) else { throw TmuxError.tmuxNotExecutable(tmux.path) }
+        let panes = try call("list-panes", ["-t", window, "-F", "#{pane_id}"])
+        return Self.parsePaneNumbers(panes.stdout)
+    }
+
+    /// The name of a task window: line breaks, NUL and tabs become spaces, the text is cut to 30
+    /// characters and trimmed, and an empty result is `task`.
+    static func taskWindowName(_ raw: String) -> String {
+        let flat = String(raw.map { ($0.isNewline || $0 == "\0" || $0 == "\t") ? " " : $0 })
+        let cut = String(flat.trimmingCharacters(in: .whitespaces).prefix(30))
+            .trimmingCharacters(in: .whitespaces)
+        return cut.isEmpty ? "task" : cut
     }
 
     /// Asked before `open`: the pane numbers (the digits of `%36`) of the repo's session when it
@@ -142,10 +205,34 @@ public struct TmuxLauncher: Sendable {
         return clients.stdout.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
-    /// Types the command literally, then presses Enter. The shell stays alive after `claude` exits.
-    private func typeCommand(into target: String) throws {
-        _ = try call("send-keys", ["-t", target, "-l", command])
+    /// Types the text literally, then presses Enter. The shell stays alive after `claude` exits.
+    private func typeCommand(into target: String, _ text: String) throws {
+        _ = try call("send-keys", ["-t", target, "-l", text])
         _ = try call("send-keys", ["-t", target, "Enter"])
+    }
+
+    /// The window id a `new-window` or `new-session` call printed with `-P -F #{window_id}`.
+    private static func windowIDOutput(_ result: ProcessResult, step: String) throws -> String {
+        let windowID = result.stdout.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard windowID.wholeMatch(of: /@[0-9]+/) != nil else {
+            throw TmuxError.unexpectedOutput(step: step, stdout: windowID)
+        }
+        return windowID
+    }
+
+    /// `-e NAME=value` for each variable, sorted by name. A name must be `[A-Z_][A-Z0-9_]*`; a value
+    /// may not contain a line break or NUL.
+    private static func environmentArguments(_ environment: [String: String]) throws -> [String] {
+        var arguments = [String]()
+        for key in environment.keys.sorted() {
+            guard key.wholeMatch(of: /[A-Z_][A-Z0-9_]*/) != nil else {
+                throw TaskWindowError.invalidEnvironmentName(key)
+            }
+            let value = environment[key] ?? ""
+            guard !value.hasLineBreakOrNUL else { throw TaskWindowError.unsafeText(key) }
+            arguments += ["-e", "\(key)=\(value)"]
+        }
+        return arguments
     }
 
     /// A tmux call whose non-zero status is a failure.
@@ -170,5 +257,12 @@ public struct TmuxLauncher: Sendable {
         } catch {
             throw TmuxError.tmuxNotExecutable(tmux.path)
         }
+    }
+}
+
+private extension String {
+    /// True when the text has a line break or a NUL, which a tmux argument must never carry.
+    var hasLineBreakOrNUL: Bool {
+        contains { $0.isNewline || $0 == "\0" }
     }
 }
