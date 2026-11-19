@@ -28,12 +28,24 @@ enum DesignSystem {
 
     /// The menu bar panel: its fixed width, its inset and the space between its sections.
     static let menuPanelWidth: CGFloat = 320
-    static let menuPanelInset: CGFloat = 14
+    /// The metrics of a native menu, measured from one: the text sits 17 pt from the menu's edge, a
+    /// row's highlight is 5 pt from the edge and extends 12 pt around the text.
+    static let menuPanelHorizontalInset: CGFloat = 17
+    static let menuPanelTopInset: CGFloat = 14
+    /// Below the last row: its highlight is 5 pt from the panel's edge, as in a native menu.
+    static let menuPanelBottomInset: CGFloat = 5
     static let menuPanelSpacing: CGFloat = 10
-    /// The hover highlight of a menu bar panel row.
-    static let menuRowCornerRadius: CGFloat = 6
-    static let menuRowHorizontalInset: CGFloat = 8
+    /// The hover highlight of a menu bar panel row: concentric with the panel's corners (about 15 pt)
+    /// less the 5 pt between them, and continuous like every Apple corner.
+    static let menuRowCornerRadius: CGFloat = 10
+    static let menuRowHorizontalInset: CGFloat = 12
+    /// The accent color's opacity behind a highlighted row: close to a native menu's selection.
+    static let menuHighlightOpacity: Double = 0.75
     static let menuRowVerticalInset: CGFloat = 4
+    /// Rows touch each other, as in a native menu: a 13 pt line plus the vertical inset is about 24 pt.
+    static let menuRowSpacing: CGFloat = 0
+    /// The space above and below a separator line, as in a native menu.
+    static let menuSeparatorInset: CGFloat = 6
 
     /// The Settings window's width, and the text field and spacing of each terminal size row.
     static let settingsWidth: CGFloat = 420

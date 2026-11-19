@@ -3,7 +3,7 @@ import Combine
 import Foundation
 
 /// Keeps the app running when its main window closes: the menu bar item and the usage polling
-/// stay, and the app quits only from its own Quit item.
+/// stay, and the app quits only through the standard Quit command (Cmd+Q or the Dock menu).
 @MainActor
 final class AgenticAppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {

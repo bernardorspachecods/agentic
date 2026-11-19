@@ -167,9 +167,8 @@ enum Strings {
 
     // Menu bar item and its panel
     static let menuBarLabel = "Agentic usage and sessions"
-    static let menuNoRepos = "No repos yet"
+    static let menuNoRepos = "No repos yet. Add one in Agentic."
     static let openAgentic = "Open Agentic"
-    static let quitAgentic = "Quit Agentic"
     static let dismissButton = "Dismiss"
 
     static func openClaudeIn(_ repo: String) -> String {

@@ -6,7 +6,7 @@ tags: [behavior, usage, codexbar]
 
 # Usage panel
 
-The menu bar item shows how much of the Claude and Codex usage is spent. Clicking it opens a panel with that usage, the session shortcuts described in [repos](/docs/behavior/repos.md), and the actions to open or quit Agentic. Usage is not shown in the main window. The numbers are CodexBar's, read through its command line; Agentic computes nothing from the provider itself.
+The menu bar item shows how much of the Claude and Codex usage is spent. Clicking it opens a panel with that usage, the session shortcuts described in [repos](/docs/behavior/repos.md), and an action to open Agentic. Usage is not shown in the main window. The numbers are CodexBar's, read through its command line; Agentic computes nothing from the provider itself.
 
 ## The menu bar item
 
@@ -29,8 +29,8 @@ From top to bottom:
    - When the pace will not last to the reset, the caption gets "· runs out in 1 d 8 h", and that gauge and its caption turn to the warning color. A pace that is above expectation but will last to the reset stays in the secondary color.
    - A window without a pace (the session of Claude, for example) shows no caption.
    - Colors are system colors only.
-2. A divider, then "Open Claude" with one button per repo, "Open Claude in <repo>". A button is disabled for a repo whose folder is missing and while a launch runs. With no repos the panel shows "No repos yet" and an "Open Agentic" button.
-3. A divider, then "Open Agentic" (brings the main window forward, and reopens it if it was closed) and "Quit Agentic".
+2. A divider, then "Open Claude" with one button per repo, "Open Claude in <repo>". A button is disabled for a repo whose folder is missing and while a launch runs. With no repos the panel shows the text "No repos yet. Add one in Agentic."
+3. A divider, then "Open Agentic" (brings the main window forward, and reopens it if it was closed). The panel has no Quit button: the app quits with Cmd+Q or from its Dock menu, and closing the main window does not quit it.
 
 A failed launch started from the panel is shown inline at the top of the panel, with a "Dismiss" button. A launch started in the main window shows its alert there, as before. See [repos](/docs/behavior/repos.md).
 

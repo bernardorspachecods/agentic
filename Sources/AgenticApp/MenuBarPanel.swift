@@ -15,31 +15,30 @@ struct UsageMenuLabel: View {
 }
 
 /// The panel behind the menu bar item: the usage rows, one "Open Claude" per repo, then the main
-/// window and quit actions. Renders the models and sends intents; it runs no process itself.
+/// window action. Renders the models and sends intents; it runs no process itself.
 struct MenuBarPanel: View {
     let usage: UsageModel
     let repos: ReposModel
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        VStack(alignment: .leading, spacing: DesignSystem.menuPanelSpacing) {
+        VStack(alignment: .leading, spacing: 0) {
             if let message = repos.panelErrorMessage {
                 launchError(message)
+                    .padding(.bottom, DesignSystem.menuPanelSpacing)
             }
             UsageSection(model: usage)
-            Divider()
+            separator
             openClaudeSection
-            Divider()
+            separator
             Button(Strings.openAgentic) {
                 openMainWindow()
             }
             .buttonStyle(MenuRowButtonStyle())
-            Button(Strings.quitAgentic) {
-                NSApplication.shared.terminate(nil)
-            }
-            .buttonStyle(MenuRowButtonStyle())
         }
-        .padding(DesignSystem.menuPanelInset)
+        .padding(.horizontal, DesignSystem.menuPanelHorizontalInset)
+        .padding(.top, DesignSystem.menuPanelTopInset)
+        .padding(.bottom, DesignSystem.menuPanelBottomInset)
         .frame(width: DesignSystem.menuPanelWidth, alignment: .leading)
         .onAppear {
             usage.panelOpened()
@@ -52,18 +51,22 @@ struct MenuBarPanel: View {
         }
     }
 
+    /// A separator with the space a native menu leaves around it.
+    private var separator: some View {
+        Divider()
+            .padding(.vertical, DesignSystem.menuSeparatorInset)
+    }
+
     private var openClaudeSection: some View {
-        VStack(alignment: .leading, spacing: DesignSystem.usageLineSpacing) {
+        VStack(alignment: .leading, spacing: DesignSystem.menuRowSpacing) {
             Text(Strings.openClaude)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
+                .padding(.vertical, DesignSystem.menuRowVerticalInset)
             if repos.repos.isEmpty {
                 Text(Strings.menuNoRepos)
                     .foregroundStyle(.secondary)
-                Button(Strings.openAgentic) {
-                    openMainWindow()
-                }
-                .buttonStyle(MenuRowButtonStyle())
+                    .padding(.vertical, DesignSystem.menuRowVerticalInset)
             } else {
                 ForEach(repos.repos) { repo in
                     Button(Strings.openClaudeIn(repo.name)) {
