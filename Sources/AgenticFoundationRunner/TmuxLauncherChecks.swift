@@ -67,7 +67,7 @@ private func callSafetyOutcomes(_ calls: [RecordingRunner.Call], socket: String)
     let allOnSocket = calls.allSatisfy { $0.arguments.prefix(2) == ["-L", socket] }
     let flags = calls.flatMap(\.arguments)
     return [
-        expect("tmux calls: only the five named subcommands",
+        expect("tmux calls: only the named subcommands",
                allAllowed && !subcommands.isEmpty, "subcommands were \(subcommands)"),
         expect("tmux calls: every call carries -L <socket>", allOnSocket, "a call lacked -L"),
         expect("tmux calls: no -D, kill-*, attach or detach",

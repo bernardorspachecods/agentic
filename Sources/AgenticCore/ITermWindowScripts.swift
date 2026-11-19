@@ -38,6 +38,49 @@ public enum ITermWindowScripts {
         """
     }
 
+    /// A script that evaluates to the id of the first iTerm window with a session that shows one of
+    /// the given tmux panes (empty text when none does). Read only. An iTerm session that shows a
+    /// tmux pane has the variable `tmuxWindowPane` equal to the pane's number; other sessions have
+    /// none, so each read is guarded. Only integers are inserted, so no other text reaches the script.
+    public static func windowShowingTmuxPanes(_ paneNumbers: [Int]) -> String {
+        let wanted = Set(paneNumbers.filter { $0 >= 0 }).sorted().map { "\"\($0)\"" }.joined(separator: ", ")
+        return """
+        tell application "iTerm"
+            set wanted to {\(wanted)}
+            repeat with w in windows
+                repeat with t in tabs of w
+                    repeat with s in sessions of t
+                        try
+                            tell s
+                                set p to (get variable named "tmuxWindowPane")
+                            end tell
+                            if wanted contains (p as text) then return id of w as text
+                        end try
+                    end repeat
+                end repeat
+            end repeat
+            return ""
+        end tell
+        """
+    }
+
+    /// A script that makes iTerm the active app and selects one window by its id. It selects only
+    /// that window; nothing is closed, moved or resized.
+    public static func selectWindow(windowID: Int) -> String {
+        """
+        tell application "iTerm"
+            activate
+            select window id \(windowID)
+        end tell
+        """
+    }
+
+    /// The window id in the text printed by `windowShowingTmuxPanes(_:)`, or nil when it is empty
+    /// or is not exactly one integer.
+    public static func parseWindowID(_ text: String) -> Int? {
+        Int(text.trimmingCharacters(in: .whitespacesAndNewlines))
+    }
+
     /// The window ids in the text printed by `listWindowIDs()`. Spaces and trailing separators are
     /// tolerated, and anything that is not an integer is ignored.
     public static func parseWindowIDs(_ text: String) -> Set<Int> {

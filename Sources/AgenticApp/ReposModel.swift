@@ -60,8 +60,10 @@ final class ReposModel {
     }
 
     /// "Open Claude" for one repo, from the menu bar panel. Finds tmux and opens the repo's session
-    /// off the main thread, then attaches an iTerm window to it when no client displays it. Every
-    /// failure ends in `launchError`.
+    /// off the main thread. When a client already displays the session, the iTerm window that shows
+    /// it is brought forward first (best effort, never a failure), so the new window joins it as a
+    /// tab. Attaches an iTerm window to the session when no client displays it. Every failure ends
+    /// in `launchError`.
     func openClaude(_ repo: Repo) {
         guard canOpen(repo) else { return }
         isLaunching = true
@@ -71,6 +73,9 @@ final class ReposModel {
         let area = placement == .system ? nil : ITermPlacement.currentScreenArea()
         Task {
             do {
+                if let panes = await Task.detached(operation: { Self.displayedPanes(for: repo) }).value {
+                    await ITermFocus.bringForward(panes: panes)
+                }
                 let launched = try await Task.detached { try Self.openSession(for: repo, size: size) }.value
                 if launched.needsAttach {
                     let script = try ITermAttach.script(tmux: launched.tmux, session: repo.sessionName)
@@ -98,6 +103,13 @@ final class ReposModel {
     struct LaunchOutcome: Sendable {
         let tmux: URL
         let needsAttach: Bool
+    }
+
+    /// The pane numbers of the repo's session when it exists and a client displays it, else nil. A
+    /// failed query is nil too: the launch that follows reports any real tmux problem itself.
+    nonisolated static func displayedPanes(for repo: Repo) -> [Int]? {
+        guard let tmux = TmuxLocator.find() else { return nil }
+        return (try? TmuxLauncher(tmux: tmux).displayedPaneNumbers(session: repo.sessionName)) ?? nil
     }
 
     /// Runs the tmux calls. Not on the main actor; it only uses `TmuxLocator` and `TmuxLauncher`.

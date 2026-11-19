@@ -1,7 +1,9 @@
 import AgenticCore
 import SwiftUI
 
-/// Scene identifiers. `openWindow` reopens the main window by its id after it was closed.
+/// Scene identifiers. `openWindow` reopens the main window by its id after it was closed, or brings
+/// the one that is open to the front: the main window is a single `Window`, never a `WindowGroup`,
+/// so there is only ever one.
 enum AgenticWindow {
     static let main = "main"
 }
@@ -31,7 +33,7 @@ struct AgenticMain: App {
     }
 
     var body: some Scene {
-        WindowGroup(AgenticInfo.appName, id: AgenticWindow.main) {
+        Window(AgenticInfo.appName, id: AgenticWindow.main) {
             ContentView(model: model)
         }
         .commands {

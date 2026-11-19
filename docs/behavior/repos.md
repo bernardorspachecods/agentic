@@ -21,10 +21,11 @@ Repositories are used only from the menu bar panel and managed only in the Setti
 Each repo in the list has one row in the menu bar panel, under the "Open Claude" header, labeled with the repo's name. With no repos the panel says to add them in Settings. A row is disabled while the repo's folder is missing and while any launch runs, so a second launch cannot start.
 
 1. tmux is found in the usual install paths. If none exists, an alert says so and lists the paths searched.
-2. The repo gets its own tmux session on the user's default tmux server, created when missing. Otherwise a new window opens in the repo's folder. `claude` is typed into that new window only. A new session takes the size set in [Settings](/docs/behavior/settings.md).
-3. If no tmux client displays the session, one new iTerm window opens attached to it, placed where the owner chose in [Settings](/docs/behavior/settings.md) when a position is set. If a client already displays it, nothing else happens: the new tab appears in the window that is already attached.
+2. If the repo's session already exists and a tmux client displays it, Agentic first brings that session's iTerm window forward: it activates iTerm and selects that window (finding it by the tmux panes it shows), then waits a quarter of a second. This is what makes the new window below join the repo's own window as a tab: iTerm adds a new tmux window to the selected window, and only while iTerm is the active app. When the window cannot be found or selected, or iTerm is not running, this step is skipped silently and the launch goes on.
+3. The repo gets its own tmux session on the user's default tmux server, created when missing. Otherwise a new window opens in the repo's folder. `claude` is typed into that new window only. A new session takes the size set in [Settings](/docs/behavior/settings.md).
+4. If no tmux client displays the session, one new iTerm window opens attached to it, placed where the owner chose in [Settings](/docs/behavior/settings.md) when a position is set. If a client already displays it, nothing else happens: the new tab appears in the window that step 2 brought forward.
 
-Nothing is closed, selected, killed or detached, in tmux or in iTerm. Any failure shows the step and tmux's message as a native alert, which needs no main window; the panel has already closed when it appears.
+The only things selected or activated are iTerm and the one window that displays the repo's session, and only when that session was already displayed (step 2). Nothing is closed, killed, detached or moved, in tmux or in iTerm, and no other window is selected. Any failure of the launch shows the step and tmux's message as a native alert, which needs no main window; the panel has already closed when it appears. A failure of step 2 never shows anything and never stops the launch.
 
 The menu bar panel closes as soon as a repo row or "Open Agentic" is chosen, as a native menu does. Only the panel's own window is hidden; the menu bar item stays.
 
@@ -37,3 +38,7 @@ The first time, macOS asks whether Agentic may control iTerm. If the answer is n
 - The typed `claude` command depends on the shell being ready and on `claude` being in the PATH of the tmux shell. If the shell is not ready, the command may be lost.
 - A rebuilt, ad-hoc-signed app may be asked for the Automation permission again.
 - Sessions live on the user's default tmux server; there is no separate socket.
+- The new tab joins the repo's window only if iTerm's preference "tmux windows open as tabs in the existing window" is on; Agentic does not set it.
+- The quarter-second wait after selecting the window is a margin measured by hand (it worked with no wait, also from another app): if iTerm is slow to take the selection, the new tmux window may still open as a separate window.
+- The window is found only when iTerm displays the session. A session displayed by another tmux client is not found (and iTerm is not started for it); the launch then behaves as before and the tab may open elsewhere.
+- If the owner's windows of one session are spread over several iTerm windows, the first iTerm window that shows one of its panes is used.

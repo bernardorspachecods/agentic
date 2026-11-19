@@ -12,8 +12,8 @@ public enum TmuxSessionName {
 
 /// Opens `claude` for one repo inside a tmux session dedicated to that repo. Every tmux call is
 /// an argument array sent through `runner`. The launcher runs only `has-session`, `new-session`,
-/// `new-window`, `send-keys` and `list-clients`: it never kills, detaches or attaches anything,
-/// and it never touches a session it was not asked to open.
+/// `new-window`, `send-keys`, `list-clients` and the read-only `list-panes`: it never kills,
+/// detaches or attaches anything, and it never touches a session it was not asked to open.
 public struct TmuxLauncher: Sendable {
     /// `kind` says whether the session was new or a window was added to it. `needsAttach` is
     /// true when no client displays the session, so the caller must open a window attached to it.
@@ -74,6 +74,33 @@ public struct TmuxLauncher: Sendable {
         _ = try call("new-session", ["-d", "-s", session, "-c", directory] + sessionSizeArguments)
         try typeCommand(into: "\(target):")
         return Outcome(kind: .createdSession, needsAttach: try needsAttach(target))
+    }
+
+    /// Asked before `open`: the pane numbers (the digits of `%36`) of the repo's session when it
+    /// already exists and a client displays it, so the caller can bring the window that shows
+    /// those panes forward before a new window is added. Nil when the session does not exist, no
+    /// client displays it (the caller will attach) or it has no panes. It only reads: `has-session`,
+    /// `list-clients` (the same `needsAttach` answer `open` gives) and `list-panes`.
+    public func displayedPaneNumbers(session: String) throws -> [Int]? {
+        try TmuxSessionName.validate(session)
+        guard TmuxLocator.isRunnableFile(tmux) else { throw TmuxError.tmuxNotExecutable(tmux.path) }
+        let target = "=\(session)"
+        guard try hasSession(target), try !needsAttach(target) else { return nil }
+        let panes = try call("list-panes", ["-s", "-t", target, "-F", "#{pane_id}"])
+        let numbers = Self.parsePaneNumbers(panes.stdout)
+        return numbers.isEmpty ? nil : numbers
+    }
+
+    /// The pane numbers in tmux's `#{pane_id}` lines (`%36` is 36). Lines that are not a `%` and
+    /// digits are ignored; each number appears once, in order.
+    public static func parsePaneNumbers(_ text: String) -> [Int] {
+        var seen = Set<Int>()
+        return text.split(whereSeparator: \.isNewline).compactMap { line in
+            let word = line.trimmingCharacters(in: .whitespaces)
+            guard word.wholeMatch(of: /%[0-9]+/) != nil, let number = Int(word.dropFirst()),
+                  seen.insert(number).inserted else { return nil }
+            return number
+        }
     }
 
     /// The environment a tmux call gets: the given one without `TMUX`, so tmux cannot pick up the
