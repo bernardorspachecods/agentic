@@ -1,6 +1,6 @@
 # Agentic
 
-A personal macOS app for notes. Its first feature is plain-Markdown notes kept as files in one folder (`~/agentic-notes`), so the notes stay readable and portable without the app, and other programs, such as agents, can create and edit them: the app follows the files. The app is a native SwiftUI shell over a UI-independent core and the [swift-markdown-engine](https://github.com/nodes-app/swift-markdown-engine) editor.
+A personal macOS app for notes. Its first feature is plain-Markdown notes kept as files in the root of each repository you add (`notes.md`, `notes2.md`, ...), shown by repository, so the notes stay readable and portable without the app, and other programs can create and edit them: the app follows the files. The app is a native SwiftUI shell over a UI-independent core and the [swift-markdown-engine](https://github.com/nodes-app/swift-markdown-engine) editor.
 
 ## Build and run
 

@@ -5,15 +5,15 @@ struct NoteDetailView: View {
     @Bindable var model: NotesModel
 
     var body: some View {
-        if let id = model.selection {
+        if let key = model.selection {
             NoteEditorView(
                 model: model,
                 text: Binding(get: { model.editorText }, set: { model.editorTextChanged($0) }),
-                documentId: id,
+                documentId: key.documentID,
                 isFocused: $model.editorFocused
             )
             .safeAreaInset(edge: .top) {
-                if model.conflictID == id {
+                if model.conflictKey == key {
                     conflictBanner
                 }
             }

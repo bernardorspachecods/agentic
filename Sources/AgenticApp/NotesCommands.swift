@@ -8,17 +8,18 @@ enum FormatRequest {
     static let heading = Notification.Name("agentic.format.heading")
 }
 
-/// Menu commands for the notes window. Each command calls the same intent as its toolbar or
-/// context-menu counterpart.
+/// Menu commands for the notes window. Each command calls the same intent as its section "+"
+/// or context-menu counterpart.
 struct NotesCommands: Commands {
     let model: NotesModel
 
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
             Button(Strings.newNote) {
-                model.newNote()
+                model.newNoteInCurrentRepo()
             }
             .keyboardShortcut("n", modifiers: .command)
+            .disabled(model.newNoteRepoID == nil)
 
             // No shortcut on purpose: in a text editor Cmd+Delete means "delete to line start",
             // and a menu key equivalent would win over the editor and trash the whole note.

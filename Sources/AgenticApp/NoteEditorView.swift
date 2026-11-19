@@ -1,8 +1,9 @@
+import AgenticCore
 import MarkdownEngine
 import SwiftUI
 
-/// The editor for one note. The configuration (text insets, image provider, formatting bus and
-/// paste hook) is set here and nowhere else.
+/// The editor for one note. The configuration (text insets, image provider and formatting bus) and
+/// the paste hook are set here and nowhere else.
 struct NoteEditorView: View {
     @Binding var text: String
     let documentId: String
@@ -15,7 +16,7 @@ struct NoteEditorView: View {
         _text = text
         self.documentId = documentId
         _isFocused = isFocused
-        configuration = Self.makeConfiguration(imageProvider: model.imageProvider)
+        configuration = Self.makeConfiguration(imageFolder: model.imageFolder)
     }
 
     var body: some View {
@@ -31,19 +32,21 @@ struct NoteEditorView: View {
         )
     }
 
-    private static func makeConfiguration(imageProvider: NoteImageProvider) -> MarkdownEditorConfiguration {
+    private static func makeConfiguration(imageFolder: NotesFolder?) -> MarkdownEditorConfiguration {
         var configuration = MarkdownEditorConfiguration.default
         configuration.textInsets = TextInsets(
             horizontal: DesignSystem.editorHorizontalInset,
             vertical: DesignSystem.editorVerticalInset
         )
-        configuration.services = MarkdownEditorServices(
-            images: imageProvider,
-            bus: MarkdownEditorBus(
-                applyBoldRequest: FormatRequest.bold,
-                applyHeadingRequest: FormatRequest.heading
-            )
+        let bus = MarkdownEditorBus(
+            applyBoldRequest: FormatRequest.bold,
+            applyHeadingRequest: FormatRequest.heading
         )
+        if let imageFolder {
+            configuration.services = MarkdownEditorServices(images: NoteImageProvider(folder: imageFolder), bus: bus)
+        } else {
+            configuration.services = MarkdownEditorServices(bus: bus)
+        }
         return configuration
     }
 }

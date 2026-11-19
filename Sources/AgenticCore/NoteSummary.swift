@@ -21,6 +21,10 @@ public enum NotesError: Error, Equatable, Sendable {
     case invalidNoteID(String)
     /// No note with this id exists inside the root (or it is a link leading out of it).
     case unknownNote(String)
+    /// No repository in the list has this id.
+    case unknownRepo(String)
+    /// The folder a note would be created in does not exist.
+    case missingRoot(String)
     /// The extension for an image has no letters or digits left after cleaning.
     case invalidImageExtension(String)
     /// An internal folder (such as `assets/`) is a link that leads outside the root.

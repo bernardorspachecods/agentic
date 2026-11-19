@@ -1,25 +1,33 @@
 ---
 bkf: document
-description: "What the notes window does: the list and search, creating, deleting and editing notes, when text is saved, and the known gaps."
+description: "What the notes window does: which files are notes (the notes files in each repository's root), the sidebar by repository, creating, deleting and editing notes, when text is saved, and the known gaps."
 tags: [behavior, notes, saving]
 ---
 
 # Notes window
 
-The app is one window titled "Agentic". The window holds only notes: a sidebar and an editor. Repositories are not shown here; they are managed in [Settings](/docs/behavior/settings.md) and used from the menu bar, see [repos](/docs/behavior/repos.md). The usage panel behind the menu bar item is described in [usage](/docs/behavior/usage.md). Notes are the `.md` files in `~/agentic-notes`; there is no folder picker yet.
+The app is one window titled "Agentic". The window holds only notes: a sidebar and an editor. Repositories are managed in [Settings](/docs/behavior/settings.md) and opened from the menu bar, see [repos](/docs/behavior/repos.md); the window shows the notes of the repositories in that list. The usage panel behind the menu bar item is described in [usage](/docs/behavior/usage.md).
+
+## Which files are notes
+
+- A note is a file in the root of a repository of the Settings list, named `notes.md`, `notes2.md`, `notes3.md`, and so on: `notes` followed by nothing or by a whole number of 2 or more without leading zeros, then `.md`. The name is exact and case-sensitive. `notes1.md`, `notes02.md`, `Notes.md`, any other `.md` file, a file in a subfolder, a folder and a link that leads outside the repository are never notes.
+- The notes are personal: a note carries no BKF frontmatter, so BKF maps and searches leave it out. Nothing in the file marks it as private, see the known gaps.
+- Notes that were in `~/agentic-notes` are not shown and nothing moves them. The app never reads, changes or deletes that folder.
+- A repository whose folder is missing has no section.
 
 ## List and search
 
-- The sidebar lists every note with its title: the first line with text, without leading `#`, list, task or quote markers, without `**`, `__`, `~~` and backticks, and without one `*` or `_` at each end. `snake_case` keeps its underscores. A line that is only markers does not count. The most recently modified comes first; the time is not shown.
-- The search field filters by name and text, ignoring case and accents. Every word must match, in any order.
-- An empty folder shows "No notes"; a search with no match shows "No results".
+- The sidebar has one section per repository whose folder exists, in the order of the Settings list, with the repository's name as its header and a "+" in it. A section lists its notes by file name (`notes`, `notes2`), never by text from the file, and the most recently modified comes first; the time is not shown. A repository with no notes is only its header and its "+".
+- The search field filters by name and text, ignoring case and accents. Every word must match, in any order. While a search is not blank, a section with no match disappears, including a repository with no notes.
+- With no repository whose folder exists the sidebar says "No repositories" and where to add them; a search with no match shows "No results".
 
 ## Creating, selecting and deleting
 
-- New note (toolbar button or Cmd+N) creates an empty note, selects it and puts the cursor in the editor.
+- New note: the "+" in a section header creates in that repository; Cmd+N (and the File menu item) creates in the repository of the selected note, or in the only repository whose folder exists. With no selection and several repositories, Cmd+N is disabled and a "+" is used.
+- A new note takes the first free name in the order `notes`, `notes2`, `notes3`, so a gap left by a deleted note is filled. A name already taken, on a case-insensitive disk even by a differently cased file, is skipped and the existing file is never overwritten. The file starts empty. It is selected and the cursor goes to the editor.
 - Selecting a note opens it in the editor. With no selection the editor shows "Choose or create a note".
-- Delete (context menu on a row, or the menu item for the selected note; it has no keyboard shortcut) moves the note to the Trash without asking. If the deleted note was selected, the note that takes its place in the list is selected.
-- A blank note (empty or whitespace only) is removed for good, not to the Trash, when the selection moves to another note, when a new note is created, and on quit. The note in the editor is never removed. Notes with any text are never removed this way.
+- Delete (context menu on a row, or the menu item for the selected note; it has no keyboard shortcut) asks for confirmation ("Delete note?", naming the note and its repository), then moves the note to the Trash; Cancel changes nothing. If the deleted note was selected, the note that takes its place in the sidebar is selected, which may be in the next repository.
+- A note the app created in this session and that is blank (empty or whitespace only) is removed for good, not to the Trash, when the selection moves to another note, when another note is created, and on quit. A note that was already in the repository is never removed this way, even when it is blank. The note in the editor is never removed. A note with any other text is never removed this way.
 
 ## Editing and saving
 
@@ -28,16 +36,16 @@ The app is one window titled "Agentic". The window holds only notes: a sidebar a
 
 ## Changes made outside the app
 
-Another program, typically an agent editing `.md` files, can create, change or delete notes in the folder while the app is open. The app follows the files; the files are the source of truth, and no text is lost on either side.
+Another program, typically an agent or an editor, can create, change or delete notes in the repositories while the app is open. The app follows the files; the files are the source of truth, and no text is lost on either side, except in the case named in the known gaps.
 
-- While the app is active it checks the folder once per second. The check reads only file names and modification dates, never note content. When anything differs the list refreshes, respecting the current search. When the app becomes active again it checks at once; when it resigns active, checking stops.
+- While the app is active it checks the notes of every repository, and which repository folders exist, once per second. The check reads only file names and modification dates, never note content. When anything differs the sidebar refreshes, respecting the current search. A repository added, removed or changed in Settings shows at the next check. When the app becomes active again it checks at once; when it resigns active, checking stops.
 - The open note is read only when its own file changed. The app compares the text it last read or wrote, the editor text and the disk text, and then:
   - Unchanged: nothing happens.
   - Disk changed, the editor has no unsaved text: the editor shows the disk text, with no banner.
   - Disk changed to exactly what the editor holds: nothing is shown; the app takes the disk text as the last read text.
-  - Disk changed and the editor has unsaved text: autosave of that note pauses and a banner appears above the editor, "This note was changed outside the app.", with two buttons. "Keep my version" writes the editor text over the disk text and resumes autosave. "Use the disk version" first saves the editor text as a new note, then shows the disk text and resumes autosave.
-  - File gone (deleted or renamed outside): with no unsaved text the note is deselected silently; with unsaved text the text is saved as a new note, which is selected.
-- Leaving a note while a conflict is pending (selecting another note, creating or deleting a note, quitting) saves the editor text as a new note, and the disk version stays as the other program wrote it.
+  - Disk changed and the editor has unsaved text: autosave of that note pauses and a banner appears above the editor, "This note was changed outside the app.", with two buttons. "Keep my version" writes the editor text over the disk text and resumes autosave. "Use the disk version" first saves the editor text as a new note in the same repository, then shows the disk text and resumes autosave.
+  - File gone (deleted or renamed outside): with no unsaved text the note is deselected silently; with unsaved text the text is saved as a new note in the same repository, which is selected. A note whose repository was removed from the list, or whose folder disappeared, counts as gone; with unsaved text see the known gaps.
+- Leaving a note while a conflict is pending (selecting another note, creating or deleting a note, quitting) saves the editor text as a new note in the same repository, and the disk version stays as the other program wrote it.
 - A note the app just saved is never treated as changed from outside, because the comparison is by text.
 
 ## Formatting
@@ -46,11 +54,12 @@ Another program, typically an agent editing `.md` files, can create, change or d
 
 ## Images
 
-- Paste: an image file copied in Finder is copied into `assets/` (its name keeps the original name, made safe, with a timestamp prefix). A screenshot (image data with no text or HTML on the clipboard) is saved as PNG in `assets/`. Both insert `![](assets/<name>)`. Any other paste, including an image copied from a web page, pastes as text as before.
-- Images show in the editor, including one pasted just now.
-- Images are never listed as notes and are not removed when a note is deleted.
-- A note that was not changed is not written. The title in the list follows the first line of the saved text.
+- Paste: an image file copied in Finder is copied into `.notes-assets/`, a hidden folder in the root of the note's repository (its name keeps the original name, made safe, with a timestamp prefix). A screenshot (image data with no text or HTML on the clipboard) is saved as PNG in the same folder. Both insert `![](.notes-assets/<name>)`. Any other paste, including an image copied from a web page, pastes as text.
+- If saving the image fails, the error "Could not save the image." appears and nothing is inserted from the image; see the known gaps for a Finder file.
+- Images show in the editor, including one pasted just now. The image goes to the repository of the open note.
+- The images folder is never listed as a note, and an image is not removed when its note is deleted or its reference is removed.
 - If a save fails, an error appears, the text stays in the editor, and the selection does not change.
+- A note that was not changed is not written.
 
 ## Known gaps
 
@@ -58,6 +67,14 @@ Another program, typically an agent editing `.md` files, can create, change or d
 - Reloading the open note from disk may move the cursor and resets the editor's undo history.
 - There is no merge of two versions of a note and no diff; the conflict banner only chooses one of the two texts, the other is kept as a note.
 - Only bold and headings are formatting commands; italic, lists, quotes, code and highlight are not available. There is no toolbar for formatting.
-- Images cannot be resized, dragged in, picked, or removed when no note refers to them.
-- Notes in subfolders are not shown; only `.md` files directly in the folder are listed.
+- When an image file copied in Finder cannot be saved, the engine may still paste the file's name as text, because a Finder copy usually carries it as text and the paste hook cannot cancel the paste. A screenshot has no text, so nothing is pasted.
+- Images are never cleaned up: one stays in `.notes-assets/` after its note or its reference is gone.
+- `.notes-assets/` is hidden, but git sees it unless the repository's `.gitignore` says otherwise, and the app does not change `.gitignore`.
+- An image shows only in the app and in a Markdown viewer that follows relative paths that start with a dot.
+- Images cannot be resized, dragged in or picked from a dialog.
+- Only the notes files in a repository's root are shown; other Markdown files and subfolders are not.
+- A repository whose folder cannot be read (for example, no permission) shows no section and no error.
+- A notes file that is committed to git is visible to anyone with the repository, and the app does not change `.gitignore`.
+- Nothing in a note or in the app tells an agent not to read it, and nothing stops one that does.
+- When a repository is removed from the list, or its folder disappears, while its note is open with unsaved text, the text stays in the editor with a save error and the note cannot be left: selecting, creating and deleting all fail the same way. Only putting the editor text back to what the note held, or the folder coming back, unblocks it. Copying the text elsewhere does not. Quitting in this state drops the unsaved text without asking.
 - A failed save is not retried by itself; the next edit tries again.

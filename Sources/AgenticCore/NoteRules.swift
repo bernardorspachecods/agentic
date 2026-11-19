@@ -5,11 +5,22 @@ public enum NoteRules {
     /// Title of a note with no text on any line.
     public static let untitledTitle = "Untitled"
     static let noteExtension = "md"
-    static let assetsFolderName = "assets"
 
     /// A note id names one file directly inside the root: non-empty, no `/`, no `..`, not `.`.
     static func isValidID(_ id: String) -> Bool {
         !id.isEmpty && id != "." && !id.contains("/") && !id.contains("..") && !id.contains("\0")
+    }
+
+    /// True for `notes` and `notes<N>` with N a decimal integer of 2 or more, written without leading
+    /// zeros. Exact and case-sensitive. The one rule for what a repository notes file may be called.
+    public static func isRepoNoteName(_ name: String) -> Bool {
+        if name == "notes" { return true }
+        guard name.hasPrefix("notes") else { return false }
+        let digits = name.dropFirst("notes".count)
+        guard digits.allSatisfy({ $0.isASCII && $0.isNumber }), let first = digits.first, first != "0" else {
+            return false
+        }
+        return digits != "1"
     }
 
     /// Block markers removed from the start of a line, repeated as needed. Longer markers come first.
