@@ -12,22 +12,29 @@ struct ContentView: View {
     @Bindable var model: NotesModel
     @Bindable var reposModel: ReposModel
     @Binding var mode: WindowMode
+    let usage: UsageModel
 
     var body: some View {
         NavigationSplitView {
             sidebar
                 .safeAreaInset(edge: .top) { modeSwitch }
+                .safeAreaInset(edge: .bottom) { UsageFooter(model: usage) }
         } detail: {
             detail
         }
         .frame(minWidth: DesignSystem.windowMinWidth, minHeight: DesignSystem.windowMinHeight)
-        .onAppear { model.resumeFolderWatch() }
+        .onAppear {
+            model.resumeFolderWatch()
+            usage.start()
+        }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             model.resumeFolderWatch()
+            usage.start()
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.willResignActiveNotification)) { _ in
             model.flushPendingSave()
             model.pauseFolderWatch()
+            usage.pause()
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
             model.prepareToQuit()

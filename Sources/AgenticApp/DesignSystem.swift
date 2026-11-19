@@ -1,4 +1,5 @@
 import CoreGraphics
+import SwiftUI
 
 /// Shared layout constants, defined once.
 enum DesignSystem {
@@ -17,4 +18,12 @@ enum DesignSystem {
     static let repoPageInset: CGFloat = 24
     static let repoPageSpacing: CGFloat = 16
     static let repoPageMaxWidth: CGFloat = 640
+
+    /// The usage footer: padding, spacing between rows and between lines, and the popover width.
+    static let usageFooterInset: CGFloat = 12
+    static let usageRowSpacing: CGFloat = 10
+    static let usageLineSpacing: CGFloat = 4
+    static let usagePopoverWidth: CGFloat = 300
+    /// The color of a pace that will not last to the reset: a system color.
+    static let usageWarning: Color = .orange
 }

@@ -7,17 +7,11 @@ public enum TmuxLocator {
 
     /// The first candidate that is an executable file, or nil when none is.
     public static func find(candidates: [String] = candidates) -> URL? {
-        candidates
-            .map { URL(fileURLWithPath: $0) }
-            .first { isRunnableFile($0) }
+        ExecutableFile.first(in: candidates)
     }
 
-    /// True when the path is an existing, executable file (not a directory). The one check that
-    /// decides whether a tmux path can be run.
+    /// True when the path can be run. Same rule as `ExecutableFile.isRunnable`.
     public static func isRunnableFile(_ url: URL) -> Bool {
-        var isDirectory: ObjCBool = false
-        return FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory)
-            && !isDirectory.boolValue
-            && FileManager.default.isExecutableFile(atPath: url.path)
+        ExecutableFile.isRunnable(url)
     }
 }

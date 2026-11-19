@@ -82,4 +82,86 @@ enum Strings {
     static func repoStoreFailed(_ detail: String) -> String {
         "\(repoListSaveFailed) \(detail)"
     }
+
+    // Usage footer (CodexBar). Pace text is written from the numbers, never from CodexBar's English.
+    static let claudeName = "Claude"
+    static let codexName = "Codex"
+    static let codexBarMissing = "CodexBar não instalado"
+    static let openCodexBarSite = "Abrir o site do CodexBar"
+    static let usageUnavailable = "Uso indisponível"
+    static let usageLoading = "A ler o uso…"
+    static let notConfigured = "Não configurado no CodexBar"
+    static let refreshUsage = "Atualizar"
+    static let sessionWindow = "Sessão"
+    static let weeklyWindow = "Semana"
+    static let noWindowData = "Sem dados"
+    static let estimateNote = "Estimativa"
+    static let usageTimedOut = "O CodexBar não respondeu a tempo."
+    static let usageUnrecognized = "O CodexBar devolveu um formato que a app não reconhece."
+    static let usageNoProvider = "O CodexBar não devolveu Claude nem Codex."
+
+    static func providerName(_ provider: UsageProvider) -> String {
+        switch provider {
+        case .claude: claudeName
+        case .codex: codexName
+        case .other(let name): name
+        }
+    }
+
+    /// The exit status only: CodexBar's stderr is not shown, because it may hold account text.
+    static func usageCommandFailed(_ status: Int32) -> String {
+        "O comando do CodexBar falhou (código \(status))."
+    }
+
+    static func percent(_ value: Int) -> String {
+        "\(value)%"
+    }
+
+    /// "gasto 53%", and "gasto 53% · esperado 22%" when the expected share is known.
+    static func spent(_ spent: Int, expected: Int?) -> String {
+        guard let expected else { return "gasto \(percent(spent))" }
+        return "gasto \(percent(spent)) · esperado \(percent(expected))"
+    }
+
+    /// The short caption under a gauge: "31% acima do esperado", "16% abaixo do esperado" or
+    /// "no esperado". Always in terms of what is spent.
+    static func paceCaption(_ direction: PaceDirection, points: Int) -> String {
+        switch direction {
+        case .above: "\(percent(points)) acima do esperado"
+        case .below: "\(percent(points)) abaixo do esperado"
+        case .onPace: "no esperado"
+        }
+    }
+
+    /// The caption of a window's pace, with " · esgota em …" when it will not last to the reset.
+    static func paceCaption(_ pace: UsagePace) -> String {
+        let base = paceCaption(
+            UsageFormat.paceDirection(pace.deltaPercent),
+            points: UsageFormat.paceSize(pace.deltaPercent)
+        )
+        guard !pace.willLastToReset, let eta = pace.etaSeconds else { return base }
+        return "\(base) · esgota em \(UsageFormat.duration(seconds: eta))"
+    }
+
+    /// The full sentence in the details: "gastaste 31% acima do esperado; ao ritmo atual esgota em
+    /// 1 d 8 h, antes do reset".
+    static func paceSentence(_ pace: UsagePace) -> String {
+        let points = UsageFormat.paceSize(pace.deltaPercent)
+        let head = switch UsageFormat.paceDirection(pace.deltaPercent) {
+        case .above: "gastaste \(percent(points)) acima do esperado"
+        case .below: "gastaste \(percent(points)) abaixo do esperado"
+        case .onPace: "gastaste no esperado"
+        }
+        if pace.willLastToReset {
+            return "\(head); ao ritmo atual chega ao reset"
+        }
+        guard let eta = pace.etaSeconds else {
+            return "\(head); ao ritmo atual não chega ao reset"
+        }
+        return "\(head); ao ritmo atual esgota em \(UsageFormat.duration(seconds: eta)), antes do reset"
+    }
+
+    static func resetLine(relative: String, absolute: String) -> String {
+        "Repõe \(relative) (\(absolute))"
+    }
 }

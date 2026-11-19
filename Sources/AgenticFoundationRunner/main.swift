@@ -35,6 +35,14 @@ let groups: [(name: String, run: () throws -> [Outcome])] = [
     ("tmux locator", tmuxLocatorChecks),
     ("tmux real server", tmuxRealServerChecks),
     ("iterm attach script", itermAttachChecks),
+    ("process timeout", processTimeoutChecks),
+    ("usage parser", usageParserChecks),
+    ("usage privacy", usagePrivacyChecks),
+    ("codexbar client", codexBarClientChecks),
+    ("codexbar errors", codexBarErrorChecks),
+    ("codexbar locator", codexBarLocatorChecks),
+    ("usage throttle", usageThrottleChecks),
+    ("usage format", usageFormatChecks),
 ]
 
 var failures = 0

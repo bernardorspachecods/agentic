@@ -6,7 +6,7 @@ tags: [behavior, repos, tmux, iterm]
 
 # Repos mode
 
-The window has two modes, Notas and Repos. A segmented control at the top of the sidebar switches between them. Notas is the notes window described in [notes.md](/docs/behavior/notes.md).
+The window has two modes, Notas and Repos. A segmented control at the top of the sidebar switches between them. Notas is the notes window described in [notes.md](/docs/behavior/notes.md). The usage footer at the bottom of the sidebar, shown in both modes, is described in [usage](/docs/behavior/usage.md).
 
 ## Switching modes
 

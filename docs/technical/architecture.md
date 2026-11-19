@@ -46,7 +46,23 @@ The repository map is [MAP.md](/MAP.md). This document holds the rules that span
 - `TmuxLocator` checks the usual install paths, because a GUI app does not inherit the shell's PATH.
 - `ITermAttach.script` is text only: one new iTerm window, on the profile named by `ITermAttach.profileName`, attached to the session. It never closes, selects or kills windows, and it does not run here; a later unit runs it.
 
-## Repos mode
+## Usage from CodexBar
+
+- Agentic reads the usage that the CodexBar command line prints (`codexbar usage --provider both --json`). It does not copy CodexBar's provider code and does not read its credentials, cookies or config: the data sources and credentials stay in the CodexBar app, and provider integrations change often, so a copy would go stale.
+- The command is run with exactly those arguments, through the process seam (`ProcessRunning`), never through a shell. It has a 20 s timeout: the child is sent SIGTERM and, if it is still running after 2 s, SIGKILL (a child that ignores SIGTERM cannot hang the app), and the call throws `ProcessTimedOut`, which `CodexBarUsage` maps to `timedOut`. Tmux calls pass no timeout and behave as before.
+- The executable is found by `CodexBarLocator`, which lists the usual install paths because a GUI app does not inherit the shell's PATH. "Is this path runnable" is `ExecutableFile.isRunnable`, shared with `TmuxLocator`.
+- Privacy rule: the printed JSON also holds account identity, plan, credits and reset-credit ids. None of it is decoded, stored, logged or put in a fixture. The model (`UsageSnapshot`, `ProviderUsage`, `UsageWindow`, `UsagePace`) has no field for it, and the runner's privacy check fails if a personal value reaches the model.
+- Pace is decoded from numeric fields only. CodexBar's English `summary` and `stage` text is never read, so the UI cannot depend on wording.
+- The format was observed with CodexBar 0.84.0 and is not a contract. `UsageParser` is tolerant: unknown keys and providers are ignored, one bad element never hides the others, a field it cannot read becomes nil, and nothing is guessed.
+- `UsageThrottle` holds the refresh rules (no overlap, 300 s between automatic refreshes, a manual request allowed after 30 s). It takes the time as a parameter, so it has no clock of its own.
+
+## Usage footer
+
+- `UsageModel` (App, main actor, `@Observable`) holds the last good snapshot, the last failure, the throttle and the refresh and timer tasks. Views (`UsageFooter`, `UsageDetailView`) render it and send intents ("start", "pause", "refresh"); they never run processes.
+- The only process is the CodexBar command, run off the main actor through `CodexBarUsage` with the executable from `CodexBarLocator.find()`. Every path (window appearing, activation, the timer, the button) asks `UsageThrottle` first, so no two fetches overlap.
+- The activation hooks are in `ContentView`, beside the notes model's: start on appear and on becoming active, pause on resigning active. `AgenticMain` creates the model once.
+- Numbers become words in App only: `UsageFormat` (Core) gives whole percentages, the bar range, the pace direction and the duration text, and `Strings` writes the sentences. Failure words come from one mapping, `UsageMessages`.
+
 
 - `ReposModel` (App, main actor) holds the repo list, the selection, the launch-in-progress flag and the message to show. Views send intents to it; they never touch the list file, processes or AppleScript.
 - The list changes only through `RepoStore`. Errors reach the user through one mapping, `RepoMessages`.
