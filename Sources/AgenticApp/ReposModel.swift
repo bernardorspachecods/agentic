@@ -84,9 +84,10 @@ final class ReposModel {
     func openClaude(_ repo: Repo, fromPanel: Bool = false) {
         guard canOpen(repo) else { return }
         isLaunching = true
+        let size = TerminalSettings.current()
         Task {
             do {
-                let launched = try await Task.detached { try Self.openSession(for: repo) }.value
+                let launched = try await Task.detached { try Self.openSession(for: repo, size: size) }.value
                 if launched.needsAttach {
                     try AppleScriptRunner.run(ITermAttach.script(tmux: launched.tmux, session: repo.sessionName))
                 }
@@ -118,9 +119,10 @@ final class ReposModel {
     }
 
     /// Runs the tmux calls. Not on the main actor; it only uses `TmuxLocator` and `TmuxLauncher`.
-    nonisolated static func openSession(for repo: Repo) throws -> LaunchOutcome {
+    /// `size` applies only if this call creates the session.
+    nonisolated static func openSession(for repo: Repo, size: TerminalSize) throws -> LaunchOutcome {
         guard let tmux = TmuxLocator.find() else { throw LaunchFailure.tmuxNotFound }
-        let outcome = try TmuxLauncher(tmux: tmux).open(session: repo.sessionName, directory: repo.path)
+        let outcome = try TmuxLauncher(tmux: tmux, size: size).open(session: repo.sessionName, directory: repo.path)
         return LaunchOutcome(tmux: tmux, needsAttach: outcome.needsAttach)
     }
 

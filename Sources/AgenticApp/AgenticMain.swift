@@ -41,5 +41,9 @@ struct AgenticMain: App {
             UsageMenuLabel(usage: usage)
         }
         .menuBarExtraStyle(.window)
+
+        Settings {
+            TerminalSettingsView()
+        }
     }
 }

@@ -175,4 +175,12 @@ enum Strings {
     static func openClaudeIn(_ repo: String) -> String {
         "Open Claude in \(repo)"
     }
+
+    // Settings window
+    static let terminalWindowsSection = "Terminal windows"
+    static let columnsLabel = "Columns"
+    static let rowsLabel = "Rows"
+    static let settingsCaption = "Applies to new Claude sessions. Sessions that are already open keep their size."
+    static let iTermSizeNote = "If iTerm opens its windows at a different size, check the profile's size in iTerm Settings."
+    static let restoreDefaults = "Restore Defaults"
 }

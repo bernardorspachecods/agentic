@@ -9,7 +9,7 @@ func tmuxRealServerChecks() throws -> [Outcome] {
     }
     return try withSandbox { base in
         try withPrivateTmux(tmux) { launcher, server in
-            try realOpenChecks(launcher, server, base: base)
+            try realOpenChecks(launcher, server, base: base) + realSizeChecks(tmux, server, base: base)
         }
     }
 }
@@ -47,6 +47,17 @@ private struct PrivateTmux {
 
     func paneText(_ window: String) throws -> [String] {
         try lines(["capture-pane", "-p", "-t", window])
+    }
+
+    /// The window size of a session's current window, as tmux reports it: "<columns>x<rows>".
+    func dimensions(_ session: String) throws -> String {
+        try out(["display-message", "-p", "-t", "=\(session):", "#{window_width}x#{window_height}"])
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// The server's `default-size` option: the size a session gets when none is given.
+    func defaultSize() throws -> String {
+        try out(["show-options", "-gv", "default-size"]).trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     func kill() {
@@ -147,6 +158,32 @@ private func realOpenChecks(_ launcher: TmuxLauncher, _ server: PrivateTmux, bas
                     try server.windowIDs(firstSession).count, 3),
     ]
     return outcomes
+}
+
+/// The size option on the private server: a session created with a size reports it, one created
+/// without a size reports tmux's default. Both sessions are detached; nothing is attached or resized.
+private func realSizeChecks(_ tmux: URL, _ server: PrivateTmux, base: URL) throws -> [Outcome] {
+    let size = TerminalSize.clamped(columns: 100, rows: 30)
+    let sized = TmuxLauncher(tmux: tmux, socket: server.socket, command: "echo agentic-launched", size: size)
+    let plain = TmuxLauncher(tmux: tmux, socket: server.socket, command: "echo agentic-launched")
+    let directory = base.appendingPathComponent("sized dir", isDirectory: true)
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+
+    let sizedSession = "agentic-size-000003"
+    let plainSession = "agentic-plain-000004"
+    _ = try sized.open(session: sizedSession, directory: directory.path)
+    _ = try plain.open(session: plainSession, directory: directory.path)
+    let sizedDimensions = try server.dimensions(sizedSession)
+    let plainDimensions = try server.dimensions(plainSession)
+    let serverDefault = try server.defaultSize()
+    return [
+        expectEqual("tmux real size: a session created with a size reports that size",
+                    sizedDimensions, "100x30"),
+        expectEqual("tmux real size: a session created without a size reports tmux's default",
+                    plainDimensions, serverDefault),
+        expect("tmux real size: the default is not the custom size", plainDimensions != "100x30",
+               "the plain session also reported 100x30"),
+    ]
 }
 
 private extension String {

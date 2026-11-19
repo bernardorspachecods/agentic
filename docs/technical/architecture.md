@@ -8,6 +8,21 @@ tags: [architecture, swift]
 
 The repository map is [MAP.md](/MAP.md). This document holds the rules that span the targets.
 
+## Navigation map
+
+| If you need... | Section |
+| --- | --- |
+| What belongs in Core and what in the App | [Core and App boundary](#core-and-app-boundary) |
+| Who owns state and how saving is decided | [Coordination](#coordination) |
+| How notes and images are stored on disk | [Storage](#storage) |
+| Where the repo list lives and how it is protected | [Repo list](#repo-list) |
+| How a Claude session is opened in tmux | [tmux launcher](#tmux-launcher) |
+| Where the usage numbers come from | [Usage from CodexBar](#usage-from-codexbar) |
+| Models shared by the window and the menu bar, and the polling rule | [App-level models, menu bar and usage](#app-level-models-menu-bar-and-usage) |
+| Which document owns a rule | [Where each rule lives](#where-each-rule-lives) |
+| Why image paste is conservative | [Paste rule and its reason](#paste-rule-and-its-reason) |
+| What the app depends on | [Dependencies](#dependencies) |
+
 ## Core and App boundary
 
 - Logic that needs no UI framework belongs in `Sources/AgenticCore/`. It must not import SwiftUI or AppKit, so the runner can exercise it without a window.
@@ -43,6 +58,8 @@ The repository map is [MAP.md](/MAP.md). This document holds the rules that span
 - Each repo gets its own tmux session (`Repo.sessionName`), so one repo's `claude` windows never mix with another's and a session can be found from the repo alone.
 - `TmuxLauncher` (Core) creates the session when it is missing, otherwise adds a window in the repo's directory, types the command into the new window only, and reports whether a client displays the session (`needsAttach`). Its tmux calls are argument arrays, never shell strings, so the directory and session are never interpreted. It uses only `has-session`, `new-session`, `new-window`, `send-keys` and `list-clients`: it never kills, detaches or attaches, because those would end the user's work.
 - Refusals happen before any process starts: a session name outside `agentic-[a-z0-9-]+` (`TmuxSessionName`, defined once; this is what keeps `main` and any name with `:` or `.` out of reach), a missing directory, a missing binary. A child environment without `TMUX` means tmux cannot pick up the caller's own server by accident.
+- The window size is set only where a session is created: `new-session -d -x <columns> -y <rows>`, when `TmuxLauncher` is given a `TerminalSize`. Adding a window passes no size, and nothing resizes an existing session. The size is set here, not with AppleScript, because the owner's iTerm creates its own window after attaching in control mode, so the window Agentic would size is the wrong one. Whether iTerm adopts the session's size is a known gap, see [Settings](/docs/behavior/settings.md).
+- `TerminalSize` (Core) holds the limits (columns 20 to 500, rows 5 to 200) and the default (140 by 40). It is the only way to build a size, by clamping, so an invalid value cannot reach tmux. The Settings window (App) stores the two values in user defaults, and `ReposModel` reads them through `TerminalSettings` on every launch.
 - `TmuxLocator` checks the usual install paths, because a GUI app does not inherit the shell's PATH.
 - `ITermAttach.script` is text only: one new iTerm window, on the profile named by `ITermAttach.profileName`, attached to the session. It never closes, selects or kills windows, and it does not run here; a later unit runs it.
 

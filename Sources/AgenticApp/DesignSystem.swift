@@ -30,4 +30,13 @@ enum DesignSystem {
     static let menuPanelWidth: CGFloat = 320
     static let menuPanelInset: CGFloat = 14
     static let menuPanelSpacing: CGFloat = 10
+    /// The hover highlight of a menu bar panel row.
+    static let menuRowCornerRadius: CGFloat = 6
+    static let menuRowHorizontalInset: CGFloat = 8
+    static let menuRowVerticalInset: CGFloat = 4
+
+    /// The Settings window's width, and the text field and spacing of each terminal size row.
+    static let settingsWidth: CGFloat = 420
+    static let settingsFieldWidth: CGFloat = 64
+    static let settingsFieldSpacing: CGFloat = 8
 }

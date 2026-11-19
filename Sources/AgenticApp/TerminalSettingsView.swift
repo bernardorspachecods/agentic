@@ -1,0 +1,87 @@
+import AgenticCore
+import SwiftUI
+
+/// The Settings window: the size of the terminal windows Agentic opens, as columns and rows.
+/// The stored values are always inside the limits (see `TerminalDimensionRow`).
+struct TerminalSettingsView: View {
+    @AppStorage(SettingsKeys.terminalColumns) private var columns = TerminalSize.default.columns
+    @AppStorage(SettingsKeys.terminalRows) private var rows = TerminalSize.default.rows
+
+    var body: some View {
+        Form {
+            Section(Strings.terminalWindowsSection) {
+                TerminalDimensionRow(
+                    title: Strings.columnsLabel,
+                    value: $columns,
+                    range: TerminalSize.columnRange,
+                    clamp: TerminalSize.clampColumns
+                )
+                TerminalDimensionRow(
+                    title: Strings.rowsLabel,
+                    value: $rows,
+                    range: TerminalSize.rowRange,
+                    clamp: TerminalSize.clampRows
+                )
+                Text(Strings.settingsCaption)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Text(Strings.iTermSizeNote)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Section {
+                Button(Strings.restoreDefaults) {
+                    columns = TerminalSize.default.columns
+                    rows = TerminalSize.default.rows
+                }
+            }
+        }
+        .formStyle(.grouped)
+        .frame(width: DesignSystem.settingsWidth)
+    }
+}
+
+/// One dimension: a text field and a stepper for the same stored value. Typing is kept as text
+/// until it is a number inside the limits, so an intermediate entry such as "1" for "140" is never
+/// stored. Submitting clamps the text to the nearest limit, and nothing invalid is ever stored.
+private struct TerminalDimensionRow: View {
+    let title: String
+    @Binding var value: Int
+    let range: ClosedRange<Int>
+    let clamp: (Int) -> Int
+    @State private var text = ""
+
+    var body: some View {
+        LabeledContent(title) {
+            HStack(spacing: DesignSystem.settingsFieldSpacing) {
+                TextField(title, text: $text)
+                    .labelsHidden()
+                    .multilineTextAlignment(.trailing)
+                    .frame(width: DesignSystem.settingsFieldWidth)
+                    .onSubmit(commit)
+                    .onChange(of: text, storeIfInRange)
+                Stepper(title, value: $value, in: range)
+                    .labelsHidden()
+            }
+        }
+        .onAppear { text = String(clamp(value)) }
+        .onChange(of: value) { _, newValue in
+            text = String(newValue)
+        }
+    }
+
+    /// Stores the typed number only when it is inside the limits.
+    private func storeIfInRange(_: String, _ newText: String) {
+        guard let typed = Int(newText.trimmingCharacters(in: .whitespaces)), range.contains(typed),
+              typed != value else { return }
+        value = typed
+    }
+
+    /// On submit: a number is clamped to the limits; anything else reverts to the stored value.
+    private func commit() {
+        if let typed = Int(text.trimmingCharacters(in: .whitespaces)) {
+            value = clamp(typed)
+        }
+        text = String(value)
+    }
+}

@@ -33,11 +33,11 @@ struct MenuBarPanel: View {
             Button(Strings.openAgentic) {
                 openMainWindow()
             }
-            .buttonStyle(.borderless)
+            .buttonStyle(MenuRowButtonStyle())
             Button(Strings.quitAgentic) {
                 NSApplication.shared.terminate(nil)
             }
-            .buttonStyle(.borderless)
+            .buttonStyle(MenuRowButtonStyle())
         }
         .padding(DesignSystem.menuPanelInset)
         .frame(width: DesignSystem.menuPanelWidth, alignment: .leading)
@@ -63,13 +63,13 @@ struct MenuBarPanel: View {
                 Button(Strings.openAgentic) {
                     openMainWindow()
                 }
-                .buttonStyle(.borderless)
+                .buttonStyle(MenuRowButtonStyle())
             } else {
                 ForEach(repos.repos) { repo in
                     Button(Strings.openClaudeIn(repo.name)) {
                         repos.openClaude(repo, fromPanel: true)
                     }
-                    .buttonStyle(.borderless)
+                    .buttonStyle(MenuRowButtonStyle())
                     .disabled(!repos.canOpen(repo))
                 }
             }

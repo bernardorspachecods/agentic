@@ -32,6 +32,8 @@ let groups: [(name: String, run: () throws -> [Outcome])] = [
     ("repo corrupt file", repoCorruptChecks),
     ("repo atomic write", repoAtomicChecks),
     ("tmux launcher", tmuxLauncherChecks),
+    ("tmux size", tmuxSizeChecks),
+    ("terminal size", { terminalSizeChecks() }),
     ("tmux locator", tmuxLocatorChecks),
     ("tmux real server", tmuxRealServerChecks),
     ("iterm attach script", itermAttachChecks),

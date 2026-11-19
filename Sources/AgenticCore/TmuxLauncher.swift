@@ -37,17 +37,21 @@ public struct TmuxLauncher: Sendable {
     public let socket: String?
     /// Typed into each new window. The user's text is never typed; only this value is.
     public let command: String
+    /// Used only when a session is created, as `-x`/`-y`. Nil leaves tmux's own default size.
+    public let size: TerminalSize?
     let runner: any ProcessRunning
 
     public init(
         tmux: URL,
         socket: String? = nil,
         command: String = "claude",
+        size: TerminalSize? = nil,
         runner: any ProcessRunning = FoundationProcessRunner()
     ) {
         self.tmux = tmux
         self.socket = socket
         self.command = command
+        self.size = size
         self.runner = runner
     }
 
@@ -67,7 +71,7 @@ public struct TmuxLauncher: Sendable {
             try typeCommand(into: windowID)
             return Outcome(kind: .addedWindow, needsAttach: try needsAttach(target))
         }
-        _ = try call("new-session", ["-d", "-s", session, "-c", directory])
+        _ = try call("new-session", ["-d", "-s", session, "-c", directory] + sessionSizeArguments)
         try typeCommand(into: "\(target):")
         return Outcome(kind: .createdSession, needsAttach: try needsAttach(target))
     }
@@ -98,6 +102,12 @@ public struct TmuxLauncher: Sendable {
         case 1: return false
         default: throw TmuxError.commandFailed(step: "has-session", status: result.status, stderr: result.stderr)
         }
+    }
+
+    /// `-x`/`-y` for a new session only. Nothing else in the launcher ever carries a size.
+    private var sessionSizeArguments: [String] {
+        guard let size else { return [] }
+        return ["-x", String(size.columns), "-y", String(size.rows)]
     }
 
     private func needsAttach(_ target: String) throws -> Bool {
