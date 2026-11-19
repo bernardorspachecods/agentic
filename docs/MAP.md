@@ -24,7 +24,7 @@ Before writing or revising a document here, follow [documentacao.md](/repo-libra
 <!-- BKF:GENERATED-MEMBER-INVENTORY:START -->
 | What it is | Document |
 | --- | --- |
-| What the notes window does: the list and search, creating, deleting and editing notes, when text is saved, and the known gaps. | [notes.md](/docs/behavior/notes.md) |
+| What the notes window does: which files are notes (the notes files in each repository's root), the sidebar by repository, creating, deleting and editing notes, when text is saved, and the known gaps. | [notes.md](/docs/behavior/notes.md) |
 | What repositories do: the list kept in Settings, the Open Claude action from the menu bar panel (tmux session, new window or tab in iTerm, Automation permission), with the known gaps. | [repos.md](/docs/behavior/repos.md) |
 | What the Settings window offers: a tabbed window with a Terminal tab (the size of the terminal windows Agentic opens, in columns and rows, and where the new iTerm window appears) and a Repositories tab (the list of repos), when a change applies, the defaults and limits, how to add a tab, and the known gaps about iTerm. | [settings.md](/docs/behavior/settings.md) |
 | What the menu bar usage panel shows: the Claude and Codex session and weekly usage from the CodexBar command line, the expandable rows with their reset time, the attention icon, each failure state, the refresh rules, and the known gaps. | [usage.md](/docs/behavior/usage.md) |

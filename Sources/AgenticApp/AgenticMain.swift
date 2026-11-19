@@ -20,8 +20,8 @@ struct AgenticMain: App {
     private let panelLaunchAlert: PanelLaunchAlert
 
     init() {
-        let notes = NotesModel()
         let repos = ReposModel()
+        let notes = NotesModel(repos: { repos.repos })
         let usageModel = UsageModel()
         _model = State(initialValue: notes)
         _reposModel = State(initialValue: repos)

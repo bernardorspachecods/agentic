@@ -6,7 +6,7 @@ tags: [behavior, repos, tmux, iterm]
 
 # Repositories
 
-Repositories are used only from the menu bar panel and managed only in the Settings window. The main window is the notes window described in [notes.md](/docs/behavior/notes.md). The panel is described in [usage](/docs/behavior/usage.md).
+Repositories are opened only from the menu bar panel and managed only in the Settings window. The main window is the notes window described in [notes.md](/docs/behavior/notes.md), which shows the notes found in the root of each repo in the list. The panel is described in [usage](/docs/behavior/usage.md).
 
 ## The list
 

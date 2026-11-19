@@ -1,22 +1,20 @@
 import Foundation
 
-/// A folder of plain-Markdown notes. Each note is one `.md` file directly inside `root`.
+/// A folder of plain-Markdown notes. Each note is one `.md` file directly inside `root`; the
+/// `scheme` decides which names are notes, how new ones are named and titled, and what counts as blank.
 ///
 /// Containment rule: every id or path an operation receives is resolved (symbolic links
 /// included) and must stay inside `root`; otherwise the operation throws or returns nil.
 /// Deletion moves the note to the Trash, never removes it.
 public struct NotesFolder: Sendable {
-    /// `~/agentic-notes`. The app's folder choice starts here; nothing else hardcodes a path.
-    public static var defaultURL: URL {
-        FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("agentic-notes", isDirectory: true)
-    }
-
     public let root: URL
+    let scheme: NoteScheme
     let now: @Sendable () -> Date
 
     /// - Parameter now: the clock used for new note and image names; tests pass a fixed one.
-    public init(root: URL, now: @escaping @Sendable () -> Date = { Date() }) {
+    public init(root: URL, scheme: NoteScheme = .timestamped, now: @escaping @Sendable () -> Date = { Date() }) {
         self.root = root
+        self.scheme = scheme
         self.now = now
     }
 
@@ -25,7 +23,7 @@ public struct NotesFolder: Sendable {
     public func list() throws -> [NoteSummary] {
         let summaries = try noteFiles().map { note in
             let text = (try? String(contentsOf: note.file, encoding: .utf8)) ?? ""
-            return NoteSummary(id: note.id, title: NoteRules.title(of: text), modified: Self.modified(note.file))
+            return NoteSummary(id: note.id, title: scheme.title(id: note.id, text: text), modified: Self.modified(note.file))
         }
         return summaries.sorted { lhs, rhs in
             lhs.modified == rhs.modified ? lhs.id < rhs.id : lhs.modified > rhs.modified
@@ -43,17 +41,12 @@ public struct NotesFolder: Sendable {
         return stamps
     }
 
-    /// Creates an empty note named `YYYY-MM-DD-HHmm.md` (local time), or `-2`, `-3`, ... after
-    /// a name already in use. Never overwrites. Returns the new id.
+    /// Creates a note named by the scheme (`YYYY-MM-DD-HHmm`, or the first free `notes`, `notes2`, ...)
+    /// as an empty file. A name in use is never overwritten. Returns the new id. Only
+    /// the default scheme creates a missing root; for the others a missing root throws `missingRoot`.
     public func create() throws -> String {
-        try ensureRoot()
-        let stamp = Self.stamp(for: now())
-        var id = stamp
-        var suffix = 2
-        while FileManager.default.fileExists(atPath: fileURL(for: id).path) {
-            id = "\(stamp)-\(suffix)"
-            suffix += 1
-        }
+        try prepareRoot()
+        let id = scheme.newID(now: now()) { FileManager.default.fileExists(atPath: fileURL(for: $0).path) }
         try Data().write(to: fileURL(for: id), options: .withoutOverwriting)
         return id
     }
@@ -77,10 +70,10 @@ public struct NotesFolder: Sendable {
         return trashed as URL?
     }
 
-    /// Removes the note permanently, and only when its text is blank (empty or whitespace only):
-    /// the one exception to "deletion goes to the Trash", because a blank note holds nothing to keep.
-    /// Returns false, leaving the note, when it has any other character. Throws for an invalid or
-    /// unknown id, as the other operations do.
+    /// Removes the note permanently, and only when its text is blank (empty or whitespace only): the one
+    /// exception to "deletion goes to the Trash", because a blank note holds nothing to keep. Returns
+    /// false, leaving the note, when it has any other character. Throws for an invalid or unknown id,
+    /// as the other operations do.
     @discardableResult
     public func discardIfBlank(_ id: String) throws -> Bool {
         let url = try noteURL(for: id)
@@ -96,6 +89,16 @@ public struct NotesFolder: Sendable {
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
     }
 
+    /// Makes the root ready for writing: the default scheme creates a missing root; for the others
+    /// a missing root throws `missingRoot` and nothing is created.
+    func prepareRoot() throws {
+        if scheme.createsRoot {
+            try ensureRoot()
+        } else if !FileManager.default.fileExists(atPath: root.path) {
+            throw NotesError.missingRoot(root.path)
+        }
+    }
+
     /// The path of the note file for a valid id; does not check that it exists.
     func fileURL(for id: String) -> URL {
         root.appendingPathComponent("\(id).\(NoteRules.noteExtension)")
@@ -103,7 +106,7 @@ public struct NotesFolder: Sendable {
 
     /// The URL of an existing note, or a typed error for an invalid or unknown id.
     func noteURL(for id: String) throws -> URL {
-        guard NoteRules.isValidID(id) else { throw NotesError.invalidNoteID(id) }
+        guard scheme.accepts(id) else { throw NotesError.invalidNoteID(id) }
         guard let url = existingFile(at: fileURL(for: id)) else { throw NotesError.unknownNote(id) }
         return url
     }
@@ -137,7 +140,7 @@ public struct NotesFolder: Sendable {
         return entries.compactMap { entry in
             guard entry.pathExtension == NoteRules.noteExtension else { return nil }
             let id = entry.deletingPathExtension().lastPathComponent
-            guard NoteRules.isValidID(id), let file = existingFile(at: entry) else { return nil }
+            guard scheme.accepts(id), let file = existingFile(at: entry) else { return nil }
             return (id: id, file: file)
         }
     }
@@ -145,13 +148,5 @@ public struct NotesFolder: Sendable {
     private static func modified(_ file: URL) -> Date {
         (try? file.resourceValues(forKeys: [.contentModificationDateKey]))?
             .contentModificationDate ?? .distantPast
-    }
-
-    private static func stamp(for date: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.timeZone = .current
-        formatter.dateFormat = "yyyy-MM-dd-HHmm"
-        return formatter.string(from: date)
     }
 }

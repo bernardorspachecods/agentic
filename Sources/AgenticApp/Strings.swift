@@ -5,20 +5,24 @@ enum Strings {
     static let searchPrompt = "Search"
     static let newNote = "New note"
     static let deleteNote = "Delete note"
+    static let deleteNoteTitle = "Delete note?"
+    static let deleteButton = "Delete"
+    static let cancelButton = "Cancel"
+    static func deleteNoteMessage(note: String, repo: String) -> String {
+        "\"\(note)\" in \(repo) will be moved to the Trash."
+    }
     static let formatMenu = "Format"
     static let bold = "Bold"
     /// Titles of levels 1, 2 and 3, in order.
     static let headingItems = ["Heading 1", "Heading 2", "Heading 3"]
-    static let noNotes = "No notes"
+    static let addReposInSettings = "Add repositories in Settings."
     static let noResults = "No results"
     static let chooseNote = "Choose or create a note"
-    static let untitledNote = NoteRules.untitledTitle
     static let createFailed = "Could not create the note."
     static let saveFailed = "Could not save the note. The text stays in the editor."
     static let deleteFailed = "Could not delete the note."
     static let loadFailed = "Could not open the note."
     static let imageSaveFailed = "Could not save the image."
-    static let listFailed = "Could not read the notes folder."
     static let conflictBanner = "This note was changed outside the app."
     static let keepMyVersion = "Keep my version"
     static let useDiskVersion = "Use the disk version"
