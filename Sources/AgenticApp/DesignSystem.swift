@@ -22,6 +22,8 @@ enum DesignSystem {
     /// The usage rows: spacing between rows and between lines, and the popover width.
     static let usageRowSpacing: CGFloat = 10
     static let usageLineSpacing: CGFloat = 4
+    /// The width of the chevron that marks an expandable usage row, so the labels stay aligned.
+    static let usageChevronWidth: CGFloat = 8
     static let usagePopoverWidth: CGFloat = 300
     /// The color of a pace that will not last to the reset: a system color.
     static let usageWarning: Color = .orange
@@ -34,7 +36,6 @@ enum DesignSystem {
     static let menuPanelTopInset: CGFloat = 14
     /// Below the last row: its highlight is 5 pt from the panel's edge, as in a native menu.
     static let menuPanelBottomInset: CGFloat = 5
-    static let menuPanelSpacing: CGFloat = 10
     /// The hover highlight of a menu bar panel row: concentric with the panel's corners (about 15 pt)
     /// less the 5 pt between them, and continuous like every Apple corner.
     static let menuRowCornerRadius: CGFloat = 10

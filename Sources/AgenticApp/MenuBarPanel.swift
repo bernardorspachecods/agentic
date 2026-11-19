@@ -15,23 +15,27 @@ struct UsageMenuLabel: View {
 }
 
 /// The panel behind the menu bar item: the usage rows, one "Open Claude" per repo, then the main
-/// window action. Renders the models and sends intents; it runs no process itself.
+/// window action. Renders the models and sends intents; it runs no process itself. Each action
+/// closes the panel first, as a native menu does; a launch error then shows as an alert.
 struct MenuBarPanel: View {
     let usage: UsageModel
     let repos: ReposModel
+    @State private var panelWindow = MenuPanelWindow()
+    /// Changes each time the panel hides. The usage rows carry `.id(hideCount)`, so their state (which
+    /// rows are expanded, an open popover) is dropped and the panel always opens collapsed: the
+    /// content of a menu bar item is kept alive between openings, so without this it would remember.
+    @State private var hideCount = 0
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if let message = repos.panelErrorMessage {
-                launchError(message)
-                    .padding(.bottom, DesignSystem.menuPanelSpacing)
-            }
             UsageSection(model: usage)
+                .id(hideCount)
             separator
             openClaudeSection
             separator
             Button(Strings.openAgentic) {
+                panelWindow.close()
                 openMainWindow()
             }
             .buttonStyle(MenuRowButtonStyle())
@@ -40,6 +44,7 @@ struct MenuBarPanel: View {
         .padding(.top, DesignSystem.menuPanelTopInset)
         .padding(.bottom, DesignSystem.menuPanelBottomInset)
         .frame(width: DesignSystem.menuPanelWidth, alignment: .leading)
+        .background(MenuPanelWindowCapture(handle: panelWindow))
         .onAppear {
             usage.panelOpened()
         }
@@ -49,6 +54,22 @@ struct MenuBarPanel: View {
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
             usage.panelOpened()
         }
+        // The panel hides when an action closes it, when the owner clicks elsewhere or presses Escape:
+        // it loses key status, or stops being visible. Either one collapses the rows for next time.
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didResignKeyNotification)) { note in
+            collapseIfPanel(note)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didChangeOcclusionStateNotification)) { note in
+            collapseIfPanel(note, onlyWhenHidden: true)
+        }
+    }
+
+    /// Resets the rows' state when `note` is about this panel's own window (and, for an occlusion
+    /// change, only when the window is no longer visible).
+    private func collapseIfPanel(_ note: Notification, onlyWhenHidden: Bool = false) {
+        guard let window = note.object as? NSWindow, window === panelWindow.window else { return }
+        if onlyWhenHidden && window.occlusionState.contains(.visible) { return }
+        hideCount += 1
     }
 
     /// A separator with the space a native menu leaves around it.
@@ -70,27 +91,13 @@ struct MenuBarPanel: View {
             } else {
                 ForEach(repos.repos) { repo in
                     Button(Strings.openClaudeIn(repo.name)) {
+                        panelWindow.close()
                         repos.openClaude(repo, fromPanel: true)
                     }
                     .buttonStyle(MenuRowButtonStyle())
                     .disabled(!repos.canOpen(repo))
                 }
             }
-        }
-    }
-
-    /// A failed launch started here: the message stays in the panel until dismissed, because the
-    /// main window may be closed.
-    private func launchError(_ message: String) -> some View {
-        VStack(alignment: .leading, spacing: DesignSystem.usageLineSpacing) {
-            Text(message)
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            Button(Strings.dismissButton) {
-                repos.dismissPanelError()
-            }
-            .controlSize(.small)
         }
     }
 

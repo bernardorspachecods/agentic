@@ -17,8 +17,8 @@ final class ReposModel {
     var selection: String?
     /// True while a launch runs; a second launch cannot start.
     private(set) var isLaunching = false
-    /// The one message source. `errorIsFromPanel` says where it is shown: inline in the menu bar
-    /// panel when a launch started there, otherwise the main window's alert.
+    /// The one message source. `errorIsFromPanel` says where it is shown: a native alert presented
+    /// by `PanelLaunchAlert` when a launch started in the menu bar panel, otherwise the main window's alert.
     private(set) var errorMessage: String?
     private(set) var errorIsFromPanel = false
 
@@ -39,11 +39,6 @@ final class ReposModel {
     /// The message for the main window's alert: nil while the message belongs to the panel.
     var mainWindowErrorMessage: String? {
         errorIsFromPanel ? nil : errorMessage
-    }
-
-    /// The message shown inline in the panel: nil while the message belongs to the main window.
-    var panelErrorMessage: String? {
-        errorIsFromPanel ? errorMessage : nil
     }
 
     // MARK: - Intents
@@ -80,7 +75,7 @@ final class ReposModel {
     /// "Open Claude" for one repo, from the main window or the menu bar panel (`fromPanel`). Finds
     /// tmux and opens the repo's session off the main thread, then attaches an iTerm window to it
     /// when no client displays it. Every failure ends in `errorMessage`, shown where the launch
-    /// started. Selection is not changed.
+    /// started: the main window's alert, or a native alert for the panel. Selection is not changed.
     func openClaude(_ repo: Repo, fromPanel: Bool = false) {
         guard canOpen(repo) else { return }
         isLaunching = true
@@ -104,16 +99,20 @@ final class ReposModel {
         }
     }
 
-    /// Clears the main window's message. A panel message stays until the panel's own Dismiss.
+    /// Clears the main window's message once its alert is dismissed. A panel message is left alone:
+    /// `PanelLaunchAlert` presents it.
     func dismissMainWindowError() {
         guard !errorIsFromPanel else { return }
         errorMessage = nil
     }
 
-    /// Clears the panel's message. A main window message stays until its alert is dismissed.
-    func dismissPanelError() {
+    /// Clears a panel message once its alert has been dismissed. Without this the message stays set,
+    /// and the same error twice in a row would not be seen as a change, so the second alert would
+    /// never appear.
+    func acknowledgePanelError() {
         guard errorIsFromPanel else { return }
         errorMessage = nil
+        errorIsFromPanel = false
     }
 
     // MARK: - Private

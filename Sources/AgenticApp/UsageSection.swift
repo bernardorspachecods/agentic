@@ -3,7 +3,7 @@ import AppKit
 import SwiftUI
 
 /// The usage rows of the menu bar panel: Claude then Codex, each with a session and a weekly
-/// gauge and their pace captions, or the state that replaces them. Renders `UsageModel`; runs no
+/// gauge that expands to its details, or the state that replaces them. Renders `UsageModel`; runs no
 /// process.
 struct UsageSection: View {
     let model: UsageModel
@@ -95,30 +95,44 @@ private struct UsageUnavailableLine: View {
     }
 }
 
-/// One window as a native progress bar with its percentage, and under it the pace caption. A pace
-/// that will not last to the reset turns the gauge and its caption to the warning color.
+/// One window as a native progress bar with its percentage. The label line and the bar are one click
+/// target that expands the window's details in place (`UsageWindowDetails`); a chevron at the leading
+/// edge shows it. A pace that will not last to the reset turns the bar and the percentage to the
+/// warning color, the only signal in the collapsed row.
 private struct UsageGauge: View {
     let label: String
     let window: UsageWindow?
     let pace: UsagePace?
+    @State private var isExpanded = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: DesignSystem.usageLineSpacing) {
             if let window {
-                ProgressView(value: UsageFormat.barValue(window.usedPercent), total: 100) {
-                    HStack {
-                        Text(label)
-                        Spacer()
-                        Text(Strings.percent(UsageFormat.percent(window.usedPercent)))
-                            .monospacedDigit()
+                Button {
+                    withAnimation {
+                        isExpanded.toggle()
                     }
-                    .font(.caption)
-                }
-                .tint(isLate ? DesignSystem.usageWarning : Color.accentColor)
-                if let pace {
-                    Text(Strings.paceCaption(pace))
+                } label: {
+                    ProgressView(value: UsageFormat.barValue(window.usedPercent), total: 100) {
+                        HStack {
+                            Image(systemName: "chevron.right")
+                                .frame(width: DesignSystem.usageChevronWidth)
+                                .rotationEffect(.degrees(isExpanded ? 90 : 0))
+                                .foregroundStyle(.secondary)
+                            Text(label)
+                            Spacer()
+                            Text(Strings.percent(UsageFormat.percent(window.usedPercent)))
+                                .monospacedDigit()
+                                .foregroundStyle(isLate ? DesignSystem.usageWarning : Color.primary)
+                        }
                         .font(.caption)
-                        .foregroundStyle(isLate ? DesignSystem.usageWarning : Color.secondary)
+                    }
+                    .tint(isLate ? DesignSystem.usageWarning : Color.accentColor)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                if isExpanded {
+                    UsageWindowDetails(window: window)
                 }
             } else {
                 Text(label)

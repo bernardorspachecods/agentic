@@ -15,14 +15,18 @@ struct AgenticMain: App {
     @State private var usage: UsageModel
     @State private var mode: WindowMode = .notes
     private let lifecycle: AppLifecycle
+    /// Presents launch errors from the menu bar panel as alerts; lives as long as the app.
+    private let panelLaunchAlert: PanelLaunchAlert
 
     init() {
         let notes = NotesModel()
+        let repos = ReposModel()
         let usageModel = UsageModel()
         _model = State(initialValue: notes)
-        _reposModel = State(initialValue: ReposModel())
+        _reposModel = State(initialValue: repos)
         _usage = State(initialValue: usageModel)
         lifecycle = AppLifecycle(notes: notes)
+        panelLaunchAlert = PanelLaunchAlert(repos: repos)
         // Polling starts with the app and runs while it runs, with or without a window.
         usageModel.start()
     }

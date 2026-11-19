@@ -117,59 +117,17 @@ enum Strings {
         "\(value)%"
     }
 
-    /// "spent 53%", and "spent 53% · expected 22%" when the expected share is known.
-    static func spent(_ spent: Int, expected: Int?) -> String {
-        guard let expected else { return "spent \(percent(spent))" }
-        return "spent \(percent(spent)) · expected \(percent(expected))"
+    /// "Resets in 3 h 20 min (5:10 AM)"; `duration` comes from `UsageFormat.duration`.
+    static func resetLine(in duration: String, absolute: String) -> String {
+        "Resets in \(duration) (\(absolute))"
     }
 
-    /// The short caption under a gauge: "31% above expected", "16% below expected" or
-    /// "on pace". Always in terms of what is spent.
-    static func paceCaption(_ direction: PaceDirection, points: Int) -> String {
-        switch direction {
-        case .above: "\(percent(points)) above expected"
-        case .below: "\(percent(points)) below expected"
-        case .onPace: "on pace"
-        }
-    }
-
-    /// The caption of a window's pace, with " · runs out in …" when it will not last to the reset.
-    static func paceCaption(_ pace: UsagePace) -> String {
-        let base = paceCaption(
-            UsageFormat.paceDirection(pace.deltaPercent),
-            points: UsageFormat.paceSize(pace.deltaPercent)
-        )
-        guard !pace.willLastToReset, let eta = pace.etaSeconds else { return base }
-        return "\(base) · runs out in \(UsageFormat.duration(seconds: eta))"
-    }
-
-    /// The full sentence in the details: "you've spent 31% above expected; at this rate it runs out
-    /// in 1 d 8 h, before the reset".
-    static func paceSentence(_ pace: UsagePace) -> String {
-        let points = UsageFormat.paceSize(pace.deltaPercent)
-        let head = switch UsageFormat.paceDirection(pace.deltaPercent) {
-        case .above: "you've spent \(percent(points)) above expected"
-        case .below: "you've spent \(percent(points)) below expected"
-        case .onPace: "you've spent on pace"
-        }
-        if pace.willLastToReset {
-            return "\(head); at this rate it lasts to the reset"
-        }
-        guard let eta = pace.etaSeconds else {
-            return "\(head); at this rate it will not last to the reset"
-        }
-        return "\(head); at this rate it runs out in \(UsageFormat.duration(seconds: eta)), before the reset"
-    }
-
-    static func resetLine(relative: String, absolute: String) -> String {
-        "Resets \(relative) (\(absolute))"
-    }
+    static let resetNow = "Resets now"
 
     // Menu bar item and its panel
     static let menuBarLabel = "Agentic usage and sessions"
     static let menuNoRepos = "No repos yet. Add one in Agentic."
     static let openAgentic = "Open Agentic"
-    static let dismissButton = "Dismiss"
 
     static func openClaudeIn(_ repo: String) -> String {
         "Open Claude in \(repo)"
