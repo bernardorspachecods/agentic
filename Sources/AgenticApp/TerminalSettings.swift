@@ -9,6 +9,8 @@ enum SettingsKeys {
     static let terminalPosition = "terminalPosition"
     static let terminalPositionX = "terminalPositionX"
     static let terminalPositionY = "terminalPositionY"
+    /// The raw value of the Settings tab last selected.
+    static let selectedTab = "settingsSelectedTab"
 }
 
 /// Reads the terminal size and window position the owner chose. Every launch calls these, so a

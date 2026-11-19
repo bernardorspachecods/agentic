@@ -1,10 +1,10 @@
 import AgenticCore
 import SwiftUI
 
-/// The Settings window: the size of the terminal windows Agentic opens, as columns and rows, and
-/// where the new iTerm window appears. The stored values are always inside the limits (see
-/// `TerminalDimensionRow`).
-struct TerminalSettingsView: View {
+/// The Terminal tab of the Settings window: the size of the terminal windows Agentic opens, as
+/// columns and rows, and where the new iTerm window appears. The stored values are always inside
+/// the limits (see `TerminalDimensionRow`).
+struct TerminalSettingsTab: View {
     @AppStorage(SettingsKeys.terminalColumns) private var columns = TerminalSize.default.columns
     @AppStorage(SettingsKeys.terminalRows) private var rows = TerminalSize.default.rows
     @AppStorage(SettingsKeys.terminalPosition) private var position = WindowPlacement.system.storageValue
@@ -70,7 +70,7 @@ struct TerminalSettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: DesignSystem.settingsWidth)
+        .navigationTitle(SettingsTab.terminal.title)
     }
 }
 

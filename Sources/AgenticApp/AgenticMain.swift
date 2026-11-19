@@ -43,7 +43,7 @@ struct AgenticMain: App {
         .menuBarExtraStyle(.window)
 
         Settings {
-            TerminalSettingsView()
+            SettingsView()
         }
     }
 }

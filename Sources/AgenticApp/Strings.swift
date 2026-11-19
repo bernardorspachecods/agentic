@@ -177,6 +177,7 @@ enum Strings {
     }
 
     // Settings window
+    static let terminalTab = "Terminal"
     static let terminalWindowsSection = "Terminal windows"
     static let columnsLabel = "Columns"
     static let rowsLabel = "Rows"

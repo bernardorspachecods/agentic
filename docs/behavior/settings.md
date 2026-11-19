@@ -1,14 +1,20 @@
 ---
 bkf: document
-description: "What the Settings window offers (the size of the terminal windows Agentic opens, in columns and rows, and where the new iTerm window appears), when a change applies, the default and the limits, and the known gaps about iTerm."
+description: "What the Settings window offers: a tabbed window (today one Terminal tab with the size of the terminal windows Agentic opens, in columns and rows, and where the new iTerm window appears), when a change applies, the defaults and limits, how to add a tab, and the known gaps about iTerm."
 tags: [behavior, settings, tmux, iterm]
 ---
 
 # Settings
 
-The app's Settings window (Cmd+,) holds one section, "Terminal windows". It sets the size of the tmux session that Agentic creates for a repo, and so of the terminal the owner sees when they open Claude from a repo, and where the new iTerm window appears.
+The app's Settings window (Cmd+,) is a tabbed window in the system's style, with a row of icon-and-title tabs. Its one tab, "Terminal", holds the section "Terminal windows". It sets the size of the tmux session that Agentic creates for a repo, and so of the terminal the owner sees when they open Claude from a repo, and where the new iTerm window appears.
 
-## What it offers
+## The tabs
+
+- The window shows its tabs in its toolbar area. The window title is the selected tab's name, and the window's width is fixed while its height follows the selected tab.
+- The selected tab is remembered across opens of the window. A missing or unknown stored value selects the first tab.
+- **Terminal** is the only tab today. It holds the settings described below.
+
+## What the Terminal tab offers
 
 - **Columns** and **Rows**: a text field and a stepper for each. Typing is accepted only as a number inside the limits. Submitting a number outside them moves it to the nearest limit.
 - **Position**: a menu with "Let iTerm decide" (default), "Center", "Top left", "Top right", "Bottom left", "Bottom right" and "Custom". Custom shows **X** and **Y** fields, in points from the top-left corner of the screen the owner is using. They take the same typing rules as Columns and Rows, and a value is kept between 0 and 20000.
@@ -27,6 +33,10 @@ The app's Settings window (Cmd+,) holds one section, "Terminal windows". It sets
 - Corner and center positions keep a 24 point margin from the screen's edges. The window keeps the size that the columns and rows set.
 - The position is read at every launch, so a change applies to the next launch without a restart.
 - Agentic does not move, resize, raise or close any other window, and it never changes a window it did not just see appear.
+
+## Adding a tab
+
+For contributors: a tab is one case in the `SettingsTab` enum (`SettingsView.swift`), with its title in `Strings`, its SF Symbol name, and one line in its `view` switch that returns its content view. Nothing else lists the tabs. A tab must hold real settings: no placeholder or empty tabs.
 
 ## Default and limits
 
