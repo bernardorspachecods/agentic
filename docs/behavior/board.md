@@ -20,18 +20,39 @@ The board is the second window of the app, titled "Board". It opens from the Win
 
 ## Actions
 
-Each card's actions are in its context menu. A card offers only what its kind allows.
+Each card's actions are in its context menu, which lists the primary action too. The primary action is also a button on the card: "Start…" on a to-do (stored or backlog), "Show Window" on a working or to-be-merged task, and none on a done task. A card offers only what its kind allows.
 
-| Card | Actions |
-| --- | --- |
-| Stored task in "To-do" or "Done" | Delete |
-| Stored task in "Working" or "To be merged" | Show Window, Mark Done |
-| Backlog entry | none; it is started from the board in a later change, and never deleted from the app |
+| Card | Actions | Primary (button) |
+| --- | --- | --- |
+| Stored task in "To-do" | Start…, Delete | Start… |
+| Stored task in "Working" or "To be merged" | Show Window, Mark Done | Show Window |
+| Stored task in "Done" | Delete | none |
+| Backlog entry | Start… | Start… |
+
+A backlog entry is never deleted from the app.
 
 - **Add To-do** ("+" at the top right): a sheet with the repo (the selected repo, else the first one), a title and a multi-line description. Add stays disabled while the title is blank. It creates a stored task in "To-do" with the source `manual`. The title is cleaned as the task rule says (runs of whitespace become one space, at most 120 characters). Cancel changes nothing.
 - **Delete**: asks "Delete task?", naming the title, and says the worktree, branch and tmux window are not touched. Delete removes the task's file and its prompt file (`<id>.prompt.md`). Cancel changes nothing.
 - **Mark Done**: moves a working or to-be-merged task to "Done" and sets its update time.
 - **Show Window**: finds the iTerm window and tab that show the task's tmux window, selects them and brings iTerm forward. When the task has no window or its window is closed, the alert says "The task's window is closed." It only selects; nothing is closed, moved or resized.
+- **Start…**: opens the "Start Task" sheet for the to-do, with its title. The sheet holds:
+  - Agent: Claude or Codex (segmented).
+  - Model: a text field. Its default is the model last used for that agent, else `opus` for Claude and `gpt-6-luna` for Codex.
+  - Effort: Claude `low`, `medium`, `high`, `xhigh`, `max`; Codex `low`, `medium`, `high`, `xhigh`. Its default is the effort last used for that agent, else `high`.
+  - Reviewer: a text field that may be empty, with the placeholder "Opus subagent, Codex or Me". Its default is the reviewer last used for that agent.
+  - The sheet opens with the last agent used and that agent's last values. Switching the agent shows that agent's last values. The last agent, and each agent's last model, effort and reviewer, are kept in the user defaults; they are written only when a start is accepted, so a refused start changes nothing.
+  - Start is disabled while the values are refused, and the reason is shown under the fields: the model and the effort take 1 to 40 letters, digits, dots, underscores or hyphens; the reviewer is at most 80 characters. Start is also disabled while a start runs, and Cancel too. Cancel closes the sheet otherwise.
+
+A start runs in this order, and any failure stops it at that step:
+
+1. Refused before anything runs, with one alert: the repo is no longer in the Settings list, its folder is missing, or the agent launcher (`Contents/MacOS/agentic-task` in the app) is missing or not executable, which is the case when the app was not built by `scripts/build-app.sh`. The to-do stays where it is.
+2. A backlog entry becomes a stored to-do first: its heading is the title, its body the body, and its key the source. The entry then leaves the board. A failed start after this step leaves the to-do in "To-do" as a stored task.
+3. The repo's displayed iTerm window is brought forward, as Open Claude does, when a tmux client shows the repo's session.
+4. The task's git worktree and branch are made (or reused when they are already on the task's branch), the prompt is written to `<id>.prompt.md` in the task folder, and a tmux window opens in the repo's session with the environment `AGENTIC_TASK` and `AGENTIC_TASKS_DIR`. The window is named after the title. Its first command is the agent, with the model, the effort and the prompt file. A repo that is not a git repository has no worktree; the agent works in the repo's folder.
+5. The card moves to "Working", with its agent, model, effort, reviewer, worktree, branch and window.
+6. When no tmux client shows the session, one iTerm window attaches to it, placed as Settings says. A placement problem is shown as the alert, and the card stays in "Working".
+
+The prompt tells the agent its task, its body and source, where to work (the worktree and its branch, or the repo's folder), who reviews, and the two signals it sends: `ready --note` to move the card to "To be merged", and `done` after the owner has merged the branch. The owner asks for the merge; Agentic does not merge.
 
 Every failed action shows one alert ("Error", with a message) and changes nothing more. The alert for an iTerm permission problem names the Automation setting, as the repos flow does.
 
@@ -48,9 +69,10 @@ While the board is visible and the app is active, the board reads the task folde
 
 ## Known gaps
 
-- Starting a to-do from the board is not done yet; the card's menu has no Start action.
 - There is no drag and drop between columns.
-- The actions are in the context menu only; a card has no buttons of its own.
+- A start types the agent's command into the new tmux window, so it depends on the shell being ready and on `claude` or `codex` being in its PATH, as Open Claude does. If the shell is not ready, the command may be lost, and the card still moves to "Working".
+- A start that fails after the worktree is made leaves that worktree in place; the next start of the task reuses it.
+- A start does not check that the repo's default branch is clean or that the agent is installed; the tmux window shows what happens.
 - A task whose window was closed cannot be told apart from a failed tmux query: both show "The task's window is closed."
 - Show Window depends on iTerm showing the task's window. A window shown only by another tmux client is not found.
 - Delete does not stop a running agent or close its window; the window stays in tmux.

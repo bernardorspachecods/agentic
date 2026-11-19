@@ -13,6 +13,18 @@ enum BoardMessages {
             return Strings.taskFileUnreadable(name)
         case TaskError.invalidTransition:
             return Strings.taskNotChanged
+        case TaskLaunchError.invalidModel:
+            return Strings.invalidModel
+        case TaskLaunchError.invalidEffort:
+            return Strings.invalidEffort
+        case TaskLaunchError.reviewerTooLong:
+            return Strings.reviewerTooLong(TaskLaunchOptions.maxReviewerLength)
+        case BoardModel.StartRefusal.unknownRepo:
+            return Strings.unknownRepo
+        case BoardModel.StartRefusal.folderMissing(let path):
+            return Strings.directoryNotFound(path)
+        case BoardModel.StartRefusal.cliMissing:
+            return Strings.startCLIMissing
         case is AppleScriptFailure, is TmuxError, is LaunchFailure:
             return RepoMessages.message(for: error)
         default:

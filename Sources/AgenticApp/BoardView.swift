@@ -58,6 +58,10 @@ struct BoardView: View {
                 .padding(.horizontal, DesignSystem.Space.lg)
                 footer
             }
+            // Attached to the board content, not to the window, so it does not share a view with the add sheet.
+            .sheet(isPresented: startIsPresented) {
+                BoardStartSheet(model: model)
+            }
         }
     }
 
@@ -94,6 +98,13 @@ struct BoardView: View {
 
     private var repoBinding: Binding<String?> {
         Binding(get: { model.selectedRepoID }, set: { model.select(repo: $0) })
+    }
+
+    private var startIsPresented: Binding<Bool> {
+        Binding(
+            get: { model.startItem != nil },
+            set: { if !$0 { model.cancelStart() } }
+        )
     }
 
     private var addIsPresented: Binding<Bool> {

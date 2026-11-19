@@ -154,6 +154,30 @@ enum Strings {
     static let taskGone = "This task is no longer on disk."
     static let taskNotChanged = "The task could not be changed from its current status."
 
+    // Start Task sheet
+    static let startTask = "Start…"
+    static let startTaskTitle = "Start Task"
+    static let startButton = "Start"
+    static let agentLabel = "Agent"
+    static let modelLabel = "Model"
+    static let effortLabel = "Effort"
+    static let reviewerLabel = "Reviewer"
+    static let reviewerPlaceholder = "Opus subagent, Codex or Me"
+    static let startCLIMissing = "The task launcher is not in the app. Build the app with scripts/build-app.sh."
+    static let invalidModel = "The model must be 1 to 40 letters, digits, dots, underscores or hyphens."
+    static let invalidEffort = "The effort must be 1 to 40 letters, digits, dots, underscores or hyphens."
+
+    static func reviewerTooLong(_ limit: Int) -> String {
+        "The reviewer must be at most \(limit) characters."
+    }
+
+    static func implementerName(_ implementer: TaskImplementer) -> String {
+        switch implementer {
+        case .claude: claudeName
+        case .codex: codexName
+        }
+    }
+
     static func backlogOrigin(file: String) -> String {
         "\(backlogLabel) · \(file)"
     }

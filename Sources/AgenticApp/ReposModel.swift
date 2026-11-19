@@ -73,15 +73,12 @@ final class ReposModel {
         let area = placement == .system ? nil : ITermPlacement.currentScreenArea()
         Task {
             do {
-                if let panes = await Task.detached(operation: { Self.displayedPanes(for: repo) }).value {
-                    await ITermFocus.bringForward(panes: panes)
-                }
+                await RepoSessionFlow.bringDisplayedWindowForward(repo)
                 let launched = try await Task.detached { try Self.openSession(for: repo, size: size) }.value
-                if launched.needsAttach {
-                    let script = try ITermAttach.script(tmux: launched.tmux, session: repo.sessionName)
-                    if let problem = try await ITermPlacement.attach(script, placement: placement, area: area) {
-                        launchError = problem
-                    }
+                if let problem = try await RepoSessionFlow.attachWindow(
+                    tmux: launched.tmux, repo: repo, needsAttach: launched.needsAttach, placement: placement, area: area
+                ) {
+                    launchError = problem
                 }
             } catch {
                 launchError = RepoMessages.message(for: error)
@@ -103,13 +100,6 @@ final class ReposModel {
     struct LaunchOutcome: Sendable {
         let tmux: URL
         let needsAttach: Bool
-    }
-
-    /// The pane numbers of the repo's session when it exists and a client displays it, else nil. A
-    /// failed query is nil too: the launch that follows reports any real tmux problem itself.
-    nonisolated static func displayedPanes(for repo: Repo) -> [Int]? {
-        guard let tmux = TmuxLocator.find() else { return nil }
-        return (try? TmuxLauncher(tmux: tmux).displayedPaneNumbers(session: repo.sessionName)) ?? nil
     }
 
     /// Runs the tmux calls. Not on the main actor; it only uses `TmuxLocator` and `TmuxLauncher`.

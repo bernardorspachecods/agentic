@@ -13,6 +13,21 @@ enum SettingsKeys {
     static let selectedTab = "settingsSelectedTab"
 }
 
+/// The user defaults keys of the Start Task sheet, defined once next to `SettingsKeys`. The per-agent
+/// keys are built from the agent's raw value, so each agent keeps its own last values.
+enum StartTaskKeys {
+    static let implementer = "startTaskImplementer"
+    static func model(_ implementer: TaskImplementer) -> String {
+        "startTaskModel.\(implementer.rawValue)"
+    }
+    static func effort(_ implementer: TaskImplementer) -> String {
+        "startTaskEffort.\(implementer.rawValue)"
+    }
+    static func reviewer(_ implementer: TaskImplementer) -> String {
+        "startTaskReviewer.\(implementer.rawValue)"
+    }
+}
+
 /// Reads the terminal size and window position the owner chose. Every launch calls these, so a
 /// change applies to the next launch without a restart.
 enum TerminalSettings {

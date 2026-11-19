@@ -31,8 +31,8 @@ struct BoardColumnView: View {
 }
 
 /// One card: its repo when every repo is shown, its origin for a backlog entry, its title, the branch
-/// and ready note of a started task, and the first lines of its body, muted. Its actions are in the
-/// context menu.
+/// and ready note of a started task, and the first lines of its body, muted. Its primary action is a
+/// button on the card; every action is in the context menu.
 struct BoardCardView: View {
     let card: BoardCardFacts
     let perform: (BoardCardAction) -> Void
@@ -63,12 +63,16 @@ struct BoardCardView: View {
                     .textRole(.cardBody)
                     .lineLimit(DesignSystem.boardCardBodyLines)
             }
+            if let primary = card.primary {
+                Button(primary.title) {
+                    perform(primary)
+                }
+            }
         }
         .padding(DesignSystem.boardCardPadding)
         .frame(maxWidth: .infinity, alignment: .leading)
         .boardCardBackground()
         .contextMenu {
-            // The Start action of a to-do goes here, with the unit that starts a task.
             ForEach(card.actions, id: \.self) { action in
                 Button(action.title, role: action.isDestructive ? .destructive : nil) {
                     perform(action)

@@ -3,17 +3,18 @@ import Foundation
 import Observation
 
 /// Coordinates the board window: the task cards by status, the repository filter, the add, delete,
-/// mark-done and show-window intents, and the one-second reload while the window is visible and the
-/// app is active. Views send intents here and render what it publishes; they never read or write a
-/// task file, run tmux or run AppleScript. The task files are the only state. A repo's backlog is
-/// read and never written, and nothing here changes a repo, a worktree or a tmux window.
+/// mark-done, show-window and start intents, and the one-second reload while the window is visible
+/// and the app is active. Views send intents here and render what it publishes; they never read or
+/// write a task file, run tmux or run AppleScript. The task files are the only state. A repo's
+/// backlog is read and never written, and nothing here changes a repo, a worktree or a tmux window
+/// except through the start flow in `BoardModel+Start.swift`.
 @MainActor
 @Observable
 final class BoardModel {
     private static let pollInterval: Duration = .seconds(1)
 
-    private let reposProvider: @MainActor () -> [Repo]
-    private let store: TaskStore
+    let reposProvider: @MainActor () -> [Repo]
+    let store: TaskStore
     /// The repos of the Settings list, in list order, as of the last reload. Card names come from here.
     private(set) var repos: [Repo] = []
     /// The repos whose folder exists, in list order: the choices of the repository picker.
@@ -31,6 +32,10 @@ final class BoardModel {
     /// The stored task the user asked to delete and has not confirmed. Taken when asked, so a reload
     /// cannot change it before the alert is answered.
     private(set) var pendingDeletion: TaskCard?
+    /// The to-do the Start Task sheet is open for; nil when the sheet is closed. Set and cleared by `BoardModel+Start.swift`.
+    var startItem: BoardItem?
+    /// True while a start runs. Set and cleared by `BoardModel+Start.swift`; a second start cannot begin meanwhile.
+    var isStarting = false
     private var pollTask: Task<Void, Never>?
     /// Counts the reloads started. A reload whose result is no longer the latest is dropped.
     private var generation = 0
@@ -94,13 +99,14 @@ final class BoardModel {
         }
     }
 
-    /// Runs one card action on its item. Only a stored task has actions.
+    /// Runs one card action on its item. A to-do of either kind starts; the other actions need a stored task.
     func run(_ action: BoardCardAction, on item: BoardItem) {
-        guard case .task(let card) = item else { return }
-        switch action {
-        case .showWindow: showWindow(card)
-        case .markDone: markDone(card)
-        case .delete: delete(card)
+        switch (action, item) {
+        case (.start, _): beginStart(item)
+        case (.showWindow, .task(let card)): showWindow(card)
+        case (.markDone, .task(let card)): markDone(card)
+        case (.delete, .task(let card)): delete(card)
+        default: break
         }
     }
 
@@ -183,17 +189,22 @@ final class BoardModel {
             do {
                 try await Task.detached { try work(store) }.value
             } catch {
-                message = BoardMessages.message(for: error)
+                report(BoardMessages.message(for: error))
             }
             await reload()
         }
+    }
+
+    /// Shows a message in the board's alert.
+    func report(_ text: String) {
+        message = text
     }
 
     // MARK: - Reload
 
     /// Reads the task folder and the backlogs of the available repos in scope, then publishes what
     /// changed. A reload that a newer one has overtaken publishes nothing.
-    private func reload() async {
+    func reload() async {
         generation += 1
         let current = generation
         let list = reposProvider()
@@ -276,7 +287,8 @@ final class BoardModel {
                 branch: started ? card.branch : nil,
                 readyNote: card.status == .review ? card.readyNote : nil,
                 body: Self.preview(card.body),
-                actions: Self.actions(for: card)
+                primary: Self.primaryAction(for: item),
+                actions: Self.actions(for: item)
             )
         case .backlog(let repoID, let entry):
             return BoardCardFacts(
@@ -287,17 +299,36 @@ final class BoardModel {
                 branch: nil,
                 readyNote: nil,
                 body: Self.preview(entry.body),
-                actions: []
+                primary: Self.primaryAction(for: item),
+                actions: Self.actions(for: item)
             )
         }
     }
 
-    /// Stored tasks: To-do and Done can be deleted; Working and To be merged can be shown and marked done.
-    /// Backlog entries have no action here; the Start action is added to this list in the unit that starts a to-do.
-    private static func actions(for card: TaskCard) -> [BoardCardAction] {
-        switch card.status {
-        case .todo, .done: [.delete]
-        case .working, .review: [.showWindow, .markDone]
+    /// To-dos, stored or backlog, can be started; a stored to-do or a done task can be deleted; Working
+    /// and To be merged can be shown and marked done. The context menu lists all of them.
+    private static func actions(for item: BoardItem) -> [BoardCardAction] {
+        switch item {
+        case .backlog: return [.start]
+        case .task(let card):
+            switch card.status {
+            case .todo: return [.start, .delete]
+            case .done: return [.delete]
+            case .working, .review: return [.showWindow, .markDone]
+            }
+        }
+    }
+
+    /// The button a card shows: Start on a to-do, Show Window on a started task, none on a done one.
+    private static func primaryAction(for item: BoardItem) -> BoardCardAction? {
+        switch item {
+        case .backlog: return .start
+        case .task(let card):
+            switch card.status {
+            case .todo: return .start
+            case .working, .review: return .showWindow
+            case .done: return nil
+            }
         }
     }
 
@@ -333,6 +364,9 @@ struct BoardCardFacts: Equatable, Identifiable, Sendable {
     let readyNote: String?
     /// The first lines of the body, trimmed; nil when the body is empty.
     let body: String?
+    /// The action the card shows as a button; nil when it shows none.
+    let primary: BoardCardAction?
+    /// Every action the card offers, the primary one included. The context menu lists them.
     let actions: [BoardCardAction]
 
     var id: String { item.id }
@@ -346,12 +380,14 @@ struct BoardColumnFacts: Equatable, Sendable {
 
 /// What a card can do. A card offers only the actions its kind allows.
 enum BoardCardAction: Hashable, Sendable {
+    case start
     case showWindow
     case markDone
     case delete
 
     var title: String {
         switch self {
+        case .start: Strings.startTask
         case .showWindow: Strings.showWindow
         case .markDone: Strings.markDone
         case .delete: Strings.deleteTask
