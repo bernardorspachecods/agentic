@@ -19,11 +19,15 @@ enum DesignSystem {
     static let repoPageSpacing: CGFloat = 16
     static let repoPageMaxWidth: CGFloat = 640
 
-    /// The usage footer: padding, spacing between rows and between lines, and the popover width.
-    static let usageFooterInset: CGFloat = 12
+    /// The usage rows: spacing between rows and between lines, and the popover width.
     static let usageRowSpacing: CGFloat = 10
     static let usageLineSpacing: CGFloat = 4
     static let usagePopoverWidth: CGFloat = 300
     /// The color of a pace that will not last to the reset: a system color.
     static let usageWarning: Color = .orange
+
+    /// The menu bar panel: its fixed width, its inset and the space between its sections.
+    static let menuPanelWidth: CGFloat = 320
+    static let menuPanelInset: CGFloat = 14
+    static let menuPanelSpacing: CGFloat = 10
 }

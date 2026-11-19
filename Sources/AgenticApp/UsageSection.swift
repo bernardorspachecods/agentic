@@ -2,18 +2,17 @@ import AgenticCore
 import AppKit
 import SwiftUI
 
-/// The usage footer at the bottom of the sidebar, in both modes: Claude then Codex, each with a
-/// session and a weekly gauge and their pace captions. Renders `UsageModel`; runs no process.
-struct UsageFooter: View {
+/// The usage rows of the menu bar panel: Claude then Codex, each with a session and a weekly
+/// gauge and their pace captions, or the state that replaces them. Renders `UsageModel`; runs no
+/// process.
+struct UsageSection: View {
     let model: UsageModel
 
     var body: some View {
         VStack(alignment: .leading, spacing: DesignSystem.usageRowSpacing) {
             content
         }
-        .padding(DesignSystem.usageFooterInset)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.bar)
     }
 
     @ViewBuilder

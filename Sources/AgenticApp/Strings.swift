@@ -83,7 +83,7 @@ enum Strings {
         "\(repoListSaveFailed) \(detail)"
     }
 
-    // Usage footer (CodexBar). Pace text is written from the numbers, never from CodexBar's wording.
+    // Usage panel (CodexBar). Pace text is written from the numbers, never from CodexBar's wording.
     static let claudeName = "Claude"
     static let codexName = "Codex"
     static let codexBarMissing = "CodexBar not installed"
@@ -163,5 +163,16 @@ enum Strings {
 
     static func resetLine(relative: String, absolute: String) -> String {
         "Resets \(relative) (\(absolute))"
+    }
+
+    // Menu bar item and its panel
+    static let menuBarLabel = "Agentic usage and sessions"
+    static let menuNoRepos = "No repos yet"
+    static let openAgentic = "Open Agentic"
+    static let quitAgentic = "Quit Agentic"
+    static let dismissButton = "Dismiss"
+
+    static func openClaudeIn(_ repo: String) -> String {
+        "Open Claude in \(repo)"
     }
 }

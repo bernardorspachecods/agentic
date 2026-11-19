@@ -22,6 +22,12 @@ public struct UsageWindow: Equatable, Sendable {
     public let usedPercent: Double
     public let resetsAt: Date
     public let windowMinutes: Int
+
+    public init(usedPercent: Double, resetsAt: Date, windowMinutes: Int) {
+        self.usedPercent = usedPercent
+        self.resetsAt = resetsAt
+        self.windowMinutes = windowMinutes
+    }
 }
 
 /// The rhythm of a window: whether usage is ahead of or behind the time elapsed.
@@ -32,6 +38,13 @@ public struct UsagePace: Equatable, Sendable {
     public let willLastToReset: Bool
     /// Seconds until the quota runs out, present when it will not last to the reset.
     public let etaSeconds: Double?
+
+    public init(deltaPercent: Double, expectedUsedPercent: Double?, willLastToReset: Bool, etaSeconds: Double?) {
+        self.deltaPercent = deltaPercent
+        self.expectedUsedPercent = expectedUsedPercent
+        self.willLastToReset = willLastToReset
+        self.etaSeconds = etaSeconds
+    }
 }
 
 /// A window beyond session and weekly, such as a model-scoped weekly limit.
@@ -54,6 +67,32 @@ public struct ProviderUsage: Equatable, Sendable {
     /// True when CodexBar reports exact data (`dataConfidence == "exact"`).
     public let isExact: Bool
     public let updatedAt: Date?
+
+    public init(
+        provider: UsageProvider,
+        session: UsageWindow?,
+        weekly: UsageWindow?,
+        extraWindows: [ExtraUsageWindow],
+        sessionPace: UsagePace?,
+        weeklyPace: UsagePace?,
+        isExact: Bool,
+        updatedAt: Date?
+    ) {
+        self.provider = provider
+        self.session = session
+        self.weekly = weekly
+        self.extraWindows = extraWindows
+        self.sessionPace = sessionPace
+        self.weeklyPace = weeklyPace
+        self.isExact = isExact
+        self.updatedAt = updatedAt
+    }
+
+    /// True when the session or the weekly window has a pace that will not last to its reset.
+    /// A window without a pace (no judgment) is never counted.
+    public var hasWindowThatWillNotLast: Bool {
+        [sessionPace, weeklyPace].contains { $0?.willLastToReset == false }
+    }
 }
 
 /// One refresh of usage: Claude then Codex, in that order, whatever order they arrived in.
@@ -66,5 +105,11 @@ public struct UsageSnapshot: Equatable, Sendable {
             providers.first { $0.provider == wanted }
         }
         self.fetchedAt = fetchedAt
+    }
+
+    /// True when any provider has a window that will not last to its reset. This is the menu bar's
+    /// attention state; an empty snapshot needs no attention.
+    public var needsAttention: Bool {
+        providers.contains { $0.hasWindowThatWillNotLast }
     }
 }

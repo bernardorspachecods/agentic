@@ -26,11 +26,11 @@ struct RepoDetailView: View {
             }
             HStack(spacing: 12) {
                 Button(Strings.openClaude) {
-                    model.openClaude()
+                    model.openClaude(repo)
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
-                .disabled(!model.canOpenSelected)
+                .disabled(!model.canOpen(repo))
                 if model.isLaunching {
                     ProgressView()
                         .controlSize(.small)

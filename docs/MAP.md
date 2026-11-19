@@ -25,7 +25,7 @@ Before writing or revising a document here, follow [documentacao.md](/repo-libra
 | --- | --- |
 | What the notes window does: the list and search, creating, deleting and editing notes, when text is saved, and the known gaps. | [notes.md](/docs/behavior/notes.md) |
 | What the repos mode does: the mode switch, the fixed list of repositories, and the Open Claude action (tmux session, new window or tab in iTerm, Automation permission), with the known gaps. | [repos.md](/docs/behavior/repos.md) |
-| What the usage footer shows: the Claude and Codex session and weekly usage from the CodexBar command line, the pace captions, each failure state, the refresh rules, and the known gaps. | [usage.md](/docs/behavior/usage.md) |
+| What the menu bar usage panel shows: the Claude and Codex session and weekly usage from the CodexBar command line, the pace captions, the attention icon, each failure state, the refresh rules, and the known gaps. | [usage.md](/docs/behavior/usage.md) |
 | Technical architecture of the Swift code: the boundary between the Core and App targets, who coordinates state, and where notes live. | [architecture.md](/docs/technical/architecture.md) |
 | How the Agentic code is verified: the one command that runs every check on this machine, what each check covers, and the areas with no automated coverage that must be treated as known gaps. | [verification.md](/docs/technical/verification.md) |
 <!-- BKF:GENERATED-MEMBER-INVENTORY:END -->

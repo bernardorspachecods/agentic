@@ -43,6 +43,7 @@ let groups: [(name: String, run: () throws -> [Outcome])] = [
     ("codexbar locator", codexBarLocatorChecks),
     ("usage throttle", usageThrottleChecks),
     ("usage format", usageFormatChecks),
+    ("usage attention", usageAttentionChecks),
 ]
 
 var failures = 0

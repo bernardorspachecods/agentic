@@ -1,0 +1,32 @@
+import AppKit
+import Combine
+import Foundation
+
+/// Keeps the app running when its main window closes: the menu bar item and the usage polling
+/// stay, and the app quits only from its own Quit item.
+@MainActor
+final class AgenticAppDelegate: NSObject, NSApplicationDelegate {
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        false
+    }
+}
+
+/// The notes save hooks at app level, so they run with no window open. A window's `onReceive`
+/// stops with the window; these do not. Notification delivery is synchronous, as before.
+@MainActor
+final class AppLifecycle {
+    private var subscriptions: Set<AnyCancellable> = []
+
+    init(notes: NotesModel) {
+        NotificationCenter.default.publisher(for: NSApplication.willResignActiveNotification)
+            .sink { _ in
+                MainActor.assumeIsolated { _ = notes.flushPendingSave() }
+            }
+            .store(in: &subscriptions)
+        NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)
+            .sink { _ in
+                MainActor.assumeIsolated { notes.prepareToQuit() }
+            }
+            .store(in: &subscriptions)
+    }
+}

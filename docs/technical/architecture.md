@@ -56,15 +56,18 @@ The repository map is [MAP.md](/MAP.md). This document holds the rules that span
 - The format was observed with CodexBar 0.84.0 and is not a contract. `UsageParser` is tolerant: unknown keys and providers are ignored, one bad element never hides the others, a field it cannot read becomes nil, and nothing is guessed.
 - `UsageThrottle` holds the refresh rules (no overlap, 300 s between automatic refreshes, a manual request allowed after 30 s). It takes the time as a parameter, so it has no clock of its own.
 
-## Usage footer
+## App-level models, menu bar and usage
 
-- `UsageModel` (App, main actor, `@Observable`) holds the last good snapshot, the last failure, the throttle and the refresh and timer tasks. Views (`UsageFooter`, `UsageDetailView`) render it and send intents ("start", "pause", "refresh"); they never run processes.
-- The only process is the CodexBar command, run off the main actor through `CodexBarUsage` with the executable from `CodexBarLocator.find()`. Every path (window appearing, activation, the timer, the button) asks `UsageThrottle` first, so no two fetches overlap.
-- The activation hooks are in `ContentView`, beside the notes model's: start on appear and on becoming active, pause on resigning active. `AgenticMain` creates the model once.
+- `AgenticMain` (App) creates `NotesModel`, `ReposModel` and `UsageModel` once, and passes the same instances to the main window (`ContentView`) and to the menu bar panel (`MenuBarPanel`). Views never create models.
+- The models live at app level, not in a window, because the menu bar item and the usage polling must run with no window open. A view's `onReceive` or `onAppear` stops with its window, so app-level work does not use them.
+- `AppLifecycle` (App) runs the two note hooks: flush the pending save when the app resigns active, and save and discard a blank note when it terminates. `ContentView` keeps only the folder watch (start on appear and on becoming active, stop on resigning active). `AgenticAppDelegate` returns false from "terminate after the last window closed", so closing the main window does not quit the app.
+- Usage polling is not tied to activation. `UsageModel` refreshes at launch and then every 5 minutes for as long as the app runs, whether or not it is active. The reason: a menu bar app is rarely active, so a timer that paused while inactive would leave the attention symbol stale. The timer is a task in the model; it is cancelled when the model is deallocated.
+- `UsageModel` (App, main actor, `@Observable`) holds the last good snapshot, the last failure, the throttle and the refresh and timer tasks. Views (`UsageSection` in the panel, `UsageDetailView`) render it and send intents ("refresh"); they never run processes. The menu bar label reads `UsageSnapshot.needsAttention` from Core.
+- The only process is the CodexBar command, run off the main actor through `CodexBarUsage` with the executable from `CodexBarLocator.find()`. Every path (launch, the timer, opening the panel, the button) asks `UsageThrottle` first, so no two fetches overlap.
 - Numbers become words in App only: `UsageFormat` (Core) gives whole percentages, the bar range, the pace direction and the duration text, and `Strings` writes the sentences. Failure words come from one mapping, `UsageMessages`.
 
 
-- `ReposModel` (App, main actor) holds the repo list, the selection, the launch-in-progress flag and the message to show. Views send intents to it; they never touch the list file, processes or AppleScript.
+- `ReposModel` (App, main actor) holds the repo list, the selection, the launch-in-progress flag and the message to show, and records whether that message belongs to the menu bar panel or the main window. Views send intents to it; they never touch the list file, processes or AppleScript. `openClaude(_:fromPanel:)` is the one launch flow, used by the repo page and the panel.
 - The list changes only through `RepoStore`. Errors reach the user through one mapping, `RepoMessages`.
 - The tmux calls run off the main actor, through `TmuxLauncher` only. The AppleScript runs on the main actor, through `AppleScriptRunner`, the one App type that runs AppleScript. The script itself is `ITermAttach.script`, text from Core.
 

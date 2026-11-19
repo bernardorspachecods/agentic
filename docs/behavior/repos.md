@@ -6,7 +6,7 @@ tags: [behavior, repos, tmux, iterm]
 
 # Repos mode
 
-The window has two modes, Notes and Repos. A segmented control at the top of the sidebar switches between them. Notes is the notes window described in [notes.md](/docs/behavior/notes.md). The usage footer at the bottom of the sidebar, shown in both modes, is described in [usage](/docs/behavior/usage.md).
+The window has two modes, Notes and Repos. A segmented control at the top of the sidebar switches between them. Notes is the notes window described in [notes.md](/docs/behavior/notes.md). The usage panel behind the menu bar item is described in [usage](/docs/behavior/usage.md).
 
 ## Switching modes
 
@@ -24,13 +24,13 @@ The window has two modes, Notes and Repos. A segmented control at the top of the
 
 ## Open Claude
 
-The button is on the repo's page. It is disabled while the repo's folder is missing and while a launch runs, so a second launch cannot start.
+The button is on the repo's page, and each repo also has an "Open Claude in <repo>" button in the menu bar panel. Both run the same flow. A button is disabled while the repo's folder is missing and while any launch runs, so a second launch cannot start, from either place.
 
 1. tmux is found in the usual install paths. If none exists, an alert says so and lists the paths searched.
 2. The repo gets its own tmux session on the user's default tmux server, created when missing. Otherwise a new window opens in the repo's folder. `claude` is typed into that new window only.
 3. If no tmux client displays the session, one new iTerm window opens attached to it. If a client already displays it, nothing else happens: the new tab appears in the window that is already attached.
 
-Nothing is closed, selected, killed or detached, in tmux or in iTerm. Any failure shows an alert with the step and tmux's message.
+Nothing is closed, selected, killed or detached, in tmux or in iTerm. Any failure shows the step and tmux's message: as an alert in the main window when the launch started there, or inline at the top of the menu bar panel (with "Dismiss") when it started there. The panel message stays until dismissed, because the main window may be closed.
 
 ## Automation permission
 

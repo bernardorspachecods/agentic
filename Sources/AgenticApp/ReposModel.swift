@@ -2,9 +2,10 @@ import AgenticCore
 import Foundation
 import Observation
 
-/// Coordinates the repos mode: the list, the selection, the "Open Claude" flow and the message
-/// to show. Views send intents here and render what it publishes; views never touch the list
-/// file, processes or AppleScript. The list file is changed only through `RepoStore`.
+/// Coordinates the repos mode and the menu bar's session shortcuts: the list, the selection, the
+/// "Open Claude" flow and the message to show. Views send intents here and render what it
+/// publishes; views never touch the list file, processes or AppleScript. The list file is changed
+/// only through `RepoStore`.
 @MainActor
 @Observable
 final class ReposModel {
@@ -16,7 +17,10 @@ final class ReposModel {
     var selection: String?
     /// True while a launch runs; a second launch cannot start.
     private(set) var isLaunching = false
-    var errorMessage: String?
+    /// The one message source. `errorIsFromPanel` says where it is shown: inline in the menu bar
+    /// panel when a launch started there, otherwise the main window's alert.
+    private(set) var errorMessage: String?
+    private(set) var errorIsFromPanel = false
 
     init(store: RepoStore = RepoStore(file: RepoStore.defaultURL)) {
         self.store = store
@@ -27,9 +31,19 @@ final class ReposModel {
         repos.first { $0.id == selection }
     }
 
-    /// True when the selected repo can be opened now: its folder exists and no launch is running.
-    var canOpenSelected: Bool {
-        !isLaunching && selectedRepo?.isAvailable == true
+    /// True when the repo can be opened now: its folder exists and no launch is running.
+    func canOpen(_ repo: Repo) -> Bool {
+        !isLaunching && repo.isAvailable
+    }
+
+    /// The message for the main window's alert: nil while the message belongs to the panel.
+    var mainWindowErrorMessage: String? {
+        errorIsFromPanel ? nil : errorMessage
+    }
+
+    /// The message shown inline in the panel: nil while the message belongs to the main window.
+    var panelErrorMessage: String? {
+        errorIsFromPanel ? errorMessage : nil
     }
 
     // MARK: - Intents
@@ -41,14 +55,14 @@ final class ReposModel {
             reload()
             selection = repo.id
         } catch {
-            errorMessage = RepoMessages.message(for: error)
+            show(RepoMessages.message(for: error), fromPanel: false)
         }
     }
 
     /// The folder picker failed. A cancelled picker is not an error.
     func importFailed(_ error: Error) {
         if (error as? CocoaError)?.code == .userCancelled { return }
-        errorMessage = Strings.importFailed
+        show(Strings.importFailed, fromPanel: false)
     }
 
     /// Removes the repo from the list only; its folder is never touched.
@@ -56,17 +70,19 @@ final class ReposModel {
         do {
             try store.remove(id: id)
         } catch {
-            errorMessage = RepoMessages.message(for: error)
+            show(RepoMessages.message(for: error), fromPanel: false)
             return
         }
         if selection == id { selection = nil }
         reload()
     }
 
-    /// "Open Claude": finds tmux and opens the repo's session off the main thread, then attaches
-    /// an iTerm window to it when no client displays it. Every failure ends in `errorMessage`.
-    func openClaude() {
-        guard canOpenSelected, let repo = selectedRepo else { return }
+    /// "Open Claude" for one repo, from the main window or the menu bar panel (`fromPanel`). Finds
+    /// tmux and opens the repo's session off the main thread, then attaches an iTerm window to it
+    /// when no client displays it. Every failure ends in `errorMessage`, shown where the launch
+    /// started. Selection is not changed.
+    func openClaude(_ repo: Repo, fromPanel: Bool = false) {
+        guard canOpen(repo) else { return }
         isLaunching = true
         Task {
             do {
@@ -75,10 +91,22 @@ final class ReposModel {
                     try AppleScriptRunner.run(ITermAttach.script(tmux: launched.tmux, session: repo.sessionName))
                 }
             } catch {
-                errorMessage = RepoMessages.message(for: error)
+                show(RepoMessages.message(for: error), fromPanel: fromPanel)
             }
             isLaunching = false
         }
+    }
+
+    /// Clears the main window's message. A panel message stays until the panel's own Dismiss.
+    func dismissMainWindowError() {
+        guard !errorIsFromPanel else { return }
+        errorMessage = nil
+    }
+
+    /// Clears the panel's message. A main window message stays until its alert is dismissed.
+    func dismissPanelError() {
+        guard errorIsFromPanel else { return }
+        errorMessage = nil
     }
 
     // MARK: - Private
@@ -94,6 +122,11 @@ final class ReposModel {
         guard let tmux = TmuxLocator.find() else { throw LaunchFailure.tmuxNotFound }
         let outcome = try TmuxLauncher(tmux: tmux).open(session: repo.sessionName, directory: repo.path)
         return LaunchOutcome(tmux: tmux, needsAttach: outcome.needsAttach)
+    }
+
+    private func show(_ message: String, fromPanel: Bool) {
+        errorMessage = message
+        errorIsFromPanel = fromPanel
     }
 
     private func reload() {

@@ -2,16 +2,20 @@ import AgenticCore
 import Foundation
 import Observation
 
-/// Coordinates the usage footer: the last good snapshot, the last failure, the throttle, and the
+/// Coordinates the usage panel: the last good snapshot, the last failure, the throttle, and the
 /// refresh and timer tasks. The only process is the CodexBar command, run through `CodexBarUsage`
 /// off the main actor. Views send intents here and render what this model publishes.
 ///
-/// Refresh rules are `UsageThrottle`'s: every path (launch, timer, activation, the button) asks it
-/// first, and no two fetches overlap. Polling runs only while the app is active.
+/// Refresh rules are `UsageThrottle`'s: every path (launch, timer, panel open, the button) asks it
+/// first, and no two fetches overlap. Polling runs for as long as the app runs, active or not,
+/// because the menu bar item is the app's main surface. The model is owned at app level, so it
+/// exists with no window.
 @MainActor
 @Observable
 final class UsageModel {
     static let siteURL = URL(string: "https://codexbar.app/")!
+    /// A panel opened with data older than this asks for a fresh read.
+    static let panelStaleInterval: TimeInterval = 60
 
     /// The last successful refresh. Kept when a later refresh fails.
     private(set) var snapshot: UsageSnapshot?
@@ -33,6 +37,12 @@ final class UsageModel {
         timerTask?.cancel()
     }
 
+    /// The menu bar's attention state: some window will not last until its reset. False while
+    /// there is no data.
+    var needsAttention: Bool {
+        snapshot?.needsAttention ?? false
+    }
+
     /// The reason for the last failure in words, nil when the last refresh succeeded.
     var failureReason: String? {
         error.map(UsageMessages.reason(for:))
@@ -44,16 +54,18 @@ final class UsageModel {
 
     // MARK: - Intents
 
-    /// The window appeared or the app became active: refresh if due, then poll.
+    /// The app launched: refresh if due, then poll for as long as the model lives.
     func start() {
         refresh()
         scheduleTimer()
     }
 
-    /// The app resigned active: polling stops. A fetch already running finishes on its own.
-    func pause() {
-        timerTask?.cancel()
-        timerTask = nil
+    /// The panel opened: refreshes when there is no data or the data is older than
+    /// `panelStaleInterval`. It is a manual request, so the 30-second rule still applies.
+    func panelOpened(now: Date = Date()) {
+        let isStale = snapshot.map { now.timeIntervalSince($0.fetchedAt) > Self.panelStaleInterval } ?? true
+        guard isStale else { return }
+        refresh(manual: true)
     }
 
     /// Refreshes when the throttle allows it. A manual request (the button) follows the 30-second rule.
@@ -104,7 +116,7 @@ final class UsageModel {
     }
 
     /// Polls: waits until an automatic refresh can be due, then asks the throttle. Waits at least
-    /// one second, so the loop never spins.
+    /// one second, so the loop never spins. The task ends when the model is deallocated.
     private func scheduleTimer() {
         timerTask?.cancel()
         timerTask = Task { [weak self] in

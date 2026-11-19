@@ -12,32 +12,25 @@ struct ContentView: View {
     @Bindable var model: NotesModel
     @Bindable var reposModel: ReposModel
     @Binding var mode: WindowMode
-    let usage: UsageModel
 
     var body: some View {
         NavigationSplitView {
             sidebar
                 .safeAreaInset(edge: .top) { modeSwitch }
-                .safeAreaInset(edge: .bottom) { UsageFooter(model: usage) }
         } detail: {
             detail
         }
         .frame(minWidth: DesignSystem.windowMinWidth, minHeight: DesignSystem.windowMinHeight)
+        // The folder watch belongs to the window; the save-on-quit and save-on-resign hooks are
+        // app-level (`AppLifecycle`), so they still run with no window open.
         .onAppear {
             model.resumeFolderWatch()
-            usage.start()
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             model.resumeFolderWatch()
-            usage.start()
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.willResignActiveNotification)) { _ in
-            model.flushPendingSave()
             model.pauseFolderWatch()
-            usage.pause()
-        }
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
-            model.prepareToQuit()
         }
         .alert(Strings.errorTitle, isPresented: errorIsPresented) {
             Button(Strings.okButton) { dismissError() }
@@ -86,8 +79,10 @@ struct ContentView: View {
         )
     }
 
+    /// The main window's alert shows the notes message or a repos message that belongs here; a
+    /// launch started from the menu bar panel is shown inline in the panel instead.
     private var errorMessage: String? {
-        model.errorMessage ?? reposModel.errorMessage
+        model.errorMessage ?? reposModel.mainWindowErrorMessage
     }
 
     private var errorIsPresented: Binding<Bool> {
@@ -99,6 +94,6 @@ struct ContentView: View {
 
     private func dismissError() {
         model.errorMessage = nil
-        reposModel.errorMessage = nil
+        reposModel.dismissMainWindowError()
     }
 }
