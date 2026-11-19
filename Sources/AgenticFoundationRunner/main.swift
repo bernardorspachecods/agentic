@@ -63,6 +63,7 @@ let groups: [(name: String, run: () throws -> [Outcome])] = [
     ("usage format", usageFormatChecks),
     ("usage attention", usageAttentionChecks),
     ("task title", { taskTitleChecks() }),
+    ("task selection title", { taskSelectionTitleChecks() }),
     ("task file format", taskFileFormatChecks),
     ("task file corrupt", taskFileCorruptChecks),
     ("task store", taskStoreChecks),

@@ -29,6 +29,8 @@ final class BoardModel {
     private(set) var message: String?
     /// True while the "Add To-do" sheet is shown.
     private(set) var isAddPresented = false
+    /// What the open sheet starts with; nil for the board's own "+", which starts empty.
+    private(set) var addDraft: TaskDraft?
     /// The stored task the user asked to delete and has not confirmed. Taken when asked, so a reload
     /// cannot change it before the alert is answered.
     private(set) var pendingDeletion: TaskCard?
@@ -67,13 +69,15 @@ final class BoardModel {
         Task { await reload() }
     }
 
-    /// Opens the "Add To-do" sheet.
-    func beginAddTask() {
+    /// Opens the "Add To-do" sheet, starting from `draft` when one is given.
+    func beginAddTask(_ draft: TaskDraft? = nil) {
+        addDraft = draft
         isAddPresented = true
     }
 
     /// Closes the "Add To-do" sheet without adding anything.
     func cancelAddTask() {
+        addDraft = nil
         isAddPresented = false
     }
 
@@ -82,15 +86,16 @@ final class BoardModel {
         repoID != nil && (try? TaskTitle.clean(title)) != nil
     }
 
-    /// Creates a to-do in `repoID` (source `manual`). Closes the sheet on success; on failure the
-    /// sheet stays open and the message is shown.
-    func addTask(repoID: String, title: String, body: String) {
+    /// Creates a to-do in `repoID` with `source` (`manual` by default). Closes the sheet on success; on
+    /// failure the sheet stays open and the message is shown.
+    func addTask(repoID: String, title: String, body: String, source: String = TaskDraft.manualSource) {
         let store = self.store
         Task {
             do {
                 _ = try await Task.detached {
-                    try store.create(repoID: repoID, title: title, body: body, now: Date())
+                    try store.create(repoID: repoID, title: title, body: body, source: source, now: Date())
                 }.value
+                addDraft = nil
                 isAddPresented = false
             } catch {
                 message = BoardMessages.message(for: error)

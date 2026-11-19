@@ -31,7 +31,10 @@ struct BoardAddSheet: View {
                 .keyboardShortcut(.cancelAction)
                 Button(Strings.addTaskButton) {
                     if let repoID {
-                        model.addTask(repoID: repoID, title: title, body: details)
+                        model.addTask(
+                            repoID: repoID, title: title, body: details,
+                            source: model.addDraft?.source ?? TaskDraft.manualSource
+                        )
                     }
                 }
                 .keyboardShortcut(.defaultAction)
@@ -41,7 +44,9 @@ struct BoardAddSheet: View {
         .padding(DesignSystem.Space.lg)
         .frame(width: DesignSystem.boardSheetWidth)
         .onAppear {
-            repoID = model.defaultRepoIDForNewTask
+            repoID = model.addDraft?.repoID ?? model.defaultRepoIDForNewTask
+            title = model.addDraft?.title ?? ""
+            details = model.addDraft?.body ?? ""
         }
     }
 }

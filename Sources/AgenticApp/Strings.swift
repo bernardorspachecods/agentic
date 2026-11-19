@@ -5,6 +5,8 @@ enum Strings {
     static let searchPrompt = "Search"
     static let newNote = "New note"
     static let deleteNote = "Delete note"
+    static let addSelectionToBoard = "Add Selection to Board"
+    static let selectTextFirst = "Select text in the note first."
     static let deleteNoteTitle = "Delete note?"
     static let deleteButton = "Delete"
     static let cancelButton = "Cancel"

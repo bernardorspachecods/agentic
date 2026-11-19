@@ -52,6 +52,12 @@ Another program, typically an agent or an editor, can create, change or delete n
 
 - Format menu: Bold (Cmd+B), Heading 1, Heading 2 and Heading 3 (Cmd+1, Cmd+2, Cmd+3). They act on the note in the editor and are disabled when no note is selected. No other shortcut is added.
 
+## Adding the selection to the board
+
+- "Add Selection to Board" (Cmd+Shift+T, in the File menu next to "Delete note") is enabled when a note is selected. It reads the selected text of the editor and does not change the text or the note.
+- With text selected, the board's "Add To-do" sheet opens over the notes window, prefilled: the note's repository, the title (the first line with text, its leading Markdown markers removed: `#`, `-`, `*`, `>`, a number and a dot, `[ ]`, `[x]`, cut to the title rule), and the description (the whole selection). Adding creates a to-do with the source `notes:<note file name>`, for example `notes:notes2.md`. Cancel changes nothing. The sheet is the board's own sheet, see [board.md](/docs/behavior/board.md).
+- With no text selected, or only blank text, an alert says "Select text in the note first."
+
 ## Images
 
 - Paste: an image file copied in Finder is copied into `.notes-assets/`, a hidden folder in the root of the note's repository (its name keeps the original name, made safe, with a timestamp prefix). A screenshot (image data with no text or HTML on the clipboard) is saved as PNG in the same folder. Both insert `![](.notes-assets/<name>)`. Any other paste, including an image copied from a web page, pastes as text.

@@ -32,6 +32,7 @@ Each card's actions are in its context menu, which lists the primary action too.
 A backlog entry is never deleted from the app.
 
 - **Add To-do** ("+" at the top right): a sheet with the repo (the selected repo, else the first one), a title and a multi-line description. Add stays disabled while the title is blank. It creates a stored task in "To-do" with the source `manual`. The title is cleaned as the task rule says (runs of whitespace become one space, at most 120 characters). Cancel changes nothing.
+- The same sheet opens from the notes window's "Add Selection to Board" (Cmd+Shift+T), prefilled from the selected text and with the source `notes:<note file name>`; see [notes.md](/docs/behavior/notes.md). The notes window uses its own board instance, so the two windows never show the sheet together.
 - **Delete**: asks "Delete task?", naming the title, and says the worktree, branch and tmux window are not touched. Delete removes the task's file and its prompt file (`<id>.prompt.md`). Cancel changes nothing.
 - **Mark Done**: moves a working or to-be-merged task to "Done" and sets its update time.
 - **Show Window**: finds the iTerm window and tab that show the task's tmux window, selects them and brings iTerm forward. When the task has no window or its window is closed, the alert says "The task's window is closed." It only selects; nothing is closed, moved or resized.

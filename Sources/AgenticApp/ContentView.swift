@@ -4,6 +4,8 @@ import SwiftUI
 /// The window: the notes sidebar with its list and search, and the editor for the selected note.
 struct ContentView: View {
     @Bindable var model: NotesModel
+    /// The board whose "Add To-do" sheet this window shows (its own instance, not the board window's).
+    @Bindable var board: BoardModel
 
     var body: some View {
         NavigationSplitView {
@@ -31,6 +33,9 @@ struct ContentView: View {
                 Text(Strings.deleteNoteMessage(note: pending.note, repo: pending.repo))
             }
         }
+        .sheet(isPresented: addIsPresented) {
+            BoardAddSheet(model: board)
+        }
         .alert(Strings.errorTitle, isPresented: errorIsPresented) {
             Button(Strings.okButton) { model.errorMessage = nil }
         } message: {
@@ -44,6 +49,14 @@ struct ContentView: View {
         Binding(
             get: { model.pendingDeletion != nil },
             set: { if !$0 { model.cancelDelete() } }
+        )
+    }
+
+    /// True while the "Add To-do" sheet opened from this window is shown. Closing it by any other way cancels.
+    private var addIsPresented: Binding<Bool> {
+        Binding(
+            get: { board.isAddPresented },
+            set: { if !$0 { board.cancelAddTask() } }
         )
     }
 

@@ -133,3 +133,33 @@ func taskFileCorruptChecks() throws -> [Outcome] {
         return outcomes
     }
 }
+
+/// The title of a to-do made from selected text: markers removed, the first line with text, the title rule.
+func taskSelectionTitleChecks() -> [Outcome] {
+    let cases: [(String, String, String)] = [
+        ("heading", "## Plan the release", "Plan the release"),
+        ("bullet", "- buy milk", "buy milk"),
+        ("star bullet", "* item", "item"),
+        ("quote", "> quoted line", "quoted line"),
+        ("numbered item", "1. first step", "first step"),
+        ("two-digit number", "12. twelve", "twelve"),
+        ("checkbox", "- [ ] task", "task"),
+        ("checked box", "[x] done", "done"),
+        ("leading blank lines", "\n\n  \n# Second\nbody", "Second"),
+        ("heading with no text, then a heading", "#\n# Real", "Real"),
+        ("first line of several", "Line one\nLine two", "Line one"),
+        ("CRLF", "# Windows\r\nbody", "Windows"),
+        ("emphasis star kept", "*emphasis*", "*emphasis*"),
+        ("hash tag kept", "#tag", "#tag"),
+        ("number without a dot kept", "2024 plan", "2024 plan"),
+    ]
+    var outcomes = cases.map { name, raw, expected in
+        expectEqual("selection title: \(name)", TaskTitle.fromSelection(raw) ?? "nil", expected)
+    }
+    for (name, raw) in [("empty", ""), ("spaces", "   "), ("line breaks", "\n\t\n"), ("markers only", "- \n# \n> ")] {
+        outcomes.append(expectEqual("selection title: \(name) has no title", TaskTitle.fromSelection(raw) ?? "nil", "nil"))
+    }
+    let long = TaskTitle.fromSelection(String(repeating: "x", count: 130)) ?? ""
+    outcomes.append(expectEqual("selection title: a long line is cut to 120", long.count, 120))
+    return outcomes
+}

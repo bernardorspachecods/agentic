@@ -12,6 +12,8 @@ enum FormatRequest {
 /// or context-menu counterpart.
 struct NotesCommands: Commands {
     let model: NotesModel
+    /// The board the notes window's "Add To-do" sheet belongs to.
+    let board: BoardModel
 
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
@@ -26,6 +28,12 @@ struct NotesCommands: Commands {
             Button(Strings.deleteNote) {
                 model.deleteSelected()
             }
+
+            Button(Strings.addSelectionToBoard) {
+                model.addSelectionToBoard(board)
+            }
+            .keyboardShortcut("t", modifiers: [.command, .shift])
+            .disabled(model.selection == nil)
         }
 
         CommandMenu(Strings.formatMenu) {
