@@ -6,7 +6,7 @@ tags: [behavior, notes, saving]
 
 # Notes window
 
-The app's main window is titled "Agentic". It holds only notes: a sidebar and an editor. The app has a second window, the board of tasks, described in [board.md](/docs/behavior/board.md). Repositories are managed in [Settings](/docs/behavior/settings.md) and opened from the menu bar, see [repos](/docs/behavior/repos.md); the window shows the notes of the repositories in that list. The usage panel behind the menu bar item is described in [usage](/docs/behavior/usage.md).
+The app's main window is titled "Agentic". It has two sections, switched with the "Notes" and "Board" segmented control in its toolbar: Notes, which is this document's subject, a sidebar and an editor, and Board, the board of tasks described in [board.md](/docs/behavior/board.md). The Notes commands (New note, Delete note, Add Selection to Board and the Format menu) are disabled while Board is shown. Repositories are managed in [Settings](/docs/behavior/settings.md) and opened from the menu bar, see [repos](/docs/behavior/repos.md); the window shows the notes of the repositories in that list. The usage panel behind the menu bar item is described in [usage](/docs/behavior/usage.md).
 
 ## Which files are notes
 
@@ -55,7 +55,7 @@ Another program, typically an agent or an editor, can create, change or delete n
 ## Adding the selection to the board
 
 - "Add Selection to Board" (Cmd+Shift+T, in the File menu next to "Delete note") is enabled when a note is selected. It reads the selected text of the editor and does not change the text or the note.
-- With text selected, the board's "Add To-do" sheet opens over the notes window, prefilled: the note's repository, the title (the first line with text, its leading Markdown markers removed: `#`, `-`, `*`, `>`, a number and a dot, `[ ]`, `[x]`, cut to the title rule), and the description (the whole selection). Adding creates a to-do with the source `notes:<note file name>`, for example `notes:notes2.md`. Cancel changes nothing. The sheet is the board's own sheet, see [board.md](/docs/behavior/board.md).
+- With text selected, the board's "Add To-do" sheet opens over the notes window, prefilled: the note's repository, the title (the first line with text, its leading Markdown markers removed: `#`, `-`, `*`, `>`, a number and a dot, `[ ]`, `[x]`, cut to the title rule), and the description (the whole selection). Adding creates a to-do with the source `notes:<note file name>`, for example `notes:notes2.md`. Cancel changes nothing. The sheet is the one board's sheet, see [board.md](/docs/behavior/board.md).
 - With no text selected, or only blank text, an alert says "Select text in the note first."
 
 ## Images

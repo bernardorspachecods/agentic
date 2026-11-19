@@ -131,10 +131,13 @@ enum Strings {
     static let menuNoRepos = "No repos yet. Add them in Settings."
     static let openAgentic = "Open Agentic"
 
-    // Board window
+    // Main window sections
+    static let notesTitle = "Notes"
+    static let sectionsLabel = "Section"
     static let boardTitle = "Board"
-    static let boardMenuItem = "Board"
     static let openBoard = "Open Board"
+
+    // Board section
     static let allRepositories = "All Repositories"
     static let repositoryLabel = "Repository"
     static let addTask = "Add To-do"

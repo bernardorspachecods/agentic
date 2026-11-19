@@ -63,11 +63,10 @@ enum DesignSystem {
     static let settingsWidth: CGFloat = 420
     static let settingsFieldWidth: CGFloat = 64
     static let settingsFieldSpacing: CGFloat = Space.sm
-    /// The board window: its smallest size, the smallest width of a column, the space between columns,
+    /// The board section: the smallest width of a column (four of them and their spacing fit in the
+    /// window's smallest width, 700 less the padding), the space between columns,
     /// the padding and corner radius of a card, the lines of a card's body shown, and the sheet's size.
-    static let boardWindowMinWidth: CGFloat = 960
-    static let boardWindowMinHeight: CGFloat = 480
-    static let boardColumnMinWidth: CGFloat = 200
+    static let boardColumnMinWidth: CGFloat = 150
     static let boardColumnSpacing: CGFloat = Space.md
     static let boardCardPadding: CGFloat = Space.sm
     static let boardCardCornerRadius: CGFloat = 8

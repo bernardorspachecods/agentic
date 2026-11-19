@@ -1,12 +1,11 @@
 import AgenticCore
 import SwiftUI
 
-/// Scene identifiers. `openWindow` reopens the main window by its id after it was closed, or brings
+/// Scene identifier. `openWindow` reopens the main window by its id after it was closed, or brings
 /// the one that is open to the front: the main window is a single `Window`, never a `WindowGroup`,
-/// so there is only ever one.
+/// so there is only ever one. It holds both sections, Notes and Board.
 enum AgenticWindow {
     static let main = "main"
-    static let board = "board"
 }
 
 @main
@@ -17,8 +16,8 @@ struct AgenticMain: App {
     @State private var reposModel: ReposModel
     @State private var usage: UsageModel
     @State private var board: BoardModel
-    /// The notes window's own board: its "Add To-do" sheet opens here, so the board window's sheet is not shown with it.
-    @State private var noteBoard: BoardModel
+    /// The section the main window shows, shared by the window, the commands and the menu bar panel.
+    @State private var sections: SectionModel
     private let lifecycle: AppLifecycle
     /// Presents launch errors from the menu bar panel as alerts; lives as long as the app.
     private let panelLaunchAlert: PanelLaunchAlert
@@ -31,7 +30,7 @@ struct AgenticMain: App {
         _reposModel = State(initialValue: repos)
         _usage = State(initialValue: usageModel)
         _board = State(initialValue: BoardModel(repos: { repos.repos }))
-        _noteBoard = State(initialValue: BoardModel(repos: { repos.repos }))
+        _sections = State(initialValue: SectionModel())
         lifecycle = AppLifecycle(notes: notes)
         panelLaunchAlert = PanelLaunchAlert(repos: repos)
         // Polling starts with the app and runs while it runs, with or without a window.
@@ -40,19 +39,15 @@ struct AgenticMain: App {
 
     var body: some Scene {
         Window(AgenticInfo.appName, id: AgenticWindow.main) {
-            ContentView(model: model, board: noteBoard)
+            ContentView(model: model, board: board, sections: sections)
         }
         .commands {
-            NotesCommands(model: model, board: noteBoard)
-            BoardCommands()
-        }
-
-        Window(Strings.boardTitle, id: AgenticWindow.board) {
-            BoardView(model: board)
+            NotesCommands(model: model, board: board, sections: sections)
+            SectionCommands(sections: sections)
         }
 
         MenuBarExtra {
-            MenuBarPanel(usage: usage, repos: reposModel)
+            MenuBarPanel(usage: usage, repos: reposModel, sections: sections)
         } label: {
             UsageMenuLabel(usage: usage)
         }

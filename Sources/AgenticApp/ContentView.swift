@@ -1,58 +1,58 @@
-import AppKit
 import SwiftUI
 
-/// The window: the notes sidebar with its list and search, and the editor for the selected note.
+/// The main window, titled "Agentic". It shows one section at a time, chosen with the segmented
+/// control in the toolbar: the notes or the board. The "Add To-do" sheet and the board's error alert
+/// belong to the window, so they show whichever section is selected.
 struct ContentView: View {
     @Bindable var model: NotesModel
-    /// The board whose "Add To-do" sheet this window shows (its own instance, not the board window's).
+    /// The one board of the app: the board section shows it, and "Add Selection to Board" opens its sheet here.
     @Bindable var board: BoardModel
+    @Bindable var sections: SectionModel
 
     var body: some View {
-        NavigationSplitView {
-            NotesSidebar(model: model)
-        } detail: {
-            NoteDetailView(model: model)
+        Group {
+            switch sections.selected {
+            case .notes:
+                NotesView(model: model)
+            case .board:
+                BoardView(model: board)
+            }
         }
         .frame(minWidth: DesignSystem.windowMinWidth, minHeight: DesignSystem.windowMinHeight)
-        // The folder watch belongs to the window; the save-on-quit and save-on-resign hooks are
-        // app-level (`AppLifecycle`), so they still run with no window open.
-        .onAppear {
-            model.resumeFolderWatch()
-        }
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            model.resumeFolderWatch()
-        }
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.willResignActiveNotification)) { _ in
-            model.pauseFolderWatch()
-        }
-        .alert(Strings.deleteNoteTitle, isPresented: deleteIsPresented) {
-            Button(Strings.deleteButton, role: .destructive) { model.confirmDelete() }
-            Button(Strings.cancelButton, role: .cancel) { model.cancelDelete() }
-        } message: {
-            if let pending = model.pendingDeletion {
-                Text(Strings.deleteNoteMessage(note: pending.note, repo: pending.repo))
+        .toolbar {
+            sectionPicker
+            if sections.selected == .board && !board.repos.isEmpty {
+                BoardToolbar(model: board)
             }
         }
         .sheet(isPresented: addIsPresented) {
             BoardAddSheet(model: board)
         }
-        .alert(Strings.errorTitle, isPresented: errorIsPresented) {
-            Button(Strings.okButton) { model.errorMessage = nil }
+        .alert(Strings.errorTitle, isPresented: messageIsPresented) {
+            Button(Strings.okButton) { board.dismissMessage() }
         } message: {
-            Text(model.errorMessage ?? "")
+            Text(board.message ?? "")
         }
     }
 
-    /// True while a deletion waits for confirmation. Any way of closing the alert other than "Delete"
-    /// cancels.
-    private var deleteIsPresented: Binding<Bool> {
-        Binding(
-            get: { model.pendingDeletion != nil },
-            set: { if !$0 { model.cancelDelete() } }
-        )
+    /// The native segmented control in the center of the toolbar: "Notes" and "Board".
+    private var sectionPicker: some ToolbarContent {
+        ToolbarItem(placement: .principal) {
+            Picker(Strings.sectionsLabel, selection: sectionBinding) {
+                ForEach(AppSection.allCases) { section in
+                    Text(section.title).tag(section)
+                }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+        }
     }
 
-    /// True while the "Add To-do" sheet opened from this window is shown. Closing it by any other way cancels.
+    private var sectionBinding: Binding<AppSection> {
+        Binding(get: { sections.selected }, set: { sections.select($0) })
+    }
+
+    /// True while the "Add To-do" sheet is shown. Closing it by any other way cancels.
     private var addIsPresented: Binding<Bool> {
         Binding(
             get: { board.isAddPresented },
@@ -60,10 +60,10 @@ struct ContentView: View {
         )
     }
 
-    private var errorIsPresented: Binding<Bool> {
+    private var messageIsPresented: Binding<Bool> {
         Binding(
-            get: { model.errorMessage != nil },
-            set: { if !$0 { model.errorMessage = nil } }
+            get: { board.message != nil },
+            set: { if !$0 { board.dismissMessage() } }
         )
     }
 }

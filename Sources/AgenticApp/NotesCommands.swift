@@ -8,12 +8,18 @@ enum FormatRequest {
     static let heading = Notification.Name("agentic.format.heading")
 }
 
-/// Menu commands for the notes window. Each command calls the same intent as its section "+"
-/// or context-menu counterpart.
+/// Menu commands for the notes. Each command calls the same intent as its section "+"
+/// or context-menu counterpart. They are disabled while the board section is shown.
 struct NotesCommands: Commands {
     let model: NotesModel
-    /// The board the notes window's "Add To-do" sheet belongs to.
+    /// The one board: "Add Selection to Board" opens its "Add To-do" sheet on the main window.
     let board: BoardModel
+    let sections: SectionModel
+
+    /// True while the notes section is the one shown.
+    private var notesShown: Bool {
+        sections.selected == .notes
+    }
 
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
@@ -21,19 +27,20 @@ struct NotesCommands: Commands {
                 model.newNoteInCurrentRepo()
             }
             .keyboardShortcut("n", modifiers: .command)
-            .disabled(model.newNoteRepoID == nil)
+            .disabled(!notesShown || model.newNoteRepoID == nil)
 
             // No shortcut on purpose: in a text editor Cmd+Delete means "delete to line start",
             // and a menu key equivalent would win over the editor and trash the whole note.
             Button(Strings.deleteNote) {
                 model.deleteSelected()
             }
+            .disabled(!notesShown)
 
             Button(Strings.addSelectionToBoard) {
                 model.addSelectionToBoard(board)
             }
             .keyboardShortcut("t", modifiers: [.command, .shift])
-            .disabled(model.selection == nil)
+            .disabled(!notesShown || model.selection == nil)
         }
 
         CommandMenu(Strings.formatMenu) {
@@ -41,7 +48,7 @@ struct NotesCommands: Commands {
                 NotificationCenter.default.post(name: FormatRequest.bold, object: nil)
             }
             .keyboardShortcut("b", modifiers: .command)
-            .disabled(model.selection == nil)
+            .disabled(!notesShown || model.selection == nil)
 
             ForEach(Array(Strings.headingItems.enumerated()), id: \.offset) { index, title in
                 Button(title) {
@@ -50,7 +57,7 @@ struct NotesCommands: Commands {
                     )
                 }
                 .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")), modifiers: .command)
-                .disabled(model.selection == nil)
+                .disabled(!notesShown || model.selection == nil)
             }
         }
     }

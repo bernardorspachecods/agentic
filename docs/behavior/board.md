@@ -1,12 +1,12 @@
 ---
 bkf: document
-description: "What the board window does: its columns and where each card comes from (stored tasks and repo backlogs), adding, deleting, marking done and showing a task's window, what is never touched, the one-second reload, and the known gaps."
+description: "What the board section does: its columns and where each card comes from (stored tasks and repo backlogs), adding, deleting, marking done and showing a task's window, what is never touched, the one-second reload, and the known gaps."
 tags: [behavior, board, tasks, backlog]
 ---
 
-# Board window
+# Board section
 
-The board is the second window of the app, titled "Board". It opens from the Window menu ("Board", Cmd+Shift+B) and from the "Open Board" row of the menu bar panel, just below "Open Agentic". It shows the tasks of every repo in the Settings list, or of one repo. The notes window is described in [notes.md](/docs/behavior/notes.md); the repo list and the panel's repo rows in [repos.md](/docs/behavior/repos.md).
+The board is the Board section of the main window, titled "Agentic". The section is switched with the "Notes" and "Board" segmented control in the window's toolbar, from the View menu ("Board", Option+Cmd+2; "Notes" is Option+Cmd+1), and from the "Open Board" row of the menu bar panel, just below "Open Agentic", which brings the window forward on Board. The section shown is remembered across launches. It shows the tasks of every repo in the Settings list, or of one repo. The repository picker and the "+" are toolbar items, shown on the trailing side only while Board is shown. The notes section is described in [notes.md](/docs/behavior/notes.md); the repo list and the panel's repo rows in [repos.md](/docs/behavior/repos.md).
 
 ## Columns and cards
 
@@ -32,7 +32,7 @@ Each card's actions are in its context menu, which lists the primary action too.
 A backlog entry is never deleted from the app.
 
 - **Add To-do** ("+" at the top right): a sheet with the repo (the selected repo, else the first one), a title and a multi-line description. Add stays disabled while the title is blank. It creates a stored task in "To-do" with the source `manual`. The title is cleaned as the task rule says (runs of whitespace become one space, at most 120 characters). Cancel changes nothing.
-- The same sheet opens from the notes window's "Add Selection to Board" (Cmd+Shift+T), prefilled from the selected text and with the source `notes:<note file name>`; see [notes.md](/docs/behavior/notes.md). The notes window uses its own board instance, so the two windows never show the sheet together.
+- The same sheet opens from the notes' "Add Selection to Board" (Cmd+Shift+T), prefilled from the selected text and with the source `notes:<note file name>`; see [notes.md](/docs/behavior/notes.md). The sheet belongs to the window, so it opens over the Notes section and the board's error alert shows there too. The app has one board, so the sheet is the same one the Board section adds to.
 - **Delete**: asks "Delete task?", naming the title, and says the worktree, branch and tmux window are not touched. Delete removes the task's file and its prompt file (`<id>.prompt.md`). Cancel changes nothing.
 - **Mark Done**: moves a working or to-be-merged task to "Done" and sets its update time.
 - **Show Window**: finds the iTerm window and tab that show the task's tmux window, selects them and brings iTerm forward. When the task has no window or its window is closed, the alert says "The task's window is closed." It only selects; nothing is closed, moved or resized.
@@ -66,7 +66,7 @@ Every failed action shows one alert ("Error", with a message) and changes nothin
 
 ## Changes made outside the app
 
-While the board is visible and the app is active, the board reads the task folder and the backlogs of the repos once per second. It publishes only a change, so a task created, moved or deleted by an agent, or a backlog entry added in a repo, shows within about a second. When the window is hidden or the app resigns active, reading stops; it resumes when the window appears or the app becomes active again.
+While the Board section is shown and the app is active, the board reads the task folder and the backlogs of the repos once per second. It publishes only a change, so a task created, moved or deleted by an agent, or a backlog entry added in a repo, shows within about a second. When the section is left, the window closes or the app resigns active, reading stops; it resumes when the section appears or the app becomes active again.
 
 ## Known gaps
 
@@ -77,7 +77,6 @@ While the board is visible and the app is active, the board reads the task folde
 - A task whose window was closed cannot be told apart from a failed tmux query: both show "The task's window is closed."
 - Show Window depends on iTerm showing the task's window. A window shown only by another tmux client is not found.
 - A card remembers its tmux window by id (`@N`). tmux numbers windows again from the start when its server restarts, so after a restart an old card's Show Window may select another window.
-- When the Add To-do sheet opened from the notes window fails to save, the sheet stays open but the error is not shown there; the board window shows such errors.
 - Delete does not stop a running agent or close its window; the window stays in tmux.
 - The Done column lists every done task; nothing is archived or limited.
 - Reading happens about once a second, so a change shows late by up to that interval.

@@ -2,8 +2,8 @@ import AgenticCore
 import Foundation
 import Observation
 
-/// Coordinates the board window: the task cards by status, the repository filter, the add, delete,
-/// mark-done, show-window and start intents, and the one-second reload while the window is visible
+/// Coordinates the board section: the task cards by status, the repository filter, the add, delete,
+/// mark-done, show-window and start intents, and the one-second reload while the section is shown
 /// and the app is active. Views send intents here and render what it publishes; they never read or
 /// write a task file, run tmux or run AppleScript. The task files are the only state. A repo's
 /// backlog is read and never written, and nothing here changes a repo, a worktree or a tmux window

@@ -29,6 +29,7 @@ struct UsageMenuLabel: View {
 struct MenuBarPanel: View {
     let usage: UsageModel
     let repos: ReposModel
+    let sections: SectionModel
     @State private var panelWindow = MenuPanelWindow()
     /// Changes each time the panel hides. The usage rows carry `.id(hideCount)`, so their state (which
     /// rows are expanded, an open popover) is dropped and the panel always opens collapsed: the
@@ -50,7 +51,8 @@ struct MenuBarPanel: View {
             .buttonStyle(MenuRowButtonStyle())
             Button(Strings.openBoard) {
                 panelWindow.close()
-                show(AgenticWindow.board)
+                sections.select(.board)
+                show(AgenticWindow.main)
             }
             .buttonStyle(MenuRowButtonStyle())
         }

@@ -28,6 +28,11 @@ enum StartTaskKeys {
     }
 }
 
+/// The user defaults key of the window section last shown, defined once next to the other keys.
+enum SectionKeys {
+    static let selected = "agenticSelectedSection"
+}
+
 /// Reads the terminal size and window position the owner chose. Every launch calls these, so a
 /// change applies to the next launch without a restart.
 enum TerminalSettings {
