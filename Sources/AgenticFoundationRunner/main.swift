@@ -24,6 +24,17 @@ let groups: [(name: String, run: () throws -> [Outcome])] = [
     ("image asset names", imageAssetNamesChecks),
     ("folder stamps", stampsChecks),
     ("note sync decision", noteSyncChecks),
+    ("repo session name", repoSessionNameChecks),
+    ("repo add", repoAddChecks),
+    ("repo list and persistence", repoListChecks),
+    ("repo rename and remove", repoRenameRemoveChecks),
+    ("repo unavailable", repoUnavailableChecks),
+    ("repo corrupt file", repoCorruptChecks),
+    ("repo atomic write", repoAtomicChecks),
+    ("tmux launcher", tmuxLauncherChecks),
+    ("tmux locator", tmuxLocatorChecks),
+    ("tmux real server", tmuxRealServerChecks),
+    ("iterm attach script", itermAttachChecks),
 ]
 
 var failures = 0
@@ -37,7 +48,9 @@ for group in groups {
         continue
     }
     for outcome in outcomes {
-        if let why = outcome.failure {
+        if let reason = outcome.skipReason {
+            print("SKIP \(outcome.name): \(reason)")
+        } else if let why = outcome.failure {
             failures += 1
             print("FAIL \(outcome.name): \(why)")
         } else {

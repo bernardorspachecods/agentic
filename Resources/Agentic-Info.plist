@@ -12,6 +12,8 @@
 	<string>com.bernardopacheco.agentic</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>O Agentic usa o iTerm para mostrar a sessão Claude de cada repositório.</string>
 	<key>CFBundleName</key>
 	<string>Agentic</string>
 	<key>CFBundlePackageType</key>

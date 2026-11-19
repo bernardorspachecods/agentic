@@ -24,4 +24,62 @@ enum Strings {
     static let useDiskVersion = "Usar a do disco"
     static let errorTitle = "Erro"
     static let okButton = "OK"
+
+    // Mode switch and repos window
+    static let modeLabel = "Modo"
+    static let notesMode = "Notas"
+    static let reposMode = "Repos"
+    static let noRepos = "Sem repositórios"
+    static let noReposHint = "Usa o botão + para adicionar a pasta de um repositório."
+    static let addRepo = "Adicionar repositório"
+    static let removeRepo = "Remover da lista"
+    static let chooseRepo = "Escolhe um repositório"
+    static let folderNotFound = "Pasta não encontrada"
+    static let openClaude = "Abrir Claude"
+    static let launching = "A abrir o Claude…"
+    static let importFailed = "Não foi possível abrir a pasta escolhida."
+    static let repoListSaveFailed = "Não foi possível guardar a lista de repositórios."
+    static let tmuxNotFoundPrefix = "tmux não encontrado. Procurado em: "
+    static let automationDenied = "Não foi possível controlar o iTerm. Para permitir, vai a Definições do Sistema > Privacidade e Segurança > Automação > Agentic > iTerm."
+    static let invalidSession = "O nome da sessão tmux não é válido."
+    static let unknownRepo = "Este repositório já não está na lista."
+    static let duplicateRepo = "Este repositório já está na lista."
+    static let blankRepoName = "O nome do repositório está vazio."
+
+    static func notADirectory(_ path: String) -> String {
+        "Não é uma pasta: \(path)"
+    }
+
+    static func pathNotFound(_ path: String) -> String {
+        "A pasta não existe: \(path)"
+    }
+
+    static func corruptRepoFile(_ path: String) -> String {
+        "A lista de repositórios está corrompida e não foi alterada: \(path). Corrige ou apaga esse ficheiro à mão."
+    }
+
+    static func tmuxStepFailed(_ step: String, status: Int32, detail: String) -> String {
+        let suffix = detail.isEmpty ? "" : ": \(detail)"
+        return "O tmux falhou no passo \(step) (código \(status))\(suffix)"
+    }
+
+    static func tmuxNotExecutable(_ path: String) -> String {
+        "Não foi possível executar o tmux em \(path)."
+    }
+
+    static func directoryNotFound(_ path: String) -> String {
+        "A pasta do repositório não existe: \(path)"
+    }
+
+    static func unexpectedTmuxOutput(step: String) -> String {
+        "O tmux respondeu de forma inesperada. Passo: \(step)."
+    }
+
+    static func scriptFailed(_ detail: String) -> String {
+        "Não foi possível abrir a janela do iTerm: \(detail)"
+    }
+
+    static func repoStoreFailed(_ detail: String) -> String {
+        "\(repoListSaveFailed) \(detail)"
+    }
 }

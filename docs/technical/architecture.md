@@ -30,6 +30,28 @@ The repository map is [MAP.md](/MAP.md). This document holds the rules that span
 - Containment: every id or image reference is resolved, symbolic links included, and must stay inside the root. An id that contains `/` or `..`, or a note or image that is a link leading outside, is refused with a typed error or `nil`. `assets/` is refused the same way when it is a link out of the root.
 - Images live in `assets/` under the root and are never listed as notes. Image paths are relative (`assets/<name>`), with no spaces or uppercase, and are written as standard Markdown (`![](assets/…)`).
 
+## Repo list
+
+- The list of code repos is in Core: `RepoStore` (one JSON file, `Agentic/repos.json` under Application Support) and `Repo`. The list is not stored with the notes because it describes the user's machine, not their notes; it is a file so that people and agents can read it.
+- A corrupt list file throws `corruptFile` on every operation and is never overwritten, reset or backed up automatically. Overwriting it would lose the user's list without a warning; the user repairs or removes it by hand.
+- "Same directory" has one definition (`Repo.canonicalPath`: standardized, symbolic links resolved). Duplicate checks and stored paths both use it.
+- The session name (`Repo.sessionName`) is defined once in `Repo`. Each repo gets an id whose first six characters no other repo has, so same-name repos get different session names.
+- `add` and `remove` never touch the repo's directory. A repo whose directory is gone stays in the list (`isAvailable` is false).
+
+## tmux launcher
+
+- Each repo gets its own tmux session (`Repo.sessionName`), so one repo's `claude` windows never mix with another's and a session can be found from the repo alone.
+- `TmuxLauncher` (Core) creates the session when it is missing, otherwise adds a window in the repo's directory, types the command into the new window only, and reports whether a client displays the session (`needsAttach`). Its tmux calls are argument arrays, never shell strings, so the directory and session are never interpreted. It uses only `has-session`, `new-session`, `new-window`, `send-keys` and `list-clients`: it never kills, detaches or attaches, because those would end the user's work.
+- Refusals happen before any process starts: a session name outside `agentic-[a-z0-9-]+` (`TmuxSessionName`, defined once; this is what keeps `main` and any name with `:` or `.` out of reach), a missing directory, a missing binary. A child environment without `TMUX` means tmux cannot pick up the caller's own server by accident.
+- `TmuxLocator` checks the usual install paths, because a GUI app does not inherit the shell's PATH.
+- `ITermAttach.script` is text only: one new iTerm window, on the profile named by `ITermAttach.profileName`, attached to the session. It never closes, selects or kills windows, and it does not run here; a later unit runs it.
+
+## Repos mode
+
+- `ReposModel` (App, main actor) holds the repo list, the selection, the launch-in-progress flag and the message to show. Views send intents to it; they never touch the list file, processes or AppleScript.
+- The list changes only through `RepoStore`. Errors reach the user through one mapping, `RepoMessages`.
+- The tmux calls run off the main actor, through `TmuxLauncher` only. The AppleScript runs on the main actor, through `AppleScriptRunner`, the one App type that runs AppleScript. The script itself is `ITermAttach.script`, text from Core.
+
 ## Where each rule lives
 
 - Title rule (`NoteRules.title(of:)`), blank test (`NoteRules.isBlank`): Core, defined once; the list and the blank-note cleanup both use them.

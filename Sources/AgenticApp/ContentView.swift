@@ -1,15 +1,24 @@
 import AppKit
 import SwiftUI
 
-/// The window: a sidebar with search and the note list, and the editor for the selected note.
+/// Which list the sidebar shows. Switched with the segmented control at the top of the sidebar.
+enum WindowMode: Hashable {
+    case notes
+    case repos
+}
+
+/// The window: a sidebar with a mode switch, the list for the chosen mode, and the detail for it.
 struct ContentView: View {
     @Bindable var model: NotesModel
+    @Bindable var reposModel: ReposModel
+    @Binding var mode: WindowMode
 
     var body: some View {
         NavigationSplitView {
-            NotesSidebar(model: model)
+            sidebar
+                .safeAreaInset(edge: .top) { modeSwitch }
         } detail: {
-            NoteDetailView(model: model)
+            detail
         }
         .frame(minWidth: DesignSystem.windowMinWidth, minHeight: DesignSystem.windowMinHeight)
         .onAppear { model.resumeFolderWatch() }
@@ -24,16 +33,65 @@ struct ContentView: View {
             model.prepareToQuit()
         }
         .alert(Strings.errorTitle, isPresented: errorIsPresented) {
-            Button(Strings.okButton) { model.errorMessage = nil }
+            Button(Strings.okButton) { dismissError() }
         } message: {
-            Text(model.errorMessage ?? "")
+            Text(errorMessage ?? "")
         }
+    }
+
+    @ViewBuilder
+    private var sidebar: some View {
+        switch mode {
+        case .notes: NotesSidebar(model: model)
+        case .repos: ReposSidebar(model: reposModel)
+        }
+    }
+
+    @ViewBuilder
+    private var detail: some View {
+        switch mode {
+        case .notes: NoteDetailView(model: model)
+        case .repos: RepoDetailView(model: reposModel)
+        }
+    }
+
+    private var modeSwitch: some View {
+        Picker(selection: modeBinding) {
+            Text(Strings.notesMode).tag(WindowMode.notes)
+            Text(Strings.reposMode).tag(WindowMode.repos)
+        } label: {
+            Text(Strings.modeLabel)
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        .padding(DesignSystem.modeSwitchInset)
+    }
+
+    /// Leaving Notas first saves the pending note text. If that save fails the switch does not
+    /// happen, so no text is left behind unsaved.
+    private var modeBinding: Binding<WindowMode> {
+        Binding(
+            get: { mode },
+            set: { newMode in
+                guard newMode != mode, model.flushPendingSave() else { return }
+                mode = newMode
+            }
+        )
+    }
+
+    private var errorMessage: String? {
+        model.errorMessage ?? reposModel.errorMessage
     }
 
     private var errorIsPresented: Binding<Bool> {
         Binding(
-            get: { model.errorMessage != nil },
-            set: { if !$0 { model.errorMessage = nil } }
+            get: { errorMessage != nil },
+            set: { if !$0 { dismissError() } }
         )
+    }
+
+    private func dismissError() {
+        model.errorMessage = nil
+        reposModel.errorMessage = nil
     }
 }

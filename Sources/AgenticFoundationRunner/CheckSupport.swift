@@ -5,6 +5,12 @@ import AgenticCore
 struct Outcome {
     let name: String
     let failure: String?
+    /// Set when the check could not run here (for example tmux is missing): printed as SKIP.
+    var skipReason: String? = nil
+}
+
+func skipped(_ name: String, _ reason: String) -> Outcome {
+    Outcome(name: name, failure: nil, skipReason: reason)
 }
 
 func expect(_ name: String, _ condition: Bool, _ why: @autoclosure () -> String = "condition was false") -> Outcome {
@@ -17,10 +23,19 @@ func expectEqual<T: Equatable>(_ name: String, _ actual: T, _ expected: T) -> Ou
 
 /// Passes only when `body` throws exactly `expected`.
 func expectThrows<T>(_ name: String, _ expected: NotesError, _ body: () throws -> T) -> Outcome {
+    expectError(name, expected, body)
+}
+
+/// Passes only when `body` throws exactly `expected`.
+func expectRepoThrows<T>(_ name: String, _ expected: RepoError, _ body: () throws -> T) -> Outcome {
+    expectError(name, expected, body)
+}
+
+func expectError<E: Error & Equatable, T>(_ name: String, _ expected: E, _ body: () throws -> T) -> Outcome {
     do {
         _ = try body()
         return Outcome(name: name, failure: "returned normally, expected \(expected)")
-    } catch let error as NotesError {
+    } catch let error as E {
         return expect(name, error == expected, "threw \(error), expected \(expected)")
     } catch {
         return Outcome(name: name, failure: "threw \(error), expected \(expected)")
@@ -64,4 +79,9 @@ func exists(_ url: URL) -> Bool {
 /// The file's text as UTF-8, or nil when it cannot be read.
 func contents(_ url: URL) -> String? {
     try? String(contentsOf: url, encoding: .utf8)
+}
+
+/// The names in a directory, sorted; used to show that an operation left a folder as it was.
+func directoryNames(_ url: URL) throws -> [String] {
+    try FileManager.default.contentsOfDirectory(atPath: url.path).sorted()
 }
