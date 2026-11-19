@@ -1,28 +1,28 @@
 ---
 bkf: document
-description: "What the repos mode does: the mode switch, the fixed list of repositories, and the Abrir Claude action (tmux session, new window or tab in iTerm, Automation permission), with the known gaps."
+description: "What the repos mode does: the mode switch, the fixed list of repositories, and the Open Claude action (tmux session, new window or tab in iTerm, Automation permission), with the known gaps."
 tags: [behavior, repos, tmux, iterm]
 ---
 
 # Repos mode
 
-The window has two modes, Notas and Repos. A segmented control at the top of the sidebar switches between them. Notas is the notes window described in [notes.md](/docs/behavior/notes.md). The usage footer at the bottom of the sidebar, shown in both modes, is described in [usage](/docs/behavior/usage.md).
+The window has two modes, Notes and Repos. A segmented control at the top of the sidebar switches between them. Notes is the notes window described in [notes.md](/docs/behavior/notes.md). The usage footer at the bottom of the sidebar, shown in both modes, is described in [usage](/docs/behavior/usage.md).
 
 ## Switching modes
 
-- Leaving Notas first saves the pending note text. If that save fails, the switch does not happen and the error is shown, so the text is never left unsaved behind the other mode.
+- Leaving Notes first saves the pending note text. If that save fails, the switch does not happen and the error is shown, so the text is never held unsaved behind the other mode.
 - The notes keep running in the background (polling and autosave) while Repos is shown.
-- In Repos mode the note items (new note, delete, and the Formatar menu) are disabled, and the toolbar's new-note button is not there.
+- In Repos mode the note items (new note, delete, and the Format menu) are disabled, and the toolbar's new-note button is not there.
 
 ## The list
 
 - The list is a file the user keeps in Application Support (`Agentic/repos.json`). It holds the name and the folder of each repo, and it is never stored with the notes.
 - "+" opens the system folder picker for one folder and adds it. A folder already in the list, a path that is not a folder, or a path that does not exist is refused with a message, and the list is not changed.
-- "Remover da lista" (context menu on a row) removes the repo from the list only. Its folder and its files are never touched, and there is no confirmation because nothing is lost.
-- A repo whose folder no longer exists stays in the list, dimmed, with "Pasta não encontrada". It cannot be opened until the folder is back.
-- A list file that cannot be read is never replaced. The sidebar shows the file's path and the message says it was left as it was; the user repairs or removes it by hand.
+- "Remove from list" (context menu on a row) removes the repo from the list only. Its folder and its files are never touched, and there is no confirmation because nothing is lost.
+- A repo whose folder no longer exists stays in the list, dimmed, with "Folder not found". It cannot be opened until the folder is back.
+- A list file that cannot be read is never replaced. The sidebar shows the file's path and the message says it was not changed; the user repairs or removes it by hand.
 
-## Abrir Claude
+## Open Claude
 
 The button is on the repo's page. It is disabled while the repo's folder is missing and while a launch runs, so a second launch cannot start.
 
@@ -34,7 +34,7 @@ Nothing is closed, selected, killed or detached, in tmux or in iTerm. Any failur
 
 ## Automation permission
 
-The first time, macOS asks whether Agentic may control iTerm. If the answer is no, the alert says where to allow it: Definições do Sistema > Privacidade e Segurança > Automação > Agentic > iTerm.
+The first time, macOS asks whether Agentic may control iTerm. If the answer is no, the alert says where to allow it: System Settings > Privacy & Security > Automation > Agentic > iTerm.
 
 ## Known gaps
 

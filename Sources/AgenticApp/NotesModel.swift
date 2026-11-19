@@ -150,7 +150,7 @@ final class NotesModel {
         delete(selection)
     }
 
-    /// Conflict answer "Manter a minha versão": the editor text replaces the disk text, and autosave resumes.
+    /// Conflict answer "Keep my version": the editor text replaces the disk text, and autosave resumes.
     func keepEditorVersion() {
         guard let id = conflictID, id == loadedID else { return }
         do {
@@ -164,7 +164,7 @@ final class NotesModel {
         refresh()
     }
 
-    /// Conflict answer "Usar a do disco": the editor text is first saved as a new note, then the
+    /// Conflict answer "Use the disk version": the editor text is first saved as a new note, then the
     /// disk text is shown and autosave resumes. Nothing is lost if either step fails.
     func useDiskVersion() {
         guard let id = conflictID, id == loadedID, copyAsNewNote(editorText) != nil else { return }

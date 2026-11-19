@@ -11,7 +11,7 @@ func listChecks() throws -> [Outcome] {
         let root = base.appendingPathComponent("notes")
         try write(root.appendingPathComponent("old.md"), "# Antigo\n")
         try write(root.appendingPathComponent("new.md"), "# Novo\n")
-        try write(root.appendingPathComponent("middle.md"), "Sem cabeçalho\n")
+        try write(root.appendingPathComponent("middle.md"), "No heading\n")
         try write(root.appendingPathComponent("ignored.txt"), "# Texto\n")
         try write(root.appendingPathComponent(".hidden.md"), "# Oculto\n")
         try write(root.appendingPathComponent("assets/picture.png"), "png")

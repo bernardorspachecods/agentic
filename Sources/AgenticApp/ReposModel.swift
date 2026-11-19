@@ -2,7 +2,7 @@ import AgenticCore
 import Foundation
 import Observation
 
-/// Coordinates the repos mode: the list, the selection, the "Abrir Claude" flow and the message
+/// Coordinates the repos mode: the list, the selection, the "Open Claude" flow and the message
 /// to show. Views send intents here and render what it publishes; views never touch the list
 /// file, processes or AppleScript. The list file is changed only through `RepoStore`.
 @MainActor
@@ -63,7 +63,7 @@ final class ReposModel {
         reload()
     }
 
-    /// "Abrir Claude": finds tmux and opens the repo's session off the main thread, then attaches
+    /// "Open Claude": finds tmux and opens the repo's session off the main thread, then attaches
     /// an iTerm window to it when no client displays it. Every failure ends in `errorMessage`.
     func openClaude() {
         guard canOpenSelected, let repo = selectedRepo else { return }

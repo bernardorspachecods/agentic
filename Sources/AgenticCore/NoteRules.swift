@@ -3,7 +3,7 @@ import Foundation
 /// The rules every note and image operation shares. Each rule is defined once here.
 public enum NoteRules {
     /// Title of a note with no text on any line.
-    public static let untitledTitle = "Sem título"
+    public static let untitledTitle = "Untitled"
     static let noteExtension = "md"
     static let assetsFolderName = "assets"
 

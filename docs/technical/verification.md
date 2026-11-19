@@ -29,13 +29,13 @@ Every structural limit has a baseline that can only go down, so a check cannot b
 No automated coverage exists for these areas. A change there is verified by hand:
 
 - `swift test` does not run. The machine has Command Line Tools only, with no `Testing` module and no Xcode, so there is no XCTest or Swift Testing target. Logic checks use the runner until that changes.
-- App-level behavior: windows, views, the Formatar menu, the paste hook, and the app lifecycle have no automated test. The paste decision (`ImagePaste`) reads a real pasteboard and is verified by hand.
-- The Markdown engine (pinned by revision) edits and renders the notes. Its own test suite does not run here (no `Testing` module), so its behavior, including the editor's reaction to the Formatar menu and to pasted images, is verified by hand. The only automated check is that the app builds against it.
+- App-level behavior: windows, views, the Format menu, the paste hook, and the app lifecycle have no automated test. The paste decision (`ImagePaste`) reads a real pasteboard and is verified by hand.
+- The Markdown engine (pinned by revision) edits and renders the notes. Its own test suite does not run here (no `Testing` module), so its behavior, including the editor's reaction to the Format menu and to pasted images, is verified by hand. The only automated check is that the app builds against it.
 - The only automated check on the app beyond the build is that `scripts/restart-app.sh` builds and opens it.
 - Outside changes in the app (the one-second poll, the conflict banner and its two buttons, the activation hooks, the leave rule's effect on the editor) have no automated test. The decision they apply is checked by the runner; the rest is verified by hand.
 - The app has no icon yet, and it is signed ad-hoc unless `AGENTIC_CODESIGN_IDENTITY` names a certificate.
 - The iTerm window itself is not tested automatically: the attach script is checked as text, and nothing runs it. Opening the window and attaching to it is verified by hand.
-- The repos mode (`ReposModel`, the sidebar and the page, the mode switch and its save) has no automated test. Its tmux and iTerm behavior, the Abrir Claude flow and the Automation permission are verified by hand; the real tmux checks never attach a client, and nothing in the checks opens iTerm.
+- The repos mode (`ReposModel`, the sidebar and the page, the mode switch and its save) has no automated test. Its tmux and iTerm behavior, the Open Claude flow and the Automation permission are verified by hand; the real tmux checks never attach a client, and nothing in the checks opens iTerm.
 - The usage footer (`UsageModel`, `UsageFooter`, `UsageDetailView`) has no automated test. Its refresh rules are the throttle's and are checked by the runner, but the footer, the popovers, the states, the timer and the activation hooks are verified by hand. The real CodexBar command is run only by the app, never by a check, so its output format is verified by hand against an installed CodexBar.
 - The CodexBar command is never run by any check, so the real output format is not verified here: the parser is checked against a sanitized sample of the observed shape with invented values.
 - The launcher's "needs attach" answer is checked with a fake runner (a client listed or not); the real tmux checks never attach a client.

@@ -1,104 +1,104 @@
 import AgenticCore
 
-/// Every user-visible string of the app, in European Portuguese, defined once.
+/// Every user-visible string of the app, in American English, defined once.
 enum Strings {
-    static let searchPrompt = "Pesquisar"
-    static let newNote = "Nova nota"
-    static let deleteNote = "Apagar nota"
-    static let formatMenu = "Formatar"
-    static let bold = "Negrito"
+    static let searchPrompt = "Search"
+    static let newNote = "New note"
+    static let deleteNote = "Delete note"
+    static let formatMenu = "Format"
+    static let bold = "Bold"
     /// Titles of levels 1, 2 and 3, in order.
-    static let headingItems = ["Título 1", "Título 2", "Título 3"]
-    static let noNotes = "Sem notas"
-    static let noResults = "Sem resultados"
-    static let chooseNote = "Escolhe ou cria uma nota"
+    static let headingItems = ["Heading 1", "Heading 2", "Heading 3"]
+    static let noNotes = "No notes"
+    static let noResults = "No results"
+    static let chooseNote = "Choose or create a note"
     static let untitledNote = NoteRules.untitledTitle
-    static let createFailed = "Não foi possível criar a nota."
-    static let saveFailed = "Não foi possível guardar a nota. O texto continua no editor."
-    static let deleteFailed = "Não foi possível apagar a nota."
-    static let loadFailed = "Não foi possível abrir a nota."
-    static let imageSaveFailed = "Não foi possível guardar a imagem."
-    static let listFailed = "Não foi possível ler a pasta de notas."
-    static let conflictBanner = "Esta nota foi alterada fora da app."
-    static let keepMyVersion = "Manter a minha versão"
-    static let useDiskVersion = "Usar a do disco"
-    static let errorTitle = "Erro"
+    static let createFailed = "Could not create the note."
+    static let saveFailed = "Could not save the note. The text stays in the editor."
+    static let deleteFailed = "Could not delete the note."
+    static let loadFailed = "Could not open the note."
+    static let imageSaveFailed = "Could not save the image."
+    static let listFailed = "Could not read the notes folder."
+    static let conflictBanner = "This note was changed outside the app."
+    static let keepMyVersion = "Keep my version"
+    static let useDiskVersion = "Use the disk version"
+    static let errorTitle = "Error"
     static let okButton = "OK"
 
     // Mode switch and repos window
-    static let modeLabel = "Modo"
-    static let notesMode = "Notas"
+    static let modeLabel = "Mode"
+    static let notesMode = "Notes"
     static let reposMode = "Repos"
-    static let noRepos = "Sem repositórios"
-    static let noReposHint = "Usa o botão + para adicionar a pasta de um repositório."
-    static let addRepo = "Adicionar repositório"
-    static let removeRepo = "Remover da lista"
-    static let chooseRepo = "Escolhe um repositório"
-    static let folderNotFound = "Pasta não encontrada"
-    static let openClaude = "Abrir Claude"
-    static let launching = "A abrir o Claude…"
-    static let importFailed = "Não foi possível abrir a pasta escolhida."
-    static let repoListSaveFailed = "Não foi possível guardar a lista de repositórios."
-    static let tmuxNotFoundPrefix = "tmux não encontrado. Procurado em: "
-    static let automationDenied = "Não foi possível controlar o iTerm. Para permitir, vai a Definições do Sistema > Privacidade e Segurança > Automação > Agentic > iTerm."
-    static let invalidSession = "O nome da sessão tmux não é válido."
-    static let unknownRepo = "Este repositório já não está na lista."
-    static let duplicateRepo = "Este repositório já está na lista."
-    static let blankRepoName = "O nome do repositório está vazio."
+    static let noRepos = "No repositories"
+    static let noReposHint = "Use the + button to add a repository's folder."
+    static let addRepo = "Add repository"
+    static let removeRepo = "Remove from list"
+    static let chooseRepo = "Choose a repository"
+    static let folderNotFound = "Folder not found"
+    static let openClaude = "Open Claude"
+    static let launching = "Opening Claude…"
+    static let importFailed = "Could not open the chosen folder."
+    static let repoListSaveFailed = "Could not save the repository list."
+    static let tmuxNotFoundPrefix = "tmux not found. Searched in: "
+    static let automationDenied = "Could not control iTerm. To allow it, go to System Settings > Privacy & Security > Automation > Agentic > iTerm."
+    static let invalidSession = "The tmux session name is not valid."
+    static let unknownRepo = "This repository is no longer in the list."
+    static let duplicateRepo = "This repository is already in the list."
+    static let blankRepoName = "The repository name is empty."
 
     static func notADirectory(_ path: String) -> String {
-        "Não é uma pasta: \(path)"
+        "Not a folder: \(path)"
     }
 
     static func pathNotFound(_ path: String) -> String {
-        "A pasta não existe: \(path)"
+        "The folder does not exist: \(path)"
     }
 
     static func corruptRepoFile(_ path: String) -> String {
-        "A lista de repositórios está corrompida e não foi alterada: \(path). Corrige ou apaga esse ficheiro à mão."
+        "The repository list is corrupt and was not changed: \(path). Fix or delete that file by hand."
     }
 
     static func tmuxStepFailed(_ step: String, status: Int32, detail: String) -> String {
         let suffix = detail.isEmpty ? "" : ": \(detail)"
-        return "O tmux falhou no passo \(step) (código \(status))\(suffix)"
+        return "tmux failed at step \(step) (code \(status))\(suffix)"
     }
 
     static func tmuxNotExecutable(_ path: String) -> String {
-        "Não foi possível executar o tmux em \(path)."
+        "Could not run tmux at \(path)."
     }
 
     static func directoryNotFound(_ path: String) -> String {
-        "A pasta do repositório não existe: \(path)"
+        "The repository folder does not exist: \(path)"
     }
 
     static func unexpectedTmuxOutput(step: String) -> String {
-        "O tmux respondeu de forma inesperada. Passo: \(step)."
+        "tmux replied unexpectedly. Step: \(step)."
     }
 
     static func scriptFailed(_ detail: String) -> String {
-        "Não foi possível abrir a janela do iTerm: \(detail)"
+        "Could not open the iTerm window: \(detail)"
     }
 
     static func repoStoreFailed(_ detail: String) -> String {
         "\(repoListSaveFailed) \(detail)"
     }
 
-    // Usage footer (CodexBar). Pace text is written from the numbers, never from CodexBar's English.
+    // Usage footer (CodexBar). Pace text is written from the numbers, never from CodexBar's wording.
     static let claudeName = "Claude"
     static let codexName = "Codex"
-    static let codexBarMissing = "CodexBar não instalado"
-    static let openCodexBarSite = "Abrir o site do CodexBar"
-    static let usageUnavailable = "Uso indisponível"
-    static let usageLoading = "A ler o uso…"
-    static let notConfigured = "Não configurado no CodexBar"
-    static let refreshUsage = "Atualizar"
-    static let sessionWindow = "Sessão"
-    static let weeklyWindow = "Semana"
-    static let noWindowData = "Sem dados"
-    static let estimateNote = "Estimativa"
-    static let usageTimedOut = "O CodexBar não respondeu a tempo."
-    static let usageUnrecognized = "O CodexBar devolveu um formato que a app não reconhece."
-    static let usageNoProvider = "O CodexBar não devolveu Claude nem Codex."
+    static let codexBarMissing = "CodexBar not installed"
+    static let openCodexBarSite = "Open the CodexBar website"
+    static let usageUnavailable = "Usage unavailable"
+    static let usageLoading = "Reading usage…"
+    static let notConfigured = "Not set up in CodexBar"
+    static let refreshUsage = "Refresh"
+    static let sessionWindow = "Session"
+    static let weeklyWindow = "Weekly"
+    static let noWindowData = "No data"
+    static let estimateNote = "Estimate"
+    static let usageTimedOut = "CodexBar did not respond in time."
+    static let usageUnrecognized = "CodexBar returned a format the app does not recognize."
+    static let usageNoProvider = "CodexBar returned neither Claude nor Codex."
 
     static func providerName(_ provider: UsageProvider) -> String {
         switch provider {
@@ -110,58 +110,58 @@ enum Strings {
 
     /// The exit status only: CodexBar's stderr is not shown, because it may hold account text.
     static func usageCommandFailed(_ status: Int32) -> String {
-        "O comando do CodexBar falhou (código \(status))."
+        "The CodexBar command failed (code \(status))."
     }
 
     static func percent(_ value: Int) -> String {
         "\(value)%"
     }
 
-    /// "gasto 53%", and "gasto 53% · esperado 22%" when the expected share is known.
+    /// "spent 53%", and "spent 53% · expected 22%" when the expected share is known.
     static func spent(_ spent: Int, expected: Int?) -> String {
-        guard let expected else { return "gasto \(percent(spent))" }
-        return "gasto \(percent(spent)) · esperado \(percent(expected))"
+        guard let expected else { return "spent \(percent(spent))" }
+        return "spent \(percent(spent)) · expected \(percent(expected))"
     }
 
-    /// The short caption under a gauge: "31% acima do esperado", "16% abaixo do esperado" or
-    /// "no esperado". Always in terms of what is spent.
+    /// The short caption under a gauge: "31% above expected", "16% below expected" or
+    /// "on pace". Always in terms of what is spent.
     static func paceCaption(_ direction: PaceDirection, points: Int) -> String {
         switch direction {
-        case .above: "\(percent(points)) acima do esperado"
-        case .below: "\(percent(points)) abaixo do esperado"
-        case .onPace: "no esperado"
+        case .above: "\(percent(points)) above expected"
+        case .below: "\(percent(points)) below expected"
+        case .onPace: "on pace"
         }
     }
 
-    /// The caption of a window's pace, with " · esgota em …" when it will not last to the reset.
+    /// The caption of a window's pace, with " · runs out in …" when it will not last to the reset.
     static func paceCaption(_ pace: UsagePace) -> String {
         let base = paceCaption(
             UsageFormat.paceDirection(pace.deltaPercent),
             points: UsageFormat.paceSize(pace.deltaPercent)
         )
         guard !pace.willLastToReset, let eta = pace.etaSeconds else { return base }
-        return "\(base) · esgota em \(UsageFormat.duration(seconds: eta))"
+        return "\(base) · runs out in \(UsageFormat.duration(seconds: eta))"
     }
 
-    /// The full sentence in the details: "gastaste 31% acima do esperado; ao ritmo atual esgota em
-    /// 1 d 8 h, antes do reset".
+    /// The full sentence in the details: "you've spent 31% above expected; at this rate it runs out
+    /// in 1 d 8 h, before the reset".
     static func paceSentence(_ pace: UsagePace) -> String {
         let points = UsageFormat.paceSize(pace.deltaPercent)
         let head = switch UsageFormat.paceDirection(pace.deltaPercent) {
-        case .above: "gastaste \(percent(points)) acima do esperado"
-        case .below: "gastaste \(percent(points)) abaixo do esperado"
-        case .onPace: "gastaste no esperado"
+        case .above: "you've spent \(percent(points)) above expected"
+        case .below: "you've spent \(percent(points)) below expected"
+        case .onPace: "you've spent on pace"
         }
         if pace.willLastToReset {
-            return "\(head); ao ritmo atual chega ao reset"
+            return "\(head); at this rate it lasts to the reset"
         }
         guard let eta = pace.etaSeconds else {
-            return "\(head); ao ritmo atual não chega ao reset"
+            return "\(head); at this rate it will not last to the reset"
         }
-        return "\(head); ao ritmo atual esgota em \(UsageFormat.duration(seconds: eta)), antes do reset"
+        return "\(head); at this rate it runs out in \(UsageFormat.duration(seconds: eta)), before the reset"
     }
 
     static func resetLine(relative: String, absolute: String) -> String {
-        "Repõe \(relative) (\(absolute))"
+        "Resets \(relative) (\(absolute))"
     }
 }

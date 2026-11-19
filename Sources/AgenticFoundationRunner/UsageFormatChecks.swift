@@ -26,7 +26,7 @@ func usageFormatChecks() throws -> [Outcome] {
         expectEqual("usage format: zero seconds", UsageFormat.duration(seconds: 0), "0 min"),
         expectEqual("usage format: negative seconds", UsageFormat.duration(seconds: -90), "0 min"),
         expectEqual("usage format: NaN seconds", UsageFormat.duration(seconds: .nan), "0 min"),
-        expectEqual("usage format: under a minute", UsageFormat.duration(seconds: 59.9), "menos de 1 min"),
+        expectEqual("usage format: under a minute", UsageFormat.duration(seconds: 59.9), "less than 1 min"),
         expectEqual("usage format: exactly a minute", UsageFormat.duration(seconds: 60), "1 min"),
         expectEqual("usage format: 45 minutes", UsageFormat.duration(seconds: 45 * 60), "45 min"),
         expectEqual("usage format: exactly one hour", UsageFormat.duration(seconds: 3600), "1 h"),
@@ -38,7 +38,7 @@ func usageFormatChecks() throws -> [Outcome] {
         expectEqual("usage format: days and minutes drop the minutes",
                     UsageFormat.duration(seconds: 86_400 + 30 * 60), "1 d"),
         expectEqual("usage format: a very large value", UsageFormat.duration(seconds: 1e11), "1157407 d 9 h"),
-        expectEqual("usage format: beyond the limit", UsageFormat.duration(seconds: 1e12), "muito tempo"),
-        expectEqual("usage format: infinity", UsageFormat.duration(seconds: .infinity), "muito tempo"),
+        expectEqual("usage format: beyond the limit", UsageFormat.duration(seconds: 1e12), "a very long time"),
+        expectEqual("usage format: infinity", UsageFormat.duration(seconds: .infinity), "a very long time"),
     ]
 }

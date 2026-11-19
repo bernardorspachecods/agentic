@@ -13,7 +13,7 @@ public enum PaceDirection: Equatable, Sendable {
 /// The one definition of how usage numbers are shown as values: whole percentages, the bar's
 /// range, the pace direction and the length of a duration. Pure, so the runner checks it.
 public enum UsageFormat {
-    /// Durations at or beyond this many seconds are shown as "muito tempo" (about 31,000 years).
+    /// Durations at or beyond this many seconds are shown as "a very long time" (about 31,000 years).
     static let longestShownDuration: Double = 1e12
 
     /// A percentage rounded to a whole number. Values outside 0...100 are kept; only the bar clamps.
@@ -42,14 +42,14 @@ public enum UsageFormat {
         return .onPace
     }
 
-    /// A duration as "menos de 1 min", "45 min", "3 h", "3 h 20 min", "1 d" or "1 d 8 h".
+    /// A duration as "less than 1 min", "45 min", "3 h", "3 h 20 min", "1 d" or "1 d 8 h".
     /// Negative or NaN values are shown as "0 min"; values beyond `longestShownDuration` as
-    /// "muito tempo".
+    /// "a very long time".
     public static func duration(seconds: Double) -> String {
         guard !seconds.isNaN, seconds > 0 else { return "0 min" }
-        guard seconds < longestShownDuration else { return "muito tempo" }
+        guard seconds < longestShownDuration else { return "a very long time" }
         let minutes = Int(seconds / 60)
-        if minutes < 1 { return "menos de 1 min" }
+        if minutes < 1 { return "less than 1 min" }
         if minutes < 60 { return "\(minutes) min" }
         let hours = minutes / 60
         if hours < 24 {

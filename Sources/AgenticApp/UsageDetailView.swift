@@ -2,7 +2,7 @@ import AgenticCore
 import SwiftUI
 
 /// The popover behind a provider's name, or behind the failure line (`provider` nil): the
-/// reason for the last failure, each window's reset and pace, the extra windows, and "Atualizar".
+/// reason for the last failure, each window's reset and pace, the extra windows, and "Refresh".
 struct UsageDetailView: View {
     let model: UsageModel
     let provider: UsageProvider?

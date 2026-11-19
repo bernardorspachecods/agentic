@@ -74,7 +74,7 @@ struct ContentView: View {
         .padding(DesignSystem.modeSwitchInset)
     }
 
-    /// Leaving Notas first saves the pending note text. If that save fails the switch does not
+    /// Leaving Notes first saves the pending note text. If that save fails the switch does not
     /// happen, so no text is left behind unsaved.
     private var modeBinding: Binding<WindowMode> {
         Binding(

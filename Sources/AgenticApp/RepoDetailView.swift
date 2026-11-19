@@ -1,7 +1,7 @@
 import AgenticCore
 import SwiftUI
 
-/// The detail column in repos mode: the selected repo's page with the "Abrir Claude" button.
+/// The detail column in repos mode: the selected repo's page with the "Open Claude" button.
 struct RepoDetailView: View {
     @Bindable var model: ReposModel
 

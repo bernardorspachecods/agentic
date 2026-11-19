@@ -11,7 +11,7 @@ func discardChecks() throws -> [Outcome] {
         let spaced = try folder.create()
         try folder.write(spaced, text: " \n\t  \n")
         let filled = try folder.create()
-        try folder.write(filled, text: "conteúdo")
+        try folder.write(filled, text: "content")
         let secret = base.appendingPathComponent("secret.md")
         try write(secret, "")
 
@@ -21,7 +21,7 @@ func discardChecks() throws -> [Outcome] {
         outcomes.append(expect("the whitespace-only note file is gone", !exists(root.appendingPathComponent("\(spaced).md"))))
         outcomes.append(expectEqual("discardIfBlank keeps a note with content", try folder.discardIfBlank(filled), false))
         outcomes.append(expectEqual("the note with content keeps its text", contents(root.appendingPathComponent("\(filled).md")),
-                                    "conteúdo"))
+                                    "content"))
         outcomes.append(expectThrows("discardIfBlank of an unknown id throws unknownNote", .unknownNote("ghost")) {
             try folder.discardIfBlank("ghost")
         })

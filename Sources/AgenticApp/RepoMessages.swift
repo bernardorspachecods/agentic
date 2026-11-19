@@ -1,6 +1,6 @@
 import AgenticCore
 
-/// The launch failure of the "Abrir Claude" flow that is not a tmux or AppleScript error.
+/// The launch failure of the "Open Claude" flow that is not a tmux or AppleScript error.
 enum LaunchFailure: Error, Sendable {
     case tmuxNotFound
 }

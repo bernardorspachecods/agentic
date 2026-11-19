@@ -6,18 +6,18 @@ tags: [behavior, notes, saving]
 
 # Notes window
 
-The app is one window titled "Agentic". This document describes its **Notas** mode: a sidebar and an editor. The sidebar's switch between Notas and Repos, and the Repos mode, are described in [repos](/docs/behavior/repos.md). The usage footer at the bottom of the sidebar, shown in both modes, is described in [usage](/docs/behavior/usage.md). Notes are the `.md` files in `~/agentic-notes`; there is no folder picker yet.
+The app is one window titled "Agentic". This document describes its **Notes** mode: a sidebar and an editor. The sidebar's switch between Notes and Repos, and the Repos mode, are described in [repos](/docs/behavior/repos.md). The usage footer at the bottom of the sidebar, shown in both modes, is described in [usage](/docs/behavior/usage.md). Notes are the `.md` files in `~/agentic-notes`; there is no folder picker yet.
 
 ## List and search
 
 - The sidebar lists every note with its title: the first line with text, without leading `#`, list, task or quote markers, without `**`, `__`, `~~` and backticks, and without one `*` or `_` at each end. `snake_case` keeps its underscores. A line that is only markers does not count. The most recently modified comes first; the time is not shown.
 - The search field filters by name and text, ignoring case and accents. Every word must match, in any order.
-- An empty folder shows "Sem notas"; a search with no match shows "Sem resultados".
+- An empty folder shows "No notes"; a search with no match shows "No results".
 
 ## Creating, selecting and deleting
 
 - New note (toolbar button or Cmd+N) creates an empty note, selects it and puts the cursor in the editor.
-- Selecting a note opens it in the editor. With no selection the editor shows "Escolhe ou cria uma nota".
+- Selecting a note opens it in the editor. With no selection the editor shows "Choose or create a note".
 - Delete (context menu on a row, or the menu item for the selected note; it has no keyboard shortcut) moves the note to the Trash without asking. If the deleted note was selected, the note that takes its place in the list is selected.
 - A blank note (empty or whitespace only) is removed for good, not to the Trash, when the selection moves to another note, when a new note is created, and on quit. The note in the editor is never removed. Notes with any text are never removed this way.
 
@@ -35,14 +35,14 @@ Another program, typically an agent editing `.md` files, can create, change or d
   - Unchanged: nothing happens.
   - Disk changed, the editor has no unsaved text: the editor shows the disk text, with no banner.
   - Disk changed to exactly what the editor holds: nothing is shown; the app takes the disk text as the last read text.
-  - Disk changed and the editor has unsaved text: autosave of that note pauses and a banner appears above the editor, "Esta nota foi alterada fora da app.", with two buttons. "Manter a minha versão" writes the editor text over the disk text and resumes autosave. "Usar a do disco" first saves the editor text as a new note, then shows the disk text and resumes autosave.
+  - Disk changed and the editor has unsaved text: autosave of that note pauses and a banner appears above the editor, "This note was changed outside the app.", with two buttons. "Keep my version" writes the editor text over the disk text and resumes autosave. "Use the disk version" first saves the editor text as a new note, then shows the disk text and resumes autosave.
   - File gone (deleted or renamed outside): with no unsaved text the note is deselected silently; with unsaved text the text is saved as a new note, which is selected.
 - Leaving a note while a conflict is pending (selecting another note, creating or deleting a note, quitting) saves the editor text as a new note, and the disk version stays as the other program wrote it.
 - A note the app just saved is never treated as changed from outside, because the comparison is by text.
 
 ## Formatting
 
-- Formatar menu: Negrito (Cmd+B), Título 1, Título 2 and Título 3 (Cmd+1, Cmd+2, Cmd+3). They act on the note in the editor and are disabled when no note is selected. No other shortcut is added.
+- Format menu: Bold (Cmd+B), Heading 1, Heading 2 and Heading 3 (Cmd+1, Cmd+2, Cmd+3). They act on the note in the editor and are disabled when no note is selected. No other shortcut is added.
 
 ## Images
 

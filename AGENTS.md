@@ -17,6 +17,7 @@ Document rules in more depth: [documentation](/repo-library/modules/documentacao
 - Verify a change with `scripts/check.sh` (every check that runs on this machine); coverage and gaps are in [verification](/docs/technical/verification.md).
 - Every new feature or behavior change that is logic (Core, coordination testable without real windows) ships with a runner check in `AgenticFoundationRunner`, so earlier behavior does not break. Views are exempt. Logic in `AgenticCore` is never exempt.
 - Docs keep only what would turn false if the intent changed: rules, reasons, boundaries, known gaps. Each topic has one owner document; the others link to it. Update the owner document in the same change as the behavior.
+- All user-visible text (UI strings, alerts, menu items, permission descriptions, strings produced by Core) and every document are written in American English. Code comments and identifiers too.
 
 ## End of a work round that affects app use
 (doesn't apply for commits, or documentation changes that don't touch the code)
