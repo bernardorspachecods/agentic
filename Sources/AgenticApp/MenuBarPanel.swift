@@ -2,15 +2,24 @@ import AgenticCore
 import AppKit
 import SwiftUI
 
-/// The menu bar item's label: an SF Symbol only, with a distinct symbol while some window will not
-/// last until its reset. The label holds no English text of its own.
+/// The menu bar item's label: the app's glyph, tinted with the warning color while some window will
+/// not last until its reset. The label holds no English text of its own. Without the glyph file
+/// (the app was not built by `scripts/build-app.sh`) it falls back to an SF Symbol.
 struct UsageMenuLabel: View {
     let usage: UsageModel
 
     var body: some View {
-        Image(systemName: usage.needsAttention ? "exclamationmark.triangle.fill" : "gauge.with.dots.needle.50percent")
+        glyph
             .foregroundStyle(usage.needsAttention ? DesignSystem.usageWarning : Color.primary)
             .accessibilityLabel(Strings.menuBarLabel)
+    }
+
+    @ViewBuilder private var glyph: some View {
+        if let image = MenuBarIcon.image {
+            Image(nsImage: image)
+        } else {
+            Image(systemName: "gauge.with.dots.needle.50percent")
+        }
     }
 }
 

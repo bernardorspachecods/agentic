@@ -28,6 +28,9 @@ enum DesignSystem {
     /// The color of a pace that will not last to the reset: a system color.
     static let usageWarning: Color = .orange
 
+    /// The menu bar item's glyph is a square of this size, in points.
+    static let menuBarIconSize: CGFloat = 18
+
     /// The menu bar panel: its fixed width, its inset and the space between its sections.
     static let menuPanelWidth: CGFloat = 320
     /// The metrics of a native menu, measured from one: the text sits 17 pt from the menu's edge, a
