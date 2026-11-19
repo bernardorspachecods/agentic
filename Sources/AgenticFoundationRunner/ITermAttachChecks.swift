@@ -9,19 +9,27 @@ func itermAttachChecks() throws -> [Outcome] {
     let normal = try ITermAttach.script(tmux: tmux, session: session)
     let expectedNormal = """
     tell application "iTerm"
-        create window with profile "Default" command "'/opt/homebrew/bin/tmux' -CC attach -t '=agentic-meu-3f2a9c'"
+        set attachWindow to (create window with default profile command "'/opt/homebrew/bin/tmux' -CC attach -t '=agentic-meu-3f2a9c'")
+        tell current session of attachWindow
+            set foreground color to background color
+        end tell
     end tell
     """
     let hardPath = URL(fileURLWithPath: "/opt/my tool/it's \"x\"\\tmux")
     let hard = try ITermAttach.script(tmux: hardPath, session: "agentic-x-000001")
     let expectedHard = #"""
     tell application "iTerm"
-        create window with profile "Default" command "'/opt/my tool/it'\\''s \"x\"\\tmux' -CC attach -t '=agentic-x-000001'"
+        set attachWindow to (create window with default profile command "'/opt/my tool/it'\\''s \"x\"\\tmux' -CC attach -t '=agentic-x-000001'")
+        tell current session of attachWindow
+            set foreground color to background color
+        end tell
     end tell
     """#
     var outcomes = [
         expectEqual("iterm script: normal session has the exact text", normal, expectedNormal),
-        expectEqual("iterm script: profile name is Default", ITermAttach.profileName, "Default"),
+        expect("iterm script: uses the owner's default profile, never a named one",
+               normal.contains("with default profile") && !normal.contains("with profile"),
+               "named profile in script"),
         expectEqual("iterm script: tmux path with a space, quote and backslash is escaped",
                     hard, expectedHard),
     ]
@@ -31,6 +39,10 @@ func itermAttachChecks() throws -> [Outcome] {
             try ITermAttach.script(tmux: tmux, session: name)
         })
     }
+    outcomes.append(expect("iterm script: hides the attach window's text only, on its own session",
+                           normal.contains("set foreground color to background color")
+                               && !normal.contains("set background color"),
+                           "color change missing or too broad"))
     outcomes.append(expect("iterm script: never detaches, kills, closes or selects, and never names tmux main",
                            !normal.contains("-D") && !normal.contains("kill") && !normal.contains("close")
                                && !normal.contains("select") && !normal.contains("tmux main"),
