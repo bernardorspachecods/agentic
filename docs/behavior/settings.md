@@ -6,7 +6,7 @@ tags: [behavior, settings, tmux, iterm]
 
 # Settings
 
-The app's Settings window (Cmd+,) is a tabbed window in the system's style, with a row of icon-and-title tabs. "Terminal" holds the section "Terminal windows": the size of the tmux session that Agentic creates for a repo, and so of the terminal the owner sees when they open Claude from a repo, and where the new iTerm window appears. "Repositories" holds the list of repos.
+The app's Settings window (Cmd+,) is a tabbed window in the system's style, with a row of icon-and-title tabs. "Terminal" holds the sections "Size" (the size of the tmux session that Agentic creates for a repo, and so of the terminal the owner sees when they open Claude from a repo) and "iTerm window" (where the new iTerm window appears). "Repositories" holds the list of repos.
 
 ## The tabs
 
@@ -18,12 +18,14 @@ The app's Settings window (Cmd+,) is a tabbed window in the system's style, with
 
 It manages the list of repos that the menu bar panel opens Claude in; the list file and its rules are described in [repos](/docs/behavior/repos.md#the-list). It shows each repo's name and folder, and a repo whose folder is gone is dimmed with "Folder not found".
 
-- **+** adds a folder chosen with the system folder picker. A duplicate, a path that is not a folder or a path that does not exist is refused with an alert in this window.
-- **-** (or "Remove from list" in the row's context menu) removes the selected repo from the list only, with no confirmation, and never touches its folder.
+- **Add Repository…** (at the top, so it stays visible when the list scrolls) adds a folder chosen with the system folder picker. A duplicate, a path that is not a folder or a path that does not exist is refused with an alert in this window.
+- The minus button at the end of a row (or "Remove from list" in the row's context menu) removes that repo from the list only, with no confirmation, and never touches its folder.
 - With no repos the tab shows an empty state with a hint. A list file that cannot be read is never replaced: the tab shows its path and says it was not changed.
-- The list has a fixed height and scrolls when it is longer, so the window does not grow with the list.
+- The tab is a grouped form with a fixed height and scrolls when the list is longer, so the window does not grow with the list.
 
 ## What the Terminal tab offers
+
+The tab is a grouped form in the system's style: each group has a title, and its explanation is the group's footer, not a row. The window's height follows the form, so nothing is cut off or scrolls.
 
 - **Columns** and **Rows**: a text field and a stepper for each. Typing is accepted only as a number inside the limits. Submitting a number outside them moves it to the nearest limit.
 - **Position**: a menu with "Let iTerm decide" (default), "Center", "Top left", "Top right", "Bottom left", "Bottom right" and "Custom". Custom shows **X** and **Y** fields, in points from the top-left corner of the screen the owner is using. They take the same typing rules as Columns and Rows, and a value is kept between 0 and 20000.

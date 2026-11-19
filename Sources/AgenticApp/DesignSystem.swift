@@ -75,7 +75,7 @@ enum DesignSystem {
     static let boardSheetWidth: CGFloat = 380
     static let boardSheetEditorHeight: CGFloat = 120
 
-    /// The height of the repository list in the Settings window: about six rows, so the window does
+    /// The height of the Repositories tab in the Settings window: about five rows, so the window does
     /// not collapse when the list is empty and does not grow with a long list, which scrolls.
-    static let settingsRepoListHeight: CGFloat = 220
+    static let settingsRepoListHeight: CGFloat = 360
 }

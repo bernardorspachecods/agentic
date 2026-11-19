@@ -11,8 +11,9 @@ Repositories are opened only from the menu bar panel and managed only in the Set
 ## The list
 
 - The list is a file the user keeps in Application Support (`Agentic/repos.json`). It holds the name and the folder of each repo, and it is never stored with the notes.
-- It is managed in the **Repositories** tab of [Settings](/docs/behavior/settings.md#the-repositories-tab). "+" opens the system folder picker for one folder and adds it. A folder already in the list, a path that is not a folder, or a path that does not exist is refused with a message, and the list is not changed.
-- Removing a repo (the "-" button or "Remove from list" in the row's context menu) removes it from the list only. Its folder and its files are never touched, and there is no confirmation because nothing is lost.
+- It is managed in the **Repositories** tab of [Settings](/docs/behavior/settings.md#the-repositories-tab). "Add Repository…" opens the system folder picker for one folder and adds it. A folder already in the list, a path that is not a folder, or a path that does not exist is refused with a message, and the list is not changed.
+- The order is alphabetical, by name, and the same everywhere repos appear: the Settings list, the "Open Claude" rows of the menu bar panel and the notes sidebar. Case and accents are ignored and digits count as numbers ("repo2" before "repo10"); two repos with the same name go by path. The file keeps no order of its own: a new or renamed repo takes its place by name, and a hand-edited file is read sorted. `Repo.sorted` is the one rule and `RepoStore.list()` applies it, so no view sorts.
+- Removing a repo (the minus button of its row or "Remove from list" in the row's context menu) removes it from the list only. Its folder and its files are never touched, and there is no confirmation because nothing is lost.
 - A repo whose folder no longer exists stays in the list, dimmed, with "Folder not found". It cannot be opened until the folder is back.
 - A list file that cannot be read is never replaced. The tab shows the file's path and says it was not changed; the user repairs or removes it by hand.
 

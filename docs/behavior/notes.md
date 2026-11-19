@@ -17,7 +17,7 @@ The app's main window is titled "Agentic". It holds only notes: a sidebar and an
 
 ## List and search
 
-- The sidebar has one section per repository whose folder exists, in the order of the Settings list, with the repository's name as its header and a "+" in it. A section lists its notes by file name (`notes`, `notes2`), never by text from the file, and the most recently modified comes first; the time is not shown. A repository with no notes is only its header and its "+".
+- The sidebar has one section per repository whose folder exists, in the alphabetical order of the repositories (see [repos](/docs/behavior/repos.md#the-list)), with the repository's name as its header and a "+" in it. A section lists its notes by file name (`notes`, `notes2`), never by text from the file, and the most recently modified comes first; the time is not shown. A repository with no notes is only its header and its "+".
 - The search field filters by name and text, ignoring case and accents. Every word must match, in any order. While a search is not blank, a section with no match disappears, including a repository with no notes.
 - With no repository whose folder exists the sidebar says "No repositories" and where to add them; a search with no match shows "No results".
 
