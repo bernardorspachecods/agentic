@@ -106,9 +106,7 @@ private struct UsageGauge: View {
         VStack(alignment: .leading, spacing: DesignSystem.usageLineSpacing) {
             if let window {
                 Button {
-                    withAnimation {
-                        isExpanded.toggle()
-                    }
+                    isExpanded.toggle()
                 } label: {
                     ProgressView(value: UsageFormat.barValue(window.usedPercent), total: 100) {
                         HStack {
