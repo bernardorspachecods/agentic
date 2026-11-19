@@ -76,6 +76,8 @@ While the board is visible and the app is active, the board reads the task folde
 - A start does not check that the repo's default branch is clean or that the agent is installed; the tmux window shows what happens.
 - A task whose window was closed cannot be told apart from a failed tmux query: both show "The task's window is closed."
 - Show Window depends on iTerm showing the task's window. A window shown only by another tmux client is not found.
+- A card remembers its tmux window by id (`@N`). tmux numbers windows again from the start when its server restarts, so after a restart an old card's Show Window may select another window.
+- When the Add To-do sheet opened from the notes window fails to save, the sheet stays open but the error is not shown there; the board window shows such errors.
 - Delete does not stop a running agent or close its window; the window stays in tmux.
 - The Done column lists every done task; nothing is archived or limited.
 - Reading happens about once a second, so a change shows late by up to that interval.
