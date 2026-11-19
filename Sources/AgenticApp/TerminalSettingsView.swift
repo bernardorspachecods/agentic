@@ -1,11 +1,15 @@
 import AgenticCore
 import SwiftUI
 
-/// The Settings window: the size of the terminal windows Agentic opens, as columns and rows.
-/// The stored values are always inside the limits (see `TerminalDimensionRow`).
+/// The Settings window: the size of the terminal windows Agentic opens, as columns and rows, and
+/// where the new iTerm window appears. The stored values are always inside the limits (see
+/// `TerminalDimensionRow`).
 struct TerminalSettingsView: View {
     @AppStorage(SettingsKeys.terminalColumns) private var columns = TerminalSize.default.columns
     @AppStorage(SettingsKeys.terminalRows) private var rows = TerminalSize.default.rows
+    @AppStorage(SettingsKeys.terminalPosition) private var position = WindowPlacement.system.storageValue
+    @AppStorage(SettingsKeys.terminalPositionX) private var positionX = WindowPlacement.customDefault
+    @AppStorage(SettingsKeys.terminalPositionY) private var positionY = WindowPlacement.customDefault
 
     var body: some View {
         Form {
@@ -22,10 +26,36 @@ struct TerminalSettingsView: View {
                     range: TerminalSize.rowRange,
                     clamp: TerminalSize.clampRows
                 )
+                Picker(Strings.positionLabel, selection: $position) {
+                    Text(Strings.positionSystem).tag(WindowPlacement.system.storageValue)
+                    Text(Strings.positionCenter).tag(WindowPlacement.anchor(.center).storageValue)
+                    Text(Strings.positionTopLeft).tag(WindowPlacement.anchor(.topLeft).storageValue)
+                    Text(Strings.positionTopRight).tag(WindowPlacement.anchor(.topRight).storageValue)
+                    Text(Strings.positionBottomLeft).tag(WindowPlacement.anchor(.bottomLeft).storageValue)
+                    Text(Strings.positionBottomRight).tag(WindowPlacement.anchor(.bottomRight).storageValue)
+                    Text(Strings.positionCustom).tag(WindowPlacement.customName)
+                }
+                if position == WindowPlacement.customName {
+                    TerminalDimensionRow(
+                        title: Strings.positionXLabel,
+                        value: $positionX,
+                        range: WindowPlacement.customRange,
+                        clamp: WindowPlacement.clampCustom
+                    )
+                    TerminalDimensionRow(
+                        title: Strings.positionYLabel,
+                        value: $positionY,
+                        range: WindowPlacement.customRange,
+                        clamp: WindowPlacement.clampCustom
+                    )
+                }
                 Text(Strings.settingsCaption)
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Text(Strings.iTermSizeNote)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Text(Strings.positionCaption)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -33,6 +63,9 @@ struct TerminalSettingsView: View {
                 Button(Strings.restoreDefaults) {
                     columns = TerminalSize.default.columns
                     rows = TerminalSize.default.rows
+                    position = WindowPlacement.system.storageValue
+                    positionX = WindowPlacement.customDefault
+                    positionY = WindowPlacement.customDefault
                 }
             }
         }

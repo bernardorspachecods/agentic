@@ -37,6 +37,8 @@ let groups: [(name: String, run: () throws -> [Outcome])] = [
     ("tmux locator", tmuxLocatorChecks),
     ("tmux real server", tmuxRealServerChecks),
     ("iterm attach script", itermAttachChecks),
+    ("window placement", { windowPlacementChecks() }),
+    ("iterm window scripts", { iTermWindowScriptChecks() }),
     ("process timeout", processTimeoutChecks),
     ("usage parser", usageParserChecks),
     ("usage privacy", usagePrivacyChecks),

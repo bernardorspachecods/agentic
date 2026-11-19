@@ -28,7 +28,7 @@ The button is on the repo's page, and each repo also has an "Open Claude in <rep
 
 1. tmux is found in the usual install paths. If none exists, an alert says so and lists the paths searched.
 2. The repo gets its own tmux session on the user's default tmux server, created when missing. Otherwise a new window opens in the repo's folder. `claude` is typed into that new window only. A new session takes the size set in [Settings](/docs/behavior/settings.md).
-3. If no tmux client displays the session, one new iTerm window opens attached to it. If a client already displays it, nothing else happens: the new tab appears in the window that is already attached.
+3. If no tmux client displays the session, one new iTerm window opens attached to it, placed where the owner chose in [Settings](/docs/behavior/settings.md) when a position is set. If a client already displays it, nothing else happens: the new tab appears in the window that is already attached.
 
 Nothing is closed, selected, killed or detached, in tmux or in iTerm. Any failure shows the step and tmux's message: as an alert in the main window when the launch started there, or inline at the top of the menu bar panel (with "Dismiss") when it started there. The panel message stays until dismissed, because the main window may be closed.
 

@@ -85,11 +85,17 @@ final class ReposModel {
         guard canOpen(repo) else { return }
         isLaunching = true
         let size = TerminalSettings.current()
+        let placement = TerminalSettings.placement()
+        // Read before anything is awaited: the screen is the one under the pointer at the click.
+        let area = placement == .system ? nil : ITermPlacement.currentScreenArea()
         Task {
             do {
                 let launched = try await Task.detached { try Self.openSession(for: repo, size: size) }.value
                 if launched.needsAttach {
-                    try AppleScriptRunner.run(ITermAttach.script(tmux: launched.tmux, session: repo.sessionName))
+                    let script = try ITermAttach.script(tmux: launched.tmux, session: repo.sessionName)
+                    if let problem = try await ITermPlacement.attach(script, placement: placement, area: area) {
+                        show(problem, fromPanel: fromPanel)
+                    }
                 }
             } catch {
                 show(RepoMessages.message(for: error), fromPanel: fromPanel)

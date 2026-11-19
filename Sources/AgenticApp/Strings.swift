@@ -183,4 +183,22 @@ enum Strings {
     static let settingsCaption = "Applies to new Claude sessions. Sessions that are already open keep their size."
     static let iTermSizeNote = "If iTerm opens its windows at a different size, check the profile's size in iTerm Settings."
     static let restoreDefaults = "Restore Defaults"
+
+    // Window position (Settings window and the placement of new iTerm windows)
+    static let positionLabel = "Position"
+    static let positionSystem = "Let iTerm decide"
+    static let positionCenter = "Center"
+    static let positionTopLeft = "Top left"
+    static let positionTopRight = "Top right"
+    static let positionBottomLeft = "Bottom left"
+    static let positionBottomRight = "Bottom right"
+    static let positionCustom = "Custom"
+    static let positionXLabel = "X"
+    static let positionYLabel = "Y"
+    static let positionCaption = "Applies to new iTerm windows, on the screen you are using. The window may appear briefly at iTerm's own position before it moves."
+    static let unreadableWindowBounds = "The window's position could not be read."
+
+    static func placementFailed(_ reason: String) -> String {
+        "Couldn't position the iTerm window: \(reason)"
+    }
 }
