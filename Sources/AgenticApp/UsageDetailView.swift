@@ -12,8 +12,7 @@ struct UsageDetailView: View {
         VStack(alignment: .leading, spacing: DesignSystem.usageRowSpacing) {
             if let reason = model.failureReason {
                 Text(reason)
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
+                    .textRole(.explanation)
             }
             if let provider {
                 extraWindows(provider)
@@ -34,14 +33,13 @@ struct UsageDetailView: View {
                 let extra = usage.extraWindows[index]
                 VStack(alignment: .leading, spacing: DesignSystem.usageLineSpacing) {
                     Text(extra.title)
-                        .font(.subheadline.weight(.semibold))
+                        .textRole(.subtitle)
                     UsageWindowDetails(window: extra.window)
                 }
             }
             if !usage.isExact {
                 Text(Strings.estimateNote)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .textRole(.captionSecondary)
             }
         }
     }

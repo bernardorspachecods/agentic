@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs every check that works on this machine, in order:
 #   swift build, AgenticFoundationRunner, file and function size limits,
-#   bkf validate (repo and repo-library).
+#   the style check (views name no font, color or spacing), bkf validate (repo and repo-library).
 #
 # Stops at the first failing step, prints the step's last output lines and a
 # summary, and exits 1. Exits 0 only when every step passes.
@@ -61,6 +61,7 @@ run_step "swift build" swift build
 run_step "AgenticFoundationRunner" swift run AgenticFoundationRunner
 run_step "file size limit" scripts/check-file-size.sh
 run_step "function size limit" scripts/check-function-size.sh
+run_step "style check" scripts/check-style.sh
 run_step "bkf validate ." bkf validate .
 run_step "bkf validate repo-library" bash -c 'cd repo-library && bkf validate .'
 

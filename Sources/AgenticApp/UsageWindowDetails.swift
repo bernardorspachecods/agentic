@@ -9,8 +9,7 @@ struct UsageWindowDetails: View {
 
     var body: some View {
         Text(Self.resetText(window.resetsAt))
-            .font(.caption)
-            .foregroundStyle(.secondary)
+            .textRole(.captionSecondary)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 

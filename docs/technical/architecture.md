@@ -19,6 +19,7 @@ The repository map is [MAP.md](/MAP.md). This document holds the rules that span
 | How a Claude session is opened in tmux | [tmux launcher](#tmux-launcher) |
 | Where the usage numbers come from | [Usage from CodexBar](#usage-from-codexbar) |
 | Models shared by the window and the menu bar, and the polling rule | [App-level models, menu bar and usage](#app-level-models-menu-bar-and-usage) |
+| How the look of every view stays one design | [Styles](#styles) |
 | Which document owns a rule | [Where each rule lives](#where-each-rule-lives) |
 | Why image paste is conservative | [Paste rule and its reason](#paste-rule-and-its-reason) |
 | What the app depends on | [Dependencies](#dependencies) |
@@ -78,7 +79,7 @@ The repository map is [MAP.md](/MAP.md). This document holds the rules that span
 
 ## App-level models, menu bar and usage
 
-- `AgenticMain` (App) creates `NotesModel`, `ReposModel` and `UsageModel` once, and passes the same instances to the main window (`ContentView`) and to the menu bar panel (`MenuBarPanel`). Views never create models.
+- `AgenticMain` (App) creates `NotesModel`, `ReposModel` and `UsageModel` once and passes the same instances to the scenes that use them: the notes to the main window (`ContentView`), the repos to the menu bar panel (`MenuBarPanel`) and the Settings window, the usage to the panel. Views never create models.
 - The models live at app level, not in a window, because the menu bar item and the usage polling must run with no window open. A view's `onReceive` or `onAppear` stops with its window, so app-level work does not use them.
 - `AppLifecycle` (App) runs the two note hooks: flush the pending save when the app resigns active, and save and discard a blank note when it terminates. `ContentView` keeps only the folder watch (start on appear and on becoming active, stop on resigning active). `AgenticAppDelegate` returns false from "terminate after the last window closed", so closing the main window does not quit the app.
 - Usage polling is not tied to activation. `UsageModel` refreshes at launch and then every 5 minutes for as long as the app runs, whether or not it is active. The reason: a menu bar app is rarely active, so a timer that paused while inactive would leave the attention symbol stale. The timer is a task in the model; it is cancelled when the model is deallocated.
@@ -88,11 +89,20 @@ The repository map is [MAP.md](/MAP.md). This document holds the rules that span
 - The reset wording exists once, in `UsageWindowDetails` (App), used by the expanded rows and by the popover's extra windows.
 
 
-- `ReposModel` (App, main actor) holds the repo list, the selection, the launch-in-progress flag and the message to show, and records whether that message belongs to the menu bar panel or the main window. Views send intents to it; they never touch the list file, processes or AppleScript. `openClaude(_:fromPanel:)` is the one launch flow, used by the repo page and the panel.
+- `ReposModel` (App, main actor) holds the repo list, the launch-in-progress flag and two messages: the launch error and the error of a list action (add, remove, folder pick). Views send intents to it; they never touch the list file, processes or AppleScript. `openClaude(_:)` is the one launch flow, used only by the menu bar panel; the list is edited only in the Settings window (`RepositoriesSettingsTab`, which receives the model through the environment), and the main window knows nothing of repos.
 - The menu bar panel closes before it acts. `MenuPanelWindow` (App) holds the panel's own `NSWindow`, captured by a background view (`MenuPanelWindowCapture`) when the panel's content joins its window, and `close()` calls `orderOut(nil)` on that window. The key window is not used, because another window may be key. This is the one type that touches the panel's window. The approach was chosen over closing or re-creating the window so the menu bar item keeps opening the panel; whether it does so on the next click is verified by hand only. The content of a menu bar item is kept alive between openings, so its view state would be remembered; `MenuBarPanel` changes an `id` on the usage rows each time its own window hides (it loses key status or stops being visible), which drops that state and makes the panel open collapsed.
-- A launch error from the panel is shown by `PanelLaunchAlert` (App), which watches `ReposModel`'s message with `withObservationTracking` and presents an `NSAlert`. It is created once, at app level, so it works with no window open. When the alert is dismissed the message is cleared, so the same error twice in a row is seen as a change and shows again. The main window's error stays in its own alert in `ContentView`. Both read the same message source (`ReposModel.errorMessage`).
+- A launch error is shown by `PanelLaunchAlert` (App), which watches `ReposModel.launchError` with `withObservationTracking` and presents an `NSAlert`. It is created once, at app level, so it works with no window open. When the alert is dismissed the message is cleared, so the same error twice in a row is seen as a change and shows again. The errors of the list actions are a different message (`listActionError`), shown as an alert in the Settings window.
 - The list changes only through `RepoStore`. Errors reach the user through one mapping, `RepoMessages`.
 - The tmux calls run off the main actor, through `TmuxLauncher` only. The AppleScript runs on the main actor, through `AppleScriptRunner`, the one App type that runs AppleScript (`run` for scripts with no result, `evaluate` for the text they return). The script itself is `ITermAttach.script`, text from Core.
+
+## Styles
+
+- The menu bar panel and the in-app windows are one design, so the style is defined once, in the `DesignSystem*.swift` files of the App target. `DesignSystem.swift` holds the constants (the spacing scale `DesignSystem.Space`, the sizes and radii); `DesignSystemText.swift` holds the text roles; `DesignSystemStyles.swift` holds the modifiers for a color, a tint or a background that carries a meaning.
+- A text role (`TextRole`) bundles a font and a color and is applied with `.textRole(_:)`. The same kind of text has the same role in the panel and in the windows. A new kind of text is a new role there, not a font written in a view.
+- Views never name a font, a color, an opacity, or a number for padding, spacing, a frame or a radius. They apply a role, a modifier or a `DesignSystem` constant. A new spacing value is a step or a constant added to `DesignSystem.swift`.
+- `scripts/check-style.sh` enforces it by scanning `Sources/AgenticApp` outside the `DesignSystem*.swift` files, which are the only place a style may be written; its rules and the way it reads comments and strings are in its docstring. Each error names the file and line and the role or constant to use. It is a ratchet: `scripts/style-baseline.json` pins the violations per file, a file can only go down, a new violation fails, and a pin above the real count fails until it is lowered (`scripts/check-style.sh --update`). The pin is never raised and there is no exception list. The check runs its own fixtures first (`scripts/style-fixtures`), so it cannot pass without being able to fail.
+- The text roles have no part in Core: a role is a SwiftUI font and color, and the runner imports only Core.
+- Known limits of the check, see [verification](/docs/technical/verification.md): it reads source text, so it does not see a style set by a system control (`.controlSize`, `.buttonStyle`), and it does not verify how the app really looks.
 
 ## Where each rule lives
 

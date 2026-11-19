@@ -29,8 +29,8 @@ struct NoteDetailView: View {
             Button(Strings.keepMyVersion) { model.keepEditorVersion() }
             Button(Strings.useDiskVersion) { model.useDiskVersion() }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .background(.bar)
+        .padding(.horizontal, DesignSystem.Space.md)
+        .padding(.vertical, DesignSystem.Space.sm)
+        .barBackground()
     }
 }

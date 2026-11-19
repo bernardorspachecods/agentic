@@ -50,14 +50,11 @@ struct TerminalSettingsTab: View {
                     )
                 }
                 Text(Strings.settingsCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .textRole(.captionSecondary)
                 Text(Strings.iTermSizeNote)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .textRole(.captionSecondary)
                 Text(Strings.positionCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .textRole(.captionSecondary)
             }
             Section {
                 Button(Strings.restoreDefaults) {

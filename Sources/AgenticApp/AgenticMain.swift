@@ -13,7 +13,6 @@ struct AgenticMain: App {
     @State private var model: NotesModel
     @State private var reposModel: ReposModel
     @State private var usage: UsageModel
-    @State private var mode: WindowMode = .notes
     private let lifecycle: AppLifecycle
     /// Presents launch errors from the menu bar panel as alerts; lives as long as the app.
     private let panelLaunchAlert: PanelLaunchAlert
@@ -33,10 +32,10 @@ struct AgenticMain: App {
 
     var body: some Scene {
         WindowGroup(AgenticInfo.appName, id: AgenticWindow.main) {
-            ContentView(model: model, reposModel: reposModel, mode: $mode)
+            ContentView(model: model)
         }
         .commands {
-            NotesCommands(model: model, isNotesMode: mode == .notes)
+            NotesCommands(model: model)
         }
 
         MenuBarExtra {
@@ -48,6 +47,7 @@ struct AgenticMain: App {
 
         Settings {
             SettingsView()
+                .environment(reposModel)
         }
     }
 }

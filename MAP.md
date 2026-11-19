@@ -40,6 +40,7 @@ Structural rules for code and documents are in [AGENTS.md](/AGENTS.md). How to d
 - [check.sh](/scripts/check.sh) runs every check that works on this machine and stops at the first failure.
 - [check-file-size.sh](/scripts/check-file-size.sh) enforces the 500-line limit on Swift files; its shrink-only pins are in `scripts/file-size-baseline.json`.
 - [check-function-size.sh](/scripts/check-function-size.sh) enforces the 150-line limit on Swift functions; its shrink-only pins are in `scripts/function-size-baseline.json`.
+- [check-style.sh](/scripts/check-style.sh) enforces that views name no font, color or numeric spacing; its shrink-only counts are in `scripts/style-baseline.json`.
 - [build-app.sh](/scripts/build-app.sh) builds the local `.app` bundle and signs it with `AGENTIC_CODESIGN_IDENTITY` (default ad-hoc).
 - [restart-app.sh](/scripts/restart-app.sh) closes local app instances, builds the debug app, and opens it.
 - [Agentic-Info.plist](/Resources/Agentic-Info.plist) supplies the app bundle metadata.

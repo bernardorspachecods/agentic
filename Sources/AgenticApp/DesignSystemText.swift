@@ -1,0 +1,69 @@
+import SwiftUI
+
+/// The text roles: each bundles a font and a color, and is the only way a view gives text a style.
+/// A view writes `.textRole(.caption)`, never `.font(...)` or `.foregroundStyle(...)`; the menu bar
+/// panel and the in-app windows use the same role for the same kind of text.
+///
+/// `scripts/check-style.sh` lists these cases (name and the doc line above it) in its error
+/// messages, so keep one `///` line above each case that says what it replaces and where it is used.
+enum TextRole {
+    /// Body font, primary color. Ordinary text: empty-state lines, names in a list row.
+    case body
+    /// Body font, secondary color. A dimmed or de-emphasized line: "no repos", a name of a repo whose folder is gone.
+    case bodySecondary
+    /// Caption font, primary color. A small label or line: the gauge's label and percentage, a notice.
+    case caption
+    /// Caption font, secondary color. A small supporting line: resets, paths in a row, settings footnotes.
+    case captionSecondary
+    /// Caption font, semibold, secondary (gray) color. The title of a group of rows, in the menu bar panel and
+    /// in a window alike: "Claude", "Codex", "Open Claude". The one role for it, so two titles
+    /// cannot look different.
+    case groupTitle
+    /// Subheadline font, semibold, primary color. The title of a block inside a popover.
+    case subtitle
+    /// Callout font, secondary color. A sentence that explains a state, such as a failure reason.
+    case explanation
+    /// Body font, primary color. The label of a menu bar panel row at rest.
+    case menuRow
+    /// Body font, secondary color. The label of a disabled menu bar panel row.
+    case menuRowDisabled
+    /// Body font, white. The label of a menu bar panel row under the pointer, on the highlight.
+    case menuRowHighlighted
+
+    var font: Font {
+        switch self {
+        case .body, .bodySecondary, .menuRow, .menuRowDisabled, .menuRowHighlighted:
+            return .body
+        case .caption, .captionSecondary:
+            return .caption
+        case .groupTitle:
+            return .caption.weight(.semibold)
+        case .subtitle:
+            return .subheadline.weight(.semibold)
+        case .explanation:
+            return .callout
+        }
+    }
+
+    var style: AnyShapeStyle {
+        switch self {
+        case .body, .caption, .subtitle:
+            return AnyShapeStyle(HierarchicalShapeStyle.primary)
+        case .bodySecondary, .captionSecondary, .groupTitle, .explanation:
+            return AnyShapeStyle(HierarchicalShapeStyle.secondary)
+        case .menuRow:
+            return AnyShapeStyle(Color.primary)
+        case .menuRowDisabled:
+            return AnyShapeStyle(Color.secondary)
+        case .menuRowHighlighted:
+            return AnyShapeStyle(Color.white)
+        }
+    }
+}
+
+extension View {
+    /// Gives the view's text the font and color of `role`.
+    func textRole(_ role: TextRole) -> some View {
+        font(role.font).foregroundStyle(role.style)
+    }
+}

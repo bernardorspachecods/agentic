@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A row button for the menu bar panel that highlights while the pointer is over it, like an item
-/// of a native menu: the accent color at a menu-like opacity behind white text. The label stays
+/// of a native menu: the accent color at a menu-like opacity behind white text (`menuRowBackground`). The label stays
 /// aligned with the panel's other content; the highlight extends past it by `menuRowHorizontalInset`.
 struct MenuRowButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
@@ -18,17 +18,17 @@ struct MenuRowButtonStyle: ButtonStyle {
             isEnabled && (isHovering || configuration.isPressed)
         }
 
+        private var textRole: TextRole {
+            isHighlighted ? .menuRowHighlighted : (isEnabled ? .menuRow : .menuRowDisabled)
+        }
+
         var body: some View {
             configuration.label
-                .font(.body)
-                .foregroundStyle(isHighlighted ? Color.white : (isEnabled ? Color.primary : Color.secondary))
+                .textRole(textRole)
                 .padding(.horizontal, DesignSystem.menuRowHorizontalInset)
                 .padding(.vertical, DesignSystem.menuRowVerticalInset)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(
-                    RoundedRectangle(cornerRadius: DesignSystem.menuRowCornerRadius, style: .continuous)
-                        .fill(isHighlighted ? Color.accentColor.opacity(DesignSystem.menuHighlightOpacity) : Color.clear)
-                )
+                .menuRowBackground(isHighlighted: isHighlighted)
                 .contentShape(Rectangle())
                 .onHover { isHovering = $0 }
                 .padding(.horizontal, -DesignSystem.menuRowHorizontalInset)

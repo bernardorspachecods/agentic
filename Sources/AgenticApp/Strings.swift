@@ -25,18 +25,14 @@ enum Strings {
     static let errorTitle = "Error"
     static let okButton = "OK"
 
-    // Mode switch and repos window
-    static let modeLabel = "Mode"
-    static let notesMode = "Notes"
-    static let reposMode = "Repos"
+    // Repositories (Settings tab) and the Open Claude flow
     static let noRepos = "No repositories"
     static let noReposHint = "Use the + button to add a repository's folder."
+    static let repositoriesCaption = "These repositories appear in the menu bar under Open Claude. Removing one only removes it from this list; its folder is never touched."
     static let addRepo = "Add repository"
     static let removeRepo = "Remove from list"
-    static let chooseRepo = "Choose a repository"
     static let folderNotFound = "Folder not found"
     static let openClaude = "Open Claude"
-    static let launching = "Opening Claude…"
     static let importFailed = "Could not open the chosen folder."
     static let repoListSaveFailed = "Could not save the repository list."
     static let tmuxNotFoundPrefix = "tmux not found. Searched in: "
@@ -126,15 +122,12 @@ enum Strings {
 
     // Menu bar item and its panel
     static let menuBarLabel = "Agentic usage and sessions"
-    static let menuNoRepos = "No repos yet. Add one in Agentic."
+    static let menuNoRepos = "No repos yet. Add them in Settings."
     static let openAgentic = "Open Agentic"
-
-    static func openClaudeIn(_ repo: String) -> String {
-        "Open Claude in \(repo)"
-    }
 
     // Settings window
     static let terminalTab = "Terminal"
+    static let repositoriesTab = "Repositories"
     static let terminalWindowsSection = "Terminal windows"
     static let columnsLabel = "Columns"
     static let rowsLabel = "Rows"

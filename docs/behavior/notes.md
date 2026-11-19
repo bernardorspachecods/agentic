@@ -6,7 +6,7 @@ tags: [behavior, notes, saving]
 
 # Notes window
 
-The app is one window titled "Agentic". This document describes its **Notes** mode: a sidebar and an editor. The sidebar's switch between Notes and Repos, and the Repos mode, are described in [repos](/docs/behavior/repos.md). The usage panel behind the menu bar item is described in [usage](/docs/behavior/usage.md). Notes are the `.md` files in `~/agentic-notes`; there is no folder picker yet.
+The app is one window titled "Agentic". The window holds only notes: a sidebar and an editor. Repositories are not shown here; they are managed in [Settings](/docs/behavior/settings.md) and used from the menu bar, see [repos](/docs/behavior/repos.md). The usage panel behind the menu bar item is described in [usage](/docs/behavior/usage.md). Notes are the `.md` files in `~/agentic-notes`; there is no folder picker yet.
 
 ## List and search
 

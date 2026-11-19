@@ -19,7 +19,7 @@ struct UsageSection: View {
     private var content: some View {
         if model.error == .cliNotFound {
             Text(Strings.codexBarMissing)
-                .font(.caption)
+                .textRole(.caption)
             Button(Strings.openCodexBarSite) {
                 NSWorkspace.shared.open(UsageModel.siteURL)
             }
@@ -36,8 +36,7 @@ struct UsageSection: View {
                     ProgressView()
                         .controlSize(.small)
                     Text(Strings.usageLoading)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .textRole(.captionSecondary)
                 }
             }
         }
@@ -57,7 +56,7 @@ private struct UsageProviderRow: View {
                 showsDetails.toggle()
             } label: {
                 Text(name)
-                    .font(.caption.weight(.semibold))
+                    .textRole(.groupTitle)
             }
             .buttonStyle(.plain)
             .popover(isPresented: $showsDetails) {
@@ -68,8 +67,7 @@ private struct UsageProviderRow: View {
                 UsageGauge(label: Strings.weeklyWindow, window: usage.weekly, pace: usage.weeklyPace)
             } else {
                 Text(Strings.notConfigured)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .textRole(.captionSecondary)
             }
         }
     }
@@ -85,10 +83,9 @@ private struct UsageUnavailableLine: View {
             showsDetails.toggle()
         } label: {
             Label(Strings.usageUnavailable, systemImage: "exclamationmark.circle")
-                .font(.caption)
+                .textRole(.captionSecondary)
         }
         .buttonStyle(.plain)
-        .foregroundStyle(.secondary)
         .popover(isPresented: $showsDetails) {
             UsageDetailView(model: model, provider: nil)
         }
@@ -118,16 +115,16 @@ private struct UsageGauge: View {
                             Image(systemName: "chevron.right")
                                 .frame(width: DesignSystem.usageChevronWidth)
                                 .rotationEffect(.degrees(isExpanded ? 90 : 0))
-                                .foregroundStyle(.secondary)
+                                .textRole(.captionSecondary)
                             Text(label)
                             Spacer()
                             Text(Strings.percent(UsageFormat.percent(window.usedPercent)))
                                 .monospacedDigit()
-                                .foregroundStyle(isLate ? DesignSystem.usageWarning : Color.primary)
+                                .attentionColor(isLate)
                         }
-                        .font(.caption)
+                        .textRole(.caption)
                     }
-                    .tint(isLate ? DesignSystem.usageWarning : Color.accentColor)
+                    .usageGaugeTint(isLate: isLate)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -136,10 +133,9 @@ private struct UsageGauge: View {
                 }
             } else {
                 Text(label)
-                    .font(.caption)
+                    .textRole(.caption)
                 Text(Strings.noWindowData)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .textRole(.captionSecondary)
             }
         }
     }

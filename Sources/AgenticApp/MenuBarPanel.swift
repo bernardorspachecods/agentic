@@ -9,7 +9,7 @@ struct UsageMenuLabel: View {
 
     var body: some View {
         Image(systemName: usage.needsAttention ? "exclamationmark.triangle.fill" : "gauge.with.dots.needle.50percent")
-            .foregroundStyle(usage.needsAttention ? DesignSystem.usageWarning : Color.primary)
+            .attentionColor(usage.needsAttention)
             .accessibilityLabel(Strings.menuBarLabel)
     }
 }
@@ -28,7 +28,7 @@ struct MenuBarPanel: View {
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: DesignSystem.Space.none) {
             UsageSection(model: usage)
                 .id(hideCount)
             separator
@@ -81,18 +81,17 @@ struct MenuBarPanel: View {
     private var openClaudeSection: some View {
         VStack(alignment: .leading, spacing: DesignSystem.menuRowSpacing) {
             Text(Strings.openClaude)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
+                .textRole(.groupTitle)
                 .padding(.vertical, DesignSystem.menuRowVerticalInset)
             if repos.repos.isEmpty {
                 Text(Strings.menuNoRepos)
-                    .foregroundStyle(.secondary)
+                    .textRole(.bodySecondary)
                     .padding(.vertical, DesignSystem.menuRowVerticalInset)
             } else {
                 ForEach(repos.repos) { repo in
-                    Button(Strings.openClaudeIn(repo.name)) {
+                    Button(repo.name) {
                         panelWindow.close()
-                        repos.openClaude(repo, fromPanel: true)
+                        repos.openClaude(repo)
                     }
                     .buttonStyle(MenuRowButtonStyle())
                     .disabled(!repos.canOpen(repo))

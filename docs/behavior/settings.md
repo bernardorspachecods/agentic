@@ -1,18 +1,27 @@
 ---
 bkf: document
-description: "What the Settings window offers: a tabbed window (today one Terminal tab with the size of the terminal windows Agentic opens, in columns and rows, and where the new iTerm window appears), when a change applies, the defaults and limits, how to add a tab, and the known gaps about iTerm."
+description: "What the Settings window offers: a tabbed window with a Terminal tab (the size of the terminal windows Agentic opens, in columns and rows, and where the new iTerm window appears) and a Repositories tab (the list of repos), when a change applies, the defaults and limits, how to add a tab, and the known gaps about iTerm."
 tags: [behavior, settings, tmux, iterm]
 ---
 
 # Settings
 
-The app's Settings window (Cmd+,) is a tabbed window in the system's style, with a row of icon-and-title tabs. Its one tab, "Terminal", holds the section "Terminal windows". It sets the size of the tmux session that Agentic creates for a repo, and so of the terminal the owner sees when they open Claude from a repo, and where the new iTerm window appears.
+The app's Settings window (Cmd+,) is a tabbed window in the system's style, with a row of icon-and-title tabs. "Terminal" holds the section "Terminal windows": the size of the tmux session that Agentic creates for a repo, and so of the terminal the owner sees when they open Claude from a repo, and where the new iTerm window appears. "Repositories" holds the list of repos.
 
 ## The tabs
 
 - The window shows its tabs in its toolbar area. The window title is the selected tab's name, and the window's width is fixed while its height follows the selected tab.
 - The selected tab is remembered across opens of the window. A missing or unknown stored value selects the first tab.
-- **Terminal** is the only tab today. It holds the settings described below.
+- **Terminal** and **Repositories** are the tabs, in that order. Terminal is the first and is selected when nothing is remembered.
+
+## The Repositories tab
+
+It manages the list of repos that the menu bar panel opens Claude in; the list file and its rules are described in [repos](/docs/behavior/repos.md#the-list). It shows each repo's name and folder, and a repo whose folder is gone is dimmed with "Folder not found".
+
+- **+** adds a folder chosen with the system folder picker. A duplicate, a path that is not a folder or a path that does not exist is refused with an alert in this window.
+- **-** (or "Remove from list" in the row's context menu) removes the selected repo from the list only, with no confirmation, and never touches its folder.
+- With no repos the tab shows an empty state with a hint. A list file that cannot be read is never replaced: the tab shows its path and says it was not changed.
+- The list has a fixed height and scrolls when it is longer, so the window does not grow with the list.
 
 ## What the Terminal tab offers
 
@@ -23,7 +32,7 @@ The app's Settings window (Cmd+,) is a tabbed window in the system's style, with
 
 ## When the size applies
 
-- A new Claude session, opened from the repo page or the menu bar panel, is created at this size. A change applies to the next launch, without restarting the app.
+- A new Claude session, opened from the menu bar panel, is created at this size. A change applies to the next launch, without restarting the app.
 - A session that already exists is never resized, and neither is any of its windows. Opening Claude in an existing session adds a window and passes no size, so the session keeps its size.
 
 ## Where the iTerm window appears

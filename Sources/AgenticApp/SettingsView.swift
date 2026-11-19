@@ -4,12 +4,14 @@ import SwiftUI
 /// case here (title and symbol) and one view in `view`, and nothing else.
 enum SettingsTab: String, CaseIterable, Identifiable {
     case terminal
+    case repositories
 
     var id: String { rawValue }
 
     var title: String {
         switch self {
         case .terminal: Strings.terminalTab
+        case .repositories: Strings.repositoriesTab
         }
     }
 
@@ -17,6 +19,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     var symbol: String {
         switch self {
         case .terminal: "terminal"
+        case .repositories: "folder"
         }
     }
 
@@ -24,6 +27,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     @ViewBuilder var view: some View {
         switch self {
         case .terminal: TerminalSettingsTab()
+        case .repositories: RepositoriesSettingsTab()
         }
     }
 

@@ -1,7 +1,7 @@
 import AppKit
 import Observation
 
-/// Shows a launch error that began in the menu bar panel as a native alert. The panel closes when
+/// Shows a launch error as a native alert. A launch starts in the menu bar panel, which closes when
 /// its action is chosen, so the error cannot be shown there, and the alert needs no main window.
 /// It watches `ReposModel` for the change and is created once, at app level.
 @MainActor
@@ -17,18 +17,17 @@ final class PanelLaunchAlert {
     /// is cleared once the alert is dismissed, and the observation is armed again after that.
     private func watch() {
         withObservationTracking {
-            _ = repos.errorMessage
-            _ = repos.errorIsFromPanel
+            _ = repos.launchError
         } onChange: { [weak self] in
             Task { @MainActor in
-                self?.presentIfFromPanel()
+                self?.presentLaunchError()
                 self?.watch()
             }
         }
     }
 
-    private func presentIfFromPanel() {
-        guard repos.errorIsFromPanel, let message = repos.errorMessage else { return }
+    private func presentLaunchError() {
+        guard let message = repos.launchError else { return }
         let alert = NSAlert()
         alert.alertStyle = .informational
         alert.messageText = Strings.errorTitle
@@ -36,6 +35,6 @@ final class PanelLaunchAlert {
         alert.addButton(withTitle: Strings.okButton)
         NSApplication.shared.activate()
         alert.runModal()
-        repos.acknowledgePanelError()
+        repos.acknowledgeLaunchError()
     }
 }

@@ -1,8 +1,22 @@
 import CoreGraphics
 import SwiftUI
 
-/// Shared layout constants, defined once.
+/// Shared layout constants, defined once. Views never name a font, a color, an opacity or a number
+/// for spacing, size or radius themselves: they use the text roles (`DesignSystemText.swift`), the
+/// style modifiers (`DesignSystemStyles.swift`) and these constants. `scripts/check-style.sh` enforces it.
 enum DesignSystem {
+    /// The spacing scale, in points. Every padding and stack spacing of a view is one of these or a
+    /// semantic constant below that is defined from one.
+    enum Space {
+        static let none: CGFloat = 0
+        static let hairline: CGFloat = 2
+        static let xs: CGFloat = 4
+        static let sm: CGFloat = 8
+        static let md: CGFloat = 12
+        static let lg: CGFloat = 16
+        static let xl: CGFloat = 24
+    }
+
     static let windowMinWidth: CGFloat = 700
     static let windowMinHeight: CGFloat = 480
     static let sidebarMinWidth: CGFloat = 220
@@ -12,16 +26,10 @@ enum DesignSystem {
     /// Margins between the editor text and the edges of its pane.
     static let editorHorizontalInset: CGFloat = 28
     static let editorVerticalInset: CGFloat = 16
-    /// Space around the mode switch at the top of the sidebar.
-    static let modeSwitchInset: CGFloat = 8
-    /// Margin and spacing of the repo detail page.
-    static let repoPageInset: CGFloat = 24
-    static let repoPageSpacing: CGFloat = 16
-    static let repoPageMaxWidth: CGFloat = 640
 
     /// The usage rows: spacing between rows and between lines, and the popover width.
     static let usageRowSpacing: CGFloat = 10
-    static let usageLineSpacing: CGFloat = 4
+    static let usageLineSpacing: CGFloat = Space.xs
     /// The width of the chevron that marks an expandable usage row, so the labels stay aligned.
     static let usageChevronWidth: CGFloat = 8
     static let usagePopoverWidth: CGFloat = 300
@@ -39,17 +47,20 @@ enum DesignSystem {
     /// The hover highlight of a menu bar panel row: concentric with the panel's corners (about 15 pt)
     /// less the 5 pt between them, and continuous like every Apple corner.
     static let menuRowCornerRadius: CGFloat = 10
-    static let menuRowHorizontalInset: CGFloat = 12
+    static let menuRowHorizontalInset: CGFloat = Space.md
     /// The accent color's opacity behind a highlighted row: close to a native menu's selection.
     static let menuHighlightOpacity: Double = 0.75
-    static let menuRowVerticalInset: CGFloat = 4
+    static let menuRowVerticalInset: CGFloat = Space.xs
     /// Rows touch each other, as in a native menu: a 13 pt line plus the vertical inset is about 24 pt.
-    static let menuRowSpacing: CGFloat = 0
+    static let menuRowSpacing: CGFloat = Space.none
     /// The space above and below a separator line, as in a native menu.
     static let menuSeparatorInset: CGFloat = 6
 
     /// The Settings window's width, and the text field and spacing of each terminal size row.
     static let settingsWidth: CGFloat = 420
     static let settingsFieldWidth: CGFloat = 64
-    static let settingsFieldSpacing: CGFloat = 8
+    static let settingsFieldSpacing: CGFloat = Space.sm
+    /// The height of the repository list in the Settings window: about six rows, so the window does
+    /// not collapse when the list is empty and does not grow with a long list, which scrolls.
+    static let settingsRepoListHeight: CGFloat = 220
 }

@@ -19,14 +19,17 @@ The script runs these steps in order and stops at the first failure, printing th
 Every check runs in a throwaway folder under the system temp directory. The delete check moves one file there to the Trash and removes it again.
 3. `scripts/check-file-size.sh`: the 500-line limit on Swift files.
 4. `scripts/check-function-size.sh`: the 150-line limit on Swift functions.
-5. `bkf validate .` at the repository root.
-6. `bkf validate .` inside `repo-library/`.
+5. `scripts/check-style.sh`: views name no style. It first runs its own fixtures (`scripts/style-fixtures`: one failing line per rule, and a clean file that must report nothing), then scans `Sources/AgenticApp` outside the `DesignSystem*.swift` files for fonts, colors, opacities and numeric spacing, sizes and radii, against the per-file baseline in `scripts/style-baseline.json`. The rules are in [technical architecture](/docs/technical/architecture.md#styles).
+6. `bkf validate .` at the repository root.
+7. `bkf validate .` inside `repo-library/`.
 
-Every structural limit has a baseline that can only go down, so a check cannot be passed by raising it. The roles of the targets are in [technical architecture](/docs/technical/architecture.md).
+Every structural limit and the style check have a baseline that can only go down, so a check cannot be passed by raising it. The roles of the targets are in [technical architecture](/docs/technical/architecture.md).
 
 ## Known gaps
 
 No automated coverage exists for these areas. A change there is verified by hand:
+
+- The style check is static. It proves that no view writes a style, not that the app looks consistent: how the roles render, the windows' spacing and the menu bar panel next to the windows are verified by eye only, and no runtime check measures the real fonts or colors. It scans source text, so it does not see a style set by a system control (`.controlSize`, `.buttonStyle`, a system symbol's weight) or by a view in another target such as the notes editor, whose text styling comes from the Markdown engine.
 
 - `swift test` does not run. The machine has Command Line Tools only, with no `Testing` module and no Xcode, so there is no XCTest or Swift Testing target. Logic checks use the runner until that changes.
 - App-level behavior: windows, views, the Format menu, the paste hook, and the app lifecycle have no automated test. The paste decision (`ImagePaste`) reads a real pasteboard and is verified by hand.
@@ -35,11 +38,11 @@ No automated coverage exists for these areas. A change there is verified by hand
 - Outside changes in the app (the one-second poll, the conflict banner and its two buttons, the activation and quit hooks, the leave rule's effect on the editor) have no automated test. The decision they apply is checked by the runner; the rest is verified by hand.
 - The app has no icon yet, and it is signed ad-hoc unless `AGENTIC_CODESIGN_IDENTITY` names a certificate.
 - The iTerm window itself is not tested automatically: the attach script is checked as text, and nothing runs it. Opening the window and attaching to it is verified by hand.
-- The repos mode (`ReposModel`, the sidebar and the page, the mode switch and its save) has no automated test. Its tmux and iTerm behavior, the Open Claude flow and the Automation permission are verified by hand; the real tmux checks never attach a client, and nothing in the checks opens iTerm.
+- The repository features (`ReposModel`, the Repositories tab in Settings and the menu bar rows) have no automated test; the list rules they rely on are checked by the runner (`RepoStore`). Its tmux and iTerm behavior, the Open Claude flow and the Automation permission are verified by hand; the real tmux checks never attach a client, and nothing in the checks opens iTerm.
 - The usage panel and the menu bar item (`UsageModel`, `UsageSection`, `UsageWindowDetails`, `UsageDetailView`, `MenuBarPanel`, `MenuPanelWindow`, `UsageMenuLabel`, `AppLifecycle`, `AgenticAppDelegate`) have no automated test. Their refresh rules are the throttle's and are checked by the runner, and the attention decision is checked by "usage attention", but the menu bar symbols, the panel, its states and popovers, the expanding rows, the polling with no window, the panel-open refresh, the closing of the main window and the quit flush are verified by hand. The panel's hiding (`orderOut` on its window) and whether the menu bar item opens it again are verified by hand only.
-- The panel's launch-error alert (`PanelLaunchAlert`) and the main window's alert have no automated test; both are verified by hand, including that the alert appears with no main window open. The real CodexBar command is run only by the app, never by a check, so its output format is verified by hand against an installed CodexBar.
+- The panel's launch-error alert (`PanelLaunchAlert`) and the alerts of the main and Settings windows have no automated test; they are verified by hand, including that the alert appears with no main window open. The real CodexBar command is run only by the app, never by a check, so its output format is verified by hand against an installed CodexBar.
 - The CodexBar command is never run by any check, so the real output format is not verified here: the parser is checked against a sanitized sample of the observed shape with invented values.
 - The launcher's "needs attach" answer is checked with a fake runner (a client listed or not); the real tmux checks never attach a client.
-- The Settings window (`SettingsView`, its tabs, `TerminalSettingsTab`, the text fields, steppers and Restore Defaults) and the saved values (`TerminalSettings`, `SettingsKeys`) have no automated test. The limits and the clamping they rely on are checked by "terminal size".
+- The Settings window (`SettingsView`, its tabs, `TerminalSettingsTab`, `RepositoriesSettingsTab`, the text fields, steppers and Restore Defaults) and the saved values (`TerminalSettings`, `SettingsKeys`) have no automated test. The limits and the clamping they rely on are checked by "terminal size".
 - The iTerm window size is verified by hand only: whether a window opened by iTerm takes the size of a session that Agentic created is not checked by any test, and the runner checks only the size tmux reports.
 - The window position is verified by hand only: the placement flow (`ITermPlacement`: the screen under the pointer, the before and after window ids, the polling, the message on failure), the Position controls in the Settings window, and whether iTerm really moves its new window. The runner checks the geometry and the script text, not the AppleScript run. The timing of iTerm's new window is not known: how soon it appears, and whether more than one appears, is checked by hand.
