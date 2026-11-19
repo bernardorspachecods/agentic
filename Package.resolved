@@ -1,0 +1,23 @@
+{
+  "originHash" : "03ba279accc1feccecd8b8d3a94a95f3d0ecb5a9863cc93a2983aed58f3f6c90",
+  "pins" : [
+    {
+      "identity" : "swift-markdown-engine",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/nodes-app/swift-markdown-engine",
+      "state" : {
+        "revision" : "ca0d9798b0e18a590840b366295f5a686c9c3daf"
+      }
+    },
+    {
+      "identity" : "swiftmath",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/mgriebling/SwiftMath",
+      "state" : {
+        "revision" : "fa8244ed032f4a1ade4cb0571bf87d2f1a9fd2d7",
+        "version" : "1.7.3"
+      }
+    }
+  ],
+  "version" : 3
+}

@@ -1,0 +1,51 @@
+import Foundation
+import AgenticCore
+
+// Each check prints `PASS <name>` or `FAIL <name>: <why>`; the runner exits 1 if any fails.
+// A group that cannot set up its folder prints one `FAIL` line for the whole group.
+let groups: [(name: String, run: () throws -> [Outcome])] = [
+    ("app identity", { [Outcome(name: "AgenticCore app name is Agentic",
+                                failure: AgenticInfo.appName == "Agentic" ? nil : "name is \(AgenticInfo.appName)")] }),
+    ("list", listChecks),
+    ("create", createChecks),
+    ("read and write", readWriteChecks),
+    ("delete", deleteChecks),
+    ("note id safety", noteIDSafetyChecks),
+    ("note link safety", noteLinkSafetyChecks),
+    ("title", titleChecks),
+    ("title markers", titleMarkerChecks),
+    ("blank note discard", discardChecks),
+    ("search", searchChecks),
+    ("image save and import", imageSaveImportChecks),
+    ("image import", imageImportChecks),
+    ("image markdown", imageMarkdownChecks),
+    ("image references", imageReferenceChecks),
+    ("image assets link", imageAssetsLinkChecks),
+    ("image asset names", imageAssetNamesChecks),
+    ("folder stamps", stampsChecks),
+    ("note sync decision", noteSyncChecks),
+]
+
+var failures = 0
+for group in groups {
+    let outcomes: [Outcome]
+    do {
+        outcomes = try group.run()
+    } catch {
+        failures += 1
+        print("FAIL \(group.name): setup threw \(error)")
+        continue
+    }
+    for outcome in outcomes {
+        if let why = outcome.failure {
+            failures += 1
+            print("FAIL \(outcome.name): \(why)")
+        } else {
+            print("PASS \(outcome.name)")
+        }
+    }
+}
+
+if failures > 0 {
+    exit(1)
+}

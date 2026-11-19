@@ -1,0 +1,36 @@
+import SwiftUI
+
+/// The detail column: the editor for the selected note, or an empty state.
+struct NoteDetailView: View {
+    @Bindable var model: NotesModel
+
+    var body: some View {
+        if let id = model.selection {
+            NoteEditorView(
+                model: model,
+                text: Binding(get: { model.editorText }, set: { model.editorTextChanged($0) }),
+                documentId: id,
+                isFocused: $model.editorFocused
+            )
+            .safeAreaInset(edge: .top) {
+                if model.conflictID == id {
+                    conflictBanner
+                }
+            }
+        } else {
+            ContentUnavailableView(Strings.chooseNote, systemImage: "doc.text")
+        }
+    }
+
+    private var conflictBanner: some View {
+        HStack {
+            Text(Strings.conflictBanner)
+            Spacer()
+            Button(Strings.keepMyVersion) { model.keepEditorVersion() }
+            Button(Strings.useDiskVersion) { model.useDiskVersion() }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(.bar)
+    }
+}

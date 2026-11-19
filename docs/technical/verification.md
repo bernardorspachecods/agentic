@@ -1,0 +1,35 @@
+---
+bkf: document
+description: "How the Agentic code is verified: the one command that runs every check on this machine, what each check covers, and the areas with no automated coverage that must be treated as known gaps."
+tags: [verification, gaps]
+---
+
+# Verification and known gaps
+
+## Run everything
+
+```bash
+scripts/check.sh
+```
+
+The script runs these steps in order and stops at the first failure, printing the failing step's last output and a summary. It exits 1 on any failure:
+
+1. `swift build`: every target, including the Markdown engine dependency.
+2. `swift run AgenticFoundationRunner`: the Core checks. Each prints `PASS <name>`, or `FAIL <name>: <why>` and exits 1. They cover the notes folder: list order and filtering, create naming and collisions, read and write, delete to the Trash, id and link containment, the title rule and its marker removal, blank-note removal (`discardIfBlank`: blank, whitespace-only, with content, unknown id, traversal id), search normalization, image save, import, references, asset names, symbolic-link escapes, folder stamps (`stamps()` against `list()`, changes on rewrite, add and remove, ignored entries), and the outside-change decision (`NoteSync.decide`, one check per row and the order of the rules). Every check runs in a throwaway folder under the system temp directory. The delete check moves one file there to the Trash and removes it again.
+3. `scripts/check-file-size.sh`: the 500-line limit on Swift files.
+4. `scripts/check-function-size.sh`: the 150-line limit on Swift functions.
+5. `bkf validate .` at the repository root.
+6. `bkf validate .` inside `repo-library/`.
+
+Every structural limit has a baseline that can only go down, so a check cannot be passed by raising it. The roles of the targets are in [technical architecture](/docs/technical/architecture.md).
+
+## Known gaps
+
+No automated coverage exists for these areas. A change there is verified by hand:
+
+- `swift test` does not run. The machine has Command Line Tools only, with no `Testing` module and no Xcode, so there is no XCTest or Swift Testing target. Logic checks use the runner until that changes.
+- App-level behavior: windows, views, the Formatar menu, the paste hook, and the app lifecycle have no automated test. The paste decision (`ImagePaste`) reads a real pasteboard and is verified by hand.
+- The Markdown engine (pinned by revision) edits and renders the notes. Its own test suite does not run here (no `Testing` module), so its behavior, including the editor's reaction to the Formatar menu and to pasted images, is verified by hand. The only automated check is that the app builds against it.
+- The only automated check on the app beyond the build is that `scripts/restart-app.sh` builds and opens it.
+- Outside changes in the app (the one-second poll, the conflict banner and its two buttons, the activation hooks, the leave rule's effect on the editor) have no automated test. The decision they apply is checked by the runner; the rest is verified by hand.
+- The app has no icon yet, and it is signed ad-hoc unless `AGENTIC_CODESIGN_IDENTITY` names a certificate.

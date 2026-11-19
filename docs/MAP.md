@@ -1,0 +1,27 @@
+---
+description: "Current Agentic documentation: technical architecture (one document per concern) and how the code is verified."
+---
+
+# Agentic documentation
+
+## Task routes
+
+| Task | Start here |
+| --- | --- |
+| Change module boundaries or coordination | [Technical architecture](/docs/technical/architecture.md) |
+| Check what is verified and what is not | [Verification and known gaps](/docs/technical/verification.md) |
+| Check what the notes window does and what is not done yet | [Notes window](/docs/behavior/notes.md) |
+
+## Conventions
+
+Before writing or revising a document here, follow [documentacao.md](/repo-library/modules/documentacao.md) in the repo library.
+
+## Member inventory
+
+<!-- BKF:GENERATED-MEMBER-INVENTORY:START -->
+| What it is | Document |
+| --- | --- |
+| What the notes window does: the list and search, creating, deleting and editing notes, when text is saved, and the known gaps. | [notes.md](/docs/behavior/notes.md) |
+| Technical architecture of the Swift code: the boundary between the Core and App targets, who coordinates state, and where notes live. | [architecture.md](/docs/technical/architecture.md) |
+| How the Agentic code is verified: the one command that runs every check on this machine, what each check covers, and the areas with no automated coverage that must be treated as known gaps. | [verification.md](/docs/technical/verification.md) |
+<!-- BKF:GENERATED-MEMBER-INVENTORY:END -->

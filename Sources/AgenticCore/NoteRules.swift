@@ -1,0 +1,96 @@
+import Foundation
+
+/// The rules every note and image operation shares. Each rule is defined once here.
+public enum NoteRules {
+    /// Title of a note with no text on any line.
+    public static let untitledTitle = "Sem título"
+    static let noteExtension = "md"
+    static let assetsFolderName = "assets"
+
+    /// A note id names one file directly inside the root: non-empty, no `/`, no `..`, not `.`.
+    static func isValidID(_ id: String) -> Bool {
+        !id.isEmpty && id != "." && !id.contains("/") && !id.contains("..") && !id.contains("\0")
+    }
+
+    /// Block markers removed from the start of a line, repeated as needed. Longer markers come first.
+    private static let blockMarkers = ["- [ ] ", "- [x] ", "- ", "* ", "+ ", "> "]
+    /// Inline markers removed wherever they appear in a title.
+    private static let inlineMarkers = ["**", "__", "~~", "`"]
+
+    /// The first line that has text once its markers are removed, or the untitled constant.
+    public static func title(of text: String) -> String {
+        for line in text.components(separatedBy: .newlines) {
+            if let title = titleText(ofLine: line) {
+                return title
+            }
+        }
+        return untitledTitle
+    }
+
+    /// The title a single line gives: leading `#` and whitespace, block markers, inline markers and
+    /// one leading or trailing `*` or `_` removed. Nil when nothing is left.
+    static func titleText(ofLine line: String) -> String? {
+        var text = trimmed(line.drop(while: { $0 == "#" || $0.isWhitespace }))
+        var stripped = true
+        while stripped {
+            stripped = false
+            for marker in blockMarkers where text.hasPrefix(marker) {
+                text = trimmed(text.dropFirst(marker.count))
+                stripped = true
+                break
+            }
+        }
+        for marker in inlineMarkers {
+            text = text.replacingOccurrences(of: marker, with: "")
+        }
+        if text.first == "*" || text.first == "_" {
+            text.removeFirst()
+        }
+        if text.last == "*" || text.last == "_" {
+            text.removeLast()
+        }
+        let result = trimmed(text)
+        return result.isEmpty ? nil : result
+    }
+
+    /// True when the text has no character except whitespace. The one blank test of the app.
+    public static func isBlank(_ text: String) -> Bool {
+        text.allSatisfy { $0.isWhitespace }
+    }
+
+    private static func trimmed<S: StringProtocol>(_ text: S) -> String {
+        String(text).trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// Lowercase and without diacritics, so search and file names compare the same way.
+    static func fold(_ text: String) -> String {
+        text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+    }
+
+    /// Keeps letters and digits, lowercased, for an image extension.
+    static func imageExtension(_ raw: String) throws -> String {
+        let cleaned = fold(raw).filter { $0.isASCII && ($0.isLetter || $0.isNumber) }
+        guard !cleaned.isEmpty else {
+            throw NotesError.invalidImageExtension(raw)
+        }
+        return cleaned
+    }
+
+    /// Makes a file name part safe for a Markdown image path: lowercase, and every run of
+    /// characters outside `a-z 0-9 . -` becomes one `-`.
+    static func safeNamePart(_ raw: String) -> String {
+        let allowed = Set("abcdefghijklmnopqrstuvwxyz0123456789.-")
+        var result = ""
+        var inRun = false
+        for character in fold(raw) {
+            if allowed.contains(character) {
+                result.append(character)
+                inRun = false
+            } else if !inRun {
+                result.append("-")
+                inRun = true
+            }
+        }
+        return result
+    }
+}
