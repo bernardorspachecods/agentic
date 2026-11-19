@@ -63,7 +63,7 @@ enum DesignSystem {
     static let settingsWidth: CGFloat = 420
     static let settingsFieldWidth: CGFloat = 64
     static let settingsFieldSpacing: CGFloat = Space.sm
-    /// The height of the repository list in the Settings window: about six rows, so the window does
+    /// The height of the Repositories tab in the Settings window: about five rows, so the window does
     /// not collapse when the list is empty and does not grow with a long list, which scrolls.
-    static let settingsRepoListHeight: CGFloat = 220
+    static let settingsRepoListHeight: CGFloat = 360
 }

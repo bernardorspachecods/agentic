@@ -13,7 +13,7 @@ struct TerminalSettingsTab: View {
 
     var body: some View {
         Form {
-            Section(Strings.terminalWindowsSection) {
+            Section {
                 TerminalDimensionRow(
                     title: Strings.columnsLabel,
                     value: $columns,
@@ -26,6 +26,12 @@ struct TerminalSettingsTab: View {
                     range: TerminalSize.rowRange,
                     clamp: TerminalSize.clampRows
                 )
+            } header: {
+                Text(Strings.sizeSection)
+            } footer: {
+                Text("\(Strings.settingsCaption) \(Strings.iTermSizeNote)")
+            }
+            Section {
                 Picker(Strings.positionLabel, selection: $position) {
                     Text(Strings.positionSystem).tag(WindowPlacement.system.storageValue)
                     Text(Strings.positionCenter).tag(WindowPlacement.anchor(.center).storageValue)
@@ -49,12 +55,10 @@ struct TerminalSettingsTab: View {
                         clamp: WindowPlacement.clampCustom
                     )
                 }
-                Text(Strings.settingsCaption)
-                    .textRole(.captionSecondary)
-                Text(Strings.iTermSizeNote)
-                    .textRole(.captionSecondary)
+            } header: {
+                Text(Strings.positionSection)
+            } footer: {
                 Text(Strings.positionCaption)
-                    .textRole(.captionSecondary)
             }
             Section {
                 Button(Strings.restoreDefaults) {
@@ -67,6 +71,8 @@ struct TerminalSettingsTab: View {
             }
         }
         .formStyle(.grouped)
+        .scrollDisabled(true)
+        .fixedSize(horizontal: false, vertical: true)
         .navigationTitle(SettingsTab.terminal.title)
     }
 }

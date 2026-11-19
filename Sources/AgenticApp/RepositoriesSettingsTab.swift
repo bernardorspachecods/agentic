@@ -3,45 +3,36 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 /// The Repositories tab of the Settings window: the list of repos that the menu bar panel opens
-/// Claude in. "+" adds a folder with the system folder picker; "-" and the context menu remove the
-/// selected repo from the list only, never touching its folder. Errors show as an alert in this window.
+/// Claude in, as a grouped form. "Add Repository…" adds a folder with the system folder picker; each
+/// row's minus button and the context menu remove that repo from the list only, never touching its
+/// folder. Errors show as an alert in this window.
 struct RepositoriesSettingsTab: View {
     @Environment(ReposModel.self) private var model
-    @State private var selection: String?
     @State private var isImporting = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
-            List(selection: $selection) {
+        Form {
+            Section {
+                Button(Strings.addRepo, systemImage: "plus") {
+                    isImporting = true
+                }
+            } footer: {
+                Text(Strings.repositoriesCaption)
+            }
+            Section {
                 ForEach(model.repos) { repo in
-                    RepoRow(repo: repo)
-                        .tag(repo.id)
+                    RepoRow(repo: repo) { remove(repo.id) }
                         .contextMenu {
                             Button(Strings.removeRepo, systemImage: "minus.circle") {
                                 remove(repo.id)
                             }
                         }
                 }
+                emptyState
             }
-            .listStyle(.bordered)
-            .overlay { emptyState }
-            .frame(height: DesignSystem.settingsRepoListHeight)
-            HStack(spacing: DesignSystem.Space.sm) {
-                Button(Strings.addRepo, systemImage: "plus") {
-                    isImporting = true
-                }
-                .help(Strings.addRepo)
-                Button(Strings.removeRepo, systemImage: "minus") {
-                    if let selection { remove(selection) }
-                }
-                .help(Strings.removeRepo)
-                .disabled(selection == nil)
-            }
-            .labelStyle(.iconOnly)
-            Text(Strings.repositoriesCaption)
-                .textRole(.captionSecondary)
         }
-        .padding(DesignSystem.Space.lg)
+        .formStyle(.grouped)
+        .frame(height: DesignSystem.settingsRepoListHeight)
         .navigationTitle(SettingsTab.repositories.title)
         .fileImporter(
             isPresented: $isImporting,
@@ -80,27 +71,35 @@ struct RepositoriesSettingsTab: View {
 
     private func remove(_ id: String) {
         model.remove(id)
-        if selection == id { selection = nil }
     }
 }
 
-/// One row: the repo's name, and its path as a caption. A repo whose folder is gone is dimmed.
+/// One row: the repo's name, and its path as a caption, with a button that removes it from the list.
+/// A repo whose folder is gone is dimmed.
 private struct RepoRow: View {
     let repo: Repo
+    let onRemove: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: DesignSystem.Space.hairline) {
-            Text(repo.name)
-                .lineLimit(1)
-                .textRole(repo.isAvailable ? .body : .bodySecondary)
-            Text(repo.path)
-                .textRole(.captionSecondary)
-                .lineLimit(1)
-                .truncationMode(.middle)
-            if !repo.isAvailable {
-                Text(Strings.folderNotFound)
+        HStack {
+            VStack(alignment: .leading, spacing: DesignSystem.Space.hairline) {
+                Text(repo.name)
+                    .lineLimit(1)
+                    .textRole(repo.isAvailable ? .body : .bodySecondary)
+                Text(repo.path)
                     .textRole(.captionSecondary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                if !repo.isAvailable {
+                    Text(Strings.folderNotFound)
+                        .textRole(.captionSecondary)
+                }
             }
+            Spacer()
+            Button(Strings.removeRepo, systemImage: "minus.circle", action: onRemove)
+                .labelStyle(.iconOnly)
+                .buttonStyle(.borderless)
+                .help(Strings.removeRepo)
         }
     }
 }

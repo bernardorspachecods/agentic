@@ -21,6 +21,18 @@ public struct Repo: Codable, Equatable, Identifiable, Sendable {
         return FileManager.default.fileExists(atPath: path, isDirectory: &isDirectory) && isDirectory.boolValue
     }
 
+    /// The one order of repos, used by the Settings list, the menu bar panel and the notes sidebar:
+    /// by name, ignoring case and accents and reading digit runs as numbers ("repo2" before
+    /// "repo10"); repos with the same name by path, then by id, so the order is always the same.
+    public static func sorted(_ repos: [Repo]) -> [Repo] {
+        repos.sorted { first, second in
+            let byName = first.name.localizedStandardCompare(second.name)
+            if byName != .orderedSame { return byName == .orderedAscending }
+            if first.path != second.path { return first.path < second.path }
+            return first.id < second.id
+        }
+    }
+
     /// The tmux session name: `agentic-` + slug of `name` + `-` + the first 6 characters of `id`.
     /// tmux forbids `.` and `:`, so the result has only `a-z`, `0-9` and `-`, and at most 48 characters.
     public var sessionName: String {

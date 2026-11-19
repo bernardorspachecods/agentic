@@ -18,13 +18,13 @@ public struct RepoStore: Sendable {
         self.file = file
     }
 
-    /// The repos in insertion order. A missing file is an empty list; an undecodable file throws
-    /// `corruptFile` and is not changed.
+    /// The repos in alphabetical order (`Repo.sorted`), whatever order the file has. A missing file is
+    /// an empty list; an undecodable file throws `corruptFile` and is not changed.
     public func list() throws -> [Repo] {
         guard FileManager.default.fileExists(atPath: file.path) else { return [] }
         let data = try Data(contentsOf: file)
         do {
-            return try JSONDecoder().decode([Repo].self, from: data)
+            return Repo.sorted(try JSONDecoder().decode([Repo].self, from: data))
         } catch {
             throw RepoError.corruptFile(file)
         }

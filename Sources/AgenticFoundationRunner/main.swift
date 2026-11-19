@@ -38,6 +38,7 @@ let groups: [(name: String, run: () throws -> [Outcome])] = [
     ("repo session name", repoSessionNameChecks),
     ("repo add", repoAddChecks),
     ("repo list and persistence", repoListChecks),
+    ("repo order", repoOrderChecks),
     ("repo rename and remove", repoRenameRemoveChecks),
     ("repo unavailable", repoUnavailableChecks),
     ("repo corrupt file", repoCorruptChecks),

@@ -31,9 +31,9 @@ enum Strings {
 
     // Repositories (Settings tab) and the Open Claude flow
     static let noRepos = "No repositories"
-    static let noReposHint = "Use the + button to add a repository's folder."
-    static let repositoriesCaption = "These repositories appear in the menu bar under Open Claude. Removing one only removes it from this list; its folder is never touched."
-    static let addRepo = "Add repository"
+    static let noReposHint = "Use Add Repository to choose a folder."
+    static let repositoriesCaption = "Repositories in this list appear in the menu bar under Open Claude. Removing one only removes it from this list; its folder is never touched."
+    static let addRepo = "Add Repository…"
     static let removeRepo = "Remove from list"
     static let folderNotFound = "Folder not found"
     static let openClaude = "Open Claude"
@@ -132,7 +132,8 @@ enum Strings {
     // Settings window
     static let terminalTab = "Terminal"
     static let repositoriesTab = "Repositories"
-    static let terminalWindowsSection = "Terminal windows"
+    static let sizeSection = "Size"
+    static let positionSection = "iTerm window"
     static let columnsLabel = "Columns"
     static let rowsLabel = "Rows"
     static let settingsCaption = "Applies to new Claude sessions. Sessions that are already open keep their size."
