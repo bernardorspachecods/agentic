@@ -27,7 +27,7 @@ The app is one window titled "Agentic". The window holds only notes: a sidebar a
 - A new note takes the first free name in the order `notes`, `notes2`, `notes3`, so a gap left by a deleted note is filled. A name already taken, on a case-insensitive disk even by a differently cased file, is skipped and the existing file is never overwritten. The file starts empty. It is selected and the cursor goes to the editor.
 - Selecting a note opens it in the editor. With no selection the editor shows "Choose or create a note".
 - Delete (context menu on a row, or the menu item for the selected note; it has no keyboard shortcut) asks for confirmation ("Delete note?", naming the note and its repository), then moves the note to the Trash; Cancel changes nothing. If the deleted note was selected, the note that takes its place in the sidebar is selected, which may be in the next repository.
-- A note the app created in this session and that is blank (empty or whitespace only) is removed for good, not to the Trash, when the selection moves to another note, when another note is created, and on quit. A note that was already in the repository is never removed this way, even when it is blank. The note in the editor is never removed. A note with any other text is never removed this way.
+- The app never removes a note on its own. A new note stays on disk, empty, until it is deleted here; leaving it, creating another or quitting does not remove it.
 
 ## Editing and saving
 
@@ -78,3 +78,4 @@ Another program, typically an agent or an editor, can create, change or delete n
 - Nothing in a note or in the app tells an agent not to read it, and nothing stops one that does.
 - When a repository is removed from the list, or its folder disappears, while its note is open with unsaved text, the text stays in the editor with a save error and the note cannot be left: selecting, creating and deleting all fail the same way. Only putting the editor text back to what the note held, or the folder coming back, unblocks it. Copying the text elsewhere does not. Quitting in this state drops the unsaved text without asking.
 - A failed save is not retried by itself; the next edit tries again.
+- Empty notes stay until they are deleted, so clicking a "+" and leaving leaves an empty file in that repository (ignored by git only where the repository's `.gitignore` says so).

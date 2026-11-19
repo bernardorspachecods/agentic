@@ -9,9 +9,9 @@ import Observation
 ///
 /// Saving rule: the editor's text is written 0.5 s after the last edit, and immediately before
 /// the selection changes, a note is created or deleted, or the app resigns active or quits.
-/// A note whose text equals the text last read or written is never written. A note this session
-/// created and left blank is discarded when the selection moves away from it, when another note
-/// is created, and on quit. A note that was already there is never discarded.
+/// A note whose text equals the text last read or written is never written. The model never removes
+/// a note on its own: a note leaves the disk only through the confirmed delete (and a note whose
+/// first write failed is removed again, so a failed save leaves no stray file).
 ///
 /// Outside changes: while the app is active the repos' stamps and availability are polled; the rule that decides
 /// what an outside change does to the open note is `NoteSync` in Core.
@@ -49,8 +49,6 @@ final class NotesModel {
     /// The note whose text is in the editor, and the text last read from or written to it.
     private var loadedKey: NoteKey?
     private var loadedText: String?
-    /// The notes this session created. Only these are ever discarded for being blank.
-    private var createdKeys: Set<NoteKey> = []
     private var debounce: Task<Void, Never>?
     private var pollTask: Task<Void, Never>?
     /// The stamps at the last check.
@@ -86,27 +84,20 @@ final class NotesModel {
     /// Saves pending text, then shows the note. A failed save keeps the current selection.
     func select(_ key: NoteKey?) {
         guard key != selection else { return }
-        let previous = selection
-        let pinned = conflictKey
         guard leaveOpenNote() else { return }
         selection = key
         loadSelected()
-        discardBlank(previous, keep: pinned)
     }
 
     /// Creates a note in the repo, selects it and puts the cursor in the editor.
     func newNote(in repoID: String) {
-        let previous = selection
-        let pinned = conflictKey
         guard leaveOpenNote() else { return }
         do {
             let key = NoteKey(repoID: repoID, noteID: try library.folder(for: repoID).create())
-            createdKeys.insert(key)
             refresh()
             selection = key
             loadSelected()
             editorFocused = true
-            discardBlank(previous, keep: pinned)
         } catch {
             errorMessage = Strings.createFailed
         }
@@ -138,15 +129,9 @@ final class NotesModel {
         }
     }
 
-    /// Quit: leaves the open note the same way as any other move, then discards it if it is blank.
-    /// The note is no longer in the editor when it is checked.
+    /// Quit: leaves the open note the same way as any other move, so pending text is saved.
     func prepareToQuit() {
-        let previous = selection
-        let pinned = conflictKey
-        guard leaveOpenNote() else { return }
-        selection = nil
-        loadSelected()
-        discardBlank(previous, keep: pinned)
+        _ = leaveOpenNote()
     }
 
     /// The editor reports every edit here.
@@ -199,7 +184,6 @@ final class NotesModel {
             errorMessage = Strings.deleteFailed
             return
         }
-        createdKeys.remove(key)
         refresh()
         guard key == selection else { return }
         let remaining = orderedKeys
@@ -373,16 +357,6 @@ final class NotesModel {
         sections.flatMap { section in
             section.notes.map { NoteKey(repoID: section.repo.id, noteID: $0.id) }
         }
-    }
-
-    /// Removes a note this session created and that was left blank. The note in the editor is never
-    /// removed, nor the note whose disk version is kept by a conflict (`keep`); a note that cannot be
-    /// removed stays in the list, without an error.
-    private func discardBlank(_ key: NoteKey?, keep: NoteKey?) {
-        guard let key, key != selection, key != keep, createdKeys.contains(key),
-              (try? library.folder(for: key.repoID).discardIfBlank(key.noteID)) == true else { return }
-        createdKeys.remove(key)
-        refresh()
     }
 
     private func refresh() {
