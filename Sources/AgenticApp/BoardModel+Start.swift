@@ -122,7 +122,8 @@ extension BoardModel {
         _ target: StartTarget, options: TaskLaunchOptions, client: BkfClient, size: TerminalSize
     ) throws -> BkfLaunchOutcome {
         let prompt = TaskPrompt.text(
-            title: target.title, body: target.body, source: target.source, reviewer: options.reviewer
+            title: target.title, body: target.body, source: target.source, reviewer: options.reviewer,
+            mode: options.mode
         )
         let promptFile = FileManager.default.temporaryDirectory
             .appendingPathComponent("agentic-prompt-\(UUID().uuidString).md")

@@ -7,10 +7,11 @@ struct BoardStartValues: Equatable {
     var model: String
     var effort: String
     var reviewer: String
+    var mode: TaskMode = .free
 
     /// The launch options these values make; throws the refusal of `TaskLaunchOptions`.
     func launchOptions() throws -> TaskLaunchOptions {
-        try TaskLaunchOptions(implementer: implementer, model: model, effort: effort, reviewer: reviewer)
+        try TaskLaunchOptions(implementer: implementer, model: model, effort: effort, reviewer: reviewer, mode: mode)
     }
 }
 
@@ -34,6 +35,31 @@ enum BoardStartMemory {
         }
     }
 
+    /// The models the sheet offers for `implementer`. A remembered model that is not offered stays as an
+    /// extra choice, so it is not lost.
+    static func models(for implementer: TaskImplementer, keeping current: String) -> [String] {
+        let offered = switch implementer {
+        case .claude: ["opus", "sonnet", "haiku"]
+        case .codex: ["gpt-6-luna"]
+        }
+        return offered.contains(current) || current.isEmpty ? offered : offered + [current]
+    }
+
+    /// The reviewer choices, in the order the sheet shows them. The empty choice is None.
+    static let reviewerChoices = [
+        "", Strings.reviewerMe, Strings.reviewerOpus, Strings.reviewerSonnet, Strings.reviewerHaiku, Strings.reviewerCodex,
+    ]
+
+    /// The reviewer choices, with a remembered reviewer that is not one of them kept as an extra choice.
+    static func reviewers(keeping current: String) -> [String] {
+        reviewerChoices.contains(current) ? reviewerChoices : reviewerChoices + [current]
+    }
+
+    /// The text a reviewer choice shows: the empty choice reads as None.
+    static func reviewerName(_ reviewer: String) -> String {
+        reviewer.isEmpty ? Strings.reviewerNone : reviewer
+    }
+
     static func lastImplementer(_ defaults: UserDefaults = .standard) -> TaskImplementer {
         defaults.string(forKey: StartTaskKeys.implementer).flatMap(TaskImplementer.init(rawValue:)) ?? .claude
     }
@@ -45,7 +71,8 @@ enum BoardStartMemory {
         let storedEffort = defaults.string(forKey: StartTaskKeys.effort(implementer))
         let effort = storedEffort.flatMap { efforts(for: implementer).contains($0) ? $0 : nil } ?? defaultEffort
         let reviewer = defaults.string(forKey: StartTaskKeys.reviewer(implementer)) ?? ""
-        return BoardStartValues(implementer: implementer, model: model, effort: effort, reviewer: reviewer)
+        let mode = defaults.string(forKey: StartTaskKeys.mode).flatMap(TaskMode.init(rawValue:)) ?? .free
+        return BoardStartValues(implementer: implementer, model: model, effort: effort, reviewer: reviewer, mode: mode)
     }
 
     /// Remembers an accepted start's values: the agent becomes the last one, and its values the last used.
@@ -55,5 +82,6 @@ enum BoardStartMemory {
         defaults.set(options.model, forKey: StartTaskKeys.model(implementer))
         defaults.set(options.effort, forKey: StartTaskKeys.effort(implementer))
         defaults.set(options.reviewer, forKey: StartTaskKeys.reviewer(implementer))
+        defaults.set(options.mode.rawValue, forKey: StartTaskKeys.mode)
     }
 }

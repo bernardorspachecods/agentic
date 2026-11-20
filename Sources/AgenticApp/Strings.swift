@@ -180,7 +180,23 @@ enum Strings {
     static let modelLabel = "Model"
     static let effortLabel = "Effort"
     static let reviewerLabel = "Reviewer"
-    static let reviewerPlaceholder = "Opus subagent, Codex or Me"
+    static let modeLabel = "Mode"
+    static func modeName(_ mode: TaskMode) -> String {
+        switch mode {
+        case .free: "Free"
+        case .implement: "Implement"
+        case .talk: "Talk only"
+        }
+    }
+    static let implementerSection = "Implementer"
+    static let reviewerSection = "Review"
+    /// The reviewer choices. A chosen reviewer is stored as its label text, so these are also the stored values.
+    static let reviewerNone = "None"
+    static let reviewerMe = "Me"
+    static let reviewerOpus = "Opus subagent"
+    static let reviewerSonnet = "Sonnet subagent"
+    static let reviewerHaiku = "Haiku subagent"
+    static let reviewerCodex = "Codex"
     static let invalidModel = "The model must be 1 to 40 letters, digits, dots, underscores or hyphens."
     static let invalidEffort = "The effort must be 1 to 40 letters, digits, dots, underscores or hyphens."
 

@@ -25,8 +25,11 @@ public struct TaskLaunchOptions: Equatable, Sendable {
     public let model: String
     public let effort: String
     public let reviewer: String
+    public let mode: TaskMode
 
-    public init(implementer: TaskImplementer, model: String, effort: String, reviewer: String) throws {
+    public init(
+        implementer: TaskImplementer, model: String, effort: String, reviewer: String, mode: TaskMode = .free
+    ) throws {
         guard model.wholeMatch(of: /[A-Za-z0-9._-]{1,40}/) != nil else {
             throw TaskLaunchError.invalidModel(model)
         }
@@ -42,5 +45,6 @@ public struct TaskLaunchOptions: Equatable, Sendable {
         self.model = model
         self.effort = effort
         self.reviewer = line
+        self.mode = mode
     }
 }

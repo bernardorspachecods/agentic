@@ -27,5 +27,23 @@ func taskPromptChecks() -> [Outcome] {
     outcomes.append(expectEqual("task prompt: the body is trimmed",
                                 TaskPrompt.text(title: "T", body: "  x  ", source: nil, reviewer: "Ana"),
                                 "Task: T\n\nx\n\nReviewer: Ana.\n"))
+    outcomes.append(expectEqual("task prompt: free adds no prefix",
+                                TaskPrompt.text(title: "T", body: "", source: nil, reviewer: "", mode: .free),
+                                "Task: T\n\nReview: no separate review was requested.\n"))
+    outcomes.append(expectEqual("task prompt: implement starts with w:",
+                                TaskPrompt.text(title: "T", body: "", source: nil, reviewer: "", mode: .implement),
+                                "w: Task: T\n\nReview: no separate review was requested.\n"))
+    outcomes.append(expectEqual("task prompt: talk starts with t:",
+                                TaskPrompt.text(title: "T", body: "", source: nil, reviewer: "", mode: .talk),
+                                "t: Task: T\n\nReview: no separate review was requested.\n"))
+    outcomes.append(expectEqual("task prompt: the mode defaults to free",
+                                TaskPrompt.text(title: "T", body: "", source: nil, reviewer: ""),
+                                TaskPrompt.text(title: "T", body: "", source: nil, reviewer: "", mode: .free)))
+    outcomes.append(expectEqual("task mode: each mode's prefix",
+                                TaskMode.allCases.map(\.promptPrefix), ["", "w: ", "t: "]))
+    let defaultMode = try? TaskLaunchOptions(implementer: .claude, model: "opus", effort: "high", reviewer: "").mode
+    let keptMode = try? TaskLaunchOptions(implementer: .claude, model: "opus", effort: "high", reviewer: "", mode: .talk).mode
+    outcomes.append(expectEqual("task launch options: the mode defaults to free and is kept",
+                                [defaultMode, keptMode], [.free, .talk]))
     return outcomes
 }

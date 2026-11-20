@@ -23,6 +23,7 @@ enum SettingsKeys {
 /// keys are built from the agent's raw value, so each agent keeps its own last values.
 enum StartTaskKeys {
     static let implementer = "startTaskImplementer"
+    static let mode = "startTaskMode"
     static func model(_ implementer: TaskImplementer) -> String {
         "startTaskModel.\(implementer.rawValue)"
     }
