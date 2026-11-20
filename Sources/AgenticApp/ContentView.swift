@@ -1,4 +1,3 @@
-import AppKit
 import SwiftUI
 
 /// The main window, titled "Agentic" (its toolbar shows the app icon instead of the title text). It holds one split view for both sections, chosen with the
@@ -62,10 +61,11 @@ struct ContentView: View {
         }
     }
 
-    /// The running app's icon at the leading side of the toolbar, where the title text was. The window
-    /// keeps its title "Agentic" for the Window menu, Mission Control and accessibility.
+    /// The menu bar glyph at the leading side of the toolbar, where the title text was. It is a template,
+    /// so it takes the toolbar's label color in light and dark. The window keeps its title "Agentic" for
+    /// the Window menu, Mission Control and accessibility.
     private var appIcon: some View {
-        Image(nsImage: NSApplication.shared.applicationIconImage)
+        MenuBarIcon.glyph
             .resizable()
             .aspectRatio(contentMode: .fit)
             .frame(width: DesignSystem.toolbarIconSize, height: DesignSystem.toolbarIconSize)

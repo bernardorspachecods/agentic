@@ -14,12 +14,8 @@ struct UsageMenuLabel: View {
             .accessibilityLabel(Strings.menuBarLabel)
     }
 
-    @ViewBuilder private var glyph: some View {
-        if let image = MenuBarIcon.image {
-            Image(nsImage: image)
-        } else {
-            Image(systemName: "gauge.with.dots.needle.50percent")
-        }
+    private var glyph: some View {
+        MenuBarIcon.glyph
     }
 }
 

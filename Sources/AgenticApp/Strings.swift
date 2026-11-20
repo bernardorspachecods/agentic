@@ -136,7 +136,7 @@ enum Strings {
     static let openAgentic = "Open Agentic"
 
     // Main window sections
-    /// The accessibility label of the app icon in the toolbar; the window's title stays the app name.
+    /// The accessibility label of the toolbar's glyph; the window's title stays the app name.
     static let appIconLabel = AgenticInfo.appName
     static let notesTitle = "Notes"
     static let sectionsLabel = "Section"

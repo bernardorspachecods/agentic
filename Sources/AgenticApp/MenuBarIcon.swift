@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 
 /// The menu bar item's glyph: `Resources/Icons/MenuBarIcon.svg`, copied into the app bundle by
 /// `scripts/build-app.sh`. It is a template image, so the menu bar tints it for light, dark and
@@ -12,4 +13,12 @@ enum MenuBarIcon {
         image.isTemplate = true
         return image
     }()
+
+    /// The glyph as a SwiftUI image, with the same fallback everywhere it is shown when the file is missing.
+    static var glyph: Image {
+        if let image {
+            return Image(nsImage: image)
+        }
+        return Image(systemName: "gauge.with.dots.needle.50percent")
+    }
 }
