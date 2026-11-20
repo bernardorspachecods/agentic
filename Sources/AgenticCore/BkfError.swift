@@ -9,7 +9,7 @@ public enum BkfError: Error, Equatable, Sendable {
     /// the `bkf task: ` or `bkf launch: ` prefix.
     case refused(String)
     /// `bkf` rejected the command line (exit 2), with its standard error line; or the client refused a
-    /// task id that is empty or starts with a dash, before any process ran.
+    /// task id that is empty or starts with a dash, or a message that starts with a dash, before any process ran.
     case usage(String)
     /// The output could not be read as the contract describes, or the exit status is unknown.
     case badOutput(String)

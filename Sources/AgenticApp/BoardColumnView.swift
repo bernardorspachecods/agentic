@@ -28,7 +28,7 @@ struct BoardColumnView: View {
     }
 
     var body: some View {
-        let cards = model.visibleCards(in: column)
+        let cards = column.cards
         VStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
             HStack {
                 Text(column.title)
@@ -52,13 +52,6 @@ struct BoardColumnView: View {
                             .id(card.id)
                             .boardCardDragged(model.draggingID == card.id)
                             .simultaneousGesture(dragGesture(for: card))
-                        }
-                        if !column.olderCards.isEmpty {
-                            Button(action: model.toggleOlderDone) {
-                                Text(model.showsOlderDone ? Strings.hideOlderDone : Strings.olderDone(column.olderCards.count))
-                                    .textRole(.captionSecondary)
-                            }
-                            .buttonStyle(.plain)
                         }
                     }
                 }
@@ -97,27 +90,11 @@ struct BoardCardView: View {
                 Text(repoName)
                     .textRole(.cardMeta)
             }
-            if let origin = card.origin {
-                Text(origin)
-                    .textRole(.cardMeta)
-            }
-            if let details = card.details {
-                BoardCardDetailsLines(details: details)
-            }
             Text(SearchHighlight.attributed(card.title, matches: card.titleMatches))
                 .textRole(.cardTitle)
-            if let branch = card.branch {
-                Text(branch)
-                    .textRole(.cardMeta)
-                    .lineLimit(1)
-            }
-            if let note = card.details?.note {
-                Text(note)
-                    .textRole(.cardMeta)
-            }
-            if let exit = card.details?.exit {
-                Text(Strings.exitCode(exit))
-                    .textRole(.cardMeta)
+            ForEach(Array(card.detailLines.enumerated()), id: \.offset) { _, line in
+                Text(line)
+                    .textRole(.cardBody)
             }
             if let body = card.body {
                 Text(SearchHighlight.attributed(body, matches: card.bodyMatches))
@@ -148,40 +125,6 @@ struct BoardCardView: View {
             Button(action.title, role: action.isDestructive ? .destructive : nil) {
                 perform(action)
             }
-        }
-    }
-}
-
-/// The details a stored task's card adds above its title, as decided by `BoardCardDetails`.
-struct BoardCardDetailsLines: View {
-    let details: BoardCardDetails
-
-    var body: some View {
-        if let kind = details.kind {
-            Text(Strings.kindLabel(kind))
-                .textRole(.cardMeta)
-        }
-        if let attention = details.attention {
-            Text(Strings.attentionLabel(attention.reason))
-                .textRole(.caption)
-            if let note = attention.note, !note.isEmpty {
-                Text(note)
-                    .textRole(.captionSecondary)
-            }
-        }
-        if let partOf = details.partOf {
-            Text(Strings.partOf(partOf))
-                .textRole(.cardMeta)
-        }
-        if details.childCount > 0 {
-            Text(Strings.childTasks(details.childCount))
-                .textRole(.cardMeta)
-        }
-        if let unitLine = details.units?.line {
-            Text(unitLine)
-                .textRole(.cardMeta)
-                .lineLimit(1)
-                .help(unitLine)
         }
     }
 }

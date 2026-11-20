@@ -1,6 +1,6 @@
 ---
 bkf: document
-description: "The Board section's four columns, folded unit summaries, older Done cards, repository filters and counts, task actions and gestures, refresh rules, and known gaps."
+description: "The Board section's four columns (To-do, Working, Needs you, To be merged), the cards that need a live agent window, the merge queue and its standing, folded unit summaries, repository filters and counts, task actions and gestures, refresh rules, and known gaps."
 tags: [behavior, board, tasks, backlog]
 ---
 
@@ -12,7 +12,9 @@ The main window's toolbar and View menu switch between Notes and Board. Board de
 
 | What you are looking for | Section |
 | --- | --- |
-| Where a task or backlog entry appears, how units fold, and how to reveal older Done cards | [Columns and cards](#columns-and-cards) |
+| Where a task or backlog entry appears and how units fold | [Columns and cards](#columns-and-cards) |
+| Why a card is missing although bkf lists its task | [Live windows](#live-windows) |
+| What the To be merged column shows and how cards enter and leave it | [Merge queue](#merge-queue) |
 | How to filter cards and read the repository counts and dot | [Sidebar and search](#sidebar-and-search) |
 | Which menu and button actions each card offers, and how adding and starting work | [Actions](#actions) |
 | Where cards can be dropped and how selection and keys work | [Gestures](#gestures) |
@@ -22,60 +24,79 @@ The main window's toolbar and View menu switch between Notes and Board. Board de
 
 ## Columns and cards
 
-The board has four equal-width columns. Each scrolls independently and shows its name and the number of cards shown in it. Tasks come from `bkf task list` and open tasks keep their listing order.
+The board has four equal-width columns. Each scrolls independently and shows its name and the number of cards shown in it. Tasks come from `bkf task list` and keep their listing order. A card is shown only while its agent window exists, as [Live windows](#live-windows) describes.
 
 | Column | Cards |
 | --- | --- |
 | To-do | To-do tasks, then unstarted backlog entries by repository path and file order. |
 | Working | Working tasks without an attention reason. |
-| Needs you | Working tasks with an attention reason, tasks in review, and failed tasks. |
-| Done | Done tasks updated within the last 24 hours, with older cards available below them. |
+| Needs you | Working and to-be-merged tasks with an attention reason, failed tasks, and legacy review tasks. |
+| To be merged | To-be-merged tasks without an attention reason. Each card shows its place in the merge queue. |
 
-Done uses the task's update time, newest first within each group. The recent group includes both ends of the 24-hour interval up to now. Timestamps outside that interval belong to the older group. Unreadable timestamps sort last. Older cards start hidden at each launch. When any match the current repository and search filters, the column ends with an “n older” button, such as “1 older.” It reveals those cards beneath the recent ones and changes to “Hide older.” The revealed cards offer the same menu, selection, keys, and trash gesture as recent Done cards.
+There is no Done column. A legacy `done` task, which `bkf` no longer writes, shows no card and counts nowhere. A legacy `review` task, also no longer written, is in Needs you, where its window can still be shown. Neither is an error.
 
 A task belongs to the repository that matches its folder. Tasks from an unlisted folder appear in the all-repositories view, labeled with the folder's last component. A missing repository folder contributes no backlog, but its tasks can still appear.
 
 A backlog entry is a third-level heading section in `backlog.md` or `plans/backlog.md`. Its card shows “Backlog” and the file. A task in any status with that entry as its source hides the entry for the same repository, so a started entry appears once.
 
-A unit whose parent is in the full listing folds into that parent, even across repository filters. A unit with no listed parent appears by status. A parent card's “Units” line counts its to-do and working units as running, then units in review, then failed units. It omits zero counts and joins the remaining parts with commas, as in “Units: 2 running, 3 in review.” Done units stay folded and add nothing to the line. The line is not shown on cards in Working. The separate child task count covers non-unit children.
+A unit whose parent is in the listing folds into that parent, even across repository filters. A unit with no listed parent appears by status. A parent card's “Units” line counts its to-do and working units as running, then units in review, then units to be merged, then failed units. It omits zero counts and joins the remaining parts with commas, as in “Units: 2 running, 3 in review.” Legacy done units stay folded and add nothing to the line. The line is not shown on cards in Working. The separate child task count covers non-unit children.
 
-Cards show the title and up to three lines of the body. The repository name appears in the all-repositories view. Task cards also show a non-default kind, an attention reason and its note, and the title of a listed parent when applicable. In Needs you, a waiting-for-input reason and its note are not shown, because the column already says it; other reasons are shown. The Units line is not shown in Working. Working, review, and failed task cards show a recorded branch. Review and failed task cards show a recorded task note, and failed task cards show a recorded exit code.
+Every card has one layout, in every column: the repository name on top (in the all-repositories view only), then the title in the most prominent style, then the detail lines in the light detail style, then up to three lines of the body in the same light style, then the primary button. Nothing is shown above the title except the repository name. The detail lines, in this order, are: a backlog entry's origin (“Backlog” and its file); a non-default kind; an attention reason and its note; a card in To be merged's standing in the merge queue, as [Merge queue](#merge-queue) describes; the title of a listed parent; the child task count; the Units line; a recorded branch; a recorded task note; and a failed task's exit code. The reason and note are not shown for a waiting-for-input task in Needs you, because the column already says it; other reasons are shown, and “Merge failed” with its note is shown in Needs you. The Units line is not shown in Working. A recorded branch is shown for working, to-be-merged, review, and failed cards, and a recorded task note for review and failed cards.
 
 With an empty repository list in Settings, the board prompts the user to add a repository and hides the columns.
+
+## Live windows
+
+A working, Needs you, or To be merged card is shown only while its agent's tmux window exists. Such a task records the window of its session, so one with no live window is not a card: it is a ghost of a session that has closed. When a window closes, its card leaves every column and the sidebar counts within about a second, although the task file is unchanged; when the window exists again, the card returns. Agentic never changes the task for this.
+
+Two kinds of card are not subject to the window rule. A to-do has no session yet. A failed task keeps its card and its Start, with or without a window, so a failed launch that never opened a window can still be started from the board.
+
+A window matches by its id and, when the task records a session name, by that name too. An id that tmux reused in another session therefore does not bring a card back. The board reads every window of the tmux server in one read-only call each tick, and only while a listed task records a window. Without tmux installed, no window exists. A failed read shows a footer line, and the board keeps the last read that worked.
+
+One card per window. A window holds one card: when several working, Needs you, or To be merged cards record the same window, only one is shown, the one most recently updated. A tie goes to the smaller task id. The cards are compared by window id: once the window-alive check has passed, a live window id belongs to one session, so the id alone names the window. These cards are exempt from it:
+
+- A to-be-merged card, and a card whose merge failed, is never hidden by this step. Every such card on a window stays, and it hides the other cards on its window, so the owner's queued work is never shown as a stale duplicate and never disappears.
+- A failed task keeps its card and is not compared with the others.
+- A unit card is not compared with the others; it folds into its parent, or is placed by its own status.
+- A to-do has no window and is untouched.
+
+The rule is applied in the same filter as the window-alive check, so the board, its counts, and Keep Awake all see one card per window. Keep Awake therefore counts one working card for a window that several working tasks record.
+
+The same rule decides which working tasks keep the Mac awake in [Keep Awake](/docs/behavior/keep-awake.md), so the two agree.
 
 ## Sidebar and search
 
 The sidebar lists repositories whose folders exist, in Settings order. The board starts with all repositories shown. One click selects a repository and filters the cards. Double-clicking anywhere on the list clears that filter, as does removal or disappearance of the selected repository. The sidebar takes keyboard focus when Board is shown.
 
-Each repository row shows a folder symbol, name, and open card count. The count totals To-do, Working, and Needs you. The attention dot appears when the repository has a Needs you card. Expanding the row lists each nonempty column with its count in board order, with a dot on Needs you. The column lines cannot be selected. The Done line counts both recent and older cards. All sidebar counts use the unfiltered cards and exclude folded units. A repository with no cards shows 0 and has no chevron.
+Each repository row shows a folder symbol, name, and open card count. The count totals To-do, Working, Needs you, and To be merged. The attention dot appears when the repository has a Needs you card. Expanding the row lists each nonempty column with its count in board order, with a dot on Needs you. The column lines cannot be selected. All sidebar counts use the unfiltered cards that are shown and exclude folded units. A repository with no cards shows 0 and has no chevron.
 
 Board and Notes share which repositories are expanded. That state is remembered across launches, and a repository starts expanded the first time it is seen.
 
-The search field filters every column, including both Done groups. Every query word must occur in a card's title or body, in any order, ignoring case and accents. A blank query includes every card in scope. The query highlights matching text in the title and body preview and leaves the stored task alone. Board and Notes keep their own queries when switching sections.
+The search field filters every column. Every query word must occur in a card's title or body, in any order, ignoring case and accents. A blank query includes every card in scope. The query highlights matching text in the title and body preview and leaves the stored task alone. Board and Notes keep their own queries when switching sections.
 
 ## Actions
 
-The primary action appears as a button on the card. The card's other actions are in its context menu, opened with a right click. The menu never repeats the primary button, and a card with no other actions has no context menu. Show Window is offered only for a task with a recorded tmux window and a status that allows the action. Mark Done is offered only for a review task: the agent of a working task is still running, so a working card offers no Mark Done.
+The primary action appears as a button on the card. The card's other actions are in its context menu, opened with a right click. The menu never repeats the primary button, and a card with no other actions has no context menu. Show Window is offered only for a task with a recorded tmux window, which every card except a to-do and a failed task has, as [Live windows](#live-windows) requires. Add to To be merged is offered only on a card in Needs you that has a window, because the owner's message goes into that window: a working task that needs attention, a review task, or a to-be-merged task whose merge failed (it joins the queue again after its fix). A Working card, one that needs no attention, has no way into To be merged: neither its menu nor a drag offers it.
 
 | Card | Primary button | Menu actions |
 | --- | --- | --- |
 | To-do task | Start | Delete |
 | Backlog entry | Start | None |
-| Working task with a window | Show Window | None |
-| Working task without a window | None | None |
-| Review task with a window | Show Window | Mark Done |
-| Review task without a window | None | Mark Done |
-| Failed task with a window | Start | Show Window, Delete |
-| Failed task without a window | Start | Delete |
-| Done task | None | Delete |
+| Working task | Show Window | None |
+| Working task that needs attention | Show Window | Add to To be merged |
+| To-be-merged task | Show Window | Take out of To be merged |
+| To-be-merged task whose merge failed | Show Window | Add to To be merged, Take out of To be merged |
+| Failed task | Start | Show Window, Delete |
+| Review task (legacy) | Show Window | Add to To be merged |
+| Done task (legacy) | None | No card, so no actions |
 
-Drops and the Delete key use the full action list of the card, not the menu: a drop on Working starts a to-do or backlog entry, and the trash zone or Delete key deletes a card that offers Delete. Mark Done is not a drop: it stays in the card's menu.
+Drops and the Delete key use the full action list of the card, not the menu: a drop on Working starts a to-do or backlog entry, and the trash zone or Delete key deletes a card that offers Delete. Adding and taking out of To be merged are not drops: they stay in the card's menu.
 
-A card's title is its most prominent line. Its repo, kind, parent, child count, units, branch, and note lines are smaller secondary text, and the body preview is the quietest line.
+A card's title is its most prominent line. The repo name on top is secondary text. Every line under the title, the detail lines and the body preview, is the same light detail style, so a card reads the same whichever column it is in.
 
 - **Add To-do** opens from the toolbar Add button. Choose the repository (the selected repository or the first available one by default), enter a title and an optional description, and click Add. Add requires a repository and a nonblank title. The title collapses runs of whitespace and is limited to 120 characters. The task is created through `bkf task new` with source `manual`. Add Selection to Board opens the same sheet over Notes with a draft and a note source. [Add Selection to Board](/docs/behavior/notes.md#adding-the-selection-to-the-board) describes the draft and source rules.
 - **Delete** asks “Delete task?” with the title before running `bkf task delete`. Cancel leaves the task in place.
-- **Mark Done** moves a review task to Done through `bkf task done`. Working tasks do not offer it.
+- **Add to To be merged** and **Take out of To be merged** enter and leave the merge queue. [Merge queue](#merge-queue) describes what each does.
 - **Show Window** looks up the recorded tmux window's panes, selects the matching iTerm tab and window, and brings iTerm forward. A closed tmux window produces “The task's window is closed.”
 - **Start** opens Start Task with the card's title as its largest line. The sheet has three parts. **Session** holds the agent (Claude or Codex), model, and effort of the model that opens in the session, and its Role, Implementer or Reviewer. The other part is titled **Review** when the session implements and **Implementation** when it reviews. Its row (Reviewer or Implementer) is Independent or None; Choosing Reviewer for the session switches this row to Independent, since a reviewing session almost always has a separate implementer; Independent shows its own agent, model, and effort, and None means the session does both roles with no separate review. **Mode** is Free, Implement, or Talk only. Claude offers the models `opus`, `sonnet`, and `haiku` and the efforts `low`, `medium`, `high`, `xhigh`, and `max`; it defaults to `opus`. Codex offers `gpt-6-luna` and the efforts `low`, `medium`, `high`, and `xhigh`. Both default to `high`. Implement starts the agent right away (the prompt begins `w:`); Talk only blocks changes (the prompt begins `t:`); Free adds no prefix. The sheet remembers the last mode, session role, Pairing, and each agent of the session and the other model, and for each of them and each agent the last model and effort. A remembered model that is not in its list stays as an extra choice. Invalid values disable Start and show the reason above the buttons. No control but the buttons shows a focus ring when the sheet opens. Start and Cancel are disabled while a start runs.
 
@@ -89,29 +110,46 @@ Action errors are shown in an alert. The alert for a missing `bkf` explains how 
 
 A gesture runs the same action as the card's menu. A dragged copy follows the pointer, and the source card fades. The gesture stays inside the app and puts nothing on the pasteboard. The target under the pointer highlights only when it accepts the card. Releasing over a refused target, outside the board, or pressing Escape during the drag leaves the task alone.
 
-Only some cards can be dragged. Cards in Working and Needs you never start a drag: no ghost, no trash zone and no highlight. A To-do or Done card starts a drag only when a drop would do something: a To-do task or backlog entry can be dropped on Working, and a To-do or Done task can be dropped on the trash zone. Their cards stay selectable and keep their buttons and menus. Use the card's button or menu for the actions of the other cards, such as Mark Done for a review task.
+Only two kinds of card start a drag, and only when a drop would do something. A To-do card can be dropped on Working, which opens Start Task, or on the trash zone, which asks to delete it. A Needs you card whose menu offers Add to To be merged (one with a window: a working task that needs attention, a review task, or a to-be-merged task whose merge failed) can be dropped on To be merged, which enters the merge queue exactly as its menu item does. A dragged card stays selectable and keeps its buttons and menu. Working cards never drag and have no way into To be merged, failed cards never drag, a Needs you card without a window never drags, and a card in To be merged never drags, so taking a card out of the queue stays in its menu.
 
 | Drop target | Result |
 | --- | --- |
 | Working | Opens Start Task for a To-do task or backlog entry. Failed tasks sit in Needs you and cannot be dragged; Start is on their card. |
-| Done | Refuses every drop. Mark Done stays in a review task's menu. |
+| To be merged | Accepts a Needs you card that its menu can send to the queue: `bkf merge enter`, then the owner's message, as the menu item does. Refuses every other card. |
 | To-do or Needs you | Refuses every drop. |
-| Drop here to delete | Appears during a drag without moving the columns. Accepts a To-do or Done task and asks for confirmation. |
+| Drop here to delete | Appears during a drag without moving the columns. Accepts a To-do task and asks for confirmation. |
 
-Clicking a card selects it with an accent outline. Double-clicking a card opens its detail view: the full title, the repo's name with its folder, the facts from Core (the status and source of a task, the file of a backlog entry), and the complete body, which scrolls and can be selected. Close and Escape dismiss it. A single click still selects, the card's button and drags are unaffected, and while the detail view is open, keys and drops do nothing. The selection survives reloads while the card is still shown and clears when it disappears, including when its older Done group is hidden. While the board has keyboard focus and no sheet or alert is open, the arrow keys move the selection: Up and Down go to the previous or next card of the column and stop at its ends; Left and Right go to the nearest column that has cards, skipping empty ones, keep the same index or take the last card of a shorter column, and stop at the first or last column. With no selection, any arrow selects the first card of the first column that has cards. The selected card scrolls into view. Only the cards shown are reached, so cards in a collapsed older Done group are reached once revealed. Space opens the selected card's detail view, as a double-click does; Return runs its primary action, Delete or Backspace asks to delete an eligible task, and Escape clears the selection or cancels a drag. A drag in progress and an open sheet or alert stop the arrows, Space, Return and Delete. The sidebar and search field take focus away from the board.
+Clicking a card selects it with an accent outline. Double-clicking a card opens its detail view: the full title, the repo's name with its folder, the facts from Core (the status and source of a task, the file of a backlog entry), and the complete body, which scrolls and can be selected. Close and Escape dismiss it. A single click still selects, the card's button and drags are unaffected, and while the detail view is open, keys and drops do nothing. The selection survives reloads while the card is still shown and clears when it disappears, including when its window closes and the card leaves the board. While the board has keyboard focus and no sheet or alert is open, the arrow keys move the selection: Up and Down go to the previous or next card of the column and stop at its ends; Left and Right go to the nearest column that has cards, skipping empty ones, keep the same index or take the last card of a shorter column, and stop at the first or last column. With no selection, any arrow selects the first card of the first column that has cards. The selected card scrolls into view. Space opens the selected card's detail view, as a double-click does; Return runs its primary action, Delete or Backspace asks to delete an eligible task, and Escape clears the selection or cancels a drag. A drag in progress and an open sheet or alert stop the arrows, Space, Return and Delete. The sidebar and search field take focus away from the board.
+
+## Merge queue
+
+The To be merged column shows the tasks that have joined the merge queue `bkf` keeps. Agentic does not decide the queue. It reads `bkf merge status --json`, read only, with each listing that shows a To be merged card, and it shows each card's standing:
+
+- **Your turn to merge** for the entry whose turn it is.
+- **Next in the merge queue**, or **N tasks ahead in the merge queue**, for an entry that waits. The count is the entries before it.
+
+A task the queue does not list shows no standing line. The board never merges. The task's agent does the merge, following the git-merge-queue skill.
+
+**Add to To be merged** runs `bkf merge enter --task ID` and then types the owner's message into the task's window with `bkf task send`. Dragging a Needs you card whose menu offers it onto the column does the same thing; the drop and the menu item are the same set of cards. The message names the steps: `bkf merge wait`, merge the target branch into the task's branch, run the repo checks, then `bkf merge verify` and `bkf merge land`, or `bkf merge fail --reason` when a step fails. If `bkf merge enter` fails, its message is shown and nothing is typed. If the typing fails after the task has joined the queue, the alert shows that failure and the task stays in the queue, so the owner must tell the agent another way.
+
+**Take out of To be merged** runs `bkf merge leave --task ID`, then types the owner's message into the task's window with `bkf task send`. The message tells the agent that the owner took the task out of the queue: it stops the merge flow, does not run `bkf merge land` or re-enter the queue, and goes on with its work or waits for instructions. If `bkf merge leave` fails, nothing is typed and the alert shows its message, so the task stays where it was. If the typing fails after the task has left the queue, the alert shows that failure and the task stays out of the queue; the agent then has to be told another way.
+
+A to-be-merged task whose merge failed is in Needs you with the reason and its note, and keeps the same menu. A failed read of the merge queue shows a footer line only while a To be merged card is shown.
 
 ## Boundaries
 
-The board reads backlog files and leaves them untouched. It works with the task store through `bkf`, which owns task changes, worktrees, branches, and agent launches. Agentic leaves merging to the owner. Show Window only selects an existing iTerm tab and window. Repository settings are managed in [Settings](/docs/behavior/settings.md).
+The board reads backlog files and leaves them untouched. It works with the task store through `bkf`, which owns task changes, worktrees, branches, the merge queue, and agent launches. Show Window only selects an existing iTerm tab and window. Repository settings are managed in [Settings](/docs/behavior/settings.md).
 
 ## Changes made outside the app
 
-While Board is shown and the window is visible, the board checks the task store generation and reads the available repositories' backlogs once per second, including while another app is active. It asks `bkf` for a new listing when the generation changes, on the first tick, after the watch resumes, and after its own task actions. It publishes changes as they arrive. Leaving Board, closing the window, hiding the app, or covering its window stops the watch.
+While Board is shown and the window is visible, the board checks the task store generation and reads the available repositories' backlogs once per second, including while another app is active. It asks `bkf` for a new listing when the generation changes, on the first tick, after the watch resumes, and after its own task actions. It reads the merge queue with each such listing that shows a To be merged card. Each tick it also reads the tmux windows when a listed task records one, so a closed window leaves the board within about a second even though no task file changes. Keep Awake reads the same windows through the same rule. It publishes changes as they arrive. Leaving Board, closing the window, hiding the app, or covering its window stops the watch.
 
 ## Known gaps
 
 - Cards keep their derived order. Dragging cannot reorder them or export them to another app or folder. The system decides whether a drag that begins on a card button works or whether a drag over a scrolling column also scrolls it.
 - Show Window depends on an iTerm tab displaying the task's tmux window. A failed pane query is reported as a closed window. After a tmux server restart, an old window ID can point to a different window.
-- Done retains every listed done task. Hiding older cards changes visibility only.
+- A working task that needs the owner's attention (for example a prompt waiting for input) is in Needs you, but Keep Awake counts it too, as a working task with an open window. The two surfaces count it differently, as they did before this rule.
+- Taking a card out of To be merged is by its menu only. Dragging it back to Working would be a second route into the same action, and it is not offered.
+- The merge queue is read with a listing, which runs when the task store's generation changes. A queue change that `bkf` does not record in that generation shows only at the next store change. The standing lines are not checked against a live `bkf` here.
 - External changes can take about a second to appear. A listing failure keeps the last successful tasks and shows a footer message. The listing is retried on a store change, resume, or action.
 - Unreadable task files are counted in the footer. Their contents and removal are outside the board.

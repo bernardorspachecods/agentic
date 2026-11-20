@@ -36,6 +36,11 @@ let bkfSampleListing = bkfListingJSON(tasks: [
 let bkfSampleLaunchWithTask = #"{"task": "t-001", "session": "agentic-sample", "window": "@4", "worktree": "/Volumes/Sample/wt", "branch": "task/t-001", "needs_attach": true}"#
 let bkfSampleLaunchNoTask = #"{"task": null, "session": "agentic-sample", "window": "@5", "worktree": null, "branch": null, "needs_attach": false}"#
 
+/// What `bkf merge status --json` prints: one queue with a task in its turn and one waiting behind it.
+let bkfSampleMergeStatus = #"""
+{"schema": 1, "store": "/Volumes/Sample/store", "generation": 8, "queues": [{"repo": "/Volumes/Sample/repo", "target": "main", "target_head": "abc123", "lock": {"task": "t-002", "since": "2026-11-20T10:00:00Z", "lease_until": "2026-11-20T10:10:00Z", "phase": "checks", "stale": false}, "entries": [{"position": 1, "task": "t-002", "branch": "task/t-002", "worktree": "/Volumes/Sample/wt2", "state": "turn", "entered": "2026-11-20T09:50:00Z", "turn_since": "2026-11-20T10:00:00Z", "stale": false}, {"position": 2, "task": "t-001", "branch": "task/t-001", "worktree": "/Volumes/Sample/wt", "state": "waiting", "entered": "2026-11-20T09:55:00Z", "turn_since": null, "stale": false}], "events": [{"at": "2026-11-20T09:55:00Z", "task": "t-001", "event": "enter", "reason": null}]}]}
+"""#
+
 /// The task `bkf task new --json` prints.
 let bkfSampleNewTask = bkfTaskJSON(id: "t-009", kind: "handoff", status: "todo", parent: "null", source: "null", attention: "null", session: "null", worktree: "null", exit: "null")
 

@@ -14,7 +14,7 @@ The Keep Awake tab in Settings (the cup icon) holds one choice, "Keep the Mac aw
 
 - **Never** (the default): the Mac is never held awake by Agentic.
 - **Always**: the Mac is kept awake whatever the Board shows, from launch until the owner chooses another mode.
-- **While a task is working**: the Mac is kept awake while at least one stored task is in the Board's "Working" column, with or without the main window open. Once no task is in Working, the Mac sleeps normally again.
+- **While a task is working**: the Mac is kept awake while at least one stored task has status working and its tmux window is open, with or without the main window open. A working task whose window has closed does not count, so the rule is the Board's: a card exists only while its window does ([Board, live windows](/docs/behavior/board.md#live-windows)). Once no task counts, the Mac sleeps normally again.
 
 The three modes exclude each other: the choice is one stored value. The rule is `KeepAwake.isAwake` in Core, and the app only applies it.
 
@@ -24,7 +24,7 @@ The chosen mode is saved in the user's defaults, so it stays across launches. Ch
 
 ## How the working mode reads the tasks
 
-The folder of stored tasks is read only while the mode is "While a task is working". In that mode the app reads it on its own timer, every 10 seconds, off the main actor. It does not depend on the Board, so it works while the Board is not shown. A task that becomes Working is therefore held within about 10 seconds, not at once, and a task that leaves Working is released with the same delay. In the other two modes nothing reads the folder. A folder that cannot be read counts as zero working tasks.
+The folder of stored tasks and the open tmux windows are read only while the mode is "While a task is working". In that mode the app reads them on its own timer, every 10 seconds, off the main actor. It counts the working tasks that the Board's window rule keeps (`BoardLiveTasks`, the same filter the Board uses), so it works while the Board is not shown. A task that becomes Working with its window open is therefore held within about 10 seconds, not at once, and a task that leaves Working, or whose window closes, is released with the same delay. In the other two modes nothing reads the folder or the windows. A folder or a window list that cannot be read counts as zero working tasks.
 
 ## Scope
 
@@ -51,7 +51,7 @@ Closing the lid of a MacBook on battery still puts it to sleep. Keep Awake preve
 
 ## Known gaps
 
-- In the working mode, the folder is read every 10 seconds, so a task moved to Working is held with that delay, and a task that leaves Working is released with it.
-- A task left in Working (for example after a crash of its agent) keeps the Mac awake in the working mode until the task changes. Nothing ends the hold by time.
+- In the working mode, the folder and the windows are read every 10 seconds, so a task moved to Working is held with that delay, and a task that leaves Working or loses its window is released with it.
+- A task left in working whose tmux window stays open (for example after its agent stopped and the window was not closed) keeps the Mac awake in the working mode until the task changes or the window closes. Nothing ends the hold by time.
 - The "Always" mode holds the Mac awake even when no task runs, until the owner changes it; nothing reminds the owner that it is on.
 - Whether the assertion holds during a real idle period, and how `pmset -g assertions` shows it, is verified by hand only. The tab, its footers and the blue line of the glyph are verified by hand only. See [verification](/docs/technical/verification.md).

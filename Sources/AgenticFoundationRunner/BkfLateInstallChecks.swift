@@ -14,12 +14,12 @@ func bkfLateInstallChecks() -> [Outcome] {
     let client = BkfClient(locate: { binary.url }, runner: runner, path: { "/fake/bin" }, environment: { [:] })
     var outcomes = [Outcome]()
     outcomes.append(expectError("bkf late install: no bkf at the first call is notInstalled", BkfError.notInstalled) {
-        try client.markDone(id: "t-1")
+        try client.delete(id: "t-1")
     })
     outcomes.append(expect("bkf late install: nothing ran while bkf was missing", runner.calls.isEmpty))
     binary.url = URL(fileURLWithPath: "/bin/sh")
     outcomes.append(expect("bkf late install: the next call runs the bkf installed since the client was made",
-                           (try? client.markDone(id: "t-1")) != nil))
+                           (try? client.delete(id: "t-1")) != nil))
     outcomes.append(expectEqual("bkf late install: exactly one process ran, with the located executable",
                                 runner.calls.map(\.executable), [URL(fileURLWithPath: "/bin/sh")]))
     return outcomes

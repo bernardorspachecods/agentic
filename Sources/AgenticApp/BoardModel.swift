@@ -3,10 +3,11 @@ import Foundation
 import Observation
 
 /// Coordinates the board section: the task cards by status, the repository filter, the add, delete,
-/// mark-done, show-window and start intents, and the one-second watch while the section is shown and the
-/// window can be seen, whether or not the app is active. Views send intents here and render what it publishes. Every task and session gesture
-/// goes through the `bkf` client; the app never reads or writes the task store itself. The backlog files
-/// are read each tick and never written. The start flow is in `BoardModel+Start.swift`.
+/// merge-queue, show-window and start intents, and the one-second watch while the section is shown and the
+/// window can be seen, whether or not the app is active. Views send intents here and render what it publishes.
+/// Every task and merge gesture goes through the `bkf` client; the app never reads or writes the task store
+/// itself. The backlog files are read each tick and never written. The tmux windows are read each tick, so a
+/// card whose window closed leaves the board on the next tick. The start flow is in `BoardModel+Start.swift`.
 @MainActor
 @Observable
 final class BoardModel {
@@ -30,8 +31,6 @@ final class BoardModel {
     private(set) var repoCounts: [String: RepoCount] = [:]
     /// The four columns in display order.
     private(set) var columns: [BoardColumnFacts] = []
-    /// Older Done cards stay hidden until revealed in this launch.
-    private(set) var showsOlderDone = false
     /// The line under the columns: a failed listing, the unreadable task files. Nil when there is nothing to say.
     private(set) var footer: String?
     /// The message of the last failed action, shown as an alert until it is dismissed.
@@ -56,6 +55,14 @@ final class BoardModel {
     private var listing: BkfTaskListing?
     /// The message of the last listing that failed; nil when the last one worked.
     private var listingFailure: String?
+    /// The merge queues `bkf merge status` printed last; nil until one succeeds.
+    private var mergeStatus: BkfMergeStatus?
+    /// The message of the last merge queue read that failed, as the footer shows it; nil when the last one worked.
+    private var mergeFailure: String?
+    /// The tmux windows that existed at the last read that worked; nil until one works.
+    private var liveWindows: [LiveTmuxWindow]?
+    /// The message of the last tmux windows read that failed, as the footer shows it; nil when the last one worked.
+    private var windowsFailure: String?
     /// Says when the task store changed since the last listing. Read on the main actor, once per tick.
     private let watch = BkfStoreWatch()
     /// Decides whether this tick lists `bkf` again: on the first tick, after a resume and after a gesture.
@@ -85,11 +92,6 @@ final class BoardModel {
     }
 
     // MARK: - Intents
-
-    func toggleOlderDone() {
-        showsOlderDone.toggle()
-        keepSelection(in: columns)
-    }
 
     /// Shows the cards of one repo, or of every repo when nil. Reloads at once, from the listing already read.
     func select(repo id: String?) {
@@ -146,7 +148,8 @@ final class BoardModel {
         switch (action, item) {
         case (.start, _): beginStart(item)
         case (.showWindow, .task(let task)): showWindow(task)
-        case (.markDone, .task(let task)): markDone(task)
+        case (.enterMerge, .task(let task)): enterMerge(task)
+        case (.leaveMerge, .task(let task)): leaveMerge(task)
         case (.delete, .task(let task)): delete(task)
         default: break
         }
@@ -227,9 +230,16 @@ final class BoardModel {
         }
     }
 
-    /// Marks a working or review task done through `bkf task done`.
-    func markDone(_ task: BkfTask) {
-        perform { client in try client.markDone(id: task.id) }
+    /// Moves a card into To be merged: `bkf merge enter`, then the owner's message is typed into the task's window
+    /// (`BkfClient.enterMergeAndTell`). When the typing fails, the task is already queued and the alert shows that failure.
+    func enterMerge(_ task: BkfTask) {
+        perform { client in try client.enterMergeAndTell(id: task.id) }
+    }
+
+    /// Takes a task out of To be merged: `bkf merge leave`, then the owner's message is typed into its window
+    /// (`BkfClient.leaveMergeAndTell`). When the typing fails, the task has left the queue and the alert shows that failure.
+    func leaveMerge(_ task: BkfTask) {
+        perform { client in try client.leaveMergeAndTell(id: task.id) }
     }
 
     /// Runs one `bkf` gesture off the main actor, shows its failure, then lists again.
@@ -268,49 +278,66 @@ final class BoardModel {
         let listNow = gate.shouldList { self.watch.changed() }
         let client = self.client
         let watch = self.watch
+        let known = listing?.tasks ?? []
         let reading = await Task.detached {
-            Self.read(client: client, watch: watch, listNow: listNow, repos: available)
+            Self.read(client: client, watch: watch, listNow: listNow, repos: available, known: known)
         }.value
-        apply(reading.fetch)
+        apply(reading)
         guard current == generation else { return }
         publish(reading.backlog, scope: scope, list: list, available: available)
     }
 
-    /// Keeps what a listing said: the new tasks, or the failure to show.
-    private func apply(_ fetch: ListingFetch) {
-        switch fetch {
+    /// Keeps what a read said: the new listing, the merge queues and the windows, or the failure to show.
+    /// A read that failed keeps the last one that worked.
+    private func apply(_ reading: BoardReading) {
+        switch reading.listing {
         case .skipped: break
-        case .listed(let fresh):
+        case .read(let fresh):
             listing = fresh
             listingFailure = nil
         case .failed(let text):
             listingFailure = text
         }
+        switch reading.merge {
+        case .skipped: break
+        case .read(let status):
+            mergeStatus = status
+            mergeFailure = nil
+        case .failed(let text):
+            mergeFailure = Strings.mergeQueueUnreadable(text)
+        }
+        switch reading.windows {
+        case .skipped: break
+        case .read(let windows):
+            liveWindows = windows
+            windowsFailure = nil
+        case .failed(let text):
+            windowsFailure = Strings.windowsUnreadable(text)
+        }
     }
 
     private func publish(_ backlog: [String: [BacklogEntry]], scope: String?, list: [Repo], available: [Repo]) {
         let showRepoName = scope == nil
-        let tasks = listing?.tasks ?? []
-        let board = BoardColumns.build(tasks: tasks, backlog: backlog, now: Date())
+        // A task whose window is gone is not a card: the listing is filtered by the windows that exist now.
+        let tasks = BoardLiveTasks.listed(listing?.tasks ?? [], windows: liveWindows ?? [])
+        let board = BoardColumns.build(tasks: tasks, backlog: backlog)
         let scopedBoard = scope.map { board.filtered(forRepoID: $0, in: list) } ?? board
         let shownBoard = scopedBoard.filtered(matching: query)
         let cardFacts = { (item: BoardItem, column: BoardColumnKind) in
             self.facts(item, column: column, showRepoName: showRepoName, repos: list, tasks: tasks)
         }
         let newColumns = BoardColumnKind.allCases.map { kind in
-            BoardColumnFacts(
-                kind: kind,
-                title: Strings.columnTitle(kind),
-                cards: shownBoard.items(in: kind).map { cardFacts($0, kind) },
-                olderCards: kind == .done ? shownBoard.doneOlder.map { cardFacts($0, kind) } : []
-            )
+            BoardColumnFacts(kind: kind, title: Strings.columnTitle(kind), cards: shownBoard.items(in: kind).map { cardFacts($0, kind) })
         }
         let counts = BoardCounts.perRepo(columns: board)
         let newCounts = Dictionary(
             list.compactMap { repo in counts[Repo.canonicalPath(repo.path)].map { (repo.id, $0) } },
             uniquingKeysWith: { first, _ in first }
         )
-        let newFooter = Self.footerText(failure: listingFailure, unreadable: listing?.unreadable ?? [], folder: listing?.store ?? "")
+        // A merge queue that cannot be read matters only while a card of To be merged is shown.
+        let queueFailure = board.toMerge.isEmpty ? nil : mergeFailure
+        let failure = listingFailure ?? windowsFailure ?? queueFailure
+        let newFooter = Self.footerText(failure: failure, unreadable: listing?.unreadable ?? [], folder: listing?.store ?? "")
         keepSelection(in: newColumns)
         if newColumns != columns { columns = newColumns }
         if newFooter != footer { footer = newFooter }
@@ -319,23 +346,51 @@ final class BoardModel {
         if available != availableRepos { availableRepos = available }
     }
 
-    /// Reads the listing (when asked) and the backlogs of the available repos. Runs off the main actor;
-    /// touches no state of the model.
-    nonisolated private static func read(client: BkfClient, watch: BkfStoreWatch, listNow: Bool, repos: [Repo]) -> BoardReading {
-        let fetch: ListingFetch = listNow ? fetchListing(client: client, watch: watch) : .skipped
+    /// Reads what the tick needs, off the main actor, and touches no state of the model. The listing, and the merge
+    /// queue when a to-merge task is listed, are read only when `listNow` says so. The tmux windows are read on
+    /// every tick, because a closed window changes no file of the store; the read is skipped when no listed task
+    /// records a window. The backlogs of the available repos are read each tick.
+    nonisolated private static func read(
+        client: BkfClient, watch: BkfStoreWatch, listNow: Bool, repos: [Repo], known: [BkfTask]
+    ) -> BoardReading {
+        let listing: ReadOutcome<BkfTaskListing> = listNow ? fetchListing(client: client, watch: watch) : .skipped
+        var tasks = known
+        if case .read(let fresh) = listing { tasks = fresh.tasks }
+        var merge: ReadOutcome<BkfMergeStatus> = .skipped
+        if listNow, tasks.contains(where: { $0.status == .toMerge }) {
+            merge = fetchMergeStatus(client: client)
+        }
         var backlog: [String: [BacklogEntry]] = [:]
         for repo in repos {
             backlog[Repo.canonicalPath(repo.path)] = BacklogReader.entries(repoRoot: URL(fileURLWithPath: repo.path, isDirectory: true))
         }
-        return BoardReading(fetch: fetch, backlog: backlog)
+        return BoardReading(listing: listing, merge: merge, windows: readWindows(tasks), backlog: backlog)
     }
 
     /// One `bkf task list`. A success moves the store watch to the listing's generation.
-    nonisolated private static func fetchListing(client: BkfClient, watch: BkfStoreWatch) -> ListingFetch {
+    nonisolated private static func fetchListing(client: BkfClient, watch: BkfStoreWatch) -> ReadOutcome<BkfTaskListing> {
         do {
             let fresh = try client.list()
             watch.observe(fresh)
-            return .listed(fresh)
+            return .read(fresh)
+        } catch {
+            return .failed(BoardMessages.message(for: error))
+        }
+    }
+
+    /// One `bkf merge status`, read only.
+    nonisolated private static func fetchMergeStatus(client: BkfClient) -> ReadOutcome<BkfMergeStatus> {
+        do {
+            return .read(try client.mergeStatus())
+        } catch {
+            return .failed(BoardMessages.message(for: error))
+        }
+    }
+
+    /// The tmux windows the window rule needs now (`BoardLiveTasks.currentWindows`).
+    nonisolated private static func readWindows(_ tasks: [BkfTask]) -> ReadOutcome<[LiveTmuxWindow]> {
+        do {
+            return .read(try BoardLiveTasks.currentWindows(for: tasks, tmux: TmuxLocator.find()))
         } catch {
             return .failed(BoardMessages.message(for: error))
         }
@@ -355,10 +410,6 @@ final class BoardModel {
 
     // MARK: - Card facts
 
-    func visibleCards(in column: BoardColumnFacts) -> [BoardCardFacts] {
-        showsOlderDone ? column.cards + column.olderCards : column.cards
-    }
-
     private func facts(
         _ item: BoardItem, column: BoardColumnKind, showRepoName: Bool, repos: [Repo], tasks: [BkfTask]
     ) -> BoardCardFacts {
@@ -370,16 +421,15 @@ final class BoardModel {
             origin = Strings.backlogOrigin(file: entry.file)
         }
         if case .task(let task) = item {
-            branch = task.status == .todo || task.status == .done ? nil : task.worktree?.branch
-            details = BoardCardDetails.shown(BoardCardDetails.build(for: task, in: tasks), in: column)
+            branch = task.status == .todo ? nil : task.worktree?.branch
+            let queue = task.status == .toMerge ? mergeStatus?.standing(ofTask: task.id) : nil
+            details = BoardCardDetails.shown(BoardCardDetails.build(for: task, in: tasks, queue: queue), in: column)
         }
         return BoardCardFacts(
             item: item,
             title: item.title,
             repoName: showRepoName ? BoardRepoPath.label(for: item.repoPath, in: repos) : nil,
-            origin: origin,
-            branch: branch,
-            details: details,
+            detailLines: BoardCardFacts.detailLines(origin: origin, branch: branch, details: details),
             body: preview,
             titleMatches: SearchMatches.ranges(of: query, in: item.title),
             bodyMatches: preview.map { SearchMatches.ranges(of: query, in: $0) } ?? [],
@@ -397,14 +447,16 @@ final class BoardModel {
 
 /// What one reload read off the main actor, before it is turned into the facts the window shows.
 private struct BoardReading: Sendable {
-    let fetch: ListingFetch
+    let listing: ReadOutcome<BkfTaskListing>
+    let merge: ReadOutcome<BkfMergeStatus>
+    let windows: ReadOutcome<[LiveTmuxWindow]>
     /// The backlog entries of each available repo, keyed by `Repo.canonicalPath` of its folder.
     let backlog: [String: [BacklogEntry]]
 }
 
-/// The outcome of one listing a reload asked for, or `skipped` when the watch said nothing changed.
-private enum ListingFetch: Sendable {
+/// The outcome of one read a reload asked for: `skipped` when it was not asked, or `failed` with the message to show.
+private enum ReadOutcome<Value: Sendable>: Sendable {
     case skipped
-    case listed(BkfTaskListing)
+    case read(Value)
     case failed(String)
 }

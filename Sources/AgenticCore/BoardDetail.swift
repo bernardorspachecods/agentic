@@ -28,6 +28,7 @@ public enum BoardDetail {
         switch status {
         case .todo: "To-do"
         case .working: "Working"
+        case .toMerge: "To be merged"
         case .review: "Review"
         case .failed: "Failed"
         case .done: "Done"

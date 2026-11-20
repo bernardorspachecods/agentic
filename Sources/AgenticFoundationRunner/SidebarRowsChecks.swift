@@ -97,7 +97,7 @@ func sidebarRowsChecks() -> [Outcome] {
 }
 
 /// The Board rows of `SidebarRows`: the repo rows and their counts, the column rows (zero columns hidden,
-/// Done last), and the chevron rule (a repo with no child row has no chevron).
+/// To be merged last), and the chevron rule (a repo with no child row has no chevron).
 private func boardSidebarRowsChecks() -> [Outcome] {
     var outcomes = [Outcome]()
     let alpha = sidebarRepo("alpha", "Alpha")
@@ -144,33 +144,33 @@ private func boardSidebarRowsChecks() -> [Outcome] {
     outcomes.append(expectEqual("board rows: no repos give no rows",
                                 SidebarRows.board(repos: [], counts: counts, collapsed: []), []))
 
-    let doneRepo = sidebarRepo("done", "Done only")
+    let mergeRepo = sidebarRepo("merge", "To be merged only")
     let oneRepo = sidebarRepo("one", "One column")
     let fullRepo = sidebarRepo("full", "Full")
     let zeroRepo = sidebarRepo("zero", "Zero")
-    let allRepos = [doneRepo, oneRepo, fullRepo, zeroRepo]
+    let allRepos = [mergeRepo, oneRepo, fullRepo, zeroRepo]
     let allCounts: [String: RepoCount] = [
-        "done": RepoCount(todo: 0, working: 0, needsYou: 0, done: 2),
-        "one": RepoCount(todo: 0, working: 1, needsYou: 0, done: 0),
-        "full": RepoCount(todo: 1, working: 2, needsYou: 3, done: 4),
+        "merge": RepoCount(todo: 0, working: 0, needsYou: 0, toMerge: 2),
+        "one": RepoCount(todo: 0, working: 1, needsYou: 0, toMerge: 0),
+        "full": RepoCount(todo: 1, working: 2, needsYou: 3, toMerge: 4),
     ]
     let allRows = SidebarRows.board(repos: allRepos, counts: allCounts, collapsed: [])
     outcomes.append(expectEqual("board rows: zero columns are hidden, a single non-empty column is shown alone",
                                 rowNames(SidebarRows.board(repos: [oneRepo], counts: allCounts, collapsed: [])),
                                 ["repo:one", "column:one/working"]))
-    outcomes.append(expectEqual("board rows: a repo with only Done cards shows the Done line",
-                                rowNames(SidebarRows.board(repos: [doneRepo], counts: allCounts, collapsed: [])),
-                                ["repo:done", "column:done/done"]))
-    outcomes.append(expectEqual("board rows: all four columns are shown in order, Done last",
+    outcomes.append(expectEqual("board rows: a repo with only To be merged cards shows that line",
+                                rowNames(SidebarRows.board(repos: [mergeRepo], counts: allCounts, collapsed: [])),
+                                ["repo:merge", "column:merge/toMerge"]))
+    outcomes.append(expectEqual("board rows: all four columns are shown in order, To be merged last",
                                 rowNames(SidebarRows.board(repos: [fullRepo], counts: allCounts, collapsed: [])),
                                 ["repo:full", "column:full/todo", "column:full/working", "column:full/needsYou",
-                                 "column:full/done"]))
-    outcomes.append(expectEqual("board rows: a Done line carries its count and is not flagged",
-                                allRows.first { $0.id == .column(repoID: "done", kind: .done) },
-                                .column(repoID: "done", kind: .done, count: 2, needsAttention: false)))
-    outcomes.append(expectEqual("board rows: a repo with only Done cards keeps its chevron and shows no open count",
-                                allRows.first { $0.id == .repo("done") },
-                                .repo(RepoRow(repoID: "done", name: "Done only", count: 0,
+                                 "column:full/toMerge"]))
+    outcomes.append(expectEqual("board rows: a To be merged line carries its count and is not flagged",
+                                allRows.first { $0.id == .column(repoID: "merge", kind: .toMerge) },
+                                .column(repoID: "merge", kind: .toMerge, count: 2, needsAttention: false)))
+    outcomes.append(expectEqual("board rows: a repo with only To be merged cards counts them as open and keeps its chevron",
+                                allRows.first { $0.id == .repo("merge") },
+                                .repo(RepoRow(repoID: "merge", name: "To be merged only", count: 2,
                                               needsAttention: false, isExpanded: true,
                                               hasChildren: true, canToggle: true))))
     outcomes.append(expectEqual("board rows: a repo with all four counts zero has no child rows and no chevron",

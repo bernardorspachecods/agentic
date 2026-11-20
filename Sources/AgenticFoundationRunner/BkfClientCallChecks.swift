@@ -26,8 +26,14 @@ func bkfClientCallChecks() throws -> [Outcome] {
     _ = try bkfTestClient(bareRecorder).create(repoPath: "/Volumes/Sample/repo", title: "Bare")
     let bareArguments = bareRecorder.calls.first?.arguments ?? []
 
-    let doneRecorder = BkfRecorder()
-    try bkfTestClient(doneRecorder).markDone(id: "t-001")
+    let enterRecorder = BkfRecorder()
+    try bkfTestClient(enterRecorder).mergeEnter(id: "t-001")
+    let leaveRecorder = BkfRecorder()
+    try bkfTestClient(leaveRecorder).mergeLeave(id: "t-001")
+    let sendRecorder = BkfRecorder()
+    try bkfTestClient(sendRecorder).send(id: "t-001", text: "Merge now: run `bkf merge wait`.")
+    let statusRecorder = BkfRecorder { _ in ProcessResult(status: 0, stdout: bkfSampleMergeStatus, stderr: "") }
+    let mergeStatus = try bkfTestClient(statusRecorder).mergeStatus()
     let deleteRecorder = BkfRecorder()
     try bkfTestClient(deleteRecorder).delete(id: "t-001")
 
@@ -74,8 +80,16 @@ func bkfClientCallChecks() throws -> [Outcome] {
         expectEqual("bkf client: create without options passes no source or kind",
                     bareArguments.contains("--source") || bareArguments.contains("--kind"), false),
         expectEqual("bkf client: create without options has ten arguments", bareArguments.count, 10),
-        expectEqual("bkf client: markDone runs task done with the id", doneRecorder.calls.first?.arguments,
-                    ["task", "done", "t-001"]),
+        expectEqual("bkf client: mergeEnter runs merge enter --task with the id", enterRecorder.calls.first?.arguments,
+                    ["merge", "enter", "--task", "t-001"]),
+        expectEqual("bkf client: mergeLeave runs merge leave --task with the id", leaveRecorder.calls.first?.arguments,
+                    ["merge", "leave", "--task", "t-001"]),
+        expectEqual("bkf client: send types the text with task send, the id last",
+                    sendRecorder.calls.first?.arguments, ["task", "send", "--text", "Merge now: run `bkf merge wait`.", "t-001"]),
+        expectEqual("bkf client: mergeStatus runs merge status --json", statusRecorder.calls.first?.arguments,
+                    ["merge", "status", "--json"]),
+        expectEqual("bkf client: mergeStatus decodes the queue's task position", mergeStatus.standing(ofTask: "t-001"),
+                    .waiting(ahead: 1)),
         expectEqual("bkf client: delete runs task delete with the id", deleteRecorder.calls.first?.arguments,
                     ["task", "delete", "t-001"]),
         expectEqual("bkf client: launch arguments with every option set", launchArguments, [

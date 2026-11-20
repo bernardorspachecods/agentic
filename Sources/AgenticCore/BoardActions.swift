@@ -4,8 +4,11 @@ import Foundation
 public enum BoardAction: Hashable, Sendable {
     case start
     case showWindow
-    case markDone
     case delete
+    /// Moves a working task into To be merged: `bkf merge enter`, then the owner's message is typed into its window.
+    case enterMerge
+    /// Takes a task out of To be merged: `bkf merge leave`.
+    case leaveMerge
 }
 
 /// The actions of a card, per kind and status. Pure, so the runner checks every status.
@@ -15,17 +18,19 @@ public enum BoardActions {
         switch item {
         case .backlog: return [.start]
         case .task(let task):
+            let hasWindow = windowID(for: task) != nil
             switch task.status {
             case .todo: return [.start, .delete]
-            case .done: return [.delete]
-            // Mark Done is offered only for review: the agent of a working task is still running.
-            case .working:
-                return windowID(for: task) == nil ? [] : [.showWindow]
-            case .review:
-                return windowID(for: task) == nil ? [.markDone] : [.showWindow, .markDone]
-            // `bkf` refuses `done` from failed, so Mark Done is not offered; a relaunch is.
-            case .failed:
-                return windowID(for: task) == nil ? [.start, .delete] : [.start, .showWindow, .delete]
+            // A card with a window offers Show Window; Add to To be merged only where `offersEnterMerge` says so.
+            case .working: return hasWindow ? actions([.showWindow], enter: offersEnterMerge(task)) : []
+            case .review: return hasWindow ? actions([.showWindow], enter: offersEnterMerge(task)) : []
+            case .toMerge:
+                guard hasWindow else { return [.leaveMerge] }
+                return actions([.showWindow], enter: offersEnterMerge(task)) + [.leaveMerge]
+            // `bkf` relaunches a failed task with Start, so Start is offered with or without a window.
+            case .failed: return hasWindow ? [.start, .showWindow, .delete] : [.start, .delete]
+            // Legacy: a finished task has no card, so no action is offered for it.
+            case .done: return []
             }
         }
     }
@@ -44,7 +49,7 @@ public enum BoardActions {
         case .task(let task):
             switch task.status {
             case .todo, .failed: return .start
-            case .working, .review: return windowID(for: task) == nil ? nil : .showWindow
+            case .working, .toMerge, .review: return windowID(for: task) == nil ? nil : .showWindow
             case .done: return nil
             }
         }
@@ -56,28 +61,60 @@ public enum BoardActions {
         return window
     }
 
-    /// The action a drop of `item` on `column` runs; nil when the drop is refused. A to-do, backlog entry or
-    /// failed task dropped on "Working" starts. No other column takes a drop: "Done" takes none, and Mark Done
-    /// stays in the card's menu. The action must be one `all(for:)` offers, so a drop never does what the menu would not.
+    /// The action a drop of `item` on `column` runs; nil when the drop is refused. A to-do or backlog entry dropped
+    /// on "Working" starts. A card dropped on "To be merged" enters the queue, exactly as its menu item does. No
+    /// other drop is taken, and the action must be one `all(for:)` offers, so a drop never does what the menu would not.
     public static func dropAction(for item: BoardItem, onColumn column: BoardColumnKind) -> BoardAction? {
         let action: BoardAction
         switch column {
         case .working: action = .start
-        case .todo, .needsYou, .done: return nil
+        case .toMerge: action = .enterMerge
+        case .todo, .needsYou: return nil
         }
         return all(for: item).contains(action) ? action : nil
     }
 
-    /// True when a card of `item` in `column` may start a drag. "Working" and "Needs you" have no drop target, so
-    /// their cards never drag. A "To-do" or "Done" card drags only when it has a drop target: a drop on Working
-    /// (see `dropAction`) or a drop on the trash zone (see `deleteAction`).
+    /// True when a card of `item` in `column` may start a drag. A To-do card drags to Working (start) or to the trash
+    /// zone (delete). A Needs you card drags only to To be merged, and only when its menu offers entering the queue
+    /// (`dropAction`): a card with a window that is not failed. Working cards, failed cards, and cards already in
+    /// To be merged never drag; leaving the queue stays in the card's menu.
     public static func isDraggable(_ item: BoardItem, inColumn column: BoardColumnKind) -> Bool {
+        // A card drags only in the column it sits in: a failed or Working card in Needs you or Working is not a drag.
+        guard cardColumn(of: item) == column else { return false }
         switch column {
-        case .working, .needsYou: return false
-        case .todo, .done:
-            return BoardColumnKind.allCases.contains { dropAction(for: item, onColumn: $0) != nil }
-                || deleteAction(for: item) != nil
+        case .todo:
+            return dropAction(for: item, onColumn: .working) != nil || deleteAction(for: item) != nil
+        case .needsYou:
+            return dropAction(for: item, onColumn: .toMerge) != nil
+        case .working, .toMerge:
+            return false
         }
+    }
+
+    /// The column a card sits in: a backlog entry is in To-do, and a task is in the column its status maps to.
+    static func cardColumn(of item: BoardItem) -> BoardColumnKind? {
+        switch item {
+        case .backlog: .todo
+        case .task(let task): BoardColumns.column(for: task)
+        }
+    }
+
+    /// The card's actions with `enter` (Add to To be merged) placed after the given ones when it is offered.
+    private static func actions(_ leading: [BoardAction], enter: Bool) -> [BoardAction] {
+        enter ? leading + [.enterMerge] : leading
+    }
+
+    /// True when the card's menu and drop offer Add to To be merged. Only a card in Needs you with a window can enter
+    /// the queue: a working card that needs attention, a review card, or a to-be-merged card whose merge failed (it
+    /// joins again after its fix). A Working card has no way into To be merged, and a failed card never does.
+    public static func offersEnterMerge(_ task: BkfTask) -> Bool {
+        guard windowID(for: task) != nil, BoardColumns.column(for: task) == .needsYou, task.status != .failed else { return false }
+        return task.status == .toMerge ? isMergeFailed(task) : true
+    }
+
+    /// True when the task's merge failed, so it sits in Needs you and may enter the queue again.
+    static func isMergeFailed(_ task: BkfTask) -> Bool {
+        task.attention?.reason == .mergeFailed
     }
 
     /// The action a drop on the trash zone, or the Delete key on a selected card, runs: `.delete` when the card

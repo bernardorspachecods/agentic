@@ -61,9 +61,42 @@ public struct BkfClient: Sendable {
         }
     }
 
-    /// `bkf task done ID`.
-    public func markDone(id: String) throws {
-        _ = try run(["task", "done", try Self.checkedID(id)])
+    /// `bkf merge status --json`: every merge queue of the store. Read only.
+    public func mergeStatus() throws -> BkfMergeStatus {
+        let text = try run(["merge", "status", "--json"])
+        return try parse(text, BkfMergeStatus.decode)
+    }
+
+    /// `bkf merge enter --task ID`: the task joins the merge queue.
+    public func mergeEnter(id: String) throws {
+        _ = try run(["merge", "enter", "--task", try Self.checkedID(id)])
+    }
+
+    /// `bkf merge leave --task ID`: the task leaves the merge queue.
+    public func mergeLeave(id: String) throws {
+        _ = try run(["merge", "leave", "--task", try Self.checkedID(id)])
+    }
+
+    /// Moves a task into the merge queue, then types `MergeQueueText.entered` into its window. The message is sent
+    /// only after `bkf merge enter` succeeded; a failed enter throws before any message, and a failed message throws
+    /// after the task has joined the queue, which stays.
+    public func enterMergeAndTell(id: String) throws {
+        try mergeEnter(id: id)
+        try send(id: id, text: MergeQueueText.entered)
+    }
+
+    /// Takes a task out of the merge queue, then types `MergeQueueText.left` into its window. The same order and
+    /// failure rules as `enterMergeAndTell`: a failed leave sends nothing, and a failed message does not undo the leave.
+    public func leaveMergeAndTell(id: String) throws {
+        try mergeLeave(id: id)
+        try send(id: id, text: MergeQueueText.left)
+    }
+
+    /// `bkf task send --text TEXT ID`: types the text into the task's window, as the owner would. A text that
+    /// starts with a dash is refused before any process starts, so it is never read as an option.
+    public func send(id: String, text: String) throws {
+        guard !text.hasPrefix("-") else { throw BkfError.usage("message starts with a dash") }
+        _ = try run(["task", "send", "--text", text, try Self.checkedID(id)])
     }
 
     /// `bkf task delete ID`.

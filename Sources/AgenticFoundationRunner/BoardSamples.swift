@@ -6,8 +6,8 @@ func boardFolder(_ name: String) -> String {
     "/Volumes/Board/\(name)"
 }
 
-let boardNow = ISO8601DateFormatter().date(from: "2026-11-21T10:00:00Z")!
 let boardAttention = #"{"reason": "prompt", "since": "2026-11-20T10:00:00Z", "note": "waiting"}"#
+let boardMergeFailed = #"{"reason": "merge-failed", "since": "2026-11-20T10:00:00Z", "note": "tests failed on main"}"#
 
 func boardEntry(_ heading: String, body: String = "", file: String = "backlog.md") -> BacklogEntry {
     BacklogEntry(file: file, heading: heading, body: body, key: "backlog:\(file)#\(heading)")

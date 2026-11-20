@@ -8,19 +8,19 @@ public struct RepoCount: Equatable, Sendable {
     public let working: Int
     /// The cards in Needs you.
     public let needsYou: Int
-    /// All Done cards, including older ones.
-    public let done: Int
+    /// The cards in To be merged.
+    public let toMerge: Int
 
-    public init(todo: Int, working: Int, needsYou: Int, done: Int = 0) {
+    public init(todo: Int, working: Int, needsYou: Int, toMerge: Int = 0) {
         self.todo = todo
         self.working = working
         self.needsYou = needsYou
-        self.done = done
+        self.toMerge = toMerge
     }
 
-    /// The open cards: To-do, Working and Needs you together.
+    /// The open cards: every column, since each one still holds unfinished work.
     public var open: Int {
-        todo + working + needsYou
+        todo + working + needsYou + toMerge
     }
 
     /// True while a card of the repo is in Needs you.
@@ -33,19 +33,19 @@ public struct RepoCount: Equatable, Sendable {
         case .todo: todo
         case .working: working
         case .needsYou: needsYou
-        case .done: done
+        case .toMerge: toMerge
         }
     }
 
     /// A repo with no card in any column.
-    public static let empty = RepoCount(todo: 0, working: 0, needsYou: 0, done: 0)
+    public static let empty = RepoCount(todo: 0, working: 0, needsYou: 0, toMerge: 0)
 }
 
-/// The sidebar's totals, derived from the unfiltered board.
+/// The sidebar's totals, derived from the board the caller passes in.
 public enum BoardCounts {
-    /// Counts cards from a listing and its backlog. The age of a Done card has no effect on the totals.
+    /// Counts cards from a listing and its backlog.
     public static func perRepo(tasks: [BkfTask], backlog: [String: [BacklogEntry]]) -> [String: RepoCount] {
-        perRepo(columns: BoardColumns.build(tasks: tasks, backlog: backlog, now: .distantPast))
+        perRepo(columns: BoardColumns.build(tasks: tasks, backlog: backlog))
     }
 
     /// Counts every card in the given columns by canonical repo path. A folder with no card is absent.
@@ -53,13 +53,13 @@ public enum BoardCounts {
         let todo = countByFolder(columns.todo)
         let working = countByFolder(columns.working)
         let needsYou = countByFolder(columns.needsYou)
-        let done = countByFolder(columns.done + columns.doneOlder)
-        let folders = Set(todo.keys).union(working.keys).union(needsYou.keys).union(done.keys)
+        let toMerge = countByFolder(columns.toMerge)
+        let folders = Set(todo.keys).union(working.keys).union(needsYou.keys).union(toMerge.keys)
         return Dictionary(uniqueKeysWithValues: folders.map { folder in
             (folder, RepoCount(todo: todo[folder, default: 0],
                                working: working[folder, default: 0],
                                needsYou: needsYou[folder, default: 0],
-                               done: done[folder, default: 0]))
+                               toMerge: toMerge[folder, default: 0]))
         })
     }
 

@@ -44,23 +44,21 @@ public enum BoardColumnKind: String, CaseIterable, Sendable {
     case todo
     case working
     case needsYou
-    case done
+    case toMerge
 }
 
-/// The four columns of the board, with older Done cards kept separately.
+/// The four columns of the board.
 public struct BoardColumns: Equatable, Sendable {
     public var todo: [BoardItem]
     public var working: [BoardItem]
     public var needsYou: [BoardItem]
-    public var done: [BoardItem]
-    public var doneOlder: [BoardItem]
+    public var toMerge: [BoardItem]
 
-    public init(todo: [BoardItem], working: [BoardItem], needsYou: [BoardItem], done: [BoardItem], doneOlder: [BoardItem]) {
+    public init(todo: [BoardItem], working: [BoardItem], needsYou: [BoardItem], toMerge: [BoardItem]) {
         self.todo = todo
         self.working = working
         self.needsYou = needsYou
-        self.done = done
-        self.doneOlder = doneOlder
+        self.toMerge = toMerge
     }
 
     /// The cards shown in a column.
@@ -69,7 +67,7 @@ public struct BoardColumns: Equatable, Sendable {
         case .todo: todo
         case .working: working
         case .needsYou: needsYou
-        case .done: done
+        case .toMerge: toMerge
         }
     }
 
@@ -87,29 +85,41 @@ public struct BoardColumns: Equatable, Sendable {
     private func filtering(_ include: (BoardItem) -> Bool) -> BoardColumns {
         BoardColumns(
             todo: todo.filter(include), working: working.filter(include), needsYou: needsYou.filter(include),
-            done: done.filter(include), doneOlder: doneOlder.filter(include)
+            toMerge: toMerge.filter(include)
         )
     }
 
-    /// Derives cards from the full listing. Units with a listed parent fold into it. To-do lists tasks
-    /// first and then unstarted backlog entries by canonical folder path and file order. Open tasks
-    /// keep listing order. Done is split at 24 hours, with each list newest first.
-    public static func build(tasks: [BkfTask], backlog: [String: [BacklogEntry]], now: Date) -> BoardColumns {
+    /// Derives cards from the listing it is given. Units with a listed parent fold into it. To-do lists tasks
+    /// first and then unstarted backlog entries by canonical folder path and file order. The other columns keep
+    /// listing order. A task that `column(for:)` places nowhere (a legacy done task) is not a card.
+    public static func build(tasks: [BkfTask], backlog: [String: [BacklogEntry]]) -> BoardColumns {
         let taskIDs = Set(tasks.map(\.id))
-        var columns = BoardColumns(todo: [], working: [], needsYou: [], done: [], doneOlder: [])
-        var doneTasks: [BkfTask] = []
+        var columns = BoardColumns(todo: [], working: [], needsYou: [], toMerge: [])
         for task in tasks {
             if task.kind == .unit, let parent = task.parent, taskIDs.contains(parent) { continue }
-            switch task.status {
-            case .todo: columns.todo.append(.task(task))
-            case .working where task.attention == nil: columns.working.append(.task(task))
-            case .working, .review, .failed: columns.needsYou.append(.task(task))
-            case .done: doneTasks.append(task)
+            switch column(for: task) {
+            case .todo?: columns.todo.append(.task(task))
+            case .working?: columns.working.append(.task(task))
+            case .needsYou?: columns.needsYou.append(.task(task))
+            case .toMerge?: columns.toMerge.append(.task(task))
+            case nil: break
             }
         }
         columns.todo += unstartedBacklog(tasks: tasks, backlog: backlog)
-        (columns.done, columns.doneOlder) = splitDone(doneTasks, now: now)
         return columns
+    }
+
+    /// The column a stored task belongs to, or nil when the board shows it nowhere. A task that needs the
+    /// person's attention is in Needs you, whatever its status: a working one, or one in the merge queue whose
+    /// merge failed. Legacy `review` is in Needs you, and legacy `done` is in no column.
+    public static func column(for task: BkfTask) -> BoardColumnKind? {
+        switch task.status {
+        case .todo: .todo
+        case .done: nil
+        case .review, .failed: .needsYou
+        case .working: task.attention == nil ? .working : .needsYou
+        case .toMerge: task.attention == nil ? .toMerge : .needsYou
+        }
     }
 
     private static func unstartedBacklog(tasks: [BkfTask], backlog: [String: [BacklogEntry]]) -> [BoardItem] {
@@ -124,28 +134,6 @@ public struct BoardColumns: Equatable, Sendable {
             }
         }
         return items
-    }
-
-    /// Equal dates keep listing order. Unparseable dates go last in the older list.
-    private static func splitDone(_ tasks: [BkfTask], now: Date) -> (recent: [BoardItem], older: [BoardItem]) {
-        let formatter = ISO8601DateFormatter()
-        let recentRange = now.addingTimeInterval(-24 * 60 * 60)...now
-        let sorted = tasks.map { (task: $0, updated: formatter.date(from: $0.updated)) }
-            .sorted { first, second in
-                guard let firstDate = first.updated else { return false }
-                guard let secondDate = second.updated else { return true }
-                return firstDate > secondDate
-            }
-        var recent: [BoardItem] = []
-        var older: [BoardItem] = []
-        for (task, updated) in sorted {
-            if let updated, recentRange.contains(updated) {
-                recent.append(.task(task))
-            } else {
-                older.append(.task(task))
-            }
-        }
-        return (recent, older)
     }
 }
 

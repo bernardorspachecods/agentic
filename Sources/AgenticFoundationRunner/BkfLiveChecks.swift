@@ -48,12 +48,9 @@ func bkfLiveChecks() throws -> [Outcome] {
                    noTask.task == nil && !noTask.window.isEmpty, "got \(noTask)"),
         ]
 
-        try client.markDone(id: created.id)
-        let done = try client.list().tasks.first { $0.id == created.id }
         try client.delete(id: created.id)
         let stillListed = try client.list().tasks.contains { $0.id == created.id }
         outcomes += [
-            expectEqual("bkf live: markDone moves the card to done", done?.status, .done),
             expect("bkf live: delete removes the card", !stillListed, "the card is still listed"),
         ]
         return outcomes

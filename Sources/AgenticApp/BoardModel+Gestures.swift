@@ -9,7 +9,7 @@ extension BoardModel {
     /// The card with `id` as the columns show it; nil when it is hidden or gone.
     func card(id: String) -> BoardCardFacts? {
         for column in columns {
-            if let card = visibleCards(in: column).first(where: { $0.id == id }) { return card }
+            if let card = column.cards.first(where: { $0.id == id }) { return card }
         }
         return nil
     }
@@ -121,7 +121,7 @@ extension BoardModel {
     /// Clears the selection when its card is no longer shown.
     func keepSelection(in columns: [BoardColumnFacts]) {
         guard let id = selectedCardID else { return }
-        if !columns.contains(where: { visibleCards(in: $0).contains { $0.id == id } }) {
+        if !columns.contains(where: { $0.cards.contains { $0.id == id } }) {
             selectedCardID = nil
         }
     }
@@ -151,7 +151,7 @@ extension BoardModel {
     /// or alert is open, or a drag runs.
     func pressArrow(_ direction: BoardNavigation.Direction) -> Bool {
         guard !isModalOpen, draggingID == nil else { return false }
-        let rows = columns.map { visibleCards(in: $0).map(\.id) }
+        let rows = columns.map { $0.cards.map(\.id) }
         guard let id = BoardNavigation.next(from: selectedCardID, direction: direction, columns: rows) else { return false }
         selectedCardID = id
         return true

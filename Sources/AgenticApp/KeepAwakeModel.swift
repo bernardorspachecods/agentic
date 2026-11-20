@@ -109,17 +109,25 @@ final class KeepAwakeModel {
         }
     }
 
-    /// Counts the Working tasks. A folder that cannot be read counts as zero. A read that finishes after
-    /// the mode stopped reading the tasks is dropped.
+    /// Counts the working tasks whose window is open, the rule the Board applies to its cards. A folder or
+    /// window list that cannot be read counts as zero. A read that finishes after the mode stopped reading
+    /// the tasks is dropped.
     private func readWorkingCount() async {
         guard mode.readsTasks else { return }
         let client = client
         let count = await Task.detached(priority: .utility) {
-            KeepAwake.workingCount((try? client.list().tasks) ?? [])
+            Self.countWorking(client: client)
         }.value
         guard mode.readsTasks else { return }
         workingCount = count
         apply()
+    }
+
+    /// The listing, filtered by the open windows, counted as working. Runs off the main actor.
+    nonisolated private static func countWorking(client: BkfClient) -> Int {
+        guard let tasks = try? client.list().tasks else { return 0 }
+        guard let windows = try? BoardLiveTasks.currentWindows(for: tasks, tmux: TmuxLocator.find()) else { return 0 }
+        return KeepAwake.workingCount(BoardLiveTasks.listed(tasks, windows: windows))
     }
 
     /// Applies the rule: one hold while the Mac is to be kept awake, none otherwise. A changed scope

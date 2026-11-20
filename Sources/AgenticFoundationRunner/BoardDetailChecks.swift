@@ -18,7 +18,7 @@ func boardDetailChecks() -> [Outcome] {
     outcomes.append(expectEqual("board detail: an empty source is not shown",
                                 lines(.task(boardTask("t", status: "done", source: ""))), ["Status: Done"]))
     outcomes.append(expectEqual("board detail: every status has its name",
-                                [BkfStatus.todo, .working, .review, .failed, .done].map(BoardDetail.statusName),
-                                ["To-do", "Working", "Review", "Failed", "Done"]))
+                                [BkfStatus.todo, .working, .toMerge, .review, .failed, .done].map(BoardDetail.statusName),
+                                ["To-do", "Working", "To be merged", "Review", "Failed", "Done"]))
     return outcomes
 }

@@ -156,18 +156,14 @@ enum Strings {
         case .todo: "To-do"
         case .working: "Working"
         case .needsYou: "Needs you"
-        case .done: "Done"
+        case .toMerge: "To be merged"
         }
     }
     static let backlogLabel = "Backlog"
-    static let hideOlderDone = "Hide older"
-
-    static func olderDone(_ count: Int) -> String {
-        "\(count) older"
-    }
 
     static let showWindow = "Show Window"
-    static let markDone = "Mark Done"
+    static let addToMergeQueue = "Add to To be merged"
+    static let takeOutOfMergeQueue = "Take out of To be merged"
     static let deleteTask = "Delete"
     static let deleteTaskTitle = "Delete task?"
     static let trashZone = "Drop here to delete"
@@ -228,6 +224,7 @@ enum Strings {
     static let attentionLaunchFailed = "Launch failed"
     static let attentionEscalated = "Escalated"
     static let attentionPaused = "Paused"
+    static let attentionMergeFailed = "Merge failed"
 
     /// The kind badge. A task of the plain kind shows none, so its label is never drawn; an unknown kind shows its text.
     static func kindLabel(_ kind: BkfKind) -> String {
@@ -247,6 +244,7 @@ enum Strings {
         case .launchFailed: attentionLaunchFailed
         case .escalated: attentionEscalated
         case .paused: attentionPaused
+        case .mergeFailed: attentionMergeFailed
         case .other(let text): text
         }
     }
@@ -275,6 +273,14 @@ enum Strings {
         count == 1
             ? "1 task file could not be read in \(folder)."
             : "\(count) task files could not be read in \(folder)."
+    }
+
+    static func windowsUnreadable(_ detail: String) -> String {
+        "The tmux windows could not be read: \(detail)"
+    }
+
+    static func mergeQueueUnreadable(_ detail: String) -> String {
+        "The merge queue could not be read: \(detail)"
     }
 
     static func boardActionFailed(_ detail: String) -> String {

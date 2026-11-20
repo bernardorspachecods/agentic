@@ -13,7 +13,8 @@ private func detailTask(
 }
 
 /// `BoardCardDetails.build`: the kind badge (none for a plain task), the attention and its note, the
-/// parent title from the whole listing, child counts, and the note and exit code of a failed or review task.
+/// parent title from the whole listing, child counts, the note and exit code of a failed or review task, and the
+/// merge queue standing of a task in To be merged.
 func boardDetailsChecks() -> [Outcome] {
     var outcomes = [Outcome]()
     let parent = detailTask("t-parent", title: "Release plan", kind: "handoff", status: "working")
@@ -60,12 +61,18 @@ func boardDetailsChecks() -> [Outcome] {
     let workingFacts = BoardCardDetails.build(for: working, in: [working])
     outcomes.append(expectEqual("board details: a working task shows no note", workingFacts.note, nil))
     outcomes.append(expectEqual("board details: a working task shows no exit code", workingFacts.exit, nil))
+    let queued = detailTask("t-queued", status: "to-merge")
+    outcomes.append(expectEqual("board details: a task without a merge queue standing shows none",
+                                BoardCardDetails.build(for: queued, in: [queued]).queue, nil))
+    outcomes.append(expectEqual("board details: a task's merge queue standing is the one given",
+                                BoardCardDetails.build(for: queued, in: [queued], queue: .waiting(ahead: 2)).queue,
+                                .waiting(ahead: 2)))
     return outcomes + boardUnitSummaryChecks() + boardColumnDetailsChecks()
 }
 
 private func boardUnitSummaryChecks() -> [Outcome] {
     let parent = boardTask("parent", status: "working")
-    let units = ["todo", "working", "review", "failed", "done"].map { status in
+    let units = ["todo", "working", "review", "failed", "done", "to-merge"].map { status in
         boardTask("unit-\(status)", repo: boardFolder("b"), status: status, kind: "unit", parent: parent.id)
     }
     let handoff = boardTask("handoff", status: "review", kind: "handoff", parent: parent.id)
@@ -75,8 +82,11 @@ private func boardUnitSummaryChecks() -> [Outcome] {
         expectEqual("board details: todo and working units both count as running", details.units?.running, 2),
         expectEqual("board details: only review unit children count as review", details.units?.review, 1),
         expectEqual("board details: only failed unit children count as failed", details.units?.failed, 1),
+        expectEqual("board details: only to-merge unit children count as to be merged", details.units?.toMerge, 1),
         expectEqual("board details: the unit summary joins statuses in order",
-                    details.units?.line, "Units: 2 running, 1 in review, 1 failed"),
+                    details.units?.line, "Units: 2 running, 1 in review, 1 to be merged, 1 failed"),
+        expectEqual("board details: a to-merge unit alone gives a unit summary",
+                    BoardCardDetails.build(for: parent, in: [parent, units[5]]).units?.line, "Units: 1 to be merged"),
         expectEqual("board details: the unit summary skips a zero between statuses",
                     BoardCardDetails.build(for: parent, in: [parent, units[1], units[3]]).units?.line,
                     "Units: 1 running, 1 failed"),
@@ -88,7 +98,7 @@ private func boardUnitSummaryChecks() -> [Outcome] {
                     BoardCardDetails.build(for: parent, in: [parent, units[3]]).units?.failed, 1),
         expectEqual("board details: non-unit children alone have no unit summary",
                     BoardCardDetails.build(for: parent, in: [parent, handoff, unrelatedUnit]).units, nil),
-        expectEqual("board details: only done unit children give no unit summary",
+        expectEqual("board details: only legacy done unit children give no unit summary",
                     BoardCardDetails.build(for: parent, in: [parent, units[4]]).units, nil),
     ]
 }
@@ -113,7 +123,7 @@ private func boardColumnDetailsChecks() -> [Outcome] {
     let keptQuota = BoardCardDetails.shown(quotaDetails, in: .needsYou)
     let workingUnits = BoardCardDetails.shown(parentDetails, in: .working)
     let todoUnits = BoardCardDetails.shown(parentDetails, in: .todo)
-    let doneUnits = BoardCardDetails.shown(parentDetails, in: .done)
+    let mergeUnits = BoardCardDetails.shown(parentDetails, in: .toMerge)
     let needsUnits = BoardCardDetails.shown(parentDetails, in: .needsYou)
     return [
         expectEqual("board column details: a waiting-for-input card in Needs you hides its reason",
@@ -129,7 +139,7 @@ private func boardColumnDetailsChecks() -> [Outcome] {
         expectEqual("board column details: units in Working keep the other lines",
                     workingUnits?.partOf == parentDetails.partOf && workingUnits?.kind == .handoff, true),
         expectEqual("board column details: units in To-do are kept", todoUnits?.units, parentDetails.units),
-        expectEqual("board column details: units in Done are kept", doneUnits?.units, parentDetails.units),
+        expectEqual("board column details: units in To be merged are kept", mergeUnits?.units, parentDetails.units),
         expectEqual("board column details: units in Needs you are kept", needsUnits?.units, parentDetails.units),
         expectEqual("board column details: no details stay without details",
                     BoardCardDetails.shown(nil, in: .working) == nil, true),

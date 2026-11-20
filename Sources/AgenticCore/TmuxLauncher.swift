@@ -11,10 +11,10 @@ public enum TmuxSessionName {
     }
 }
 
-/// Reads tmux for the app: the pane numbers of a window and of a session. The app never creates,
-/// types into, attaches or kills a session through tmux; `bkf` does that. Every tmux call is an argument
-/// array sent through `runner`, and it runs only `has-session`, `list-clients` and the read-only
-/// `list-panes`.
+/// Reads tmux for the app: the pane numbers of a window and of a session, and the windows that exist now.
+/// The app never creates, types into, attaches or kills a session through tmux; `bkf` does that. Every tmux
+/// call is an argument array sent through `runner`, and it runs only `has-session`, `list-clients`, `list-panes`
+/// and the read-only `list-windows`.
 public struct TmuxLauncher: Sendable {
     public let tmux: URL
     /// When set, every tmux call gets `-L <socket>`. Nil uses tmux's default server.
@@ -52,6 +52,33 @@ public struct TmuxLauncher: Sendable {
         let panes = try call("list-panes", ["-s", "-t", target, "-F", "#{pane_id}"])
         let numbers = Self.parsePaneNumbers(panes.stdout)
         return numbers.isEmpty ? nil : numbers
+    }
+
+    /// Every window of every session on the server, from one `list-windows -a`. Read only. A server that is not
+    /// running has no windows, so that answer is an empty list, not an error.
+    public func liveWindows() throws -> [LiveTmuxWindow] {
+        guard TmuxLocator.isRunnableFile(tmux) else { throw TmuxError.tmuxNotExecutable(tmux.path) }
+        let result = try run(["list-windows", "-a", "-F", "#{window_id} #{session_name}"])
+        if result.status == 1, Self.isNoServer(result.stderr) { return [] }
+        guard result.status == 0 else {
+            throw TmuxError.commandFailed(step: "list-windows", status: result.status, stderr: result.stderr)
+        }
+        return Self.parseWindows(result.stdout)
+    }
+
+    /// The windows in `list-windows -F "#{window_id} #{session_name}"` lines: the id is the first word, and the
+    /// session name is the rest of the line. A line without an id that starts with `@` is ignored.
+    public static func parseWindows(_ text: String) -> [LiveTmuxWindow] {
+        text.split(whereSeparator: \.isNewline).compactMap { line in
+            let parts = line.split(separator: " ", maxSplits: 1, omittingEmptySubsequences: false)
+            guard let first = parts.first, first.wholeMatch(of: /@[0-9]+/) != nil, parts.count == 2 else { return nil }
+            return LiveTmuxWindow(id: String(first), session: String(parts[1]))
+        }
+    }
+
+    /// True when tmux says there is no server to ask, which is how an idle machine answers `list-windows`.
+    static func isNoServer(_ stderr: String) -> Bool {
+        stderr.contains("no server running") || stderr.contains("error connecting to")
     }
 
     /// The pane numbers in tmux's `#{pane_id}` lines (`%36` is 36). Lines that are not a `%` and

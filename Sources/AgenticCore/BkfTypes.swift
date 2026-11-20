@@ -33,13 +33,18 @@ public enum BkfKind: Decodable, Equatable, Sendable {
     }
 }
 
-/// The statuses of a task as `bkf` names them. An unknown status fails to decode.
+/// The statuses of a task as `bkf` names them. An unknown status fails to decode. `review` and `done` are
+/// legacy: `bkf` no longer writes them, but a store still holding them must list without failing.
 public enum BkfStatus: String, Decodable, Equatable, Sendable {
     case todo
     case working
-    case review
-    case done
+    /// The owner moved the task into the merge queue; `bkf` names it `to-merge`.
+    case toMerge = "to-merge"
     case failed
+    /// Legacy: the task waits for the owner's review. The board shows it in Needs you.
+    case review
+    /// Legacy: the task is finished. The board shows no card for it.
+    case done
 }
 
 /// Why a task needs the user's attention. A reason this client does not know decodes to `other` with the
@@ -50,6 +55,8 @@ public enum BkfAttentionReason: Decodable, Equatable, Sendable {
     case launchFailed
     case escalated
     case paused
+    /// The merge of a task in the merge queue failed; `bkf` prints the reason as the attention note.
+    case mergeFailed
     case other(String)
 
     public init(from decoder: Decoder) throws {
@@ -60,6 +67,7 @@ public enum BkfAttentionReason: Decodable, Equatable, Sendable {
         case "launch-failed": self = .launchFailed
         case "escalated": self = .escalated
         case "paused": self = .paused
+        case "merge-failed": self = .mergeFailed
         default: self = .other(text)
         }
     }
