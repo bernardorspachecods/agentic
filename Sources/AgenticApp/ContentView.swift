@@ -14,6 +14,8 @@ struct ContentView: View {
     @Bindable var sections: SectionModel
     /// The repos collapsed in the sidebar, shared by the Notes and Board sidebars.
     let expansion: RepoExpansion
+    /// Keep Awake: the toolbar glyph's middle stroke is blue while it holds the Mac.
+    let keepAwake: KeepAwakeModel
 
     var body: some View {
         NavigationSplitView {
@@ -75,7 +77,7 @@ struct ContentView: View {
     /// the Window menu, Mission Control and accessibility. A development build adds the DEV pill after it.
     private var appIcon: some View {
         HStack(spacing: DesignSystem.Space.sm) {
-            MenuBarIcon.glyph
+            MenuBarIcon.glyph(holding: keepAwake.isHolding)
                 .resizable()
                 .aspectRatio(contentMode: .fit)
                 .frame(width: DesignSystem.toolbarIconSize, height: DesignSystem.toolbarIconSize)

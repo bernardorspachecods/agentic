@@ -13,6 +13,10 @@ enum SettingsKeys {
     static let selectedTab = "settingsSelectedTab"
     /// The shortcuts the owner changed: action id to binding text (see `ShortcutSettings`).
     static let shortcutOverrides = "shortcutOverrides"
+    /// When Keep Awake holds the Mac: the raw value of `KeepAwakeMode` (a missing value means never).
+    static let keepAwakeMode = "keepAwakeMode"
+    /// The Keep Awake scope: the raw value of `KeepAwakeScope`.
+    static let keepAwakeScope = "keepAwakeScope"
 }
 
 /// The user defaults keys of the Start Task sheet, defined once next to `SettingsKeys`. The per-agent

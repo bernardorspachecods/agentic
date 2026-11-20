@@ -46,6 +46,13 @@ enum DesignSystem {
 
     /// The menu bar item's glyph is a square of this size, in points.
     static let menuBarIconSize: CGFloat = 18
+    /// While Keep Awake holds the Mac, the glyph's middle stroke is the system accent color (the color of the
+    /// usage gauges), resolved when the glyph is drawn, so it follows the owner's accent setting and the
+    /// appearance. Its outer strokes are black on a light menu bar and white on a dark one; hex text,
+    /// because the glyph is an SVG.
+    static let menuBarHoldColor: NSColor = .controlAccentColor
+    static let menuBarOuterLightHex = "#000000"
+    static let menuBarOuterDarkHex = "#FFFFFF"
 
     /// The menu bar panel: its fixed width, its inset and the space between its sections.
     static let menuPanelWidth: CGFloat = 320
@@ -91,10 +98,13 @@ enum DesignSystem {
     /// The sidebar's repo rows: the diameter of the dot that marks a card in To be merged, drawn small
     /// so it sits beside a count rather than standing out as a symbol.
     static let attentionDotSize: CGFloat = 6
-    /// The width of a repo row's chevron, and the indent of the rows under a repo (its notes or columns),
-    /// so the child rows start where the repo's name starts.
+    /// The parts of a repo row, left to right: the chevron's width, the folder symbol's fixed width and
+    /// the spacing between the parts of the row. The indent of the rows under a repo (its notes or
+    /// columns) is their sum, so the child rows start where the repo's name starts, whatever these are.
     static let repoChevronWidth: CGFloat = Space.md
-    static let sidebarChildIndent: CGFloat = Space.lg
+    static let repoSymbolWidth: CGFloat = Space.lg
+    static let repoRowSpacing: CGFloat = Space.sm
+    static let sidebarChildIndent: CGFloat = repoChevronWidth + repoRowSpacing + repoSymbolWidth + repoRowSpacing
 
     /// The height of the Repositories tab in the Settings window: about five rows, so the window does
     /// not collapse when the list is empty and does not grow with a long list, which scrolls.

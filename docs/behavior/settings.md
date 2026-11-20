@@ -1,18 +1,18 @@
 ---
 bkf: document
-description: "What the Settings window offers: a tabbed window with a Terminal tab (the size of the terminal windows Agentic opens, in columns and rows, and where the new iTerm window appears), a Repositories tab (the list of repos) and a Shortcuts tab (every menu shortcut, changeable by recording a key), when a change applies, the defaults and limits, how to add a tab, and the known gaps about iTerm."
+description: "What the Settings window offers: a tabbed window with a Terminal tab (the size of the terminal windows Agentic opens, in columns and rows, and where the new iTerm window appears), a Repositories tab (the list of repos), a Shortcuts tab (every menu shortcut, changeable by recording a key) and a Keep Awake tab (when the Mac is kept awake and the scope), when a change applies, the defaults and limits, how to add a tab, and the known gaps about iTerm."
 tags: [behavior, settings, tmux, iterm, shortcuts]
 ---
 
 # Settings
 
-The app's Settings window (Cmd+,) is a tabbed window in the system's style, with a row of icon-and-title tabs. "Terminal" holds the sections "Size" (the size of the tmux session that Agentic creates for a repo, and so of the terminal the owner sees when they open Claude from a repo) and "iTerm window" (where the new iTerm window appears). "Repositories" holds the list of repos. "Shortcuts" holds the menu shortcuts, which the owner can change.
+The app's Settings window (Cmd+,) is a tabbed window in the system's style, with a row of icon-and-title tabs. "Terminal" holds the sections "Size" (the size of the tmux session that Agentic creates for a repo, and so of the terminal the owner sees when they open Claude from a repo) and "iTerm window" (where the new iTerm window appears). "Repositories" holds the list of repos. "Shortcuts" holds the menu shortcuts, which the owner can change. "Keep Awake" holds the choice of when the Mac is kept awake (never, always, or while a task is working) and the scope of the hold; its behavior is in [Keep Awake](/docs/behavior/keep-awake.md).
 
 ## The tabs
 
 - The window shows its tabs in its toolbar area. The window title is the selected tab's name, and the window's width is fixed while its height follows the selected tab.
 - The selected tab is remembered across opens of the window. A missing or unknown stored value selects the first tab.
-- **Terminal**, **Repositories** and **Shortcuts** are the tabs, in that order. Terminal is the first and is selected when nothing is remembered.
+- **Terminal**, **Repositories**, **Shortcuts** and **Keep Awake** are the tabs, in that order. Terminal is the first and is selected when nothing is remembered.
 
 ## The Repositories tab
 
@@ -55,6 +55,10 @@ The tab is a grouped form in the system's style: each group has a title, and its
 - Corner and center positions keep a 24 point margin from the screen's edges. The window keeps the size that the columns and rows set.
 - The position is read at every launch, so a change applies to the next launch without a restart.
 - Agentic does not move, resize, raise or close any other window, and it never changes a window it did not just see appear.
+
+## The Keep Awake tab
+
+A grouped form with two sections, in this order: "Keep the Mac awake", a radio group with "Never" (the default), "Always" and "While a task is working", whose footer explains the third option and, when the system refuses the hold, says "Could not keep the Mac awake."; then "Scope" ("Mac only" or "Mac and display"), whose footer states that closing the lid of a MacBook on battery still sleeps the Mac. The rule, the modes, the scope and the saved values are described in [Keep Awake](/docs/behavior/keep-awake.md); the tab only shows them.
 
 ## Adding a tab
 

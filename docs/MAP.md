@@ -15,6 +15,7 @@ description: "Current Agentic documentation: technical architecture (one documen
 | Check what the board section shows, its actions and what it never touches | [Board window](/docs/behavior/board.md) |
 | Check what the usage footer shows, its states and refresh rules | [Usage footer](/docs/behavior/usage.md) |
 | Check what the Settings window offers and when a size applies | [Settings](/docs/behavior/settings.md) |
+| Check how the Mac is kept awake (never, always, or while a task is working) and its scope | [Keep Awake](/docs/behavior/keep-awake.md) |
 
 ## Conventions
 
@@ -26,10 +27,11 @@ Before writing or revising a document here, follow [documentacao.md](/repo-libra
 | What it is | Document |
 | --- | --- |
 | What the board section does: its columns and where each card comes from (stored tasks and repo backlogs), adding, deleting, marking done and showing a task's window, what is never touched, the one-second reload, and the known gaps. | [board.md](/docs/behavior/board.md) |
+| What Keep Awake does: one setting in the Keep Awake tab of Settings with three modes (never, always, while a task is working), Never by default; the rule of each mode, the 10-second check of the Board in the working mode, the always mode being remembered across launches, the scope of the hold (Mac only or Mac and display), the lid-closed limit, the blue middle line of the menu bar and toolbar glyph while the Mac is held, and the known gaps. | [keep-awake.md](/docs/behavior/keep-awake.md) |
 | What the notes window does: which files are notes (the notes files in each repository's root), the sidebar by repository, creating, deleting and editing notes, when text is saved, and the known gaps. | [notes.md](/docs/behavior/notes.md) |
 | What repositories do: the list kept in Settings, the Open Claude action from the menu bar panel (tmux session, new window or tab in iTerm, Automation permission), with the known gaps. | [repos.md](/docs/behavior/repos.md) |
-| What the Settings window offers: a tabbed window with a Terminal tab (the size of the terminal windows Agentic opens, in columns and rows, and where the new iTerm window appears), a Repositories tab (the list of repos) and a Shortcuts tab (every menu shortcut, changeable by recording a key), when a change applies, the defaults and limits, how to add a tab, and the known gaps about iTerm. | [settings.md](/docs/behavior/settings.md) |
-| What the menu bar usage panel shows: the Claude and Codex session and weekly usage from the CodexBar command line, the expandable rows with their reset time, the attention icon, each failure state, the refresh rules, and the known gaps. | [usage.md](/docs/behavior/usage.md) |
+| What the Settings window offers: a tabbed window with a Terminal tab (the size of the terminal windows Agentic opens, in columns and rows, and where the new iTerm window appears), a Repositories tab (the list of repos), a Shortcuts tab (every menu shortcut, changeable by recording a key) and a Keep Awake tab (when the Mac is kept awake and the scope), when a change applies, the defaults and limits, how to add a tab, and the known gaps about iTerm. | [settings.md](/docs/behavior/settings.md) |
+| What the menu bar usage panel shows: the Claude and Codex session and weekly usage from the CodexBar command line, the expandable rows with their reset time, each failure state, the refresh rules, and the known gaps. | [usage.md](/docs/behavior/usage.md) |
 | Technical architecture of the Swift code: the boundary between the Core and App targets, who coordinates state, and where notes live. | [architecture.md](/docs/technical/architecture.md) |
 | How the Agentic code is verified: the one command that runs every check on this machine, what each check covers, and the areas with no automated coverage that must be treated as known gaps. | [verification.md](/docs/technical/verification.md) |
 <!-- BKF:GENERATED-MEMBER-INVENTORY:END -->

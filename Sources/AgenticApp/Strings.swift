@@ -252,4 +252,22 @@ enum Strings {
     static func placementFailed(_ reason: String) -> String {
         "Couldn't position the iTerm window: \(reason)"
     }
+
+    // Keep Awake (menu bar panel and Settings tab)
+    static let keepAwakeFailed = "Could not keep the Mac awake."
+    static let keepAwakeTab = "Keep Awake"
+    static let keepAwakeModeSection = "Keep the Mac awake"
+    static let keepAwakeNever = "Never"
+    static let keepAwakeAlways = "Always"
+    static let keepAwakeWhileWorking = "While a task is working"
+    static func keepAwakeWhileWorkingCaption(seconds: Int) -> String {
+        "While a task is in Working on the Board, the Mac stays awake, and it sleeps normally again once none is. The Board is checked every \(seconds) seconds."
+    }
+    static let scopeSection = "Scope"
+    static let keepAwakeScopeLabel = "Keep awake"
+    static let keepAwakeScopeMacOnly = "Mac only"
+    static let keepAwakeScopeMacAndDisplay = "Mac and display"
+    static let keepAwakeScopeCaption = "Mac only lets the display sleep. Mac and display keeps the display on too. Closing the lid of a MacBook on battery still puts it to sleep: Keep Awake prevents idle sleep only."
+    /// The name of the power assertion; it shows in `pmset -g assertions`.
+    static let keepAwakeAssertionName = "Agentic Keep Awake"
 }

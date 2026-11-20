@@ -2,20 +2,15 @@ import AgenticCore
 import AppKit
 import SwiftUI
 
-/// The menu bar item's label: the app's glyph, tinted with the warning color while some window will
-/// not last until its reset. The label holds no English text of its own. Without the glyph file
-/// (the app was not built by `scripts/build-app.sh`) it falls back to an SF Symbol.
+/// The menu bar item's label: the app's glyph, its middle stroke blue while Keep Awake holds the Mac.
+/// The label holds no English text of its own. Without the glyph file (the app was not built by
+/// `scripts/build-app.sh`) it falls back to an SF Symbol.
 struct UsageMenuLabel: View {
-    let usage: UsageModel
+    let keepAwake: KeepAwakeModel
 
     var body: some View {
-        glyph
-            .attentionColor(usage.needsAttention)
+        MenuBarIcon.glyph(holding: keepAwake.isHolding)
             .accessibilityLabel(Strings.menuBarLabel)
-    }
-
-    private var glyph: some View {
-        MenuBarIcon.glyph
     }
 }
 

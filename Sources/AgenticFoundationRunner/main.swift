@@ -64,7 +64,6 @@ let groups: [(name: String, run: () throws -> [Outcome])] = [
     ("codexbar locator", codexBarLocatorChecks),
     ("usage throttle", usageThrottleChecks),
     ("usage format", usageFormatChecks),
-    ("usage attention", usageAttentionChecks),
     ("task title", { taskTitleChecks() }),
     ("task selection title", { taskSelectionTitleChecks() }),
     ("task file format", taskFileFormatChecks),
@@ -89,6 +88,10 @@ let groups: [(name: String, run: () throws -> [Outcome])] = [
     ("shortcuts", { shortcutChecks() }),
     ("shortcut assign", { shortcutAssignChecks() }),
     ("shortcut stored", { shortcutStoredChecks() }),
+    ("keep awake decision", { keepAwakeDecisionChecks() }),
+    ("keep awake mode", { keepAwakeModeChecks() }),
+    ("keep awake scope", { keepAwakeScopeChecks() }),
+    ("keep awake working count", { keepAwakeWorkingCountChecks() }),
 ]
 
 var failures = 0

@@ -29,7 +29,7 @@ struct RepoSidebarRow: View {
     }
 
     var body: some View {
-        HStack {
+        HStack(spacing: DesignSystem.repoRowSpacing) {
             if hasChildren {
                 chevron
             } else {
@@ -39,6 +39,7 @@ struct RepoSidebarRow: View {
                     .accessibilityHidden(true)
             }
             Image(systemName: "folder")
+                .frame(width: DesignSystem.repoSymbolWidth)
             Text(title)
                 .textRole(.body)
                 .lineLimit(1)
