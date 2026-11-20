@@ -1,47 +1,58 @@
 import AgenticCore
 import SwiftUI
 
-/// The board's sidebar: one repo row per repo whose folder exists, the same rows as the Notes sidebar
-/// (`RepoSidebarRow`). Expanded, a repo shows its open cards per column. Selecting a row is the board's
-/// repository filter: no selected row shows every repo, and a double-click on a row clears it. The list keeps
-/// its own single-click selection. The search field filters the cards. It renders the model and sends intents;
-/// it computes nothing.
+/// The board's sidebar, as one flat list: one repo row per repo whose folder exists, the same rows as the
+/// Notes sidebar (`RepoSidebarRow`), built by `SidebarRows` in Core. Expanded, a repo's three column
+/// lines follow it. Selecting a repo row is the board's repository filter: no selected row shows every
+/// repo, and a double-click anywhere on the list clears it (`DoubleClickCatcher`, so single clicks are
+/// never delayed). The column lines cannot be selected. The search field filters the cards. It renders
+/// the model and sends intents; it computes nothing. The list takes the keyboard focus when shown.
 struct BoardSidebar: View {
     @Bindable var model: BoardModel
     let expansion: RepoExpansion
+    @FocusState private var isListFocused: Bool
 
     var body: some View {
         List(selection: selectionBinding) {
-            ForEach(model.availableRepos) { repo in
-                let count = model.repoCounts[repo.id] ?? .empty
-                DisclosureGroup(isExpanded: expandedBinding(repo.id)) {
-                    BoardColumnRow(title: Strings.columnTodo, count: count.todo)
+            ForEach(rows) { row in
+                switch row {
+                case .repo(let repo):
+                    RepoSidebarRow(title: repo.name, count: repo.count, needsAttention: repo.needsAttention,
+                                   isExpanded: repo.isExpanded, hasChildren: repo.hasChildren,
+                                   toggle: expansion.toggleAction(repo))
+                        .tag(repo.repoID)
+                case .note:
+                    // Notes rows only: the Board list never builds one.
+                    EmptyView()
+                case .column(_, let status, let count, let needsAttention):
+                    BoardColumnRow(title: title(of: status), count: count, needsAttention: needsAttention)
+                        .padding(.leading, DesignSystem.sidebarChildIndent)
                         .selectionDisabled()
-                    BoardColumnRow(title: Strings.columnWorking, count: count.working)
-                        .selectionDisabled()
-                    BoardColumnRow(title: Strings.columnReview, count: count.review, needsAttention: count.needsReview)
-                        .selectionDisabled()
-                    BoardColumnRow(title: Strings.columnFailed, count: count.failed)
-                        .selectionDisabled()
-                } label: {
-                    RepoSidebarRow(title: repo.name, count: count.open, needsAttention: count.needsReview)
-                        .simultaneousGesture(TapGesture(count: 2).onEnded { model.select(repo: nil) })
-                        .tag(repo.id)
                 }
             }
         }
+        .focused($isListFocused)
+        .onAppear { isListFocused = true }
+        .background(DoubleClickCatcher { model.select(repo: nil) })
         .searchable(text: $model.query, prompt: Strings.searchPrompt)
+    }
+
+    private var rows: [SidebarRow] {
+        SidebarRows.board(repos: model.availableRepos, counts: model.repoCounts, collapsed: expansion.collapsed)
     }
 
     private var selectionBinding: Binding<String?> {
         Binding(get: { model.selectedRepoID }, set: { model.select(repo: $0) })
     }
 
-    private func expandedBinding(_ repoID: String) -> Binding<Bool> {
-        Binding(
-            get: { expansion.isExpanded(repoID) },
-            set: { expansion.setExpanded(repoID, $0) }
-        )
+    private func title(of status: BkfStatus) -> String {
+        switch status {
+        case .todo: Strings.columnTodo
+        case .working: Strings.columnWorking
+        case .review: Strings.columnReview
+        case .failed: Strings.columnFailed
+        case .done: Strings.columnDone
+        }
     }
 }
 

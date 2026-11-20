@@ -5,6 +5,8 @@ import SwiftUI
 enum SettingsTab: String, CaseIterable, Identifiable {
     case terminal
     case repositories
+    case shortcuts
+    case keepAwake
 
     var id: String { rawValue }
 
@@ -12,6 +14,8 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         switch self {
         case .terminal: Strings.terminalTab
         case .repositories: Strings.repositoriesTab
+        case .shortcuts: Strings.shortcutsTab
+        case .keepAwake: Strings.keepAwakeTab
         }
     }
 
@@ -20,6 +24,8 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         switch self {
         case .terminal: "terminal"
         case .repositories: "folder"
+        case .shortcuts: "keyboard"
+        case .keepAwake: "cup.and.saucer"
         }
     }
 
@@ -28,6 +34,8 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         switch self {
         case .terminal: TerminalSettingsTab()
         case .repositories: RepositoriesSettingsTab()
+        case .shortcuts: ShortcutSettingsTab()
+        case .keepAwake: KeepAwakeSettingsTab()
         }
     }
 

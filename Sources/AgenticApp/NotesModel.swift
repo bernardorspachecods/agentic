@@ -32,10 +32,16 @@ final class NotesModel {
     var query = "" {
         didSet {
             refresh()
+            applySearchSelection()
             postEditorSearch()
         }
     }
     private(set) var selection: NoteKey?
+    /// The note the search rule selected, while it is still the selection. Cleared by any other selection.
+    var autoSelectedKey: NoteKey?
+    /// The selection saved when the search began; nil when no search is in progress. Set and cleared by
+    /// `NotesModel+SearchSelection.swift`.
+    var searchSaved: SearchSelection.Saved?
     private(set) var editorText = ""
     var editorFocused = false
     var errorMessage: String?
@@ -361,7 +367,7 @@ final class NotesModel {
     // MARK: - Private
 
     /// The notes in the order the sidebar shows them: sections in order, notes in order.
-    private var orderedKeys: [NoteKey] {
+    var orderedKeys: [NoteKey] {
         sections.flatMap { section in
             section.notes.map { NoteKey(repoID: section.repo.id, noteID: $0.id) }
         }
@@ -373,7 +379,8 @@ final class NotesModel {
     }
 
     /// Reads the selected note into the editor. A note that cannot be read is deselected.
-    private func loadSelected() {
+    func loadSelected() {
+        autoSelectedKey = nil
         debounce?.cancel()
         debounce = nil
         conflictKey = nil

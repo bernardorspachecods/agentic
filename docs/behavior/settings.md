@@ -1,18 +1,18 @@
 ---
 bkf: document
-description: "What the Settings window offers: a tabbed window with a Terminal tab (the size of the terminal windows Agentic opens, in columns and rows, and where the new iTerm window appears) and a Repositories tab (the list of repos), when a change applies, the defaults and limits, how to add a tab, and the known gaps about iTerm."
-tags: [behavior, settings, tmux, iterm]
+description: "What the Settings window offers: a tabbed window with a Terminal tab (the size of the terminal windows Agentic opens, in columns and rows, and where the new iTerm window appears), a Repositories tab (the list of repos), a Shortcuts tab (every menu shortcut, changeable by recording a key) and a Keep Awake tab (when the Mac is kept awake and the scope), when a change applies, the defaults and limits, how to add a tab, and the known gaps about iTerm."
+tags: [behavior, settings, tmux, iterm, shortcuts]
 ---
 
 # Settings
 
-The app's Settings window (Cmd+,) is a tabbed window in the system's style, with a row of icon-and-title tabs. "Terminal" holds the sections "Size" (the size of the tmux session that Agentic creates for a repo, and so of the terminal the owner sees when they open Claude from a repo) and "iTerm window" (where the new iTerm window appears). "Repositories" holds the list of repos.
+The app's Settings window (Cmd+,) is a tabbed window in the system's style, with a row of icon-and-title tabs. "Terminal" holds the sections "Size" (the size of the tmux session that Agentic creates for a repo, and so of the terminal the owner sees when they open Claude from a repo) and "iTerm window" (where the new iTerm window appears). "Repositories" holds the list of repos. "Shortcuts" holds the menu shortcuts, which the owner can change. "Keep Awake" holds the choice of when the Mac is kept awake (never, always, or while a task is working) and the scope of the hold; its behavior is in [Keep Awake](/docs/behavior/keep-awake.md).
 
 ## The tabs
 
 - The window shows its tabs in its toolbar area. The window title is the selected tab's name, and the window's width is fixed while its height follows the selected tab.
 - The selected tab is remembered across opens of the window. A missing or unknown stored value selects the first tab.
-- **Terminal** and **Repositories** are the tabs, in that order. Terminal is the first and is selected when nothing is remembered.
+- **Terminal**, **Repositories**, **Shortcuts** and **Keep Awake** are the tabs, in that order. Terminal is the first and is selected when nothing is remembered.
 
 ## The Repositories tab
 
@@ -22,6 +22,17 @@ It manages the list of repos that the menu bar panel opens Claude in; the list f
 - The minus button at the end of a row (or "Remove from list" in the row's context menu) removes that repo from the list only, with no confirmation, and never touches its folder.
 - With no repos the tab shows an empty state with a hint. A list file that cannot be read is never replaced: the tab shows its path and says it was not changed.
 - The tab is a grouped form with a fixed height and scrolls when the list is longer, so the window does not grow with the list.
+
+## The Shortcuts tab
+
+It lists every menu shortcut that the app has, as a grouped form: Notes (New Note, Add Selection to Board), Format (Bold, Heading 1, Heading 2, Heading 3) and View (Notes, Board). Each row shows the action and its binding, in the system's order of modifiers and key, such as "⇧⌘T", or "None".
+
+- **Recording**: clicking a binding shows "Type shortcut…". The next key press with its modifiers becomes the binding. Escape cancels and keeps the binding that was there. Delete or Backspace removes the shortcut, which then shows "None". While a row records, its key presses go to the recorder and not to the window or a field.
+- **Rules**: a binding must hold Command or Control, so a plain key is never taken from typing in the editor. A binding macOS or the text editing commands keep is refused: Command Q, W, H, M, comma, C, V, X, A, Z and Shift Command Z. A binding another action already uses is refused too. A refused binding shows its reason under its row ("needs Command or Control", "reserved by macOS", or "already used by" the other action) and the row keeps recording, so the owner can type another binding or press Escape. A key with no character to type, such as an arrow key, is refused as unsupported.
+- **When it applies**: a change applies to the menus at once, without a restart. Only the changed shortcuts are saved, in the user's defaults. An action with no binding has no shortcut in its menu item.
+- **Restore Defaults** removes every change and gives back the defaults.
+- **Defaults**: New Note Cmd+N, Add Selection to Board Shift+Cmd+T, Bold Cmd+B, Notes Cmd+1, Board Cmd+2. The three headings have none. The buttons of the sheets (Return and Escape) are not in this tab, and they stay as they are.
+- The tab's width is the window's, like the other tabs, and its height follows the form.
 
 ## What the Terminal tab offers
 
@@ -45,6 +56,10 @@ The tab is a grouped form in the system's style: each group has a title, and its
 - The position is read at every launch, so a change applies to the next launch without a restart.
 - Agentic does not move, resize, raise or close any other window, and it never changes a window it did not just see appear.
 
+## The Keep Awake tab
+
+A grouped form with two sections, in this order: "Keep the Mac awake", a radio group with "Never" (the default), "Always" and "While a task is working", whose footer explains the third option and, when the system refuses the hold, says "Could not keep the Mac awake."; then "Scope" ("Mac only" or "Mac and display"), whose footer states that closing the lid of a MacBook on battery still sleeps the Mac. The rule, the modes, the scope and the saved values are described in [Keep Awake](/docs/behavior/keep-awake.md); the tab only shows them.
+
 ## Adding a tab
 
 For contributors: a tab is one case in the `SettingsTab` enum (`SettingsView.swift`), with its title in `Strings`, its SF Symbol name, and one line in its `view` switch that returns its content view. Nothing else lists the tabs. A tab must hold real settings: no placeholder or empty tabs.
@@ -54,6 +69,7 @@ For contributors: a tab is one case in the `SettingsTab` enum (`SettingsView.swi
 - Default: 140 columns by 40 rows. Default position: "Let iTerm decide".
 - Columns: 20 to 500. Rows: 5 to 200. Custom X and Y: 0 to 20000.
 - The limits and the defaults are defined once in the app's core, `TerminalSize` and `WindowPlacement`. The Settings window and the launch path both use them, so an invalid size or position never reaches tmux or iTerm.
+- The shortcut defaults and rules are defined once in the core, `ShortcutAction` and `ShortcutBinding`; the Shortcuts tab and the menus both read them through `ShortcutSettings`.
 
 ## Known gaps: iTerm
 

@@ -36,7 +36,7 @@ struct BoardView: View {
     @ViewBuilder
     private var boardContent: some View {
         if model.repos.isEmpty {
-            ContentUnavailableView(Strings.noRepos, systemImage: "folder", description: Text(Strings.addReposInSettings))
+            QuietEmptyState(title: Strings.noRepos, detail: Strings.addReposInSettings)
         } else {
             VStack(alignment: .leading, spacing: DesignSystem.Space.none) {
                 HStack(alignment: .top, spacing: DesignSystem.boardColumnSpacing) {

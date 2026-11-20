@@ -1,3 +1,4 @@
+import AgenticCore
 import AppKit
 import Combine
 import Foundation
@@ -8,6 +9,23 @@ import Foundation
 final class AgenticAppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         false
+    }
+
+    /// A development build shows "DEV" on its Dock icon. The Dock can drop a badge set before the app is
+    /// registered with it, so it is set again on each activation. Assigned only when it differs.
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        applyDockBadge()
+    }
+
+    func applicationDidBecomeActive(_ notification: Notification) {
+        applyDockBadge()
+    }
+
+    private func applyDockBadge() {
+        let label: String? = BuildChannel.current.isDevelopment ? BuildChannel.labelText : nil
+        if NSApp.dockTile.badgeLabel != label {
+            NSApp.dockTile.badgeLabel = label
+        }
     }
 }
 

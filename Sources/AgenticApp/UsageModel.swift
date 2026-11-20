@@ -37,12 +37,6 @@ final class UsageModel {
         timerTask?.cancel()
     }
 
-    /// The menu bar's attention state: some window will not last until its reset. False while
-    /// there is no data.
-    var needsAttention: Bool {
-        snapshot?.needsAttention ?? false
-    }
-
     /// The reason for the last failure in words, nil when the last refresh succeeded.
     var failureReason: String? {
         error.map(UsageMessages.reason(for:))

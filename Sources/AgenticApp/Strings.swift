@@ -7,6 +7,8 @@ enum Strings {
     static let newNoteTitle = "New Note"
     static let createNoteButton = "Create"
     static let deleteNote = "Delete note"
+    static let expandRepo = "Expand"
+    static let collapseRepo = "Collapse"
     static let addSelectionToBoard = "Add Selection to Board"
     static let selectTextFirst = "Select text in the note first."
     static let deleteNoteTitle = "Delete note?"
@@ -21,7 +23,7 @@ enum Strings {
     static let headingItems = ["Heading 1", "Heading 2", "Heading 3"]
     static let addReposInSettings = "Add repositories in Settings."
     static let noResults = "No results"
-    static let chooseNote = "Choose or create a note"
+    static let noNoteSelected = "No Note Selected"
     static let createFailed = "Could not create the note."
     static let saveFailed = "Could not save the note. The text stays in the editor."
     static let deleteFailed = "Could not delete the note."
@@ -134,10 +136,12 @@ enum Strings {
     static let openAgentic = "Open Agentic"
 
     // Main window sections
+    /// The accessibility label of the toolbar's glyph; the window's title stays the app name.
+    static let appIconLabel = AgenticInfo.appName
+    static let devBuildHelp = "Development build"
     static let notesTitle = "Notes"
     static let sectionsLabel = "Section"
     static let boardTitle = "Board"
-    static let openBoard = "Open Board"
 
     // Board section
     static let repositoryLabel = "Repository"
@@ -283,6 +287,20 @@ enum Strings {
     static let iTermSizeNote = "If iTerm opens its windows at a different size, check the profile's size in iTerm Settings."
     static let restoreDefaults = "Restore Defaults"
 
+    // Shortcuts (Settings tab and the menu commands)
+    static let shortcutsTab = "Shortcuts"
+    static let shortcutsCaption = "Click a shortcut, then press the new keys. Escape cancels; Delete removes the shortcut."
+    static let typeShortcut = "Type shortcut…"
+    static let noShortcut = "None"
+    static let viewMenu = "View"
+    static let shortcutNeedsModifier = "A shortcut needs Command (⌘) or Control (⌃)."
+    static let shortcutUnsupportedKey = "This key cannot be used in a shortcut."
+    static let shortcutReserved = "macOS reserves this shortcut."
+
+    static func shortcutInUse(_ name: String) -> String {
+        "Already used by \"\(name)\". Type another shortcut, or press Escape to keep the current one."
+    }
+
     // Window position (Settings window and the placement of new iTerm windows)
     static let positionLabel = "Position"
     static let positionSystem = "Let iTerm decide"
@@ -300,4 +318,22 @@ enum Strings {
     static func placementFailed(_ reason: String) -> String {
         "Couldn't position the iTerm window: \(reason)"
     }
+
+    // Keep Awake (menu bar panel and Settings tab)
+    static let keepAwakeFailed = "Could not keep the Mac awake."
+    static let keepAwakeTab = "Keep Awake"
+    static let keepAwakeModeSection = "Keep the Mac awake"
+    static let keepAwakeNever = "Never"
+    static let keepAwakeAlways = "Always"
+    static let keepAwakeWhileWorking = "While a task is working"
+    static func keepAwakeWhileWorkingCaption(seconds: Int) -> String {
+        "While a task is in Working on the Board, the Mac stays awake, and it sleeps normally again once none is. The Board is checked every \(seconds) seconds."
+    }
+    static let scopeSection = "Scope"
+    static let keepAwakeScopeLabel = "Keep awake"
+    static let keepAwakeScopeMacOnly = "Mac only"
+    static let keepAwakeScopeMacAndDisplay = "Mac and display"
+    static let keepAwakeScopeCaption = "Mac only lets the display sleep. Mac and display keeps the display on too. Closing the lid of a MacBook on battery still puts it to sleep: Keep Awake prevents idle sleep only."
+    /// The name of the power assertion; it shows in `pmset -g assertions`.
+    static let keepAwakeAssertionName = "Agentic Keep Awake"
 }

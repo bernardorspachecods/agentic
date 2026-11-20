@@ -87,12 +87,6 @@ public struct ProviderUsage: Equatable, Sendable {
         self.isExact = isExact
         self.updatedAt = updatedAt
     }
-
-    /// True when the session or the weekly window has a pace that will not last to its reset.
-    /// A window without a pace (no judgment) is never counted.
-    public var hasWindowThatWillNotLast: Bool {
-        [sessionPace, weeklyPace].contains { $0?.willLastToReset == false }
-    }
 }
 
 /// One refresh of usage: Claude then Codex, in that order, whatever order they arrived in.
@@ -105,11 +99,5 @@ public struct UsageSnapshot: Equatable, Sendable {
             providers.first { $0.provider == wanted }
         }
         self.fetchedAt = fetchedAt
-    }
-
-    /// True when any provider has a window that will not last to its reset. This is the menu bar's
-    /// attention state; an empty snapshot needs no attention.
-    public var needsAttention: Bool {
-        providers.contains { $0.hasWindowThatWillNotLast }
     }
 }

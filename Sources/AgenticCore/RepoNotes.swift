@@ -23,6 +23,11 @@ public struct RepoSection: Equatable, Identifiable, Sendable {
     /// Newest first.
     public let notes: [NoteSummary]
 
+    public init(repo: Repo, notes: [NoteSummary]) {
+        self.repo = repo
+        self.notes = notes
+    }
+
     public var id: String { repo.id }
 }
 

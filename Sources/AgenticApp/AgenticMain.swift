@@ -20,6 +20,10 @@ struct AgenticMain: App {
     @State private var sections: SectionModel
     /// The repos collapsed in the sidebar, shared by the Notes and Board sidebars.
     @State private var expansion: RepoExpansion
+    /// The owner's shortcuts, read by the menu commands and changed in the Settings window.
+    @State private var shortcuts: ShortcutSettingsModel
+    /// Keep Awake: the mode, the scope and the power assertion, for Settings.
+    @State private var keepAwake: KeepAwakeModel
     private let lifecycle: AppLifecycle
     /// Presents launch errors from the menu bar panel as alerts; lives as long as the app.
     private let panelLaunchAlert: PanelLaunchAlert
@@ -34,31 +38,37 @@ struct AgenticMain: App {
         _board = State(initialValue: BoardModel(repos: { repos.repos }))
         _sections = State(initialValue: SectionModel())
         _expansion = State(initialValue: RepoExpansion())
+        _shortcuts = State(initialValue: ShortcutSettingsModel())
+        let keepAwakeModel = KeepAwakeModel()
+        _keepAwake = State(initialValue: keepAwakeModel)
         lifecycle = AppLifecycle(notes: notes)
         panelLaunchAlert = PanelLaunchAlert(repos: repos)
         // Polling starts with the app and runs while it runs, with or without a window.
         usageModel.start()
+        keepAwakeModel.start()
     }
 
     var body: some Scene {
         Window(AgenticInfo.appName, id: AgenticWindow.main) {
-            ContentView(model: model, board: board, sections: sections, expansion: expansion)
+            ContentView(model: model, board: board, sections: sections, expansion: expansion, keepAwake: keepAwake)
         }
         .commands {
-            NotesCommands(model: model, board: board, sections: sections)
-            SectionCommands(sections: sections)
+            NotesCommands(model: model, board: board, sections: sections, shortcuts: shortcuts)
+            SectionCommands(sections: sections, shortcuts: shortcuts)
         }
 
         MenuBarExtra {
-            MenuBarPanel(usage: usage, repos: reposModel, sections: sections)
+            MenuBarPanel(usage: usage, repos: reposModel)
         } label: {
-            UsageMenuLabel(usage: usage)
+            UsageMenuLabel(keepAwake: keepAwake)
         }
         .menuBarExtraStyle(.window)
 
         Settings {
             SettingsView()
                 .environment(reposModel)
+                .environment(shortcuts)
+                .environment(keepAwake)
         }
     }
 }

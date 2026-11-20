@@ -1,9 +1,10 @@
+import AgenticCore
 import SwiftUI
 
-/// The main window, titled "Agentic". It holds one split view for both sections, chosen with the
+/// The main window, titled "Agentic" (its toolbar shows the app icon instead of the title text). It holds one split view for both sections, chosen with the
 /// segmented control in the toolbar: the notes or the board. The sidebar column shows the section's
 /// sidebar and the detail column its content; the split view itself is never rebuilt on a switch, so
-/// the sidebar keeps its width and the control keeps its place. The "+" beside the control adds a note
+/// the sidebar keeps its width and the control keeps its place. The "+" after the section control adds a note
 /// or a to-do, whichever section is shown. The "Add To-do" sheet and the board's error alert belong to
 /// the window, so they show whichever section is selected.
 struct ContentView: View {
@@ -13,6 +14,8 @@ struct ContentView: View {
     @Bindable var sections: SectionModel
     /// The repos collapsed in the sidebar, shared by the Notes and Board sidebars.
     let expansion: RepoExpansion
+    /// Keep Awake: the toolbar glyph's middle stroke is blue while it holds the Mac.
+    let keepAwake: KeepAwakeModel
 
     var body: some View {
         NavigationSplitView {
@@ -24,24 +27,39 @@ struct ContentView: View {
                     BoardSidebar(model: board, expansion: expansion)
                 }
             }
+            // Each section's sidebar is a new list: SwiftUI must not reuse the other section's outline rows.
+            .id(sections.selected)
             .navigationSplitViewColumnWidth(
                 min: DesignSystem.sidebarMinWidth,
                 ideal: DesignSystem.sidebarIdealWidth,
                 max: DesignSystem.sidebarMaxWidth
             )
         } detail: {
-            switch sections.selected {
-            case .notes:
-                NotesView(model: model)
-            case .board:
-                BoardView(model: board)
+            Group {
+                switch sections.selected {
+                case .notes:
+                    NotesView(model: model)
+                case .board:
+                    BoardView(model: board)
+                }
+            }
+            // The "+" sits in the detail column's toolbar; macOS draws it right after the section control.
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    addButton
+                }
             }
         }
         .frame(minWidth: DesignSystem.windowMinWidth, minHeight: DesignSystem.windowMinHeight)
+        .navigationTitle(BuildChannel.current.windowTitle(base: AgenticInfo.appName))
+        .toolbar(removing: .title)
         .toolbar {
-            ToolbarItemGroup(placement: .principal) {
+            ToolbarItem(placement: .navigation) {
+                appIcon
+            }
+            .sharedBackgroundVisibility(.hidden)
+            ToolbarItem(placement: .navigation) {
                 sectionPicker
-                addButton
             }
         }
         .sheet(isPresented: addIsPresented) {
@@ -54,7 +72,35 @@ struct ContentView: View {
         }
     }
 
-    /// The native segmented control in the center of the toolbar: "Notes" and "Board".
+    /// The menu bar glyph at the leading side of the toolbar, where the title text was. It is a template,
+    /// so it takes the toolbar's label color in light and dark. The window keeps its title "Agentic" for
+    /// the Window menu, Mission Control and accessibility. A development build adds the DEV pill after it.
+    private var appIcon: some View {
+        HStack(spacing: DesignSystem.Space.sm) {
+            MenuBarIcon.glyph(holding: keepAwake.isHolding)
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+                .frame(width: DesignSystem.toolbarIconSize, height: DesignSystem.toolbarIconSize)
+                .accessibilityLabel(Strings.appIconLabel)
+            if BuildChannel.current.isDevelopment {
+                devPill
+            }
+        }
+    }
+
+    /// The small orange "DEV" capsule that marks a development build, so it is never taken for the installed app.
+    private var devPill: some View {
+        Text(BuildChannel.labelText)
+            .textRole(.devBadge)
+            .padding(.horizontal, DesignSystem.Space.xs)
+            .padding(.vertical, DesignSystem.Space.hairline)
+            .devBadgeBackground()
+            .fixedSize()
+            .help(Strings.devBuildHelp)
+            .accessibilityLabel(Strings.devBuildHelp)
+    }
+
+    /// The native segmented control at the leading side of the toolbar, after the glyph and the DEV pill: "Notes" and "Board".
     private var sectionPicker: some View {
         Picker(Strings.sectionsLabel, selection: sectionBinding) {
             ForEach(AppSection.allCases) { section in
@@ -65,8 +111,8 @@ struct ContentView: View {
         .labelsHidden()
     }
 
-    /// The "+" just after the section control: "New note" on Notes, "Add To-do" on Board. Disabled
-    /// while the section has no repo whose folder exists to put the new item in.
+    /// The "+" after the section control: "New note" on Notes, "Add To-do" on Board.
+    /// Disabled while the section has no repo whose folder exists to put the new item in.
     private var addButton: some View {
         Button(addTitle, systemImage: "plus", action: addAction)
             .labelStyle(.iconOnly)

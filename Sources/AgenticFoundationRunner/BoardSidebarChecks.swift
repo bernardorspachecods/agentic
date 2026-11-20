@@ -77,17 +77,23 @@ func boardSidebarChecks() -> [Outcome] {
         backlog: [boardFolder("a"): [sidebarEntry("A1"), sidebarEntry("A2")], boardFolder("c"): []]
     )
     outcomes.append(expectEqual("board counts: each column is counted per folder",
-                                counts[boardFolder("a")], RepoCount(todo: 1, working: 1, review: 1)))
-    outcomes.append(expectEqual("board counts: open cards are To-do, Working and To be merged per folder",
+                                counts[boardFolder("a")], RepoCount(todo: 1, working: 1, review: 1, done: 1)))
+    outcomes.append(expectEqual("board counts: open cards are To-do, Working, To be merged and Failed per folder",
                                 counts[boardFolder("a")]?.open, 3))
     outcomes.append(expectEqual("board counts: a started backlog entry counts once, as its task",
                                 counts[boardFolder("a")]?.todo, 1))
     outcomes.append(expectEqual("board counts: a backlog entry not started counts in To-do",
                                 BoardCounts.perRepo(tasks: [], backlog: [boardFolder("f"): [sidebarEntry("F1"), sidebarEntry("F2")]])[boardFolder("f")],
                                 RepoCount(todo: 2, working: 0, review: 0)))
-    outcomes.append(expectEqual("board counts: Done is not counted",
-                                counts[boardFolder("b")], RepoCount(todo: 1, working: 0, review: 0)))
-    outcomes.append(expectEqual("board counts: a folder with only Done cards has no entry",
+    outcomes.append(expectEqual("board counts: Done is counted apart from the open cards",
+                                counts[boardFolder("b")], RepoCount(todo: 1, working: 0, review: 0, done: 1)))
+    outcomes.append(expectEqual("board counts: Done is not part of the open count",
+                                counts[boardFolder("b")]?.open, 1))
+    outcomes.append(expectEqual("board counts: a folder with only Done cards counts them as done",
+                                BoardCounts.perRepo(tasks: [boardTask("only-done", repo: boardFolder("g"), status: "done")],
+                                                    backlog: [:])[boardFolder("g")],
+                                RepoCount(todo: 0, working: 0, review: 0, done: 1)))
+    outcomes.append(expectEqual("board counts: a folder with no card has no entry",
                                 counts[boardFolder("c")] ?? .empty, RepoCount.empty))
     outcomes.append(expectEqual("board counts: a folder with nothing reads as empty",
                                 counts[boardFolder("none")] ?? .empty, RepoCount.empty))

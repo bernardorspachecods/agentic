@@ -2,34 +2,25 @@ import AgenticCore
 import AppKit
 import SwiftUI
 
-/// The menu bar item's label: the app's glyph, tinted with the warning color while some window will
-/// not last until its reset. The label holds no English text of its own. Without the glyph file
-/// (the app was not built by `scripts/build-app.sh`) it falls back to an SF Symbol.
+/// The menu bar item's label: the app's glyph, its middle stroke blue while Keep Awake holds the Mac.
+/// The label holds no English text of its own. Without the glyph file (the app was not built by
+/// `scripts/build-app.sh`) it falls back to an SF Symbol.
 struct UsageMenuLabel: View {
-    let usage: UsageModel
+    let keepAwake: KeepAwakeModel
 
     var body: some View {
-        glyph
-            .attentionColor(usage.needsAttention)
+        MenuBarIcon.glyph(holding: keepAwake.isHolding)
             .accessibilityLabel(Strings.menuBarLabel)
-    }
-
-    @ViewBuilder private var glyph: some View {
-        if let image = MenuBarIcon.image {
-            Image(nsImage: image)
-        } else {
-            Image(systemName: "gauge.with.dots.needle.50percent")
-        }
     }
 }
 
-/// The panel behind the menu bar item: the usage rows, one "Open Claude" per repo, then the window
-/// actions ("Open Agentic" and "Open Board"). Renders the models and sends intents; it runs no process itself. Each action
-/// closes the panel first, as a native menu does; a launch error then shows as an alert.
+/// The panel behind the menu bar item: the usage rows, one "Open Claude" per repo, then "Open Agentic",
+/// which brings the main window forward on the section last shown. Renders the models and sends intents;
+/// it runs no process itself. The action closes the panel first, as a native menu does; a launch error
+/// then shows as an alert.
 struct MenuBarPanel: View {
     let usage: UsageModel
     let repos: ReposModel
-    let sections: SectionModel
     @State private var panelWindow = MenuPanelWindow()
     /// Changes each time the panel hides. The usage rows carry `.id(hideCount)`, so their state (which
     /// rows are expanded, an open popover) is dropped and the panel always opens collapsed: the
@@ -46,12 +37,6 @@ struct MenuBarPanel: View {
             separator
             Button(Strings.openAgentic) {
                 panelWindow.close()
-                show(AgenticWindow.main)
-            }
-            .buttonStyle(MenuRowButtonStyle())
-            Button(Strings.openBoard) {
-                panelWindow.close()
-                sections.select(.board)
                 show(AgenticWindow.main)
             }
             .buttonStyle(MenuRowButtonStyle())
