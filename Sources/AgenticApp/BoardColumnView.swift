@@ -31,8 +31,9 @@ struct BoardColumnView: View {
 }
 
 /// One card: its repo when every repo is shown, its origin for a backlog entry, its title, the branch
-/// and ready note of a started task, and the first lines of its body, muted. Its primary action is a
-/// button on the card; every action is in the context menu.
+/// and ready note of a started task, and the first lines of its body, muted. The search matches in the
+/// title and the body are highlighted. Its primary action is a button on the card; every action is in
+/// the context menu.
 struct BoardCardView: View {
     let card: BoardCardFacts
     let perform: (BoardCardAction) -> Void
@@ -47,7 +48,7 @@ struct BoardCardView: View {
                 Text(origin)
                     .textRole(.captionSecondary)
             }
-            Text(card.title)
+            Text(SearchHighlight.attributed(card.title, matches: card.titleMatches))
                 .textRole(.body)
             if let branch = card.branch {
                 Text(branch)
@@ -59,7 +60,7 @@ struct BoardCardView: View {
                     .textRole(.captionSecondary)
             }
             if let body = card.body {
-                Text(body)
+                Text(SearchHighlight.attributed(body, matches: card.bodyMatches))
                     .textRole(.cardBody)
                     .lineLimit(DesignSystem.boardCardBodyLines)
             }

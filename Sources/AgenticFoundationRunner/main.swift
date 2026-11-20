@@ -16,6 +16,7 @@ let groups: [(name: String, run: () throws -> [Outcome])] = [
     ("title markers", titleMarkerChecks),
     ("blank note discard", discardChecks),
     ("search", searchChecks),
+    ("search matches", { searchMatchesChecks() }),
     ("image save and import", imageSaveImportChecks),
     ("image import", imageImportChecks),
     ("image markdown", imageMarkdownChecks),

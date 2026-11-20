@@ -19,6 +19,7 @@ The app's main window is titled "Agentic". It has two sections, switched with th
 
 - The sidebar lists one row per repository whose folder exists, in the alphabetical order of the repositories (see [repos](/docs/behavior/repos.md#the-list)). The row is the same as the Board sidebar's row: a folder symbol, the repository's name and, at its trailing side, the number of notes listed under it. Each row is a disclosure. Expanded, it lists the repository's notes by file name (`notes`, `notes2`), never by text from the file, the most recently modified first; the time is not shown. A repository with no notes shows 0 and nothing under it. Which repositories are expanded is shared with the Board sidebar and remembered across launches; a repository seen for the first time is expanded (see [board.md](/docs/behavior/board.md)).
 - The search field filters by name and text, ignoring case and accents. Every word must match, in any order. While a search is not blank, every repository with a match is expanded, its count is the number of matching notes, and a repository with no match disappears, including one with no notes. Expanding or collapsing is not possible while the search is not blank.
+- While the search is not blank and a note is open, the editor highlights the matches in that note and scrolls to the first one. The highlight is shown only; the note's text and file are not changed. Opening another note while the search is not blank highlights it too. A search of several words highlights only that exact phrase as typed, see the known gaps.
 - With no repository whose folder exists the sidebar says "No repositories" and where to add them; a search with no match shows "No results".
 
 ## Creating, selecting and deleting
@@ -69,6 +70,7 @@ Another program, typically an agent or an editor, can create, change or delete n
 
 ## Known gaps
 
+- The editor's search highlight matches the trimmed query as one exact phrase, not every word in any order as the list does: a search of several words highlights only the phrase as typed, and a note with the words apart is listed but not highlighted.
 - Outside changes are found by polling, about one second late. A note changed twice within one second shows only its last state.
 - Reloading the open note from disk may move the cursor and resets the editor's undo history.
 - There is no merge of two versions of a note and no diff; the conflict banner only chooses one of the two texts, the other is kept as a note.

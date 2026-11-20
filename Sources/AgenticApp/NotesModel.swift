@@ -30,7 +30,10 @@ final class NotesModel {
     /// True while the "New Note" sheet is shown. Set and cleared by `NotesModel+NewNote.swift`.
     var isNewNotePresented = false
     var query = "" {
-        didSet { refresh() }
+        didSet {
+            refresh()
+            postEditorSearch()
+        }
     }
     private(set) var selection: NoteKey?
     private(set) var editorText = ""

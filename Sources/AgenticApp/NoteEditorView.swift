@@ -40,7 +40,9 @@ struct NoteEditorView: View {
         )
         let bus = MarkdownEditorBus(
             applyBoldRequest: FormatRequest.bold,
-            applyHeadingRequest: FormatRequest.heading
+            applyHeadingRequest: FormatRequest.heading,
+            findClearHighlights: FindRequest.clear,
+            findQuery: FindRequest.query
         )
         if let imageFolder {
             configuration.services = MarkdownEditorServices(images: NoteImageProvider(folder: imageFolder), bus: bus)

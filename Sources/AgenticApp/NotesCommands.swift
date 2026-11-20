@@ -8,6 +8,13 @@ enum FormatRequest {
     static let heading = Notification.Name("agentic.format.heading")
 }
 
+/// The notes search highlight, sent to the editor through its bus. `query` carries `userInfo["query"]`, the
+/// trimmed search, and scrolls to the first match; `clear` removes the highlight. Neither changes the note's text.
+enum FindRequest {
+    static let query = Notification.Name("agentic.find.query")
+    static let clear = Notification.Name("agentic.find.clear")
+}
+
 /// Menu commands for the notes. Each command calls the same intent as its section "+"
 /// or context-menu counterpart. They are disabled while the board section is shown.
 struct NotesCommands: Commands {

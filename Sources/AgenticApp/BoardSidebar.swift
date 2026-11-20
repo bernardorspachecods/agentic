@@ -3,8 +3,9 @@ import SwiftUI
 
 /// The board's sidebar: one repo row per repo whose folder exists, the same rows as the Notes sidebar
 /// (`RepoSidebarRow`). Expanded, a repo shows its open cards per column. Selecting a row is the board's
-/// repository filter: no selected row shows every repo, and a click on the selected row clears it. The search
-/// field filters the cards. It renders the model and sends intents; it computes nothing.
+/// repository filter: no selected row shows every repo, and a double-click on a row clears it. The list keeps
+/// its own single-click selection. The search field filters the cards. It renders the model and sends intents;
+/// it computes nothing.
 struct BoardSidebar: View {
     @Bindable var model: BoardModel
     let expansion: RepoExpansion
@@ -22,7 +23,7 @@ struct BoardSidebar: View {
                         .selectionDisabled()
                 } label: {
                     RepoSidebarRow(title: repo.name, count: count.open, needsAttention: count.needsReview)
-                        .simultaneousGesture(TapGesture().onEnded { model.tapRepo(repo.id) })
+                        .simultaneousGesture(TapGesture(count: 2).onEnded { model.select(repo: nil) })
                         .tag(repo.id)
                 }
             }

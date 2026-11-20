@@ -1,3 +1,4 @@
+import AppKit
 import CoreGraphics
 import SwiftUI
 
@@ -74,6 +75,11 @@ enum DesignSystem {
     /// The width of the sheets: Add To-do, Start Task and New Note.
     static let sheetWidth: CGFloat = 380
     static let boardSheetEditorHeight: CGFloat = 120
+    /// The background behind a search match in a board card. The system's find highlight, which is light
+    /// on light and dark on dark, so the match reads in both appearances.
+    static let searchHighlight: Color = Color(nsColor: .findHighlightColor)
+    /// The text color of a search match: dark on the yellow highlight, in both appearances, as Apple's find does.
+    static let searchHighlightText: Color = .black
 
     /// The sidebar's repo rows: the diameter of the dot that marks a card in To be merged, drawn small
     /// so it sits beside a count rather than standing out as a symbol.

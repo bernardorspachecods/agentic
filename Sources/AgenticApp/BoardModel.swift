@@ -45,8 +45,6 @@ final class BoardModel {
     var startItem: BoardItem?
     /// True while a start runs. Set and cleared by `BoardModel+Start.swift`; a second start cannot begin meanwhile.
     var isStarting = false
-    /// True from a selection change until the row's tap is handled, so a tap can tell that its own click selected the row.
-    private var selectedSinceTap = false
     private var pollTask: Task<Void, Never>?
     /// Counts the reloads started. A reload whose result is no longer the latest is dropped.
     private var generation = 0
@@ -75,18 +73,7 @@ final class BoardModel {
     func select(repo id: String?) {
         guard id != selectedRepoID else { return }
         selectedRepoID = id
-        selectedSinceTap = true
         Task { await reload() }
-    }
-
-    /// A click on a repo row. The list only reports a change of selection, so a click on the selected row
-    /// reaches here alone: it clears the selection, back to every repo. A click that selected the row keeps it.
-    func tapRepo(_ id: String) {
-        let selectedByThisClick = selectedSinceTap
-        if selectedRepoID == id && !selectedByThisClick {
-            select(repo: nil)
-        }
-        selectedSinceTap = false
     }
 
     /// Opens the "Add To-do" sheet, starting from `draft` when one is given.
@@ -318,6 +305,8 @@ final class BoardModel {
                 branch: started ? card.branch : nil,
                 readyNote: card.status == .review ? card.readyNote : nil,
                 body: Self.preview(card.body),
+                titleMatches: SearchMatches.ranges(of: query, in: card.title),
+                bodyMatches: Self.preview(card.body).map { SearchMatches.ranges(of: query, in: $0) } ?? [],
                 primary: Self.primaryAction(for: item),
                 actions: Self.actions(for: item)
             )
@@ -330,6 +319,8 @@ final class BoardModel {
                 branch: nil,
                 readyNote: nil,
                 body: Self.preview(entry.body),
+                titleMatches: SearchMatches.ranges(of: query, in: entry.heading),
+                bodyMatches: Self.preview(entry.body).map { SearchMatches.ranges(of: query, in: $0) } ?? [],
                 primary: Self.primaryAction(for: item),
                 actions: Self.actions(for: item)
             )
@@ -396,6 +387,10 @@ struct BoardCardFacts: Equatable, Identifiable, Sendable {
     let readyNote: String?
     /// The first lines of the body, trimmed; nil when the body is empty.
     let body: String?
+    /// Where the board's query matches in the title, for the highlight. Empty while the query is blank.
+    let titleMatches: [Range<String.Index>]
+    /// Where the board's query matches in the body preview, for the highlight. Empty while the query is blank.
+    let bodyMatches: [Range<String.Index>]
     /// The action the card shows as a button; nil when it shows none.
     let primary: BoardCardAction?
     /// Every action the card offers, the primary one included. The context menu lists them.
