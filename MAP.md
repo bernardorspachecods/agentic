@@ -27,6 +27,7 @@ Structural rules for code and documents are in [AGENTS.md](/AGENTS.md). How to d
 | What it is | Document |
 | --- | --- |
 | Agent rules for this repository: structural rules for code and documents, and the `scripts/restart-app.sh` step that ends a work round changing app use. | [AGENTS.md](/AGENTS.md) |
+| Open work that is not scheduled yet, one `###` entry per item, each shown as a To-do card on the board. | [backlog.md](/backlog.md) |
 | Current Agentic documentation: technical architecture (one document per concern) and how the code is verified. | [MAP.md](/docs/MAP.md) |
 | Procedures specific to the Agentic repository for agents: how to decide what a document holds. | [MAP.md](/repo-library/MAP.md) |
 <!-- BKF:GENERATED-MEMBER-INVENTORY:END -->
