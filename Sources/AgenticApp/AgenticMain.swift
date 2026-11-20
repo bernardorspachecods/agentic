@@ -20,6 +20,8 @@ struct AgenticMain: App {
     @State private var sections: SectionModel
     /// The repos collapsed in the sidebar, shared by the Notes and Board sidebars.
     @State private var expansion: RepoExpansion
+    /// The owner's shortcuts, read by the menu commands and changed in the Settings window.
+    @State private var shortcuts: ShortcutSettingsModel
     private let lifecycle: AppLifecycle
     /// Presents launch errors from the menu bar panel as alerts; lives as long as the app.
     private let panelLaunchAlert: PanelLaunchAlert
@@ -34,6 +36,7 @@ struct AgenticMain: App {
         _board = State(initialValue: BoardModel(repos: { repos.repos }))
         _sections = State(initialValue: SectionModel())
         _expansion = State(initialValue: RepoExpansion())
+        _shortcuts = State(initialValue: ShortcutSettingsModel())
         lifecycle = AppLifecycle(notes: notes)
         panelLaunchAlert = PanelLaunchAlert(repos: repos)
         // Polling starts with the app and runs while it runs, with or without a window.
@@ -45,8 +48,8 @@ struct AgenticMain: App {
             ContentView(model: model, board: board, sections: sections, expansion: expansion)
         }
         .commands {
-            NotesCommands(model: model, board: board, sections: sections)
-            SectionCommands(sections: sections)
+            NotesCommands(model: model, board: board, sections: sections, shortcuts: shortcuts)
+            SectionCommands(sections: sections, shortcuts: shortcuts)
         }
 
         MenuBarExtra {
@@ -59,6 +62,7 @@ struct AgenticMain: App {
         Settings {
             SettingsView()
                 .environment(reposModel)
+                .environment(shortcuts)
         }
     }
 }

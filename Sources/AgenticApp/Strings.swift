@@ -221,6 +221,20 @@ enum Strings {
     static let iTermSizeNote = "If iTerm opens its windows at a different size, check the profile's size in iTerm Settings."
     static let restoreDefaults = "Restore Defaults"
 
+    // Shortcuts (Settings tab and the menu commands)
+    static let shortcutsTab = "Shortcuts"
+    static let shortcutsCaption = "Click a shortcut, then press the new keys. Escape cancels; Delete removes the shortcut."
+    static let typeShortcut = "Type shortcut…"
+    static let noShortcut = "None"
+    static let viewMenu = "View"
+    static let shortcutNeedsModifier = "A shortcut needs Command (⌘) or Control (⌃)."
+    static let shortcutUnsupportedKey = "This key cannot be used in a shortcut."
+    static let shortcutReserved = "macOS reserves this shortcut."
+
+    static func shortcutInUse(_ name: String) -> String {
+        "Already used by \"\(name)\". Type another shortcut, or press Escape to keep the current one."
+    }
+
     // Window position (Settings window and the placement of new iTerm windows)
     static let positionLabel = "Position"
     static let positionSystem = "Let iTerm decide"

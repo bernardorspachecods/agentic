@@ -5,6 +5,7 @@ import SwiftUI
 /// for Board. Each selects the section and brings the window forward, reopening it when it was closed.
 struct SectionCommands: Commands {
     let sections: SectionModel
+    let shortcuts: ShortcutSettingsModel
     @Environment(\.openWindow) private var openWindow
 
     var body: some Commands {
@@ -12,12 +13,12 @@ struct SectionCommands: Commands {
             Button(AppSection.notes.title) {
                 show(.notes)
             }
-            .keyboardShortcut("1", modifiers: .command)
+            .shortcut(.showNotes, shortcuts)
 
             Button(AppSection.board.title) {
                 show(.board)
             }
-            .keyboardShortcut("2", modifiers: .command)
+            .shortcut(.showBoard, shortcuts)
         }
     }
 

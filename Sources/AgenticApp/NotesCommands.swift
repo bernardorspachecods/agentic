@@ -1,3 +1,4 @@
+import AgenticCore
 import SwiftUI
 
 /// The notifications the Formatar menu posts. Defined once here; the editor's bus names them in
@@ -22,6 +23,8 @@ struct NotesCommands: Commands {
     /// The one board: "Add Selection to Board" opens its "Add To-do" sheet on the main window.
     let board: BoardModel
     let sections: SectionModel
+    /// The owner's shortcuts: each command takes its key from here, so a change applies at once.
+    let shortcuts: ShortcutSettingsModel
 
     /// True while the notes section is the one shown.
     private var notesShown: Bool {
@@ -33,7 +36,7 @@ struct NotesCommands: Commands {
             Button(Strings.newNote) {
                 model.newNoteInCurrentRepo()
             }
-            .keyboardShortcut("n", modifiers: .command)
+            .shortcut(.newNote, shortcuts)
             .disabled(!notesShown || model.availableRepos.isEmpty)
 
             // No shortcut on purpose: in a text editor Cmd+Delete means "delete to line start",
@@ -46,7 +49,7 @@ struct NotesCommands: Commands {
             Button(Strings.addSelectionToBoard) {
                 model.addSelectionToBoard(board)
             }
-            .keyboardShortcut("t", modifiers: [.command, .shift])
+            .shortcut(.addSelectionToBoard, shortcuts)
             .disabled(!notesShown || model.selection == nil)
         }
 
@@ -54,7 +57,7 @@ struct NotesCommands: Commands {
             Button(Strings.bold) {
                 NotificationCenter.default.post(name: FormatRequest.bold, object: nil)
             }
-            .keyboardShortcut("b", modifiers: .command)
+            .shortcut(.bold, shortcuts)
             .disabled(!notesShown || model.selection == nil)
 
             ForEach(Array(Strings.headingItems.enumerated()), id: \.offset) { index, title in
@@ -63,6 +66,7 @@ struct NotesCommands: Commands {
                         name: FormatRequest.heading, object: nil, userInfo: ["level": index + 1]
                     )
                 }
+                .shortcut(ShortcutAction.headings[index], shortcuts)
                 .disabled(!notesShown || model.selection == nil)
             }
         }

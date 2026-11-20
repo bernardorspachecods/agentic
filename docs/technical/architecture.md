@@ -127,6 +127,12 @@ The repository map is [MAP.md](/MAP.md). This document holds the rules that span
 - The text roles have no part in Core: a role is a SwiftUI font and color, and the runner imports only Core.
 - Known limits of the check, see [verification](/docs/technical/verification.md): it reads source text, so it does not see a style set by a system control (`.controlSize`, `.buttonStyle`), and it does not verify how the app really looks.
 
+## Shortcuts
+
+- The shortcut rules are in Core: `ShortcutAction` (one case per menu command that takes a shortcut, with its default binding, none for the headings), `ShortcutBinding` (a lowercased key with its modifiers, the display text in the system's order, the Command or Control rule and the reserved list) and `ShortcutSettings` (the owner's overrides over the defaults, the conflict check, and the stored text: action id to binding text, "none" for a removed shortcut). The runner checks them in the "shortcut" groups.
+- `ShortcutSettingsModel` (App, `@Observable`) is created once in `AgenticMain` and holds the `ShortcutSettings`. It saves each applied change under `SettingsKeys.shortcutOverrides`. The menu commands (`NotesCommands`, `SectionCommands`) take each shortcut from it through `View.shortcut(_:_:)`, which adds no `keyboardShortcut` for an action with no binding, so a change applies to the menus at once.
+- The Shortcuts tab (`ShortcutSettingsTab`) only shows and records: `ShortcutKeyCapture` is the one NSEvent local monitor, alive only while a row records. The translation of a key press into a `ShortcutBinding` is App, in `ShortcutBinding.from(_:)`; every rule is applied by `ShortcutSettings.assign`.
+
 ## Build channels
 
 - `scripts/build-app.sh` writes the custom Info.plist key `AgenticBuildChannel` into the bundle's copied `Info.plist` with PlistBuddy, after the copy and before codesigning: `dev` for a debug build, `release` for a release build. The source `Resources/Agentic-Info.plist` is never changed.
@@ -142,6 +148,7 @@ The repository map is [MAP.md](/MAP.md). This document holds the rules that span
 - Which repo a new note goes to when none is named (`RepoNotesLibrary.repoIDForNewNote`): Core, one function. Cmd+N, its menu item and their disabled state use it.
 - Blank-note removal (`NotesFolder.discardIfBlank`): Core. The model calls it only to undo a failed first write.
 - Image-paste decision (`ImagePaste.source(of:)`): App, one function. The paste hook in `NotesModel.markdownForPastedImage` only saves through the `NotesFolder` of the open note's repo.
+- Menu shortcuts: their defaults and rules are in Core (see Shortcuts above); the menu commands never name a key.
 - Formatting menu (`NotesCommands`) and its notification names (`FormatRequest`): defined once. The editor's bus, image provider and paste hook are set in `NoteEditorView` only.
 - Image rendering (`NoteImageProvider`): resolves references through `NotesFolder.imageURL(forReference:)` in the open note's repo; its fingerprint is the repo's root path plus `NotesFolder.assetNames()`, so a new image shows at once, and a switch to a note of another repo swaps the provider: the engine keeps the old provider unless the fingerprint changes.
 - Outside-change decision (`NoteSync.decide`): Core, pure, compares texts only. `NotesModel` applies its result (reload, conflict banner, missing note) and holds the conflict state; the banner is in `NoteDetailView`. Every path that leaves the open note goes through `NotesModel.leaveOpenNote`.

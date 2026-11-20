@@ -86,6 +86,9 @@ let groups: [(name: String, run: () throws -> [Outcome])] = [
     ("task launcher", taskLauncherChecks),
     ("task cli", taskCLIChecks),
     ("build channel", { buildChannelChecks() }),
+    ("shortcuts", { shortcutChecks() }),
+    ("shortcut assign", { shortcutAssignChecks() }),
+    ("shortcut stored", { shortcutStoredChecks() }),
 ]
 
 var failures = 0

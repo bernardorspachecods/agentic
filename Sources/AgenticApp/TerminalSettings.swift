@@ -11,6 +11,8 @@ enum SettingsKeys {
     static let terminalPositionY = "terminalPositionY"
     /// The raw value of the Settings tab last selected.
     static let selectedTab = "settingsSelectedTab"
+    /// The shortcuts the owner changed: action id to binding text (see `ShortcutSettings`).
+    static let shortcutOverrides = "shortcutOverrides"
 }
 
 /// The user defaults keys of the Start Task sheet, defined once next to `SettingsKeys`. The per-agent

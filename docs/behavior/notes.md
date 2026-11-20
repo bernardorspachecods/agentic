@@ -53,7 +53,7 @@ Another program, typically an agent or an editor, can create, change or delete n
 
 ## Formatting
 
-- Format menu: Bold (Cmd+B), Heading 1, Heading 2 and Heading 3. The headings have no keyboard shortcut, because Cmd+1 and Cmd+2 switch the sections (View menu). They act on the note in the editor and are disabled when no note is selected. No other shortcut is added.
+- Format menu: Bold (Cmd+B), Heading 1, Heading 2 and Heading 3. The headings have no default keyboard shortcut, because Cmd+1 and Cmd+2 switch the sections (View menu). They act on the note in the editor and are disabled when no note is selected. The shortcuts of these commands and of New Note and Add Selection to Board are the defaults; the owner can change or remove them in Settings, Shortcuts (see [settings.md](/docs/behavior/settings.md)). No other shortcut is added.
 
 ## Adding the selection to the board
 
