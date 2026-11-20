@@ -4,6 +4,8 @@ import AgenticCore
 enum Strings {
     static let searchPrompt = "Search"
     static let newNote = "New note"
+    static let newNoteTitle = "New Note"
+    static let createNoteButton = "Create"
     static let deleteNote = "Delete note"
     static let addSelectionToBoard = "Add Selection to Board"
     static let selectTextFirst = "Select text in the note first."

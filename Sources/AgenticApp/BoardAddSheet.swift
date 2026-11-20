@@ -42,7 +42,7 @@ struct BoardAddSheet: View {
             }
         }
         .padding(DesignSystem.Space.lg)
-        .frame(width: DesignSystem.boardSheetWidth)
+        .frame(width: DesignSystem.sheetWidth)
         .onAppear {
             repoID = model.addDraft?.repoID ?? model.defaultRepoIDForNewTask
             title = model.addDraft?.title ?? ""

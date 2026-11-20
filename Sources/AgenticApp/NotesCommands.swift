@@ -27,7 +27,7 @@ struct NotesCommands: Commands {
                 model.newNoteInCurrentRepo()
             }
             .keyboardShortcut("n", modifiers: .command)
-            .disabled(!notesShown || model.newNoteRepoID == nil)
+            .disabled(!notesShown || model.availableRepos.isEmpty)
 
             // No shortcut on purpose: in a text editor Cmd+Delete means "delete to line start",
             // and a menu key equivalent would win over the editor and trash the whole note.

@@ -49,7 +49,7 @@ struct BoardStartSheet: View {
             }
         }
         .padding(DesignSystem.Space.lg)
-        .frame(width: DesignSystem.boardSheetWidth)
+        .frame(width: DesignSystem.sheetWidth)
         .onAppear {
             values = model.startValues(for: model.lastStartImplementer)
         }

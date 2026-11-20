@@ -18,6 +18,8 @@ struct AgenticMain: App {
     @State private var board: BoardModel
     /// The section the main window shows, shared by the window, the commands and the menu bar panel.
     @State private var sections: SectionModel
+    /// The repos collapsed in the sidebar, shared by the Notes and Board sidebars.
+    @State private var expansion: RepoExpansion
     private let lifecycle: AppLifecycle
     /// Presents launch errors from the menu bar panel as alerts; lives as long as the app.
     private let panelLaunchAlert: PanelLaunchAlert
@@ -31,6 +33,7 @@ struct AgenticMain: App {
         _usage = State(initialValue: usageModel)
         _board = State(initialValue: BoardModel(repos: { repos.repos }))
         _sections = State(initialValue: SectionModel())
+        _expansion = State(initialValue: RepoExpansion())
         lifecycle = AppLifecycle(notes: notes)
         panelLaunchAlert = PanelLaunchAlert(repos: repos)
         // Polling starts with the app and runs while it runs, with or without a window.
@@ -39,7 +42,7 @@ struct AgenticMain: App {
 
     var body: some Scene {
         Window(AgenticInfo.appName, id: AgenticWindow.main) {
-            ContentView(model: model, board: board, sections: sections)
+            ContentView(model: model, board: board, sections: sections, expansion: expansion)
         }
         .commands {
             NotesCommands(model: model, board: board, sections: sections)

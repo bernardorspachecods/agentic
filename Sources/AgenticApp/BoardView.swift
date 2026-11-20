@@ -2,8 +2,8 @@ import AppKit
 import SwiftUI
 
 /// The board section's detail column: the four status columns, the footer line for unreadable task
-/// files, and the start and delete sheets. The repository choice is `BoardSidebar`, and the "+" is the
-/// window's toolbar item (`BoardToolbar`). It renders the model and sends intents; it reads no file.
+/// files, and the start and delete sheets. The repository choice is `BoardSidebar`, and the "+" is in the
+/// window's toolbar, in `ContentView`. It renders the model and sends intents; it reads no file.
 struct BoardView: View {
     @Bindable var model: BoardModel
 

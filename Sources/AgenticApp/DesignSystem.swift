@@ -71,8 +71,13 @@ enum DesignSystem {
     static let boardCardPadding: CGFloat = Space.sm
     static let boardCardCornerRadius: CGFloat = 8
     static let boardCardBodyLines: Int = 3
-    static let boardSheetWidth: CGFloat = 380
+    /// The width of the sheets: Add To-do, Start Task and New Note.
+    static let sheetWidth: CGFloat = 380
     static let boardSheetEditorHeight: CGFloat = 120
+
+    /// The sidebar's repo rows: the diameter of the dot that marks a card in To be merged, drawn small
+    /// so it sits beside a count rather than standing out as a symbol.
+    static let attentionDotSize: CGFloat = 6
 
     /// The height of the Repositories tab in the Settings window: about five rows, so the window does
     /// not collapse when the list is empty and does not grow with a long list, which scrolls.

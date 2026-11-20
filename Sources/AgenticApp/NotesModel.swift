@@ -26,7 +26,9 @@ final class NotesModel {
     private(set) var sections: [RepoSection] = []
     /// The repos whose folder exists now, in list order. Stored so the views that depend on it
     /// update when a repo's folder appears or disappears.
-    private var availableRepos: [Repo] = []
+    private(set) var availableRepos: [Repo] = []
+    /// True while the "New Note" sheet is shown. Set and cleared by `NotesModel+NewNote.swift`.
+    var isNewNotePresented = false
     var query = "" {
         didSet { refresh() }
     }
@@ -103,9 +105,12 @@ final class NotesModel {
         }
     }
 
-    /// Creates a note in `newNoteRepoID`; nothing happens when there is none.
+    /// Creates a note in `newNoteRepoID`; with no target, opens the "New Note" sheet to choose one.
     func newNoteInCurrentRepo() {
-        guard let repoID = newNoteRepoID else { return }
+        guard let repoID = newNoteRepoID else {
+            beginNewNote()
+            return
+        }
         newNote(in: repoID)
     }
 

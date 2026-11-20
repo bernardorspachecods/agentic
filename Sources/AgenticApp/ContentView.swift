@@ -3,22 +3,25 @@ import SwiftUI
 /// The main window, titled "Agentic". It holds one split view for both sections, chosen with the
 /// segmented control in the toolbar: the notes or the board. The sidebar column shows the section's
 /// sidebar and the detail column its content; the split view itself is never rebuilt on a switch, so
-/// the sidebar keeps its width and the control keeps its place. The "Add To-do" sheet and the board's
-/// error alert belong to the window, so they show whichever section is selected.
+/// the sidebar keeps its width and the control keeps its place. The "+" beside the control adds a note
+/// or a to-do, whichever section is shown. The "Add To-do" sheet and the board's error alert belong to
+/// the window, so they show whichever section is selected.
 struct ContentView: View {
     @Bindable var model: NotesModel
     /// The one board of the app: the board section shows it, and "Add Selection to Board" opens its sheet here.
     @Bindable var board: BoardModel
     @Bindable var sections: SectionModel
+    /// The repos collapsed in the sidebar, shared by the Notes and Board sidebars.
+    let expansion: RepoExpansion
 
     var body: some View {
         NavigationSplitView {
             Group {
                 switch sections.selected {
                 case .notes:
-                    NotesSidebar(model: model)
+                    NotesSidebar(model: model, expansion: expansion)
                 case .board:
-                    BoardSidebar(model: board)
+                    BoardSidebar(model: board, expansion: expansion)
                 }
             }
             .navigationSplitViewColumnWidth(
@@ -36,9 +39,9 @@ struct ContentView: View {
         }
         .frame(minWidth: DesignSystem.windowMinWidth, minHeight: DesignSystem.windowMinHeight)
         .toolbar {
-            sectionPicker
-            if sections.selected == .board && !board.repos.isEmpty {
-                BoardToolbar(model: board)
+            ToolbarItemGroup(placement: .principal) {
+                sectionPicker
+                addButton
             }
         }
         .sheet(isPresented: addIsPresented) {
@@ -52,15 +55,33 @@ struct ContentView: View {
     }
 
     /// The native segmented control in the center of the toolbar: "Notes" and "Board".
-    private var sectionPicker: some ToolbarContent {
-        ToolbarItem(placement: .principal) {
-            Picker(Strings.sectionsLabel, selection: sectionBinding) {
-                ForEach(AppSection.allCases) { section in
-                    Text(section.title).tag(section)
-                }
+    private var sectionPicker: some View {
+        Picker(Strings.sectionsLabel, selection: sectionBinding) {
+            ForEach(AppSection.allCases) { section in
+                Text(section.title).tag(section)
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+    }
+
+    /// The "+" just after the section control: "New note" on Notes, "Add To-do" on Board. Disabled
+    /// while the section has no repo whose folder exists to put the new item in.
+    private var addButton: some View {
+        Button(addTitle, systemImage: "plus", action: addAction)
+            .labelStyle(.iconOnly)
+            .help(addTitle)
+            .disabled(sections.selected == .notes ? model.availableRepos.isEmpty : board.availableRepos.isEmpty)
+    }
+
+    private var addTitle: String {
+        sections.selected == .notes ? Strings.newNote : Strings.addTask
+    }
+
+    private func addAction() {
+        switch sections.selected {
+        case .notes: model.beginNewNote()
+        case .board: board.beginAddTask()
         }
     }
 

@@ -33,6 +33,11 @@ enum SectionKeys {
     static let selected = "agenticSelectedSection"
 }
 
+/// The user defaults key of the sidebar's collapsed repos, defined once next to the other keys.
+enum SidebarKeys {
+    static let collapsedRepos = "sidebarCollapsedRepos"
+}
+
 /// Reads the terminal size and window position the owner chose. Every launch calls these, so a
 /// change applies to the next launch without a restart.
 enum TerminalSettings {

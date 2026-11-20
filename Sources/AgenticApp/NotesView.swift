@@ -36,6 +36,17 @@ struct NotesView: View {
         } message: {
             Text(model.errorMessage ?? "")
         }
+        .sheet(isPresented: newNoteIsPresented) {
+            NewNoteSheet(model: model)
+        }
+    }
+
+    /// True while the "New Note" sheet is shown. Closing it by any other way cancels.
+    private var newNoteIsPresented: Binding<Bool> {
+        Binding(
+            get: { model.isNewNotePresented },
+            set: { if !$0 { model.cancelNewNote() } }
+        )
     }
 
     /// True while a deletion waits for confirmation. Any way of closing the alert other than "Delete"
