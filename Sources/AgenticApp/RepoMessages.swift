@@ -14,6 +14,8 @@ enum RepoMessages {
             return message(for: error)
         case let error as TmuxError:
             return message(for: error)
+        case let error as BkfError:
+            return message(for: error)
         case let failure as AppleScriptFailure:
             if failure.number == -1743 { return Strings.automationDenied }
             return Strings.scriptFailed(failure.message)
@@ -35,10 +37,20 @@ enum RepoMessages {
         }
     }
 
+    private static func message(for error: BkfError) -> String {
+        switch error {
+        case .notInstalled: return Strings.bkfNotInstalled
+        case .refused(let detail): return Strings.bkfRefused(detail)
+        case .usage(let detail): return Strings.bkfUsage(detail)
+        case .badOutput(let detail): return Strings.bkfBadOutput(detail)
+        case .unsupportedSchema(let schema): return Strings.bkfUnsupportedSchema(schema)
+        case .timedOut: return Strings.bkfTimedOut
+        }
+    }
+
     private static func message(for error: TmuxError) -> String {
         switch error {
         case .invalidSession: return Strings.invalidSession
-        case .directoryNotFound(let path): return Strings.directoryNotFound(path)
         case .tmuxNotExecutable(let path): return Strings.tmuxNotExecutable(path)
         case .commandFailed(let step, let status, let stderr):
             let detail = stderr.trimmingCharacters(in: .whitespacesAndNewlines)

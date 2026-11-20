@@ -42,7 +42,3 @@ func tmuxSubcommand(_ arguments: [String]) -> String {
 /// A binary that exists and is executable, so the launcher's own check passes without tmux.
 let fakeTmuxURL = URL(fileURLWithPath: "/bin/sh")
 
-/// The subcommands the launcher is allowed to issue (`list-panes` only reads).
-let launcherSubcommands: Set<String> = [
-    "has-session", "new-session", "new-window", "send-keys", "list-clients", "list-panes",
-]

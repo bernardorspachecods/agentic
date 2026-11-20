@@ -21,6 +21,8 @@ struct BoardSidebar: View {
                         .selectionDisabled()
                     BoardColumnRow(title: Strings.columnReview, count: count.review, needsAttention: count.needsReview)
                         .selectionDisabled()
+                    BoardColumnRow(title: Strings.columnFailed, count: count.failed)
+                        .selectionDisabled()
                 } label: {
                     RepoSidebarRow(title: repo.name, count: count.open, needsAttention: count.needsReview)
                         .simultaneousGesture(TapGesture(count: 2).onEnded { model.select(repo: nil) })

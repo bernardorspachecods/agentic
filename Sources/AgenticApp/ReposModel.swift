@@ -5,11 +5,13 @@ import Observation
 /// Coordinates the repository list and the "Open Claude" flow: the list the Settings window edits,
 /// the launch from the menu bar panel and the messages to show. Views send intents here and render
 /// what it publishes; views never touch the list file, processes or AppleScript. The list file is
-/// changed only through `RepoStore`.
+/// changed only through `RepoStore`, and the session is opened only through the `bkf` client.
 @MainActor
 @Observable
 final class ReposModel {
     let store: RepoStore
+    /// The `bkf` client that opens the Claude sessions.
+    let client: BkfClient
     private(set) var repos: [Repo] = []
     /// Set when the list file cannot be read; the Repositories tab shows it instead of the empty state.
     private(set) var listError: String?
@@ -20,8 +22,9 @@ final class ReposModel {
     /// The message of a failed add, remove or folder pick, shown as an alert in the Settings window.
     var listActionError: String?
 
-    init(store: RepoStore = RepoStore(file: RepoStore.defaultURL)) {
+    init(store: RepoStore = RepoStore(file: RepoStore.defaultURL), client: BkfClient = BkfClient()) {
         self.store = store
+        self.client = client
         reload()
     }
 
@@ -59,11 +62,10 @@ final class ReposModel {
         reload()
     }
 
-    /// "Open Claude" for one repo, from the menu bar panel. Finds tmux and opens the repo's session
-    /// off the main thread. When a client already displays the session, the iTerm window that shows
-    /// it is brought forward first (best effort, never a failure), so the new window joins it as a
-    /// tab. Attaches an iTerm window to the session when no client displays it. Every failure ends
-    /// in `launchError`.
+    /// "Open Claude" for one repo, from the menu bar panel. `bkf` names the repo's session and opens
+    /// it without a task. When a client already displays the session, the iTerm window that shows it is
+    /// brought forward first (best effort, never a failure), so the new window joins it as a tab.
+    /// Attaches an iTerm window to the session when no client displays it. Every failure ends in `launchError`.
     func openClaude(_ repo: Repo) {
         guard canOpen(repo) else { return }
         isLaunching = true
@@ -71,12 +73,16 @@ final class ReposModel {
         let placement = TerminalSettings.placement()
         // Read before anything is awaited: the screen is the one under the pointer at the click.
         let area = placement == .system ? nil : ITermPlacement.currentScreenArea()
+        let client = self.client
         Task {
             do {
-                await RepoSessionFlow.bringDisplayedWindowForward(repo)
-                let launched = try await Task.detached { try Self.openSession(for: repo, size: size) }.value
+                let session = try await Task.detached { try client.sessionName(forRepoAt: repo.path) }.value
+                await RepoSessionFlow.bringDisplayedWindowForward(session: session)
+                let launched = try await Task.detached {
+                    try client.launch(BkfLaunchRequest(agent: .claude, dir: repo.path, size: size))
+                }.value
                 if let problem = try await RepoSessionFlow.attachWindow(
-                    tmux: launched.tmux, repo: repo, needsAttach: launched.needsAttach, placement: placement, area: area
+                    session: launched.session, needsAttach: launched.needsAttach, placement: placement, area: area
                 ) {
                     launchError = problem
                 }
@@ -95,20 +101,6 @@ final class ReposModel {
     }
 
     // MARK: - Private
-
-    /// What the tmux step reports: where tmux is and whether a window must be attached.
-    struct LaunchOutcome: Sendable {
-        let tmux: URL
-        let needsAttach: Bool
-    }
-
-    /// Runs the tmux calls. Not on the main actor; it only uses `TmuxLocator` and `TmuxLauncher`.
-    /// `size` applies only if this call creates the session.
-    nonisolated static func openSession(for repo: Repo, size: TerminalSize) throws -> LaunchOutcome {
-        guard let tmux = TmuxLocator.find() else { throw LaunchFailure.tmuxNotFound }
-        let outcome = try TmuxLauncher(tmux: tmux, size: size).open(session: repo.sessionName, directory: repo.path)
-        return LaunchOutcome(tmux: tmux, needsAttach: outcome.needsAttach)
-    }
 
     private func reload() {
         do {

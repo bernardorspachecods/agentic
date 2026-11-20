@@ -21,12 +21,12 @@ Repositories are opened only from the menu bar panel and managed only in the Set
 
 Each repo in the list has one row in the menu bar panel, under the "Open Claude" header, labeled with the repo's name. With no repos the panel says to add them in Settings. A row is disabled while the repo's folder is missing and while any launch runs, so a second launch cannot start.
 
-1. tmux is found in the usual install paths. If none exists, an alert says so and lists the paths searched.
-2. If the repo's session already exists and a tmux client displays it, Agentic first brings that session's iTerm window forward: it activates iTerm and selects that window (finding it by the tmux panes it shows), then waits a quarter of a second. This is what makes the new window below join the repo's own window as a tab: iTerm adds a new tmux window to the selected window, and only while iTerm is the active app. When the window cannot be found or selected, or iTerm is not running, this step is skipped silently and the launch goes on.
-3. The repo gets its own tmux session on the user's default tmux server, created when missing. Otherwise a new window opens in the repo's folder. `claude` is typed into that new window only. A new session takes the size set in [Settings](/docs/behavior/settings.md).
+1. `bkf` names the repo's tmux session (`bkf launch --session-name --dir <folder>`). If `bkf` is not installed, an alert says how to install it; any other `bkf` failure shows its message in the same alert.
+2. If that session already exists and a tmux client displays it, Agentic first brings that session's iTerm window forward: it activates iTerm and selects that window (finding it by the tmux panes it shows), then waits a quarter of a second. This is what makes the new window below join the repo's own window as a tab: iTerm adds a new tmux window to the selected window, and only while iTerm is the active app. When the window cannot be found or selected, or iTerm is not running, this step is skipped silently and the launch goes on.
+3. `bkf launch claude --dir <folder> --no-task` starts `claude` in a new window of the repo's session, creating the session when it is missing. The terminal size set in [Settings](/docs/behavior/settings.md) is passed along; it applies only where a session is created.
 4. If no tmux client displays the session, one new iTerm window opens attached to it, placed where the owner chose in [Settings](/docs/behavior/settings.md) when a position is set. If a client already displays it, nothing else happens: the new tab appears in the window that step 2 brought forward.
 
-The only things selected or activated are iTerm and the one window that displays the repo's session, and only when that session was already displayed (step 2). Nothing is closed, killed, detached or moved, in tmux or in iTerm, and no other window is selected. Any failure of the launch shows the step and tmux's message as a native alert, which needs no main window; the panel has already closed when it appears. A failure of step 2 never shows anything and never stops the launch.
+The only things selected or activated are iTerm and the one window that displays the repo's session, and only when that session was already displayed (step 2). Nothing is closed, killed, detached or moved, in tmux or in iTerm, and no other window is selected. Any failure of the launch shows the step and its message as a native alert, which needs no main window; the panel has already closed when it appears. A failure of step 2 never shows anything and never stops the launch.
 
 The menu bar panel closes as soon as a repo row, "Open Agentic" or "Open Board" is chosen, as a native menu does. Only the panel's own window is hidden; the menu bar item stays.
 
@@ -36,7 +36,7 @@ The first time, macOS asks whether Agentic may control iTerm. If the answer is n
 
 ## Known gaps
 
-- The typed `claude` command depends on the shell being ready and on `claude` being in the PATH of the tmux shell. If the shell is not ready, the command may be lost.
+- The launch depends on `bkf` being installed and on it finding `tmux` and `claude` on the login PATH. The app does not install `bkf`.
 - A rebuilt, ad-hoc-signed app may be asked for the Automation permission again.
 - Sessions live on the user's default tmux server; there is no separate socket.
 - The new tab joins the repo's window only if iTerm's preference "tmux windows open as tabs in the existing window" is on; Agentic does not set it.

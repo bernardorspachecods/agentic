@@ -1,6 +1,11 @@
 import Foundation
 import AgenticCore
 
+/// A failure a fake runner throws to stand for a process that could not start.
+struct CheckFailure: Error {
+    let message: String
+}
+
 /// One named check: `failure` is nil when it passed.
 struct Outcome {
     let name: String

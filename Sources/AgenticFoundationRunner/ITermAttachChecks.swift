@@ -33,7 +33,7 @@ func itermAttachChecks() throws -> [Outcome] {
         expectEqual("iterm script: tmux path with a space, quote and backslash is escaped",
                     hard, expectedHard),
     ]
-    for name in ["main", "agentic-", "agentic-a;b", "agentic-a\"b", "agentic-a b", "agentic-a.b", "agentic-a:b"] {
+    for name in ["-main", "agentic-", "agentic-a;b", "agentic-a\"b", "agentic-a b", "agentic-a.b", "agentic-a:b"] {
         outcomes.append(expectError("iterm script: hostile session \(name.debugDescription) is refused",
                                     TmuxError.invalidSession(name)) {
             try ITermAttach.script(tmux: tmux, session: name)

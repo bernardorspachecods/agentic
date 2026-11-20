@@ -148,6 +148,7 @@ enum Strings {
     static let columnTodo = "To-do"
     static let columnWorking = "Working"
     static let columnReview = "To be merged"
+    static let columnFailed = "Failed"
     static let columnDone = "Done"
     static let backlogLabel = "Backlog"
     static let showWindow = "Show Window"
@@ -155,10 +156,7 @@ enum Strings {
     static let deleteTask = "Delete"
     static let deleteTaskTitle = "Delete task?"
     static let taskWindowClosed = "The task's window is closed."
-    static let taskFolderUnreadable = "Could not read the task folder."
     static let blankTaskTitle = "The title is empty."
-    static let taskGone = "This task is no longer on disk."
-    static let taskNotChanged = "The task could not be changed from its current status."
 
     // Start Task sheet
     static let startTask = "Start…"
@@ -169,7 +167,6 @@ enum Strings {
     static let effortLabel = "Effort"
     static let reviewerLabel = "Reviewer"
     static let reviewerPlaceholder = "Opus subagent, Codex or Me"
-    static let startCLIMissing = "The task launcher is not in the app. Build the app with scripts/build-app.sh."
     static let invalidModel = "The model must be 1 to 40 letters, digits, dots, underscores or hyphens."
     static let invalidEffort = "The effort must be 1 to 40 letters, digits, dots, underscores or hyphens."
 
@@ -184,12 +181,65 @@ enum Strings {
         }
     }
 
+    // Board card details: the kind badge, the attention reason, the parent and child lines.
+    static let kindHandoff = "Handoff"
+    static let kindCoordinator = "Coordinator"
+    static let kindUnit = "Unit"
+    static let kindCrew = "Crew"
+    static let attentionPrompt = "Waiting for input"
+    static let attentionStill = "No activity"
+    static let attentionOverdue = "Overdue"
+    static let attentionGone = "Session ended"
+    static let attentionQuota = "Quota reached"
+    static let attentionLaunchFailed = "Launch failed"
+    static let attentionEscalated = "Escalated"
+    static let attentionPaused = "Paused"
+
+    /// The kind badge. A task of the plain kind shows none, so its label is never drawn; an unknown kind shows its text.
+    static func kindLabel(_ kind: BkfKind) -> String {
+        switch kind {
+        case .task: "Task"
+        case .handoff: kindHandoff
+        case .coordinator: kindCoordinator
+        case .unit: kindUnit
+        case .crew: kindCrew
+        case .other(let text): text
+        }
+    }
+
+    /// The attention badge. A reason this app does not know shows the text `bkf` printed.
+    static func attentionLabel(_ reason: BkfAttentionReason) -> String {
+        switch reason {
+        case .prompt: attentionPrompt
+        case .still: attentionStill
+        case .overdue: attentionOverdue
+        case .gone: attentionGone
+        case .quota: attentionQuota
+        case .launchFailed: attentionLaunchFailed
+        case .escalated: attentionEscalated
+        case .paused: attentionPaused
+        case .other(let text): text
+        }
+    }
+
+    static func partOf(_ title: String) -> String {
+        "Part of: \(title)"
+    }
+
+    static func childTasks(_ count: Int) -> String {
+        count == 1 ? "1 child task" : "\(count) child tasks"
+    }
+
+    static func exitCode(_ code: Int) -> String {
+        "Exit code \(code)"
+    }
+
     static func backlogOrigin(file: String) -> String {
         "\(backlogLabel) · \(file)"
     }
 
     static func deleteTaskMessage(title: String) -> String {
-        "\"\(title)\" will be deleted. Its worktree, branch and tmux window are not touched."
+        "\"\(title)\" will be deleted."
     }
 
     static func unreadableTasks(count: Int, folder: String) -> String {
@@ -198,12 +248,28 @@ enum Strings {
             : "\(count) task files could not be read in \(folder)."
     }
 
-    static func taskFileUnreadable(_ name: String) -> String {
-        "The task file \(name) cannot be read."
-    }
-
     static func boardActionFailed(_ detail: String) -> String {
         "Could not complete the action: \(detail)"
+    }
+
+    // bkf: the task store and the launcher that the board and Open Claude go through
+    static let bkfNotInstalled = "bkf is not installed. Install it with: uv tool install --editable <bkf>/bkf/tooling"
+    static let bkfTimedOut = "bkf did not respond in time."
+
+    static func bkfRefused(_ detail: String) -> String {
+        "bkf refused the request: \(detail)"
+    }
+
+    static func bkfUsage(_ detail: String) -> String {
+        "bkf rejected the command: \(detail)"
+    }
+
+    static func bkfBadOutput(_ detail: String) -> String {
+        "bkf replied unexpectedly: \(detail)"
+    }
+
+    static func bkfUnsupportedSchema(_ schema: Int) -> String {
+        "bkf writes a data format this app does not read (schema \(schema)). Update the app or bkf."
     }
 
     // Settings window

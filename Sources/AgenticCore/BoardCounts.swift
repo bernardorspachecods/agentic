@@ -8,16 +8,19 @@ public struct RepoCount: Equatable, Sendable {
     public let working: Int
     /// The cards in To be merged.
     public let review: Int
+    /// The cards in Failed: they wait for the owner's action, so they are open.
+    public let failed: Int
 
-    public init(todo: Int, working: Int, review: Int) {
+    public init(todo: Int, working: Int, review: Int, failed: Int = 0) {
         self.todo = todo
         self.working = working
         self.review = review
+        self.failed = failed
     }
 
-    /// The open cards: To-do, Working and To be merged together.
+    /// The open cards: To-do, Working, To be merged and Failed together.
     public var open: Int {
-        todo + working + review
+        todo + working + review + failed
     }
 
     /// True while a card of the repo is in To be merged.
@@ -29,29 +32,32 @@ public struct RepoCount: Equatable, Sendable {
     public static let empty = RepoCount(todo: 0, working: 0, review: 0)
 }
 
-/// The sidebar's totals. Pure: derived from the stored tasks and the backlog entries, and never from a
+/// The sidebar's totals. Pure: derived from the tasks and the backlog entries, and never from a
 /// filter, so the sidebar always shows every repo's totals.
 public enum BoardCounts {
-    /// The open cards per repo id, counted from the columns `BoardColumns.build` gives (so a started
-    /// backlog entry counts once, as its task). A repo with no open card is absent; read it as `.empty`.
-    public static func perRepo(tasks: [TaskCard], backlog: [String: [BacklogEntry]]) -> [String: RepoCount] {
+    /// The open cards per folder (To-do, Working, To be merged, Failed), keyed by `Repo.canonicalPath` of the folder,
+    /// counted from the columns `BoardColumns.build` gives (so a started backlog entry counts once, as its task). A folder with no
+    /// open card is absent; read it as `.empty`.
+    public static func perRepo(tasks: [BkfTask], backlog: [String: [BacklogEntry]]) -> [String: RepoCount] {
         let columns = BoardColumns.build(tasks: tasks, backlog: backlog)
-        let todo = countByRepo(columns.todo)
-        let working = countByRepo(columns.working)
-        let review = countByRepo(columns.review)
-        let repoIDs = Set(todo.keys).union(working.keys).union(review.keys)
-        return Dictionary(uniqueKeysWithValues: repoIDs.map { repoID in
-            (repoID, RepoCount(todo: todo[repoID, default: 0],
-                               working: working[repoID, default: 0],
-                               review: review[repoID, default: 0]))
+        let todo = countByFolder(columns.todo)
+        let working = countByFolder(columns.working)
+        let review = countByFolder(columns.review)
+        let failed = countByFolder(columns.failed)
+        let folders = Set(todo.keys).union(working.keys).union(review.keys).union(failed.keys)
+        return Dictionary(uniqueKeysWithValues: folders.map { folder in
+            (folder, RepoCount(todo: todo[folder, default: 0],
+                               working: working[folder, default: 0],
+                               review: review[folder, default: 0],
+                               failed: failed[folder, default: 0]))
         })
     }
 
-    /// How many items of a column belong to each repo.
-    private static func countByRepo(_ items: [BoardItem]) -> [String: Int] {
+    /// How many items of a column belong to each folder.
+    private static func countByFolder(_ items: [BoardItem]) -> [String: Int] {
         var counts: [String: Int] = [:]
         for item in items {
-            counts[item.repoID, default: 0] += 1
+            counts[Repo.canonicalPath(item.repoPath), default: 0] += 1
         }
         return counts
     }

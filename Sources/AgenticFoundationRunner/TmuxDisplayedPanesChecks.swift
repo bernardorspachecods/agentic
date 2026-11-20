@@ -75,7 +75,7 @@ func tmuxDisplayedPanesChecks() throws -> [Outcome] {
 
 private func hostileOutcomes(socket: String) -> [Outcome] {
     var outcomes = [Outcome]()
-    for name in ["main", "", "agentic-a:b", "agentic-a b", "agentic-$HOME", "agentic-a\nb", "agentic-Upper", "agentic-a;b"] {
+    for name in ["-main", "", "agentic-a:b", "agentic-a b", "agentic-$HOME", "agentic-a\nb", "agentic-Upper", "agentic-a;b"] {
         let runner = RecordingRunner()
         let error = expectError("tmux displayed panes: session \(name.debugDescription) is refused",
                                 TmuxError.invalidSession(name)) {

@@ -1,44 +1,46 @@
 ---
 bkf: document
-description: "What the board section does: its columns and where each card comes from (stored tasks and repo backlogs), adding, deleting, marking done and showing a task's window, what is never touched, the one-second reload, and the known gaps."
+description: "What the board section does: its five columns and where each card comes from (the tasks bkf lists and the repos' backlogs), adding, deleting, marking done, showing a task's window and starting a task through bkf, what is never touched, the one-second watch, and the known gaps."
 tags: [behavior, board, tasks, backlog]
 ---
 
 # Board section
 
-The board is the Board section of the main window, titled "Agentic". The section is switched with the "Notes" and "Board" segmented control in the window's toolbar, from the View menu ("Board", Option+Cmd+2; "Notes" is Option+Cmd+1), and from the "Open Board" row of the menu bar panel, just below "Open Agentic", which brings the window forward on Board. The section shown is remembered across launches. The window has one sidebar for both sections: on Board it lists the repositories and the search field filters the cards. The board shows the tasks of every repo in the Settings list, or of one repo. The "+" sits in the toolbar just after the section control, in both sections: on Board it opens the Add To-do sheet, on Notes the New Note sheet. The notes section is described in [notes.md](/docs/behavior/notes.md); the repo list and the panel's repo rows in [repos.md](/docs/behavior/repos.md).
+The board is the Board section of the main window, titled "Agentic". The section is switched with the "Notes" and "Board" segmented control in the window's toolbar, from the View menu ("Board", Option+Cmd+2; "Notes" is Option+Cmd+1), and from the "Open Board" row of the menu bar panel, just below "Open Agentic", which brings the window forward on Board. The section shown is remembered across launches. The window has one sidebar for both sections: on Board it lists the repositories and the search field filters the cards. The board shows the tasks of every repo in the Settings list, or of one repo. The "+" sits in the toolbar just after the section control, in both sections: on Board it opens the Add To-do sheet, on Notes the New Note sheet. The notes section is described in [notes.md](/docs/behavior/notes.md); the repo list and the panel's repo rows in [repos.md](/docs/behavior/repos.md). The tasks themselves, their ids, their file format and their transitions belong to `bkf`: the board reads and changes them only through `bkf`, and the technical side is in [architecture](/docs/technical/architecture.md#tasks).
 
 ## Columns and cards
 
-- Four columns of equal width, each with its name and its count: "To-do", "Working", "To be merged" and "Done". Each column scrolls on its own.
-- A stored task is a file in the task folder (`Agentic/tasks` under Application Support), and it sits in the column of its status. To-do tasks come first in "To-do", then the backlog entries. Done tasks are newest first.
+- Five columns of equal width, each with its name and its count: "To-do", "Working", "To be merged", "Failed" and "Done". Each column scrolls on its own.
+- A task is one that `bkf task list` prints, and it sits in the column of its status. To-do tasks come first in "To-do", then the backlog entries. Done tasks are newest first. A task in "Failed" is one whose status `bkf` gives as failed.
+- A task belongs to the repo whose folder is the task's folder (its path, compared as the app compares repo folders). A task whose folder no repo in the Settings list has is shown only while every repo is shown, labeled with the folder's last component.
 - A backlog entry is a `###` section of a repo's `backlog.md` or `plans/backlog.md`, read as text. It is shown in "To-do" with the label "Backlog" and its file. An entry disappears from the board once a task of the same repo has it as its source, in any status, so a started entry is not shown twice.
-- A repo whose folder is missing has no backlog on the board; its stored tasks still show.
-- A card shows its title. The repo's name is shown only while no repo is selected, that is while the board shows every repo. A working or to-be-merged card shows its branch when one is set, and a to-be-merged card its ready note. The first lines of the body are shown muted, at most three lines; an empty body shows nothing.
+- A repo whose folder is missing has no backlog on the board; its tasks still show.
+- A card shows its title. The repo's name is shown only while no repo is selected, that is while the board shows every repo. A stored task also shows, above its title: its kind when it is not a plain task ("Handoff", "Coordinator", "Unit" or "Crew"; a kind this app does not know shows the text `bkf` printed); its attention when `bkf` gives one, as a label ("Waiting for input", "No activity", "Overdue", "Session ended", "Quota reached", "Launch failed", "Escalated" or "Paused", or the text `bkf` printed for a reason this app does not know), with the attention note under it; "Part of: <title>" when its parent is in the listing; and "1 child task" or "n child tasks" when tasks name it as their parent, whatever repo they are in. A working, to-be-merged or failed card shows its branch when `bkf` has one. A to-be-merged card shows its note; a failed card shows its exit code ("Exit code n") and its note. The first lines of the body are shown muted, at most three lines; an empty body shows nothing.
 - The sidebar lists each repo whose folder exists, in the Settings order. Selecting a row is the repository filter: the board shows that repo's cards. No selected row shows every repo's cards, and that is how the board starts. A double-click on a row clears the selection, back to every repo; a single click selects the row as usual. If the repo shown disappears from the list or its folder goes missing, the selection clears and the board shows every repo.
-- Each repo row is the same row as in the Notes sidebar: a folder symbol, the repo's name and, at its trailing side, the number of its open cards: the To-do cards (stored and backlog), Working and To be merged. Done is not counted. A row whose repo has a card in "To be merged" also shows a small dot before the count; The counts ignore the search and the repository filter.
-- A repo row is a disclosure. Expanded, it shows three lines that cannot be selected: "To-do n", "Working n" and "To be merged n" (the last with the dot while n is above zero). They add up to the row's count. Which repos are expanded is one set, shared with the Notes sidebar, so a repo open in one section is open in the other; it is remembered across launches. A repo seen for the first time is expanded.
-- The search field in the sidebar filters the cards of all four columns. A card matches when every word of the query is found in its title or its body, ignoring case and accents, in any order: the same rule as the notes search. A blank query shows every card. Each section keeps its own query, so switching sections keeps both. While the query is not blank, every occurrence of its words in a card's title and body is highlighted with the system's find highlight, which is light on light and dark on dark. The highlight only marks the text; the card and its task file are not changed.
+- Each repo row is the same row as in the Notes sidebar: a folder symbol, the repo's name and, at its trailing side, the number of its open cards: the To-do cards (stored and backlog), Working and To be merged. Failed counts as open, since it waits for the owner; Done is not counted. A row whose repo has a card in "To be merged" also shows a small dot before the count. The counts ignore the search and the repository filter.
+- A repo row is a disclosure. Expanded, it shows four lines that cannot be selected: "To-do n", "Working n", "To be merged n" (the last with the dot while n is above zero) and "Failed n". They add up to the row's count. Which repos are expanded is one set, shared with the Notes sidebar, so a repo open in one section is open in the other; it is remembered across launches. A repo seen for the first time is expanded.
+- The search field in the sidebar filters the cards of all five columns. A card matches when every word of the query is found in its title or its body, ignoring case and accents, in any order: the same rule as the notes search. A blank query shows every card. Each section keeps its own query, so switching sections keeps both. While the query is not blank, every occurrence of its words in a card's title and body is highlighted with the system's find highlight, which is light on light and dark on dark. The highlight only marks the text; the card and its task are not changed.
 - With no repo in the Settings list the board says to add repositories in Settings, and shows no columns.
 
 ## Actions
 
-Each card's actions are in its context menu, which lists the primary action too. The primary action is also a button on the card: "Start…" on a to-do (stored or backlog), "Show Window" on a working or to-be-merged task, and none on a done task. A card offers only what its kind allows.
+Each card's actions are in its context menu, which lists the primary action too. The primary action is also a button on the card: "Start…" on a to-do (stored or backlog) and on a failed task, "Show Window" on a working or to-be-merged task, and none on a done task. A card offers only what its kind allows.
 
 | Card | Actions | Primary (button) |
 | --- | --- | --- |
-| Stored task in "To-do" | Start…, Delete | Start… |
-| Stored task in "Working" or "To be merged" | Show Window, Mark Done | Show Window |
-| Stored task in "Done" | Delete | none |
+| Task in "To-do" | Start…, Delete | Start… |
+| Task in "Working" or "To be merged" | Show Window, Mark Done | Show Window |
+| Task in "Failed" | Start…, Show Window, Delete | Start… |
+| Task in "Done" | Delete | none |
 | Backlog entry | Start… | Start… |
 
 A backlog entry is never deleted from the app.
 
-- **Add To-do** ("+" beside the section control): a sheet with the repo (the selected repo, else the first one), a title and a multi-line description. Add stays disabled while the title is blank. It creates a stored task in "To-do" with the source `manual`. The title is cleaned as the task rule says (runs of whitespace become one space, at most 120 characters). Cancel changes nothing.
+- **Add To-do** ("+" beside the section control): a sheet with the repo (the selected repo, else the first one), a title and a multi-line description. Add stays disabled while the title is blank. It creates a task in "To-do" in the repo's folder, with the source `manual`. The title is cleaned as the task rule says (runs of whitespace become one space, at most 120 characters). Cancel changes nothing.
 - The same sheet opens from the notes' "Add Selection to Board" (Cmd+Shift+T), prefilled from the selected text and with the source `notes:<note file name>`; see [notes.md](/docs/behavior/notes.md). The sheet belongs to the window, so it opens over the Notes section and the board's error alert shows there too. The app has one board, so the sheet is the same one the Board section adds to.
-- **Delete**: asks "Delete task?", naming the title, and says the worktree, branch and tmux window are not touched. Delete removes the task's file and its prompt file (`<id>.prompt.md`). Cancel changes nothing.
-- **Mark Done**: moves a working or to-be-merged task to "Done" and sets its update time.
-- **Show Window**: finds the iTerm window and tab that show the task's tmux window, selects them and brings iTerm forward. When the task has no window or its window is closed, the alert says "The task's window is closed." It only selects; nothing is closed, moved or resized.
+- **Delete**: asks "Delete task?", naming the title. Delete runs `bkf task delete`, and the task is gone from the board at the next listing. Cancel changes nothing.
+- **Mark Done**: runs `bkf task done`, which moves a working or to-be-merged task to "Done". It is not offered on a failed task: `bkf` refuses that.
+- **Show Window**: reads the task's tmux window from `bkf`'s listing, finds the iTerm window and tab that show it, selects them and brings iTerm forward. When the task has no window or its window is closed, the alert says "The task's window is closed." It only selects; nothing is closed, moved or resized.
 - **Start…**: opens the "Start Task" sheet for the to-do, with its title. The sheet holds:
   - Agent: Claude or Codex (segmented).
   - Model: a text field. Its default is the model last used for that agent, else `opus` for Claude and `gpt-6-luna` for Codex.
@@ -49,38 +51,39 @@ A backlog entry is never deleted from the app.
 
 A start runs in this order, and any failure stops it at that step:
 
-1. Refused before anything runs, with one alert: the repo is no longer in the Settings list, its folder is missing, or the agent launcher (`Contents/MacOS/agentic-task` in the app) is missing or not executable, which is the case when the app was not built by `scripts/build-app.sh`. The to-do stays where it is.
-2. A backlog entry becomes a stored to-do first: its heading is the title, its body the body, and its key the source. The entry then leaves the board. A failed start after this step leaves the to-do in "To-do" as a stored task.
-3. The repo's displayed iTerm window is brought forward, as Open Claude does, when a tmux client shows the repo's session.
-4. The task's git worktree and branch are made (or reused when they are already on the task's branch), the prompt is written to `<id>.prompt.md` in the task folder, and a tmux window opens in the repo's session with the environment `AGENTIC_TASK` and `AGENTIC_TASKS_DIR`. The window is named after the title. Its first command is the agent, with the model, the effort and the prompt file. A repo that is not a git repository has no worktree; the agent works in the repo's folder.
-5. The card moves to "Working", with its agent, model, effort, reviewer, worktree, branch and window.
-6. When no tmux client shows the session, one iTerm window attaches to it, placed as Settings says. A placement problem is shown as the alert, and the card stays in "Working".
+1. Refused before anything runs, with one alert: the repo's folder is missing. The to-do stays where it is.
+2. A backlog entry becomes a task first, through `bkf task new`: its heading is the title, its body the body, and its key the source. The entry then leaves the board. A failed start after this step leaves the task in "To-do".
+3. The session name `bkf` gives the repo (`bkf launch --session-name`) is asked, and the repo's displayed iTerm window is brought forward, as Open Claude does, when a tmux client shows that session.
+4. The prompt is written to a temporary file, and `bkf launch` starts the task with the chosen agent, model, effort, reviewer, the prompt file, the terminal size and no attach. `bkf` makes the task's worktree and window and starts the agent; the app makes neither. The temporary file is removed when the call returns. A missing `bkf` is one alert that says how to install it.
+5. When no tmux client shows the session, one iTerm window attaches to it, placed as Settings says. A placement problem is shown as the alert. The card moves to "Working" at the next listing, as `bkf` reports it.
 
-The prompt tells the agent its task, its body and source, where to work (the worktree and its branch, or the repo's folder), who reviews, and the two signals it sends: `ready --note` to move the card to "To be merged", and `done` after the owner has merged the branch. The owner asks for the merge; Agentic does not merge.
+A failed task starts again the same way, with the same sheet: `bkf launch --task` takes it.
+
+The prompt tells the agent its task, its body, its source and its reviewer. It names no folder and no command: the session starts in the task's worktree, and the `bkf` task hook gives the agent its signals, which move the card. The owner asks for the merge; Agentic does not merge.
 
 Every failed action shows one alert ("Error", with a message) and changes nothing more. The alert for an iTerm permission problem names the Automation setting, as the repos flow does.
 
 ## What is never touched
 
 - A repo's backlog files and every other file in a repo: the board only reads the two backlog files.
-- Worktrees and branches, in any repo.
+- Worktrees and branches: the app never creates, removes or changes one. `bkf` makes a task's worktree when the task starts.
 - tmux windows and sessions, and iTerm windows other than the one a Show Window selects.
+- The task store itself: the app reads it only through `bkf`.
 - The Settings list.
 
 ## Changes made outside the app
 
-While the Board section is shown and the app is active, the board reads the task folder and the backlogs of the repos once per second. It publishes only a change, so a task created, moved or deleted by an agent, or a backlog entry added in a repo, shows within about a second. When the section is left, the window closes or the app resigns active, reading stops; it resumes when the section appears or the app becomes active again.
+While the Board section is shown and the app is active, the board checks once per second whether the task store changed, and reads the backlogs of the repos. It lists `bkf` only when the store's generation changed, and on the first tick, after a resume and after one of its own actions. It publishes only a change, so a task created, moved or deleted by an agent, or a backlog entry added in a repo, shows within about a second. When the section is left, the window closes or the app resigns active, reading stops; it resumes when the section appears or the app becomes active again.
 
 ## Known gaps
 
 - There is no drag and drop between columns.
-- A start types the agent's command into the new tmux window, so it depends on the shell being ready and on `claude` or `codex` being in its PATH, as Open Claude does. If the shell is not ready, the command may be lost, and the card still moves to "Working".
-- A start that fails after the worktree is made leaves that worktree in place; the next start of the task reuses it.
-- A start does not check that the repo's default branch is clean or that the agent is installed; the tmux window shows what happens.
+- A start types nothing into a window: `bkf` starts the agent. Whether the agent is ready to read the prompt is `bkf`'s business, and the card shows what `bkf` reports.
 - A task whose window was closed cannot be told apart from a failed tmux query: both show "The task's window is closed."
 - Show Window depends on iTerm showing the task's window. A window shown only by another tmux client is not found.
 - A card remembers its tmux window by id (`@N`). tmux numbers windows again from the start when its server restarts, so after a restart an old card's Show Window may select another window.
-- Delete does not stop a running agent or close its window; the window stays in tmux.
 - The Done column lists every done task; nothing is archived or limited.
 - Reading happens about once a second, so a change shows late by up to that interval.
-- An unreadable task file is only counted in the footer and named there; it cannot be opened or removed from the board.
+- A failed listing (for example `bkf` is not installed) keeps the last tasks shown and puts its message in the footer. The listing is tried again at the next store change, resume or action, not every second.
+- An unreadable task file that `bkf` names is only counted in the footer; it cannot be opened or removed from the board.
+- A to-do of a folder no repo in the list has starts from the all-repositories view only, since a single repo's view does not show it.
