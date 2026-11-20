@@ -1,6 +1,7 @@
+import AppKit
 import SwiftUI
 
-/// The main window, titled "Agentic". It holds one split view for both sections, chosen with the
+/// The main window, titled "Agentic" (its toolbar shows the app icon instead of the title text). It holds one split view for both sections, chosen with the
 /// segmented control in the toolbar: the notes or the board. The sidebar column shows the section's
 /// sidebar and the detail column its content; the split view itself is never rebuilt on a switch, so
 /// the sidebar keeps its width and the control keeps its place. The "+" beside the control adds a note
@@ -40,7 +41,12 @@ struct ContentView: View {
             }
         }
         .frame(minWidth: DesignSystem.windowMinWidth, minHeight: DesignSystem.windowMinHeight)
+        .toolbar(removing: .title)
         .toolbar {
+            ToolbarItem(placement: .navigation) {
+                appIcon
+            }
+            .sharedBackgroundVisibility(.hidden)
             ToolbarItemGroup(placement: .principal) {
                 sectionPicker
                 addButton
@@ -54,6 +60,16 @@ struct ContentView: View {
         } message: {
             Text(board.message ?? "")
         }
+    }
+
+    /// The running app's icon at the leading side of the toolbar, where the title text was. The window
+    /// keeps its title "Agentic" for the Window menu, Mission Control and accessibility.
+    private var appIcon: some View {
+        Image(nsImage: NSApplication.shared.applicationIconImage)
+            .resizable()
+            .aspectRatio(contentMode: .fit)
+            .frame(width: DesignSystem.toolbarIconSize, height: DesignSystem.toolbarIconSize)
+            .accessibilityLabel(Strings.appIconLabel)
     }
 
     /// The native segmented control in the center of the toolbar: "Notes" and "Board".

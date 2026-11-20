@@ -18,6 +18,10 @@ enum DesignSystem {
         static let xl: CGFloat = 24
     }
 
+    /// The app icon at the leading side of the window's toolbar, in place of the title text: a square
+    /// about the height of the toolbar's title, so it sits level with the sidebar toggle.
+    static let toolbarIconSize: CGFloat = 24
+
     static let windowMinWidth: CGFloat = 700
     static let windowMinHeight: CGFloat = 480
     static let sidebarMinWidth: CGFloat = 220
