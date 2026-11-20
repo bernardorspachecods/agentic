@@ -86,6 +86,7 @@ struct ContentView: View {
                 devPill
             }
         }
+        .padding(.leading, DesignSystem.toolbarIconLeading)
     }
 
     /// The small orange "DEV" capsule that marks a development build, so it is never taken for the installed app.

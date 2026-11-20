@@ -22,6 +22,11 @@ enum DesignSystem {
     /// about the height of the toolbar's title, so it sits level with the sidebar toggle.
     static let toolbarIconSize: CGFloat = 20
 
+    /// The leading inset of the toolbar glyph, measured on screen: with the sidebar visible its left edge sat
+    /// about 11 pt left of the board's first column content (Space.lg from the detail edge). Adding this
+    /// puts the glyph's left edge on the same line as the columns.
+    static let toolbarIconLeading: CGFloat = 11
+
     static let windowMinWidth: CGFloat = 700
     static let windowMinHeight: CGFloat = 480
     static let sidebarMinWidth: CGFloat = 220
