@@ -159,6 +159,7 @@ enum Strings {
     static let markDone = "Mark Done"
     static let deleteTask = "Delete"
     static let deleteTaskTitle = "Delete task?"
+    static let trashZone = "Drop here to delete"
     static let taskWindowClosed = "The task's window is closed."
     static let blankTaskTitle = "The title is empty."
 

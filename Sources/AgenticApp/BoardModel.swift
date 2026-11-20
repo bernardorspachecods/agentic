@@ -56,6 +56,16 @@ final class BoardModel {
     private let watch = BkfStoreWatch()
     /// Decides whether this tick lists `bkf` again: on the first tick, after a resume and after a gesture.
     private var gate = BoardListGate()
+    /// The card a click selected, nil when none. Set by `select(card:)`; cleared by Escape and when the card
+    /// is no longer shown. See `BoardModel+Gestures.swift`.
+    var selectedCardID: String?
+    /// The card being dragged, nil when no drag runs. Set when a drag begins, cleared when it ends; the trash
+    /// zone shows while it is set. See `BoardModel+Gestures.swift`.
+    var draggingID: String?
+    /// The pointer during a drag, in the board's coordinate space; nil until it moves.
+    var dragLocation: CGPoint?
+    /// The frame of each drop target, in the board's coordinate space, as the views report them.
+    var dropFrames: [BoardDropTarget: CGRect] = [:]
 
     /// - Parameters:
     ///   - repos: the current repository list; read at every reload, so a change in Settings shows.
@@ -280,11 +290,11 @@ final class BoardModel {
         let shownBacklog = scopeFolder.map { folder in backlog.filter { $0.key == folder } } ?? backlog
         let board = BoardColumns.build(tasks: shownTasks, backlog: shownBacklog).filtered(matching: query)
         let newColumns = [
-            BoardColumnFacts(title: Strings.columnTodo, cards: board.todo.map { facts($0, showRepoName: showRepoName, repos: list, tasks: tasks) }),
-            BoardColumnFacts(title: Strings.columnWorking, cards: board.working.map { facts($0, showRepoName: showRepoName, repos: list, tasks: tasks) }),
-            BoardColumnFacts(title: Strings.columnReview, cards: board.review.map { facts($0, showRepoName: showRepoName, repos: list, tasks: tasks) }),
-            BoardColumnFacts(title: Strings.columnFailed, cards: board.failed.map { facts($0, showRepoName: showRepoName, repos: list, tasks: tasks) }),
-            BoardColumnFacts(title: Strings.columnDone, cards: board.done.map { facts($0, showRepoName: showRepoName, repos: list, tasks: tasks) }),
+            BoardColumnFacts(kind: .todo, title: Strings.columnTodo, cards: board.todo.map { facts($0, showRepoName: showRepoName, repos: list, tasks: tasks) }),
+            BoardColumnFacts(kind: .working, title: Strings.columnWorking, cards: board.working.map { facts($0, showRepoName: showRepoName, repos: list, tasks: tasks) }),
+            BoardColumnFacts(kind: .review, title: Strings.columnReview, cards: board.review.map { facts($0, showRepoName: showRepoName, repos: list, tasks: tasks) }),
+            BoardColumnFacts(kind: .failed, title: Strings.columnFailed, cards: board.failed.map { facts($0, showRepoName: showRepoName, repos: list, tasks: tasks) }),
+            BoardColumnFacts(kind: .done, title: Strings.columnDone, cards: board.done.map { facts($0, showRepoName: showRepoName, repos: list, tasks: tasks) }),
         ]
         let counts = BoardCounts.perRepo(tasks: tasks, backlog: backlog)
         let newCounts = Dictionary(
@@ -292,6 +302,7 @@ final class BoardModel {
             uniquingKeysWith: { first, _ in first }
         )
         let newFooter = Self.footerText(failure: listingFailure, unreadable: listing?.unreadable ?? [], folder: listing?.store ?? "")
+        keepSelection(in: newColumns)
         if newColumns != columns { columns = newColumns }
         if newFooter != footer { footer = newFooter }
         if newCounts != repoCounts { repoCounts = newCounts }

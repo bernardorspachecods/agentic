@@ -1,6 +1,6 @@
 ---
 bkf: document
-description: "What the board section does: its five columns and where each card comes from (the tasks bkf lists and the repos' backlogs), adding, deleting, marking done, showing a task's window and starting a task through bkf, what is never touched, the one-second watch, and the known gaps."
+description: "What the board section does: its five columns and where each card comes from (the tasks bkf lists and the repos' backlogs), adding, deleting, marking done, showing a task's window and starting a task through bkf, the drag, trash and key gestures, what is never touched, the one-second watch, and the known gaps."
 tags: [behavior, board, tasks, backlog]
 ---
 
@@ -63,6 +63,20 @@ The prompt tells the agent its task, its body, its source and its reviewer. It n
 
 Every failed action shows one alert ("Error", with a message) and changes nothing more. The alert for an iTerm permission problem names the Automation setting, as the repos flow does.
 
+## Gestures
+
+A gesture runs the action its card's menu offers, through the same code, so a gesture never does what the menu would not. The rules are in `BoardActions` (Core).
+
+- **Drag to "Working"**: a to-do, backlog entry or failed card runs Start…, which opens its Start Task sheet. Nothing starts without the sheet.
+- **Drag to "Done"**: a working or to-be-merged card runs Mark Done.
+- Any other drop is refused: the column does not highlight for it, and nothing happens. A card dropped on the column it is already in is refused too.
+- **Trash zone**: while a card is dragged, a zone labeled "Drop here to delete" appears under the columns. A card that offers Delete (a to-do, a failed task, a done task) lights the zone up; dropping it asks "Delete task?" as the menu does. A backlog entry, a working card and a to-be-merged card are never deletable, so the zone does not accept them.
+- A drag is a gesture inside the window: it starts after a small movement of the pointer, a copy of the card follows the pointer, and the card left in its column is faded. Nothing is placed on the pasteboard, so a card released on the desktop or in another app does nothing and creates nothing.
+- A card is dropped where the pointer is when the button is released. A release on a column that refuses the card, or anywhere outside the columns and the trash zone, does nothing. The column or the trash zone lights up only while the card is over it and would be accepted.
+- The trash zone appears under the columns while a card is dragged, without moving the columns. Its drag ends on release; Escape during a drag cancels it with no action.
+- **Selection**: a click on a card selects it, with an accent outline. The selected card is kept across reloads and cleared when it is no longer shown, whether it was filtered out, moved, deleted or its repo was left.
+- **Keys**: they act on the selected card while the board holds the keyboard, which a click on a card gives it, and while no sheet or alert is open. Return runs the card's primary action (none on a done card). Delete or Backspace asks to delete it when it offers Delete. Escape clears the selection. The search field and the sidebar take the keyboard, so the keys do nothing there.
+
 ## What is never touched
 
 - A repo's backlog files and every other file in a repo: the board only reads the two backlog files.
@@ -77,7 +91,10 @@ While the Board section is shown and the window can be seen, even when another a
 
 ## Known gaps
 
-- There is no drag and drop between columns.
+- A drag over a scrolling column may also scroll that column; whether that happens is not checked.
+- Cards cannot be reordered by dragging; a column keeps the order `bkf` and the backlog give.
+- Nothing can be dropped on "To-do", "To be merged" or "Failed", and a card cannot be dragged to another app or a repo's folder.
+- A drag starts from the card; whether a press on the card's button can start one is up to the system.
 - A start types nothing into a window: `bkf` starts the agent. Whether the agent is ready to read the prompt is `bkf`'s business, and the card shows what `bkf` reports.
 - A task whose window was closed cannot be told apart from a failed tmux query: both show "The task's window is closed."
 - Show Window depends on iTerm showing the task's window. A window shown only by another tmux client is not found.

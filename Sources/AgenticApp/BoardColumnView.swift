@@ -2,10 +2,30 @@ import AgenticCore
 import SwiftUI
 
 /// One status column: its name and count, then its cards in a scroll view of their own. Columns share
-/// the window's width equally. Renders the facts it is given and reports the action a card asks for.
+/// the window's width equally. It renders the facts it is given and sends intents to the model: a card
+/// action, a selection and the drag of a card. It reports its frame as a drop target and lights up only while
+/// a dragged card is over it and would be accepted.
 struct BoardColumnView: View {
     let column: BoardColumnFacts
-    let perform: (BoardAction, BoardItem) -> Void
+    let model: BoardModel
+    /// Selects the card with the id and takes the keyboard for the board.
+    let select: (String) -> Void
+
+    /// The drag of a card: it begins at the first movement, follows the pointer and ends on release. A drag
+    /// is in the board's space, so a release anywhere is seen, and nothing is placed on the pasteboard.
+    private func dragGesture(for card: BoardCardFacts) -> some Gesture {
+        DragGesture(
+            minimumDistance: DesignSystem.boardDragMinimumDistance,
+            coordinateSpace: .named(DesignSystem.boardCoordinateSpace)
+        )
+        .onChanged { value in
+            model.beginDrag(card.id)
+            model.moveDrag(to: value.location)
+        }
+        .onEnded { value in
+            model.endDrag(at: value.location)
+        }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
@@ -19,23 +39,34 @@ struct BoardColumnView: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
                     ForEach(column.cards) { card in
-                        BoardCardView(card: card) { action in
-                            perform(action, card.item)
-                        }
+                        BoardCardView(
+                            card: card,
+                            isSelected: model.selectedCardID == card.id,
+                            onSelect: { select(card.id) },
+                            perform: { action in model.run(action, on: card.item) }
+                        )
+                        .boardCardDragged(model.draggingID == card.id)
+                        .simultaneousGesture(dragGesture(for: card))
                     }
                 }
             }
         }
         .frame(minWidth: DesignSystem.boardColumnMinWidth, maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .padding(DesignSystem.Space.xs)
+        .reportsDropFrame(.column(column.kind))
+        .boardColumnTarget(model.highlightedTarget == .column(column.kind))
     }
 }
 
 /// One card: its repo when every repo is shown, its origin for a backlog entry, the kind, attention,
 /// parent and child lines of a stored task, its title, the branch, the note and exit code of a task to be
 /// merged or failed, and the first lines of its body, muted. The search matches in the title and the body
-/// are highlighted. Its primary action is a button on the card; every action is in the context menu.
+/// are highlighted. Its primary action is a button on the card; every action is in the context menu. A click
+/// selects it (the accent outline), and a drag of it is set up by the column.
 struct BoardCardView: View {
     let card: BoardCardFacts
+    let isSelected: Bool
+    let onSelect: () -> Void
     let perform: (BoardAction) -> Void
 
     var body: some View {
@@ -80,6 +111,9 @@ struct BoardCardView: View {
         .padding(DesignSystem.boardCardPadding)
         .frame(maxWidth: .infinity, alignment: .leading)
         .boardCardBackground()
+        .boardCardSelection(isSelected)
+        .contentShape(Rectangle())
+        .onTapGesture(perform: onSelect)
         .contextMenu {
             ForEach(card.actions, id: \.self) { action in
                 Button(action.title, role: action.isDestructive ? .destructive : nil) {

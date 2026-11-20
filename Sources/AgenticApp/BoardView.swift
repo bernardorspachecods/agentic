@@ -6,6 +6,9 @@ import SwiftUI
 /// window's toolbar, in `ContentView`. It renders the model and sends intents; it reads no file.
 struct BoardView: View {
     @Bindable var model: BoardModel
+    /// True while the board holds the keyboard, so Return, Delete and Escape reach it. A click on a card
+    /// gives it the keyboard; the sidebar and the search field take it back.
+    @FocusState private var boardFocused: Bool
 
     var body: some View {
         boardContent
@@ -39,6 +42,29 @@ struct BoardView: View {
         }
     }
 
+    /// The copy of the dragged card that follows the pointer. It sits above the board and takes no clicks.
+    @ViewBuilder
+    private var dragGhost: some View {
+        if let id = model.draggingID, let point = model.dragLocation, let card = model.card(id: id) {
+            BoardCardView(card: card, isSelected: false, onSelect: {}, perform: { _ in })
+                .frame(width: DesignSystem.boardGhostWidth)
+                .boardGhost()
+                .position(point)
+        }
+    }
+
+    /// Return, Delete (the Mac's Backspace, which may arrive as its character), forward Delete and Escape.
+    /// Every other key is left to the system.
+    private func boardKey(_ press: KeyPress) -> KeyPress.Result {
+        let backspace = press.characters == "\u{7F}" || press.characters == "\u{8}"
+        switch press.key {
+        case .return: return model.pressReturn() ? .handled : .ignored
+        case .delete, .deleteForward: return model.pressDelete() ? .handled : .ignored
+        case .escape: return model.pressEscape() ? .handled : .ignored
+        default: return backspace && model.pressDelete() ? .handled : .ignored
+        }
+    }
+
     /// Reads while a window of the app is on screen and not hidden behind others, and stops otherwise.
     private func followVisibility() {
         let seen = NSApp.windows.contains { $0.canBecomeMain && $0.isVisible && $0.occlusionState.contains(.visible) }
@@ -58,14 +84,30 @@ struct BoardView: View {
             VStack(alignment: .leading, spacing: DesignSystem.Space.none) {
                 HStack(alignment: .top, spacing: DesignSystem.boardColumnSpacing) {
                     ForEach(model.columns, id: \.title) { column in
-                        BoardColumnView(column: column) { action, item in
-                            model.run(action, on: item)
+                        BoardColumnView(column: column, model: model) { id in
+                            model.select(card: id)
+                            boardFocused = true
                         }
                     }
                 }
                 .padding(DesignSystem.Space.lg)
+                // An overlay, so the columns keep their size while a card is dragged.
+                .overlay(alignment: .bottom) {
+                    if model.draggingID != nil {
+                        BoardTrashZone(model: model)
+                            .padding(.horizontal, DesignSystem.Space.lg)
+                            .padding(.bottom, DesignSystem.Space.lg)
+                    }
+                }
                 footer
             }
+            .coordinateSpace(name: DesignSystem.boardCoordinateSpace)
+            .overlay { dragGhost }
+            .onPreferenceChange(BoardDropFramesKey.self) { model.dropFrames = $0 }
+            .focusable()
+            .focusEffectDisabled()
+            .focused($boardFocused)
+            .onKeyPress { press in boardKey(press) }
             // Attached to the board content, not to the window, so it does not share a view with the add sheet.
             .sheet(isPresented: startIsPresented) {
                 BoardStartSheet(model: model)

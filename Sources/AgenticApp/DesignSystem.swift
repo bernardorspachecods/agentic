@@ -86,6 +86,28 @@ enum DesignSystem {
     static let boardCardPadding: CGFloat = Space.sm
     static let boardCardCornerRadius: CGFloat = 8
     static let boardCardBodyLines: Int = 3
+    /// The outline of a selected card, the corners of a column while a card would drop on it, and the
+    /// opacity of that highlight.
+    static let boardCardSelectionWidth: CGFloat = 2
+    static let boardTargetCornerRadius: CGFloat = 10
+    static let boardTargetOpacity: Double = 0.12
+    /// The trash zone under the columns while a card is dragged: its height, its color, the dashed border,
+    /// and the fill at rest and while a card hovers over it.
+    static let trashZoneHeight: CGFloat = 44
+    static let trashZoneColor: Color = .red
+    static let trashZoneBorderWidth: CGFloat = 1.5
+    static let trashZoneDash: CGFloat = 6
+    static let trashZoneIdleOpacity: Double = 0.08
+    static let trashZoneTargetOpacity: Double = 0.3
+    /// The board's coordinate space, which the drag and the drop frames are measured in. The movement a press
+    /// needs before it is a drag, the width of the ghost copy that follows the pointer, its opacity and scale,
+    /// and the opacity of the card left in its column while it is dragged.
+    static let boardCoordinateSpace = "board"
+    static let boardDragMinimumDistance: CGFloat = 6
+    static let boardGhostWidth: CGFloat = 200
+    static let boardGhostOpacity: Double = 0.85
+    static let boardGhostScale: CGFloat = 1.04
+    static let boardDraggedOpacity: Double = 0.4
     /// The width of the sheets: Add To-do, Start Task and New Note.
     static let sheetWidth: CGFloat = 380
     static let boardSheetEditorHeight: CGFloat = 120

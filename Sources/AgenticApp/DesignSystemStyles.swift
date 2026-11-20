@@ -1,4 +1,15 @@
+import AgenticCore
 import SwiftUI
+
+/// The frames of the board's drop targets, in the board's coordinate space, collected from the views that
+/// report them. Each target's frame is merged in; the board reads the result to find the target under the pointer.
+struct BoardDropFramesKey: PreferenceKey {
+    static let defaultValue: [BoardDropTarget: CGRect] = [:]
+
+    static func reduce(value: inout [BoardDropTarget: CGRect], nextValue: () -> [BoardDropTarget: CGRect]) {
+        value.merge(nextValue()) { _, new in new }
+    }
+}
 
 /// Style modifiers for what the text roles do not cover: a color alone, a tint, a background. Each
 /// names one meaning, so a view states the meaning and never the color, opacity or shape.
@@ -28,6 +39,63 @@ extension View {
         background(
             RoundedRectangle(cornerRadius: DesignSystem.boardCardCornerRadius, style: .continuous)
                 .fill(Color(nsColor: .controlBackgroundColor))
+        )
+    }
+
+    /// The outline of a board card: the accent color while `isSelected`, nothing otherwise. The card's corners.
+    func boardCardSelection(_ isSelected: Bool) -> some View {
+        overlay(
+            RoundedRectangle(cornerRadius: DesignSystem.boardCardCornerRadius, style: .continuous)
+                .strokeBorder(isSelected ? Color.accentColor : Color.clear, lineWidth: DesignSystem.boardCardSelectionWidth)
+        )
+    }
+
+    /// Reports the frame of the view as the drop target `target`, in the board's coordinate space.
+    func reportsDropFrame(_ target: BoardDropTarget) -> some View {
+        background(
+            GeometryReader { proxy in
+                Color.clear.preference(
+                    key: BoardDropFramesKey.self,
+                    value: [target: proxy.frame(in: .named(DesignSystem.boardCoordinateSpace))]
+                )
+            }
+        )
+    }
+
+    /// The card left in its column while it is dragged: faded.
+    func boardCardDragged(_ isDragged: Bool) -> some View {
+        opacity(isDragged ? DesignSystem.boardDraggedOpacity : 1)
+    }
+
+    /// The copy of a card that follows the pointer while it is dragged: slightly larger and see-through, and
+    /// it takes no clicks.
+    func boardGhost() -> some View {
+        opacity(DesignSystem.boardGhostOpacity)
+            .scaleEffect(DesignSystem.boardGhostScale)
+            .allowsHitTesting(false)
+    }
+
+    /// The highlight of a board column that a dragged card would drop on: the accent color while `isTarget`.
+    func boardColumnTarget(_ isTarget: Bool) -> some View {
+        background(
+            RoundedRectangle(cornerRadius: DesignSystem.boardTargetCornerRadius, style: .continuous)
+                .fill(isTarget ? Color.accentColor.opacity(DesignSystem.boardTargetOpacity) : Color.clear)
+        )
+    }
+
+    /// The trash zone under the board's columns: a dashed, tinted box. Its fill is stronger while a card
+    /// that Delete accepts hovers over it.
+    func boardTrashZone(isTargeted: Bool) -> some View {
+        background(
+            RoundedRectangle(cornerRadius: DesignSystem.boardCardCornerRadius, style: .continuous)
+                .fill(DesignSystem.trashZoneColor.opacity(isTargeted ? DesignSystem.trashZoneTargetOpacity : DesignSystem.trashZoneIdleOpacity))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: DesignSystem.boardCardCornerRadius, style: .continuous)
+                .strokeBorder(
+                    DesignSystem.trashZoneColor,
+                    style: StrokeStyle(lineWidth: DesignSystem.trashZoneBorderWidth, dash: [DesignSystem.trashZoneDash])
+                )
         )
     }
 

@@ -77,6 +77,8 @@ let groups: [(name: String, run: () throws -> [Outcome])] = [
     ("bkf launch reviewer", bkfLaunchReviewerChecks),
     ("board rules", { boardRulesChecks() }),
     ("board actions", { boardActionChecks() }),
+    ("board gestures", { boardGestureChecks() }),
+    ("board drop target", { boardDropTargetChecks() }),
     ("board card details", { boardDetailsChecks() }),
     ("tmux session names", { tmuxSessionNameChecks() }),
     ("bkf store watch", bkfStoreWatchChecks),

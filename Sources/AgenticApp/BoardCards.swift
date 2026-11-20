@@ -27,8 +27,9 @@ struct BoardCardFacts: Equatable, Identifiable, Sendable {
     var id: String { item.id }
 }
 
-/// One column of the board: its title and its cards in order.
+/// One column of the board: its kind, its title and its cards in order.
 struct BoardColumnFacts: Equatable, Sendable {
+    let kind: BoardColumnKind
     let title: String
     let cards: [BoardCardFacts]
 }
