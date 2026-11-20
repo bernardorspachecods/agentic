@@ -16,7 +16,7 @@ struct NotesSidebar: View {
                 switch row {
                 case .repo(let repo):
                     RepoSidebarRow(title: repo.name, count: repo.count, isExpanded: repo.isExpanded,
-                                   toggle: expansion.toggleAction(repo))
+                                   hasChildren: repo.hasChildren, toggle: expansion.toggleAction(repo))
                 case .note(let key, let title):
                     NoteRow(title: title)
                         .tag(key)

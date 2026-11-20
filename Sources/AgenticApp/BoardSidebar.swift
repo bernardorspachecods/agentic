@@ -18,7 +18,8 @@ struct BoardSidebar: View {
                 switch row {
                 case .repo(let repo):
                     RepoSidebarRow(title: repo.name, count: repo.count, needsAttention: repo.needsAttention,
-                                   isExpanded: repo.isExpanded, toggle: expansion.toggleAction(repo))
+                                   isExpanded: repo.isExpanded, hasChildren: repo.hasChildren,
+                                   toggle: expansion.toggleAction(repo))
                         .tag(repo.repoID)
                 case .note:
                     // Notes rows only: the Board list never builds one.

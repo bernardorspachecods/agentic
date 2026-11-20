@@ -81,7 +81,7 @@ func boardSidebarChecks() -> [Outcome] {
         backlog: ["repo-a": [sidebarEntry("A1"), sidebarEntry("A2")], "repo-c": []]
     )
     outcomes.append(expectEqual("board counts: each column is counted per repo",
-                                counts["repo-a"], RepoCount(todo: 1, working: 1, review: 1)))
+                                counts["repo-a"], RepoCount(todo: 1, working: 1, review: 1, done: 1)))
     outcomes.append(expectEqual("board counts: open cards are To-do, Working and To be merged per repo",
                                 counts["repo-a"]?.open, 3))
     outcomes.append(expectEqual("board counts: a started backlog entry counts once, as its task",
@@ -89,9 +89,15 @@ func boardSidebarChecks() -> [Outcome] {
     outcomes.append(expectEqual("board counts: a backlog entry not started counts in To-do",
                                 BoardCounts.perRepo(tasks: [], backlog: ["repo-f": [sidebarEntry("F1"), sidebarEntry("F2")]])["repo-f"],
                                 RepoCount(todo: 2, working: 0, review: 0)))
-    outcomes.append(expectEqual("board counts: Done is not counted",
-                                counts["repo-b"], RepoCount(todo: 1, working: 0, review: 0)))
-    outcomes.append(expectEqual("board counts: a repo with only Done cards has no entry",
+    outcomes.append(expectEqual("board counts: Done is counted apart from the open cards",
+                                counts["repo-b"], RepoCount(todo: 1, working: 0, review: 0, done: 1)))
+    outcomes.append(expectEqual("board counts: Done is not part of the open count",
+                                counts["repo-b"]?.open, 1))
+    outcomes.append(expectEqual("board counts: a repo with only Done cards counts them as done",
+                                BoardCounts.perRepo(tasks: [sidebarTask("only-done", repo: "repo-g", title: "G", status: .done)],
+                                                    backlog: [:])["repo-g"],
+                                RepoCount(todo: 0, working: 0, review: 0, done: 1)))
+    outcomes.append(expectEqual("board counts: a repo with no card has no entry",
                                 counts["repo-c"] ?? .empty, RepoCount.empty))
     outcomes.append(expectEqual("board counts: a repo with nothing reads as empty",
                                 counts["no-such-repo"] ?? .empty, RepoCount.empty))
