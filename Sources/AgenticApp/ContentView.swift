@@ -4,7 +4,7 @@ import SwiftUI
 /// The main window, titled "Agentic" (its toolbar shows the app icon instead of the title text). It holds one split view for both sections, chosen with the
 /// segmented control in the toolbar: the notes or the board. The sidebar column shows the section's
 /// sidebar and the detail column its content; the split view itself is never rebuilt on a switch, so
-/// the sidebar keeps its width and the control keeps its place. The "+" beside the control adds a note
+/// the sidebar keeps its width and the control keeps its place. The "+" after the section control adds a note
 /// or a to-do, whichever section is shown. The "Add To-do" sheet and the board's error alert belong to
 /// the window, so they show whichever section is selected.
 struct ContentView: View {
@@ -33,11 +33,19 @@ struct ContentView: View {
                 max: DesignSystem.sidebarMaxWidth
             )
         } detail: {
-            switch sections.selected {
-            case .notes:
-                NotesView(model: model)
-            case .board:
-                BoardView(model: board)
+            Group {
+                switch sections.selected {
+                case .notes:
+                    NotesView(model: model)
+                case .board:
+                    BoardView(model: board)
+                }
+            }
+            // The "+" sits in the detail column's toolbar; macOS draws it right after the section control.
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    addButton
+                }
             }
         }
         .frame(minWidth: DesignSystem.windowMinWidth, minHeight: DesignSystem.windowMinHeight)
@@ -48,9 +56,8 @@ struct ContentView: View {
                 appIcon
             }
             .sharedBackgroundVisibility(.hidden)
-            ToolbarItemGroup(placement: .principal) {
+            ToolbarItem(placement: .navigation) {
                 sectionPicker
-                addButton
             }
         }
         .sheet(isPresented: addIsPresented) {
@@ -91,7 +98,7 @@ struct ContentView: View {
             .accessibilityLabel(Strings.devBuildHelp)
     }
 
-    /// The native segmented control in the center of the toolbar: "Notes" and "Board".
+    /// The native segmented control at the leading side of the toolbar, after the glyph and the DEV pill: "Notes" and "Board".
     private var sectionPicker: some View {
         Picker(Strings.sectionsLabel, selection: sectionBinding) {
             ForEach(AppSection.allCases) { section in
@@ -102,8 +109,8 @@ struct ContentView: View {
         .labelsHidden()
     }
 
-    /// The "+" just after the section control: "New note" on Notes, "Add To-do" on Board. Disabled
-    /// while the section has no repo whose folder exists to put the new item in.
+    /// The "+" after the section control: "New note" on Notes, "Add To-do" on Board.
+    /// Disabled while the section has no repo whose folder exists to put the new item in.
     private var addButton: some View {
         Button(addTitle, systemImage: "plus", action: addAction)
             .labelStyle(.iconOnly)

@@ -63,7 +63,6 @@ struct NotesCommands: Commands {
                         name: FormatRequest.heading, object: nil, userInfo: ["level": index + 1]
                     )
                 }
-                .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")), modifiers: .command)
                 .disabled(!notesShown || model.selection == nil)
             }
         }

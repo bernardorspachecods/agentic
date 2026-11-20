@@ -6,7 +6,7 @@ tags: [behavior, notes, saving]
 
 # Notes window
 
-The app's main window is titled "Agentic"; the title stays in the Window menu, Mission Control and accessibility, but its toolbar shows the menu bar glyph (the template icon of the menu bar item, not the app icon) at the leading side instead of the title text. It has two sections, switched with the "Notes" and "Board" segmented control in its toolbar: Notes, which is this document's subject, a sidebar and an editor, and Board, the board of tasks described in [board.md](/docs/behavior/board.md). The Notes commands (New note, Delete note, Add Selection to Board and the Format menu) are disabled while Board is shown. Repositories are managed in [Settings](/docs/behavior/settings.md) and opened from the menu bar, see [repos](/docs/behavior/repos.md); the window shows the notes of the repositories in that list. The usage panel behind the menu bar item is described in [usage](/docs/behavior/usage.md).
+The app's main window is titled "Agentic"; the title stays in the Window menu, Mission Control and accessibility, but its toolbar shows the menu bar glyph (the template icon of the menu bar item, not the app icon) at the leading side instead of the title text. It has two sections, switched with the "Notes" and "Board" segmented control at the leading side of its toolbar, after the glyph (and the DEV pill in a development build): Notes, which is this document's subject, a sidebar and an editor, and Board, the board of tasks described in [board.md](/docs/behavior/board.md). The Notes commands (New note, Delete note, Add Selection to Board and the Format menu) are disabled while Board is shown. Repositories are managed in [Settings](/docs/behavior/settings.md) and opened from the menu bar, see [repos](/docs/behavior/repos.md); the window shows the notes of the repositories in that list. The usage panel behind the menu bar item is described in [usage](/docs/behavior/usage.md).
 
 ## Which files are notes
 
@@ -26,7 +26,7 @@ The app's main window is titled "Agentic"; the title stays in the Window menu, M
 
 ## Creating, selecting and deleting
 
-- New note: the "+" just after the section control in the toolbar opens the "New Note" sheet. The sheet has a repository picker, which starts at the selected note's repository while it is available and otherwise at the first repository whose folder exists, and the buttons Create and Cancel. Create makes the note in the chosen repository, selects it and closes the sheet; Cancel, Escape or any other way of closing it changes nothing. Cmd+N (and the File menu item) creates in the repository of the selected note, or in the only repository whose folder exists; when there is no such repository, Cmd+N opens the sheet instead. Both the "+" and Cmd+N are disabled while no repository's folder exists.
+- New note: the "+" in the toolbar, right after the "Notes | Board" control, opens the "New Note" sheet. The sheet has a repository picker, which starts at the selected note's repository while it is available and otherwise at the first repository whose folder exists, and the buttons Create and Cancel. Create makes the note in the chosen repository, selects it and closes the sheet; Cancel, Escape or any other way of closing it changes nothing. Cmd+N (and the File menu item) creates in the repository of the selected note, or in the only repository whose folder exists; when there is no such repository, Cmd+N opens the sheet instead. Both the "+" and Cmd+N are disabled while no repository's folder exists.
 - A new note takes the first free name in the order `notes`, `notes2`, `notes3`, so a gap left by a deleted note is filled. A name already taken, on a case-insensitive disk even by a differently cased file, is skipped and the existing file is never overwritten. The file starts empty. It is selected and the cursor goes to the editor.
 - Selecting a note opens it in the editor. With no selection the editor shows "No Note Selected" as a single quiet line of secondary text, with no large symbol.
 - Delete (context menu on a row, or the menu item for the selected note; it has no keyboard shortcut) asks for confirmation ("Delete note?", naming the note and its repository), then moves the note to the Trash; Cancel changes nothing. If the deleted note was selected, the note that takes its place in the sidebar is selected, which may be in the next repository.
@@ -53,7 +53,7 @@ Another program, typically an agent or an editor, can create, change or delete n
 
 ## Formatting
 
-- Format menu: Bold (Cmd+B), Heading 1, Heading 2 and Heading 3 (Cmd+1, Cmd+2, Cmd+3). They act on the note in the editor and are disabled when no note is selected. No other shortcut is added.
+- Format menu: Bold (Cmd+B), Heading 1, Heading 2 and Heading 3. The headings have no keyboard shortcut, because Cmd+1 and Cmd+2 switch the sections (View menu). They act on the note in the editor and are disabled when no note is selected. No other shortcut is added.
 
 ## Adding the selection to the board
 
