@@ -6,7 +6,7 @@ tags: [behavior, board, tasks, backlog]
 
 # Board section
 
-The board is the Board section of the main window, titled "Agentic". The section is switched with the "Notes" and "Board" segmented control in the window's toolbar, from the View menu ("Board", Option+Cmd+2; "Notes" is Option+Cmd+1), and from the "Open Board" row of the menu bar panel, just below "Open Agentic", which brings the window forward on Board. The section shown is remembered across launches. It shows the tasks of every repo in the Settings list, or of one repo. The repository picker and the "+" are toolbar items, shown on the trailing side only while Board is shown. The notes section is described in [notes.md](/docs/behavior/notes.md); the repo list and the panel's repo rows in [repos.md](/docs/behavior/repos.md).
+The board is the Board section of the main window, titled "Agentic". The section is switched with the "Notes" and "Board" segmented control in the window's toolbar, from the View menu ("Board", Option+Cmd+2; "Notes" is Option+Cmd+1), and from the "Open Board" row of the menu bar panel, just below "Open Agentic", which brings the window forward on Board. The section shown is remembered across launches. The window has one sidebar for both sections: on Board it lists the repositories and the search field filters the cards. The board shows the tasks of every repo in the Settings list, or of one repo. The "+" is a toolbar item, shown on the trailing side only while Board is shown. The notes section is described in [notes.md](/docs/behavior/notes.md); the repo list and the panel's repo rows in [repos.md](/docs/behavior/repos.md).
 
 ## Columns and cards
 
@@ -15,7 +15,9 @@ The board is the Board section of the main window, titled "Agentic". The section
 - A backlog entry is a `###` section of a repo's `backlog.md` or `plans/backlog.md`, read as text. It is shown in "To-do" with the label "Backlog" and its file. An entry disappears from the board once a task of the same repo has it as its source, in any status, so a started entry is not shown twice.
 - A repo whose folder is missing has no backlog on the board; its stored tasks still show.
 - A card shows its title. The repo's name is shown only while "All Repositories" is selected. A working or to-be-merged card shows its branch when one is set, and a to-be-merged card its ready note. The first lines of the body are shown muted, at most three lines; an empty body shows nothing.
-- The repository picker at the top shows "All Repositories" or one repo, among those whose folder exists. If the repo shown disappears from the list or its folder goes missing, the board returns to "All Repositories".
+- The sidebar lists "All Repositories" first, then each repo whose folder exists, in the Settings order. Selecting a row is the repository filter: the board shows that repo's cards, or every repo's with "All Repositories". If the repo shown disappears from the list or its folder goes missing, the board returns to "All Repositories" and its row is selected.
+- Each sidebar row shows the repo's name and, at its trailing side, the number of its open cards: the To-do cards (stored and backlog), Working and To be merged. Done is not counted. A row whose repo has a card in "To be merged" also shows a small dot before the count; "All Repositories" shows the sum and the dot when any repo has one. The counts ignore the search and the repository filter.
+- The search field in the sidebar filters the cards of all four columns. A card matches when every word of the query is found in its title or its body, ignoring case and accents, in any order: the same rule as the notes search. A blank query shows every card. Each section keeps its own query, so switching sections keeps both.
 - With no repo in the Settings list the board says to add repositories in Settings, and shows no columns.
 
 ## Actions

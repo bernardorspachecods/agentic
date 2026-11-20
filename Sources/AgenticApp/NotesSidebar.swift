@@ -27,11 +27,6 @@ struct NotesSidebar: View {
         }
         .overlay { emptyState }
         .searchable(text: $model.query, prompt: Strings.searchPrompt)
-        .navigationSplitViewColumnWidth(
-            min: DesignSystem.sidebarMinWidth,
-            ideal: DesignSystem.sidebarIdealWidth,
-            max: DesignSystem.sidebarMaxWidth
-        )
     }
 
     private var selectionBinding: Binding<NoteKey?> {

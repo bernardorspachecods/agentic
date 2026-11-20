@@ -78,6 +78,14 @@ public enum NoteRules {
         text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
     }
 
+    /// True when every word of `query` is found in `text`, case- and diacritic-insensitively, in any
+    /// order. A blank query matches every text. The one word-match rule of the app's search.
+    public static func matches(_ query: String, text: String) -> Bool {
+        let words = fold(query).split(whereSeparator: { $0.isWhitespace }).map(String.init)
+        let haystack = fold(text)
+        return words.allSatisfy { haystack.contains($0) }
+    }
+
     /// Keeps letters and digits, lowercased, for an image extension.
     static func imageExtension(_ raw: String) throws -> String {
         let cleaned = fold(raw).filter { $0.isASCII && ($0.isLetter || $0.isNumber) }

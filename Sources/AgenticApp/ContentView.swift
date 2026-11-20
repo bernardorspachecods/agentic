@@ -1,8 +1,10 @@
 import SwiftUI
 
-/// The main window, titled "Agentic". It shows one section at a time, chosen with the segmented
-/// control in the toolbar: the notes or the board. The "Add To-do" sheet and the board's error alert
-/// belong to the window, so they show whichever section is selected.
+/// The main window, titled "Agentic". It holds one split view for both sections, chosen with the
+/// segmented control in the toolbar: the notes or the board. The sidebar column shows the section's
+/// sidebar and the detail column its content; the split view itself is never rebuilt on a switch, so
+/// the sidebar keeps its width and the control keeps its place. The "Add To-do" sheet and the board's
+/// error alert belong to the window, so they show whichever section is selected.
 struct ContentView: View {
     @Bindable var model: NotesModel
     /// The one board of the app: the board section shows it, and "Add Selection to Board" opens its sheet here.
@@ -10,7 +12,21 @@ struct ContentView: View {
     @Bindable var sections: SectionModel
 
     var body: some View {
-        Group {
+        NavigationSplitView {
+            Group {
+                switch sections.selected {
+                case .notes:
+                    NotesSidebar(model: model)
+                case .board:
+                    BoardSidebar(model: board)
+                }
+            }
+            .navigationSplitViewColumnWidth(
+                min: DesignSystem.sidebarMinWidth,
+                ideal: DesignSystem.sidebarIdealWidth,
+                max: DesignSystem.sidebarMaxWidth
+            )
+        } detail: {
             switch sections.selected {
             case .notes:
                 NotesView(model: model)

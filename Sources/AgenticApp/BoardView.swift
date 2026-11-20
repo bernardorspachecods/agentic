@@ -1,9 +1,9 @@
 import AppKit
 import SwiftUI
 
-/// The board section of the main window: the four status columns, the footer line for unreadable task
-/// files, and the start and delete sheets. The repository picker and the "+" are the window's toolbar
-/// items (`BoardToolbar`). It renders the model and sends intents; it reads no file.
+/// The board section's detail column: the four status columns, the footer line for unreadable task
+/// files, and the start and delete sheets. The repository choice is `BoardSidebar`, and the "+" is the
+/// window's toolbar item (`BoardToolbar`). It renders the model and sends intents; it reads no file.
 struct BoardView: View {
     @Bindable var model: BoardModel
 
@@ -32,7 +32,7 @@ struct BoardView: View {
         }
     }
 
-    /// With no repo in the list, the board says where to add them; otherwise the picker, the columns and the footer.
+    /// With no repo in the list, the board says where to add them; otherwise the columns and the footer.
     @ViewBuilder
     private var boardContent: some View {
         if model.repos.isEmpty {

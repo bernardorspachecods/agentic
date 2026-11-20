@@ -12,6 +12,30 @@ public enum BoardItem: Equatable, Sendable, Identifiable {
         case .backlog(let repoID, let entry): return repoID + "\n" + entry.key
         }
     }
+
+    /// The repo the card belongs to.
+    public var repoID: String {
+        switch self {
+        case .task(let card): return card.repoID
+        case .backlog(let repoID, _): return repoID
+        }
+    }
+
+    /// The card's title: the task's title, or the backlog entry's heading.
+    public var title: String {
+        switch self {
+        case .task(let card): return card.title
+        case .backlog(_, let entry): return entry.heading
+        }
+    }
+
+    /// The card's body: the task's body, or the backlog entry's body.
+    public var body: String {
+        switch self {
+        case .task(let card): return card.body
+        case .backlog(_, let entry): return entry.body
+        }
+    }
 }
 
 /// The four columns of the board. Pure: it derives the columns from the tasks and the backlog entries given.
@@ -26,6 +50,15 @@ public struct BoardColumns: Equatable, Sendable {
         self.working = working
         self.review = review
         self.done = done
+    }
+
+    /// The same columns, each keeping only the cards whose title or body contains every word of `query`
+    /// (`NoteRules.matches`). A blank query keeps every card.
+    public func filtered(matching query: String) -> BoardColumns {
+        func keep(_ items: [BoardItem]) -> [BoardItem] {
+            items.filter { NoteRules.matches(query, text: $0.title + "\n" + $0.body) }
+        }
+        return BoardColumns(todo: keep(todo), working: keep(working), review: keep(review), done: keep(done))
     }
 
     /// The columns. Each task goes to the column of its status. `todo` lists the todo tasks first, then the

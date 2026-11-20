@@ -17,10 +17,17 @@ final class BoardModel {
     let store: TaskStore
     /// The repos of the Settings list, in list order, as of the last reload. Card names come from here.
     private(set) var repos: [Repo] = []
-    /// The repos whose folder exists, in list order: the choices of the repository picker.
+    /// The repos whose folder exists, in list order: the rows of the board's sidebar.
     private(set) var availableRepos: [Repo] = []
     /// The repo the board shows; nil shows every repo.
     private(set) var selectedRepoID: String?
+    /// The text the cards are filtered by: every word must be in a card's title or body. Blank shows every card.
+    /// Its own state, so switching sections keeps it.
+    var query = "" {
+        didSet { Task { await reload() } }
+    }
+    /// The open cards of each repo, read from every repo whatever the filter: the sidebar's totals. Repos with none are absent.
+    private(set) var repoCounts: [String: RepoCount] = [:]
     /// The four columns, in status order, as the window shows them.
     private(set) var columns: [BoardColumnFacts] = []
     /// The line under the columns: the unreadable task files, or a failed read of the folder. Nil when there is nothing to say.
@@ -53,6 +60,11 @@ final class BoardModel {
     /// The repo a new to-do goes to when the sheet opens: the selected repo, else the first one whose folder exists.
     var defaultRepoIDForNewTask: String? {
         selectedRepoID ?? availableRepos.first?.id
+    }
+
+    /// The open cards of every repo together: the sidebar's "All Repositories" row.
+    var allRepoCount: RepoCount {
+        BoardCounts.total(repoCounts)
     }
 
     /// Where the task folder is, for the footer and for the user to find it.
@@ -207,8 +219,8 @@ final class BoardModel {
 
     // MARK: - Reload
 
-    /// Reads the task folder and the backlogs of the available repos in scope, then publishes what
-    /// changed. A reload that a newer one has overtaken publishes nothing.
+    /// Reads the task folder and the backlogs of the available repos, then publishes what changed.
+    /// A reload that a newer one has overtaken publishes nothing.
     func reload() async {
         generation += 1
         let current = generation
@@ -228,7 +240,7 @@ final class BoardModel {
 
     private func publish(_ reading: BoardReading, scope: String?, list: [Repo], available: [Repo]) {
         let showRepoName = scope == nil
-        let board = reading.columns
+        let board = reading.columns.filtered(matching: query)
         let newColumns = [
             BoardColumnFacts(title: Strings.columnTodo, cards: board.todo.map { facts($0, showRepoName: showRepoName, repos: list) }),
             BoardColumnFacts(title: Strings.columnWorking, cards: board.working.map { facts($0, showRepoName: showRepoName, repos: list) }),
@@ -238,22 +250,28 @@ final class BoardModel {
         let newFooter = Self.footerText(for: reading, folder: store.directory.path)
         if newColumns != columns { columns = newColumns }
         if newFooter != footer { footer = newFooter }
+        if reading.counts != repoCounts { repoCounts = reading.counts }
         if list != repos { repos = list }
         if available != availableRepos { availableRepos = available }
     }
 
-    /// Reads the tasks and the backlogs in scope. Runs off the main actor; touches no state.
+    /// Reads the tasks and the backlogs. The columns cover the scope; the counts cover every repo.
+    /// Runs off the main actor; touches no state.
     nonisolated private static func read(store: TaskStore, scope: String?, repos: [Repo]) -> BoardReading {
         guard let list = try? store.list() else {
-            return BoardReading(columns: BoardColumns.build(tasks: [], backlog: [:]), unreadable: [], readFailed: true)
+            return BoardReading(
+                columns: BoardColumns.build(tasks: [], backlog: [:]), counts: [:], unreadable: [], readFailed: true
+            )
         }
         var backlog: [String: [BacklogEntry]] = [:]
-        for repo in repos where scope == nil || repo.id == scope {
+        for repo in repos {
             backlog[repo.id] = BacklogReader.entries(repoRoot: URL(fileURLWithPath: repo.path, isDirectory: true))
         }
         let tasks = list.tasks.filter { scope == nil || $0.repoID == scope }
+        let shownBacklog = backlog.filter { scope == nil || $0.key == scope }
         return BoardReading(
-            columns: BoardColumns.build(tasks: tasks, backlog: backlog),
+            columns: BoardColumns.build(tasks: tasks, backlog: shownBacklog),
+            counts: BoardCounts.perRepo(tasks: list.tasks, backlog: backlog),
             unreadable: list.unreadable,
             readFailed: false
         )
@@ -351,6 +369,7 @@ final class BoardModel {
 /// What one reload read, before it is turned into the facts the window shows.
 private struct BoardReading: Sendable {
     let columns: BoardColumns
+    let counts: [String: RepoCount]
     let unreadable: [String]
     let readFailed: Bool
 }
