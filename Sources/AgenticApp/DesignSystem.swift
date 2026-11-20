@@ -84,6 +84,10 @@ enum DesignSystem {
     /// The sidebar's repo rows: the diameter of the dot that marks a card in To be merged, drawn small
     /// so it sits beside a count rather than standing out as a symbol.
     static let attentionDotSize: CGFloat = 6
+    /// The width of a repo row's chevron, and the indent of the rows under a repo (its notes or columns),
+    /// so the child rows start where the repo's name starts.
+    static let repoChevronWidth: CGFloat = Space.md
+    static let sidebarChildIndent: CGFloat = Space.lg
 
     /// The height of the Repositories tab in the Settings window: about five rows, so the window does
     /// not collapse when the list is empty and does not grow with a long list, which scrolls.

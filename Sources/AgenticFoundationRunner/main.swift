@@ -78,6 +78,7 @@ let groups: [(name: String, run: () throws -> [Outcome])] = [
     ("backlog reader", backlogReaderChecks),
     ("board columns", { boardColumnsChecks() }),
     ("board sidebar", { boardSidebarChecks() }),
+    ("sidebar rows", { sidebarRowsChecks() }),
     ("task launch options", { taskLaunchOptionChecks() }),
     ("task worktree", { try taskWorktreeChecks() + taskWorktreeGitChecks() }),
     ("task prompt", { taskPromptChecks() }),

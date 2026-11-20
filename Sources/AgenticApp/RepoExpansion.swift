@@ -1,3 +1,4 @@
+import AgenticCore
 import Foundation
 import Observation
 
@@ -17,6 +18,12 @@ final class RepoExpansion {
 
     func isExpanded(_ repoID: String) -> Bool {
         !collapsed.contains(repoID)
+    }
+
+    /// The chevron's action for a repo row: flips its expansion, or nil while it cannot change.
+    func toggleAction(_ repo: RepoRow) -> (() -> Void)? {
+        guard repo.canToggle else { return nil }
+        return { [self] in setExpanded(repo.repoID, !repo.isExpanded) }
     }
 
     /// Opens or closes a repo. Stores the set only when it changed.

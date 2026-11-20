@@ -7,6 +7,8 @@ enum Strings {
     static let newNoteTitle = "New Note"
     static let createNoteButton = "Create"
     static let deleteNote = "Delete note"
+    static let expandRepo = "Expand"
+    static let collapseRepo = "Collapse"
     static let addSelectionToBoard = "Add Selection to Board"
     static let selectTextFirst = "Select text in the note first."
     static let deleteNoteTitle = "Delete note?"
@@ -21,7 +23,7 @@ enum Strings {
     static let headingItems = ["Heading 1", "Heading 2", "Heading 3"]
     static let addReposInSettings = "Add repositories in Settings."
     static let noResults = "No results"
-    static let chooseNote = "Choose or create a note"
+    static let noNoteSelected = "No Note Selected"
     static let createFailed = "Could not create the note."
     static let saveFailed = "Could not save the note. The text stays in the editor."
     static let deleteFailed = "Could not delete the note."

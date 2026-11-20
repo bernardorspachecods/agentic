@@ -22,7 +22,7 @@ struct NoteDetailView: View {
                 Task { @MainActor in model.postEditorSearch() }
             }
         } else {
-            ContentUnavailableView(Strings.chooseNote, systemImage: "doc.text")
+            QuietEmptyState(title: Strings.noNoteSelected)
         }
     }
 
