@@ -21,6 +21,7 @@ The repository map is [MAP.md](/MAP.md). This document holds the rules that span
 | Where the usage numbers come from | [Usage from CodexBar](#usage-from-codexbar) |
 | Models shared by the window and the menu bar, and the polling rule | [App-level models, menu bar and usage](#app-level-models-menu-bar-and-usage) |
 | How the look of every view stays one design | [Styles](#styles) |
+| How a development build is told apart from the installed app | [Build channels](#build-channels) |
 | Which document owns a rule | [Where each rule lives](#where-each-rule-lives) |
 | Why image paste is conservative | [Paste rule and its reason](#paste-rule-and-its-reason) |
 | What the app depends on | [Dependencies](#dependencies) |
@@ -125,6 +126,15 @@ The repository map is [MAP.md](/MAP.md). This document holds the rules that span
 - `scripts/check-style.sh` enforces it by scanning `Sources/AgenticApp` outside the `DesignSystem*.swift` files, which are the only place a style may be written; its rules and the way it reads comments and strings are in its docstring. Each error names the file and line and the role or constant to use. It is a ratchet: `scripts/style-baseline.json` pins the violations per file, a file can only go down, a new violation fails, and a pin above the real count fails until it is lowered (`scripts/check-style.sh --update`). The pin is never raised and there is no exception list. The check runs its own fixtures first (`scripts/style-fixtures`), so it cannot pass without being able to fail.
 - The text roles have no part in Core: a role is a SwiftUI font and color, and the runner imports only Core.
 - Known limits of the check, see [verification](/docs/technical/verification.md): it reads source text, so it does not see a style set by a system control (`.controlSize`, `.buttonStyle`), and it does not verify how the app really looks.
+
+## Build channels
+
+- `scripts/build-app.sh` writes the custom Info.plist key `AgenticBuildChannel` into the bundle's copied `Info.plist` with PlistBuddy, after the copy and before codesigning: `dev` for a debug build, `release` for a release build. The source `Resources/Agentic-Info.plist` is never changed.
+- Only the exact value `release` is the installed app. A missing key, `Release`, an empty value or any other value counts as development, so a bundle that lacks the key shows DEV. The rule is `BuildChannel` in Core, which the runner checks.
+- The key is read in one place: `BuildChannel.current` in the App target. Nothing else reads the bundle's key.
+- Both channels keep the bundle id `com.bernardopacheco.agentic`, so they keep the same defaults and the same Automation permission. The channel is told apart by the key, not by the id.
+- Where a development build shows: the Dock badge "DEV" (set when the app finishes launching and on each activation, by `AgenticAppDelegate`), the main window's title (`BuildChannel.windowTitle(base:)` of the app name), a small orange "DEV" pill beside the toolbar's app glyph, and the orange icon. The orange is `DesignSystem.devChannelColor`, the same color as the dev icon.
+- The icons: `Resources/Icons/AppIcon-dev.svg` is `AppIcon.svg` with an orange background. `scripts/make-app-icon.sh` renders `Resources/AppIcon.icns` and `Resources/AppIcon-dev.icns`. A debug build copies the dev icon as its `AppIcon.icns`, a release build the black one; the plist names `AppIcon` either way.
 
 ## Where each rule lives
 

@@ -1,3 +1,4 @@
+import AgenticCore
 import SwiftUI
 
 /// The main window, titled "Agentic" (its toolbar shows the app icon instead of the title text). It holds one split view for both sections, chosen with the
@@ -40,6 +41,7 @@ struct ContentView: View {
             }
         }
         .frame(minWidth: DesignSystem.windowMinWidth, minHeight: DesignSystem.windowMinHeight)
+        .navigationTitle(BuildChannel.current.windowTitle(base: AgenticInfo.appName))
         .toolbar(removing: .title)
         .toolbar {
             ToolbarItem(placement: .navigation) {
@@ -63,13 +65,30 @@ struct ContentView: View {
 
     /// The menu bar glyph at the leading side of the toolbar, where the title text was. It is a template,
     /// so it takes the toolbar's label color in light and dark. The window keeps its title "Agentic" for
-    /// the Window menu, Mission Control and accessibility.
+    /// the Window menu, Mission Control and accessibility. A development build adds the DEV pill after it.
     private var appIcon: some View {
-        MenuBarIcon.glyph
-            .resizable()
-            .aspectRatio(contentMode: .fit)
-            .frame(width: DesignSystem.toolbarIconSize, height: DesignSystem.toolbarIconSize)
-            .accessibilityLabel(Strings.appIconLabel)
+        HStack(spacing: DesignSystem.Space.sm) {
+            MenuBarIcon.glyph
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+                .frame(width: DesignSystem.toolbarIconSize, height: DesignSystem.toolbarIconSize)
+                .accessibilityLabel(Strings.appIconLabel)
+            if BuildChannel.current.isDevelopment {
+                devPill
+            }
+        }
+    }
+
+    /// The small orange "DEV" capsule that marks a development build, so it is never taken for the installed app.
+    private var devPill: some View {
+        Text(BuildChannel.labelText)
+            .textRole(.devBadge)
+            .padding(.horizontal, DesignSystem.Space.xs)
+            .padding(.vertical, DesignSystem.Space.hairline)
+            .devBadgeBackground()
+            .fixedSize()
+            .help(Strings.devBuildHelp)
+            .accessibilityLabel(Strings.devBuildHelp)
     }
 
     /// The native segmented control in the center of the toolbar: "Notes" and "Board".

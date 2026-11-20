@@ -31,6 +31,11 @@ extension View {
         )
     }
 
+    /// The orange capsule behind the DEV label of a development build.
+    func devBadgeBackground() -> some View {
+        background(Capsule().fill(DesignSystem.devChannelColor))
+    }
+
     /// The system bar material behind a strip that sits over content, such as the conflict banner.
     func barBackground() -> some View {
         background(.bar)

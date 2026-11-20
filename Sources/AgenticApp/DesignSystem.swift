@@ -41,6 +41,9 @@ enum DesignSystem {
     /// The color of a pace that will not last to the reset: a system color.
     static let usageWarning: Color = .orange
 
+    /// The orange of a development build: the DEV pill in the toolbar and the dev app icon (`AppIcon-dev.svg`).
+    static let devChannelColor: Color = Color(red: 1, green: 149.0 / 255.0, blue: 0)
+
     /// The menu bar item's glyph is a square of this size, in points.
     static let menuBarIconSize: CGFloat = 18
 

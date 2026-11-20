@@ -85,6 +85,7 @@ let groups: [(name: String, run: () throws -> [Outcome])] = [
     ("task command line", { taskCommandLineChecks() }),
     ("task launcher", taskLauncherChecks),
     ("task cli", taskCLIChecks),
+    ("build channel", { buildChannelChecks() }),
 ]
 
 var failures = 0

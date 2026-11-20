@@ -138,6 +138,7 @@ enum Strings {
     // Main window sections
     /// The accessibility label of the toolbar's glyph; the window's title stays the app name.
     static let appIconLabel = AgenticInfo.appName
+    static let devBuildHelp = "Development build"
     static let notesTitle = "Notes"
     static let sectionsLabel = "Section"
     static let boardTitle = "Board"

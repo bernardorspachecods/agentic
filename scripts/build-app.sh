@@ -24,7 +24,17 @@ mkdir -p "$app_bundle/Contents/MacOS" "$app_bundle/Contents/Resources"
 cp "$binary_directory/Agentic" "$app_bundle/Contents/MacOS/Agentic"
 cp "$binary_directory/agentic-task" "$app_bundle/Contents/MacOS/agentic-task"
 cp "$repo_root/Resources/Agentic-Info.plist" "$app_bundle/Contents/Info.plist"
-cp "$repo_root/Resources/AppIcon.icns" "$app_bundle/Contents/Resources/AppIcon.icns"
+# The channel key: "dev" for a debug build, "release" for a release build. Only the exact value
+# "release" is the installed app (see BuildChannel in Core). The source plist is never changed.
+if [[ "$configuration" == "debug" ]]; then
+    build_channel="dev"
+    app_icon="AppIcon-dev.icns"
+else
+    build_channel="release"
+    app_icon="AppIcon.icns"
+fi
+/usr/libexec/PlistBuddy -c "Add :AgenticBuildChannel string $build_channel" "$app_bundle/Contents/Info.plist"
+cp "$repo_root/Resources/$app_icon" "$app_bundle/Contents/Resources/AppIcon.icns"
 cp "$repo_root/Resources/Icons/MenuBarIcon.svg" "$app_bundle/Contents/Resources/MenuBarIcon.svg"
 
 codesign --force --sign "$signing_identity" \

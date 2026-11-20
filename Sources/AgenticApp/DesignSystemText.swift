@@ -31,6 +31,8 @@ enum TextRole {
     case menuRowHighlighted
     /// Caption font, secondary color. The first lines of a board card's body, muted.
     case cardBody
+    /// Caption font, heavy, white. The DEV label on the orange pill of a development build.
+    case devBadge
 
     var font: Font {
         switch self {
@@ -40,6 +42,8 @@ enum TextRole {
             return .caption
         case .groupTitle:
             return .caption.weight(.semibold)
+        case .devBadge:
+            return .caption.weight(.heavy)
         case .subtitle:
             return .subheadline.weight(.semibold)
         case .explanation:
@@ -57,7 +61,7 @@ enum TextRole {
             return AnyShapeStyle(Color.primary)
         case .menuRowDisabled:
             return AnyShapeStyle(Color.secondary)
-        case .menuRowHighlighted:
+        case .menuRowHighlighted, .devBadge:
             return AnyShapeStyle(Color.white)
         }
     }
