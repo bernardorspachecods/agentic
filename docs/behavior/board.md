@@ -73,7 +73,7 @@ Every failed action shows one alert ("Error", with a message) and changes nothin
 
 ## Changes made outside the app
 
-While the Board section is shown and the app is active, the board checks once per second whether the task store changed, and reads the backlogs of the repos. It lists `bkf` only when the store's generation changed, and on the first tick, after a resume and after one of its own actions. It publishes only a change, so a task created, moved or deleted by an agent, or a backlog entry added in a repo, shows within about a second. When the section is left, the window closes or the app resigns active, reading stops; it resumes when the section appears or the app becomes active again.
+While the Board section is shown and the window can be seen, even when another app is active, the board checks once per second whether the task store changed, and reads the backlogs of the repos. It lists `bkf` only when the store's generation changed, and on the first tick, after a resume and after one of its own actions. It publishes only a change, so a task created, moved or deleted by an agent, or a backlog entry added in a repo, shows within about a second. When the section is left, the window closes, the app is hidden or the window is covered completely by others, reading stops; it resumes when the section appears, the window can be seen again or the app becomes active.
 
 ## Known gaps
 

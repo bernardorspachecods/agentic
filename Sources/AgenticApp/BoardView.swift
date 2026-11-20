@@ -9,7 +9,8 @@ struct BoardView: View {
 
     var body: some View {
         boardContent
-        // The watch belongs to the section and to the app being active, so it runs only while the board is seen.
+        // The watch belongs to the section and to a window that can be seen. The app does not have to be
+        // active: the board sits beside the terminals, so it keeps up while another app has the focus.
         .onAppear {
             model.resumeWatch()
         }
@@ -19,8 +20,14 @@ struct BoardView: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             model.resumeWatch()
         }
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.willResignActiveNotification)) { _ in
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didChangeOcclusionStateNotification)) { _ in
+            followVisibility()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didHideNotification)) { _ in
             model.pauseWatch()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didUnhideNotification)) { _ in
+            followVisibility()
         }
         .alert(Strings.deleteTaskTitle, isPresented: deleteIsPresented) {
             Button(Strings.deleteButton, role: .destructive) { model.confirmDelete() }
@@ -29,6 +36,16 @@ struct BoardView: View {
             if let pending = model.pendingDeletion {
                 Text(Strings.deleteTaskMessage(title: pending.title))
             }
+        }
+    }
+
+    /// Reads while a window of the app is on screen and not hidden behind others, and stops otherwise.
+    private func followVisibility() {
+        let seen = NSApp.windows.contains { $0.canBecomeMain && $0.isVisible && $0.occlusionState.contains(.visible) }
+        if seen {
+            if !model.isWatching { model.resumeWatch() }
+        } else {
+            model.pauseWatch()
         }
     }
 

@@ -4,7 +4,7 @@ import Observation
 
 /// Coordinates the board section: the task cards by status, the repository filter, the add, delete,
 /// mark-done, show-window and start intents, and the one-second watch while the section is shown and the
-/// app is active. Views send intents here and render what it publishes. Every task and session gesture
+/// window can be seen, whether or not the app is active. Views send intents here and render what it publishes. Every task and session gesture
 /// goes through the `bkf` client; the app never reads or writes the task store itself. The backlog files
 /// are read each tick and never written. The start flow is in `BoardModel+Start.swift`.
 @MainActor
@@ -155,8 +155,11 @@ final class BoardModel {
         message = nil
     }
 
-    /// Starts the watch: lists at once, then checks once per second. Called when the window appears and
-    /// when the app becomes active.
+    /// True while the watch runs.
+    var isWatching: Bool { pollTask != nil }
+
+    /// Starts the watch: lists at once, then checks once per second. Called when the window appears, when
+    /// the app becomes active and when the window is seen again.
     func resumeWatch() {
         gate.force()
         Task { await reload() }
@@ -170,7 +173,8 @@ final class BoardModel {
         }
     }
 
-    /// Stops the watch. Called when the window disappears and when the app resigns active.
+    /// Stops the watch. Called when the section or the window disappears, when the app is hidden and when
+    /// no window of the app can be seen.
     func pauseWatch() {
         pollTask?.cancel()
         pollTask = nil
