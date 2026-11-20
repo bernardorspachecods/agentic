@@ -45,6 +45,8 @@ final class BoardModel {
     var startItem: BoardItem?
     /// True while a start runs. Set and cleared by `BoardModel+Start.swift`; a second start cannot begin meanwhile.
     var isStarting = false
+    /// True from a selection change until the row's tap is handled, so a tap can tell that its own click selected the row.
+    private var selectedSinceTap = false
     private var pollTask: Task<Void, Never>?
     /// Counts the reloads started. A reload whose result is no longer the latest is dropped.
     private var generation = 0
@@ -62,11 +64,6 @@ final class BoardModel {
         selectedRepoID ?? availableRepos.first?.id
     }
 
-    /// The open cards of every repo together: the sidebar's "All Repositories" row.
-    var allRepoCount: RepoCount {
-        BoardCounts.total(repoCounts)
-    }
-
     /// Where the task folder is, for the footer and for the user to find it.
     var taskFolderPath: String {
         store.directory.path
@@ -78,7 +75,18 @@ final class BoardModel {
     func select(repo id: String?) {
         guard id != selectedRepoID else { return }
         selectedRepoID = id
+        selectedSinceTap = true
         Task { await reload() }
+    }
+
+    /// A click on a repo row. The list only reports a change of selection, so a click on the selected row
+    /// reaches here alone: it clears the selection, back to every repo. A click that selected the row keeps it.
+    func tapRepo(_ id: String) {
+        let selectedByThisClick = selectedSinceTap
+        if selectedRepoID == id && !selectedByThisClick {
+            select(repo: nil)
+        }
+        selectedSinceTap = false
     }
 
     /// Opens the "Add To-do" sheet, starting from `draft` when one is given.

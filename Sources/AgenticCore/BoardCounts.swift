@@ -47,15 +47,6 @@ public enum BoardCounts {
         })
     }
 
-    /// The totals of every repo: each column summed over the repos.
-    public static func total(_ counts: [String: RepoCount]) -> RepoCount {
-        RepoCount(
-            todo: counts.values.reduce(0) { $0 + $1.todo },
-            working: counts.values.reduce(0) { $0 + $1.working },
-            review: counts.values.reduce(0) { $0 + $1.review }
-        )
-    }
-
     /// How many items of a column belong to each repo.
     private static func countByRepo(_ items: [BoardItem]) -> [String: Int] {
         var counts: [String: Int] = [:]

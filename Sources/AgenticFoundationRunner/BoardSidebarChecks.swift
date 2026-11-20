@@ -109,13 +109,5 @@ func boardSidebarChecks() -> [Outcome] {
                                 reviewOnly["repo-e"], RepoCount(todo: 0, working: 0, review: 1)))
     outcomes.append(expectEqual("board counts: no tasks and no backlog gives no counts",
                                 BoardCounts.perRepo(tasks: [], backlog: [:]), [:]))
-    outcomes.append(expectEqual("board counts: the total sums each column over every repo",
-                                BoardCounts.total(counts), RepoCount(todo: 2, working: 1, review: 1)))
-    outcomes.append(expectEqual("board counts: the total open count is the sum of the open cards",
-                                BoardCounts.total(counts).open, 4))
-    outcomes.append(expectEqual("board counts: the total keeps the review flag",
-                                BoardCounts.total(counts).needsReview, true))
-    outcomes.append(expectEqual("board counts: the total of nothing is empty",
-                                BoardCounts.total([:]), RepoCount.empty))
     return outcomes
 }

@@ -140,7 +140,6 @@ enum Strings {
     static let openBoard = "Open Board"
 
     // Board section
-    static let allRepositories = "All Repositories"
     static let repositoryLabel = "Repository"
     static let addTask = "Add To-do"
     static let addTaskButton = "Add"
