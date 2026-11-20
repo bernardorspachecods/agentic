@@ -41,14 +41,14 @@ extension BoardModel {
         startItem = nil
     }
 
-    /// The values the sheet shows for `implementer`: its last values used, else the defaults.
-    func startValues(for implementer: TaskImplementer) -> BoardStartValues {
-        BoardStartMemory.values(for: implementer)
+    /// The values the sheet opens with: the last values used, else the defaults.
+    func startValues() -> BoardStartValues {
+        BoardStartMemory.values()
     }
 
-    /// The agent the sheet opens with: the one that started the last task.
-    var lastStartImplementer: TaskImplementer {
-        BoardStartMemory.lastImplementer()
+    /// The slot's values when its agent changes: the model and effort last used with that agent.
+    func startSlot(_ slot: StartSlot, agent: TaskImplementer) -> RoleSlot {
+        BoardStartMemory.slot(slot, agent: agent)
     }
 
     /// The reason the values cannot start, shown under the sheet's fields; nil when Start may run.
@@ -122,17 +122,17 @@ extension BoardModel {
         _ target: StartTarget, options: TaskLaunchOptions, client: BkfClient, size: TerminalSize
     ) throws -> BkfLaunchOutcome {
         let prompt = TaskPrompt.text(
-            title: target.title, body: target.body, source: target.source, reviewer: options.reviewer,
-            mode: options.mode
+            title: target.title, body: target.body, source: target.source,
+            sessionRole: options.sessionRole, other: options.other, mode: options.mode
         )
         let promptFile = FileManager.default.temporaryDirectory
             .appendingPathComponent("agentic-prompt-\(UUID().uuidString).md")
         try Data(prompt.utf8).write(to: promptFile)
         defer { try? FileManager.default.removeItem(at: promptFile) }
         return try client.launch(BkfLaunchRequest(
-            agent: agent(for: options.implementer), dir: target.folder, task: target.taskID,
-            promptFile: promptFile.path, model: options.model, effort: options.effort,
-            reviewer: options.reviewer.isEmpty ? nil : options.reviewer, size: size
+            agent: agent(for: options.session.agent), dir: target.folder, task: target.taskID,
+            promptFile: promptFile.path, model: options.session.model, effort: options.session.effort,
+            reviewer: options.reviewerLine, size: size
         ))
     }
 

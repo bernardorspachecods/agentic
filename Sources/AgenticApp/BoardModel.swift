@@ -45,6 +45,8 @@ final class BoardModel {
     private(set) var pendingDeletion: BkfTask?
     /// The to-do the Start Task sheet is open for; nil when the sheet is closed. Set and cleared by `BoardModel+Start.swift`.
     var startItem: BoardItem?
+    /// The card the detail view shows; nil when it is closed. Set and cleared by `BoardModel+Detail.swift`.
+    var detailItem: BoardItem?
     /// True while a start runs. Set and cleared by `BoardModel+Start.swift`; a second start cannot begin meanwhile.
     var isStarting = false
     private var pollTask: Task<Void, Never>?
@@ -380,7 +382,7 @@ final class BoardModel {
             titleMatches: SearchMatches.ranges(of: query, in: item.title),
             bodyMatches: preview.map { SearchMatches.ranges(of: query, in: $0) } ?? [],
             primary: BoardActions.primary(for: item),
-            actions: BoardActions.all(for: item)
+            menu: BoardActions.menu(for: item)
         )
     }
 

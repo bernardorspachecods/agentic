@@ -18,13 +18,23 @@ public enum BoardActions {
             switch task.status {
             case .todo: return [.start, .delete]
             case .done: return [.delete]
-            case .working, .review:
+            // Mark Done is offered only for review: the agent of a working task is still running.
+            case .working:
+                return windowID(for: task) == nil ? [] : [.showWindow]
+            case .review:
                 return windowID(for: task) == nil ? [.markDone] : [.showWindow, .markDone]
             // `bkf` refuses `done` from failed, so Mark Done is not offered; a relaunch is.
             case .failed:
                 return windowID(for: task) == nil ? [.start, .delete] : [.start, .showWindow, .delete]
             }
         }
+    }
+
+    /// The actions the card's menu lists: every action but the primary one, which the card shows as its button.
+    /// Empty for a backlog entry, so the card shows no menu button.
+    public static func menu(for item: BoardItem) -> [BoardAction] {
+        let primaryAction = primary(for: item)
+        return all(for: item).filter { $0 != primaryAction }
     }
 
     /// The button the card shows; nil when it shows none.
@@ -47,8 +57,8 @@ public enum BoardActions {
     }
 
     /// The action a drop of `item` on `column` runs; nil when the drop is refused. A to-do, backlog entry or
-    /// failed task dropped on "Working" starts, and a working or review task dropped on "Done" is marked
-    /// done. The action must be one `all(for:)` offers, so a drop never does what the menu would not.
+    /// failed task dropped on "Working" starts, and a review task dropped on "Done" is marked done. A working
+    /// task is refused on "Done": Mark Done is not offered for it. The action must be one `all(for:)` offers, so a drop never does what the menu would not.
     public static func dropAction(for item: BoardItem, onColumn column: BoardColumnKind) -> BoardAction? {
         let action: BoardAction
         switch column {

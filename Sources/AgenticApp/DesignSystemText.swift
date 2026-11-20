@@ -21,6 +21,8 @@ enum TextRole {
     case groupTitle
     /// Subheadline font, semibold, primary color. The title of a block inside a popover.
     case subtitle
+    /// Title2 font, semibold, primary color. The most prominent line of a sheet: the title of the task being started.
+    case sheetTitle
     /// Callout font, secondary color. A sentence that explains a state, such as a failure reason.
     case explanation
     /// Body font, primary color. The label of a menu bar panel row at rest.
@@ -29,7 +31,11 @@ enum TextRole {
     case menuRowDisabled
     /// Body font, white. The label of a menu bar panel row under the pointer, on the highlight.
     case menuRowHighlighted
-    /// Caption font, secondary color. The first lines of a board card's body, muted.
+    /// Headline font, primary color. The title of a board card: the most prominent line of the card.
+    case cardTitle
+    /// Caption2 font, secondary color. A card's repo, kind, parent, child count, units, branch and note lines.
+    case cardMeta
+    /// Caption font, tertiary color. The first lines of a board card's body: the quietest line of the card.
     case cardBody
     /// Caption font, heavy, white. The DEV label on the orange pill of a development build.
     case devBadge
@@ -40,12 +46,18 @@ enum TextRole {
             return .body
         case .caption, .captionSecondary, .cardBody:
             return .caption
+        case .cardTitle:
+            return .headline
+        case .cardMeta:
+            return .caption2
         case .groupTitle:
             return .caption.weight(.semibold)
         case .devBadge:
             return .caption.weight(.heavy)
         case .subtitle:
             return .subheadline.weight(.semibold)
+        case .sheetTitle:
+            return .title2.weight(.semibold)
         case .explanation:
             return .callout
         }
@@ -53,9 +65,11 @@ enum TextRole {
 
     var style: AnyShapeStyle {
         switch self {
-        case .body, .caption, .subtitle:
+        case .body, .caption, .subtitle, .sheetTitle, .cardTitle:
             return AnyShapeStyle(HierarchicalShapeStyle.primary)
-        case .bodySecondary, .captionSecondary, .groupTitle, .explanation, .cardBody:
+        case .cardBody:
+            return AnyShapeStyle(HierarchicalShapeStyle.tertiary)
+        case .bodySecondary, .captionSecondary, .groupTitle, .explanation, .cardMeta:
             return AnyShapeStyle(HierarchicalShapeStyle.secondary)
         case .menuRow:
             return AnyShapeStyle(Color.primary)

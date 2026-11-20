@@ -2,12 +2,12 @@ import Foundation
 import AgenticCore
 
 /// `BoardActions.dropAction` and `deleteAction`: every item kind and status against every column. A drop
-/// starts only a to-do, backlog entry or failed task on Working, marks only a working or review task
-/// done on Done, and never yields Delete. The trash zone accepts only a card that offers Delete.
+/// starts only a to-do, backlog entry or failed task on Working, marks only a review task done on Done
+/// (a working task is refused: its agent is still running), and never yields Delete. The trash zone accepts only a card that offers Delete.
 func boardGestureChecks() -> [Outcome] {
     let items: [(name: String, item: BoardItem, onWorking: BoardAction?, onDone: BoardAction?)] = [
         ("to-do", .task(boardTask("t", status: "todo")), .start, nil),
-        ("working", .task(boardTask("w", status: "working")), nil, .markDone),
+        ("working", .task(boardTask("w", status: "working")), nil, nil),
         ("review", .task(boardTask("r", status: "review")), nil, .markDone),
         ("failed", .task(boardTask("f", status: "failed")), .start, nil),
         ("done", .task(boardTask("d", status: "done")), nil, nil),

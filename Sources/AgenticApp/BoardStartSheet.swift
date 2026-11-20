@@ -1,68 +1,61 @@
 import AgenticCore
 import SwiftUI
 
-/// The "Start Task" sheet: the mode, the implementer's agent, model and effort, and the reviewer, opened
-/// with the last values used for that agent. Every row has its label. Start is disabled while the values
-/// are refused or a start runs, and the reason is shown under the fields. The model owns the rules and the
-/// memory; the sheet only holds what the owner chose.
+/// The "Start Task" sheet: the task being started, then the session (its agent, model, effort and role),
+/// the other model of the pair (independent or none), and the mode. Start is disabled while the values are
+/// refused or a start runs, and the reason is shown above the buttons. The model owns the rules and the
+/// memory; the sheet only holds what the owner chose. No control takes focus or shows a focus ring when the sheet opens.
 struct BoardStartSheet: View {
     @Bindable var model: BoardModel
-    @State private var values = BoardStartValues(implementer: .claude, model: "", effort: "", reviewer: "")
+    @State private var values = BoardStartMemory.values()
 
     var body: some View {
         VStack(alignment: .leading, spacing: DesignSystem.Space.md) {
-            Text(Strings.startTaskTitle)
-                .textRole(.subtitle)
-            if let title = model.startTitle {
-                Text(title)
+            VStack(alignment: .leading, spacing: DesignSystem.Space.xs) {
+                Text(Strings.startTaskTitle)
                     .textRole(.captionSecondary)
-            }
-            LabeledContent(Strings.modeLabel) {
-                Picker(Strings.modeLabel, selection: $values.mode) {
-                    ForEach(TaskMode.allCases, id: \.self) { mode in
-                        Text(Strings.modeName(mode)).tag(mode)
-                    }
+                if let title = model.startTitle {
+                    Text(title)
+                        .textRole(.sheetTitle)
                 }
-                .pickerStyle(.segmented)
-                .labelsHidden()
             }
-            group(Strings.implementerSection) {
-                LabeledContent(Strings.agentLabel) {
-                    Picker(Strings.agentLabel, selection: $values.implementer) {
-                        ForEach(TaskImplementer.allCases, id: \.self) { implementer in
-                            Text(Strings.implementerName(implementer)).tag(implementer)
+            Form {
+                Section(Strings.sessionSection) {
+                    slotRows($values.session)
+                    Picker(Strings.sessionRoleLabel, selection: $values.sessionRole) {
+                        ForEach(SessionRole.allCases, id: \.self) { role in
+                            Text(Strings.roleName(role)).tag(role)
                         }
                     }
                     .pickerStyle(.segmented)
-                    .labelsHidden()
+                    .focusable(false)
+                    .focusEffectDisabled()
                 }
-                LabeledContent(Strings.modelLabel) {
-                    Picker(Strings.modelLabel, selection: $values.model) {
-                        ForEach(BoardStartMemory.models(for: values.implementer, keeping: values.model), id: \.self) { name in
-                            Text(name).tag(name)
+                Section(Strings.otherSection(values.sessionRole)) {
+                    Picker(Strings.otherModelLabel(values.sessionRole), selection: $values.independent) {
+                        Text(Strings.independentChoice).tag(true)
+                        Text(Strings.noneChoice).tag(false)
+                    }
+                    .pickerStyle(.segmented)
+                    .focusable(false)
+                    .focusEffectDisabled()
+                    if values.independent {
+                        slotRows($values.other)
+                    }
+                }
+                Section {
+                    Picker(Strings.modeLabel, selection: $values.mode) {
+                        ForEach(TaskMode.allCases, id: \.self) { mode in
+                            Text(Strings.modeName(mode)).tag(mode)
                         }
                     }
-                    .labelsHidden()
-                }
-                LabeledContent(Strings.effortLabel) {
-                    Picker(Strings.effortLabel, selection: $values.effort) {
-                        ForEach(BoardStartMemory.efforts(for: values.implementer), id: \.self) { effort in
-                            Text(effort).tag(effort)
-                        }
-                    }
-                    .labelsHidden()
+                    .pickerStyle(.segmented)
+                    .focusable(false)
+                    .focusEffectDisabled()
                 }
             }
-            group(Strings.reviewerSection) {
-                LabeledContent(Strings.reviewerLabel) {
-                    Picker(Strings.reviewerLabel, selection: $values.reviewer) {
-                        ForEach(BoardStartMemory.reviewers(keeping: values.reviewer), id: \.self) { reviewer in
-                            Text(BoardStartMemory.reviewerName(reviewer)).tag(reviewer)
-                        }
-                    }
-                    .labelsHidden()
-                }
-            }
+            .formStyle(.grouped)
+            .focusEffectDisabled()
             if let problem = model.startProblem(values) {
                 Text(problem)
                     .textRole(.captionSecondary)
@@ -82,23 +75,43 @@ struct BoardStartSheet: View {
             }
         }
         .padding(DesignSystem.Space.lg)
-        .frame(width: DesignSystem.sheetWidth)
-        .onAppear {
-            values = model.startValues(for: model.lastStartImplementer)
+        .frame(width: DesignSystem.startSheetWidth)
+        .onChange(of: values.sessionRole) { _, role in
+            // A reviewing session almost always has a separate implementer, so it starts independent.
+            if role == .reviewer { values.independent = true }
         }
-        .onChange(of: values.implementer) { _, implementer in
-            let mode = values.mode
-            values = model.startValues(for: implementer)
-            values.mode = mode
+        .onChange(of: values.session.agent) { _, agent in
+            values.session = model.startSlot(.session, agent: agent)
+        }
+        .onChange(of: values.other.agent) { _, agent in
+            values.other = model.startSlot(.other, agent: agent)
         }
     }
 
-    /// A titled group of labeled rows.
-    private func group(_ title: String, @ViewBuilder content: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
-            Text(title)
-                .textRole(.groupTitle)
-            content()
+    /// The labeled rows of one model: its agent, model and effort.
+    @ViewBuilder
+    private func slotRows(_ slot: Binding<RoleSlot>) -> some View {
+        Picker(Strings.agentLabel, selection: slot.agent) {
+            ForEach(TaskImplementer.allCases, id: \.self) { agent in
+                Text(Strings.implementerName(agent)).tag(agent)
+            }
         }
+        .pickerStyle(.segmented)
+        .focusable(false)
+        .focusEffectDisabled()
+        Picker(Strings.modelLabel, selection: slot.model) {
+            ForEach(BoardStartMemory.models(for: slot.wrappedValue.agent, keeping: slot.wrappedValue.model), id: \.self) { name in
+                Text(name).tag(name)
+            }
+        }
+        .focusable(false)
+        .focusEffectDisabled()
+        Picker(Strings.effortLabel, selection: slot.effort) {
+            ForEach(BoardStartMemory.efforts(for: slot.wrappedValue.agent), id: \.self) { effort in
+                Text(effort).tag(effort)
+            }
+        }
+        .focusable(false)
+        .focusEffectDisabled()
     }
 }

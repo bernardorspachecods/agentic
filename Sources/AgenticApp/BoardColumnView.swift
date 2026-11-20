@@ -37,24 +37,35 @@ struct BoardColumnView: View {
                 Text("\(cards.count)")
                     .textRole(.captionSecondary)
             }
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
-                    ForEach(cards) { card in
-                        BoardCardView(
-                            card: card,
-                            isSelected: model.selectedCardID == card.id,
-                            onSelect: { select(card.id) },
-                            perform: { action in model.run(action, on: card.item) }
-                        )
-                        .boardCardDragged(model.draggingID == card.id)
-                        .simultaneousGesture(dragGesture(for: card))
-                    }
-                    if !column.olderCards.isEmpty {
-                        Button(action: model.toggleOlderDone) {
-                            Text(model.showsOlderDone ? Strings.hideOlderDone : Strings.olderDone(column.olderCards.count))
-                                .textRole(.captionSecondary)
+            Divider()
+            ScrollViewReader { proxy in
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
+                        ForEach(cards) { card in
+                            BoardCardView(
+                                card: card,
+                                isSelected: model.selectedCardID == card.id,
+                                onSelect: { select(card.id) },
+                                onOpen: { model.openDetail(card.item) },
+                                perform: { action in model.run(action, on: card.item) }
+                            )
+                            .id(card.id)
+                            .boardCardDragged(model.draggingID == card.id)
+                            .simultaneousGesture(dragGesture(for: card))
                         }
-                        .buttonStyle(.plain)
+                        if !column.olderCards.isEmpty {
+                            Button(action: model.toggleOlderDone) {
+                                Text(model.showsOlderDone ? Strings.hideOlderDone : Strings.olderDone(column.olderCards.count))
+                                    .textRole(.captionSecondary)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+                // Only the card this column shows is scrolled to; a card in another column is another list's.
+                .onChange(of: model.selectedCardID) { _, id in
+                    if let id, cards.contains(where: { $0.id == id }) {
+                        proxy.scrollTo(id)
                     }
                 }
             }
@@ -67,42 +78,46 @@ struct BoardColumnView: View {
 }
 
 /// One card: its repo when every repo is shown, its origin for a backlog entry, and its details,
-/// title and body preview. Search matches in the title and preview are highlighted.
-/// Its primary action is a button on the card; every action is in the context menu. A click
-/// selects it (the accent outline), and a drag of it is set up by the column.
+/// title and body preview. The title is the card's most prominent line, the repo, kind and other details
+/// are smaller, and the body preview is the quietest. Search matches in the title and preview are highlighted.
+/// The primary action is a button on the card; the rest of the card's actions are in its context menu, opened
+/// with a right click. A click selects it (the accent outline), a double-click opens its detail view, and a
+/// drag of it is set up by the column.
 struct BoardCardView: View {
     let card: BoardCardFacts
     let isSelected: Bool
     let onSelect: () -> Void
+    /// Opens the card's detail view on a double-click.
+    let onOpen: () -> Void
     let perform: (BoardAction) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: DesignSystem.Space.xs) {
             if let repoName = card.repoName {
                 Text(repoName)
-                    .textRole(.captionSecondary)
+                    .textRole(.cardMeta)
             }
             if let origin = card.origin {
                 Text(origin)
-                    .textRole(.captionSecondary)
+                    .textRole(.cardMeta)
             }
             if let details = card.details {
                 BoardCardDetailsLines(details: details)
             }
             Text(SearchHighlight.attributed(card.title, matches: card.titleMatches))
-                .textRole(.body)
+                .textRole(.cardTitle)
             if let branch = card.branch {
                 Text(branch)
-                    .textRole(.captionSecondary)
+                    .textRole(.cardMeta)
                     .lineLimit(1)
             }
             if let note = card.details?.note {
                 Text(note)
-                    .textRole(.captionSecondary)
+                    .textRole(.cardMeta)
             }
             if let exit = card.details?.exit {
                 Text(Strings.exitCode(exit))
-                    .textRole(.captionSecondary)
+                    .textRole(.cardMeta)
             }
             if let body = card.body {
                 Text(SearchHighlight.attributed(body, matches: card.bodyMatches))
@@ -118,14 +133,20 @@ struct BoardCardView: View {
         .padding(DesignSystem.boardCardPadding)
         .frame(maxWidth: .infinity, alignment: .leading)
         .boardCardBackground()
+        .background(DoubleClickCatcher { onOpen() })
         .boardCardSelection(isSelected)
         .contentShape(Rectangle())
         .onTapGesture(perform: onSelect)
         .contextMenu {
-            ForEach(card.actions, id: \.self) { action in
-                Button(action.title, role: action.isDestructive ? .destructive : nil) {
-                    perform(action)
-                }
+            menuItems
+        }
+    }
+
+    @ViewBuilder
+    private var menuItems: some View {
+        ForEach(card.menu, id: \.self) { action in
+            Button(action.title, role: action.isDestructive ? .destructive : nil) {
+                perform(action)
             }
         }
     }
@@ -138,7 +159,7 @@ struct BoardCardDetailsLines: View {
     var body: some View {
         if let kind = details.kind {
             Text(Strings.kindLabel(kind))
-                .textRole(.captionSecondary)
+                .textRole(.cardMeta)
         }
         if let attention = details.attention {
             Text(Strings.attentionLabel(attention.reason))
@@ -150,15 +171,15 @@ struct BoardCardDetailsLines: View {
         }
         if let partOf = details.partOf {
             Text(Strings.partOf(partOf))
-                .textRole(.captionSecondary)
+                .textRole(.cardMeta)
         }
         if details.childCount > 0 {
             Text(Strings.childTasks(details.childCount))
-                .textRole(.captionSecondary)
+                .textRole(.cardMeta)
         }
         if let unitLine = details.units?.line {
             Text(unitLine)
-                .textRole(.captionSecondary)
+                .textRole(.cardMeta)
                 .lineLimit(1)
                 .help(unitLine)
         }

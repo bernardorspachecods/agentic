@@ -110,6 +110,11 @@ enum DesignSystem {
     static let boardDraggedOpacity: Double = 0.4
     /// The width of the sheets: Add To-do, Start Task and New Note.
     static let sheetWidth: CGFloat = 380
+    /// The Start Task sheet is wider, so each labeled row (label left, segmented control right) fits on one line.
+    static let startSheetWidth: CGFloat = 460
+    /// The card detail sheet: its width, and the height of its scrolling body.
+    static let detailSheetWidth: CGFloat = 520
+    static let detailBodyHeight: CGFloat = 280
     static let boardSheetEditorHeight: CGFloat = 120
     /// The background behind a search match in a board card. The system's find highlight, which is light
     /// on light and dark on dark, so the match reads in both appearances.

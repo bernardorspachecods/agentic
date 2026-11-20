@@ -21,8 +21,8 @@ struct BoardCardFacts: Equatable, Identifiable, Sendable {
     let bodyMatches: [Range<String.Index>]
     /// The action the card shows as a button; nil when it shows none.
     let primary: BoardAction?
-    /// Every action the card offers, the primary one included. The context menu lists them.
-    let actions: [BoardAction]
+    /// The actions the card's menu lists: every action but the primary one. Empty shows no menu button.
+    let menu: [BoardAction]
 
     var id: String { item.id }
 }

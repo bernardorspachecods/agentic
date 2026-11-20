@@ -55,25 +55,33 @@ The search field filters every column, including both Done groups. Every query w
 
 ## Actions
 
-Each card's context menu lists its actions. The primary action also appears as a button on the card. Show Window is offered only for a task with a recorded tmux window and a status that allows the action.
+The primary action appears as a button on the card. The card's other actions are in its context menu, opened with a right click. The menu never repeats the primary button, and a card with no other actions has no context menu. Show Window is offered only for a task with a recorded tmux window and a status that allows the action. Mark Done is offered only for a review task: the agent of a working task is still running, so a working card offers no Mark Done.
 
-| Card | Menu actions | Primary button |
+| Card | Primary button | Menu actions |
 | --- | --- | --- |
-| To-do task | Start…, Delete | Start… |
-| Backlog entry | Start… | Start… |
-| Working task, including one in Needs you, or task in review | Show Window when available, Mark Done | Show Window when available |
-| Failed task | Start…, Show Window when available, Delete | Start… |
-| Done task | Delete | None |
+| To-do task | Start | Delete |
+| Backlog entry | Start | None |
+| Working task with a window | Show Window | None |
+| Working task without a window | None | None |
+| Review task with a window | Show Window | Mark Done |
+| Review task without a window | None | Mark Done |
+| Failed task with a window | Start | Show Window, Delete |
+| Failed task without a window | Start | Delete |
+| Done task | None | Delete |
+
+Drops and the Delete key use the full action list of the card, not the menu: a drop on Working starts a to-do, backlog entry or failed task, a drop on Done marks a review task done (a working task is refused), and the trash zone or Delete key deletes a card that offers Delete.
+
+A card's title is its most prominent line. Its repo, kind, parent, child count, units, branch, and note lines are smaller secondary text, and the body preview is the quietest line.
 
 - **Add To-do** opens from the toolbar Add button. Choose the repository (the selected repository or the first available one by default), enter a title and an optional description, and click Add. Add requires a repository and a nonblank title. The title collapses runs of whitespace and is limited to 120 characters. The task is created through `bkf task new` with source `manual`. Add Selection to Board opens the same sheet over Notes with a draft and a note source. [Add Selection to Board](/docs/behavior/notes.md#adding-the-selection-to-the-board) describes the draft and source rules.
 - **Delete** asks “Delete task?” with the title before running `bkf task delete`. Cancel leaves the task in place.
-- **Mark Done** moves a working or review task to Done through `bkf task done`.
+- **Mark Done** moves a review task to Done through `bkf task done`. Working tasks do not offer it.
 - **Show Window** looks up the recorded tmux window's panes, selects the matching iTerm tab and window, and brings iTerm forward. A closed tmux window produces “The task's window is closed.”
-- **Start…** opens Start Task with the card's title. The sheet offers a mode (Free, Implement, or Talk only), then two groups: Implementer (agent, model, effort) and Review (the reviewer). Every row has its label. Claude offers the models `opus`, `sonnet`, and `haiku` and the efforts `low`, `medium`, `high`, `xhigh`, and `max`; it defaults to `opus`. Codex offers `gpt-6-luna` and the efforts `low`, `medium`, `high`, and `xhigh`. Both default to `high`. The reviewer is None (the default), Me, Opus subagent, Sonnet subagent, Haiku subagent, or Codex. Implement starts the agent right away (the prompt begins `w:`); Talk only blocks changes (the prompt begins `t:`); Free adds no prefix. The last accepted agent, mode, and each agent's most recent model, effort, and reviewer are remembered. A remembered model or reviewer that is not in its list stays as an extra choice. Invalid values disable Start and show the reason. Start and Cancel are disabled while a start runs.
+- **Start** opens Start Task with the card's title as its largest line. The sheet has three parts. **Session** holds the agent (Claude or Codex), model, and effort of the model that opens in the session, and its Role, Implementer or Reviewer. The other part is titled **Review** when the session implements and **Implementation** when it reviews. Its row (Reviewer or Implementer) is Independent or None; Choosing Reviewer for the session switches this row to Independent, since a reviewing session almost always has a separate implementer; Independent shows its own agent, model, and effort, and None means the session does both roles with no separate review. **Mode** is Free, Implement, or Talk only. Claude offers the models `opus`, `sonnet`, and `haiku` and the efforts `low`, `medium`, `high`, `xhigh`, and `max`; it defaults to `opus`. Codex offers `gpt-6-luna` and the efforts `low`, `medium`, `high`, and `xhigh`. Both default to `high`. Implement starts the agent right away (the prompt begins `w:`); Talk only blocks changes (the prompt begins `t:`); Free adds no prefix. The sheet remembers the last mode, session role, Pairing, and each agent of the session and the other model, and for each of them and each agent the last model and effort. A remembered model that is not in its list stays as an extra choice. Invalid values disable Start and show the reason above the buttons. No control but the buttons shows a focus ring when the sheet opens. Start and Cancel are disabled while a start runs.
 
 Starting requires the repository folder to exist. A backlog entry first becomes a task with its heading, body, and backlog source. If the subsequent launch fails, the new To-do stays on the board. A failed task starts again with the same task ID.
 
-The board asks `bkf` for the repository's session name and brings its displayed iTerm window forward when a tmux client already shows the session. It then calls `bkf launch` with the selected agent, model, effort, reviewer, terminal size, and a temporary prompt file. The prompt supplies the mode prefix, title, body, source, and reviewer. `bkf` manages the worktree and starts the agent. When the session needs a client, Agentic attaches a single iTerm window using the placement in Settings. The next listing decides where the card appears.
+The board asks `bkf` for the repository's session name and brings its displayed iTerm window forward when a tmux client already shows the session. It then calls `bkf launch` with the selected agent, model, effort, reviewer, terminal size, and a temporary prompt file. The prompt supplies the mode prefix, title, body, source, and the other role: the other model when the session implements, or the instruction to send the work to it when the session reviews. `--reviewer` is that model's name, "This session" when the session reviews, and omitted when there is no other model. `bkf` manages the worktree and starts the agent. When the session needs a client, Agentic attaches a single iTerm window using the placement in Settings. The next listing decides where the card appears.
 
 Action errors are shown in an alert. The alert for a missing `bkf` explains how to install it. The alert for an iTerm permission problem points to Automation settings. [Repositories](/docs/behavior/repos.md) describes the shared session and permission workflow.
 
@@ -84,11 +92,11 @@ A gesture runs the same action as the card's menu. A dragged copy follows the po
 | Drop target | Result |
 | --- | --- |
 | Working | Opens Start Task for a To-do task, backlog entry, or failed task. |
-| Done | Runs Mark Done for a working or review task, including an eligible card in Needs you. |
+| Done | Runs Mark Done for a review task, including an eligible card in Needs you. A working task is refused. |
 | To-do or Needs you | Refuses every drop. |
 | Drop here to delete | Appears during a drag without moving the columns. Accepts a To-do, failed, or Done task and asks for confirmation. |
 
-Clicking a card selects it with an accent outline. The selection survives reloads while the card is still shown and clears when it disappears, including when its older Done group is hidden. While the board has keyboard focus and no sheet or alert is open, Return runs the selected card's primary action, Delete or Backspace asks to delete an eligible task, and Escape clears the selection or cancels a drag. The sidebar and search field take focus away from the board.
+Clicking a card selects it with an accent outline. Double-clicking a card opens its detail view: the full title, the repo's name with its folder, the facts from Core (the status and source of a task, the file of a backlog entry), and the complete body, which scrolls and can be selected. Close and Escape dismiss it. A single click still selects, the card's button and drags are unaffected, and while the detail view is open, keys and drops do nothing. The selection survives reloads while the card is still shown and clears when it disappears, including when its older Done group is hidden. While the board has keyboard focus and no sheet or alert is open, the arrow keys move the selection: Up and Down go to the previous or next card of the column and stop at its ends; Left and Right go to the nearest column that has cards, skipping empty ones, keep the same index or take the last card of a shorter column, and stop at the first or last column. With no selection, any arrow selects the first card of the first column that has cards. The selected card scrolls into view. Only the cards shown are reached, so cards in a collapsed older Done group are reached once revealed. Space opens the selected card's detail view, as a double-click does; Return runs its primary action, Delete or Backspace asks to delete an eligible task, and Escape clears the selection or cancels a drag. A drag in progress and an open sheet or alert stop the arrows, Space, Return and Delete. The sidebar and search field take focus away from the board.
 
 ## Boundaries
 

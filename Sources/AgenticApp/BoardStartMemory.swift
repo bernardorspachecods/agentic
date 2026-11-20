@@ -1,87 +1,114 @@
 import AgenticCore
 import Foundation
 
-/// What the Start Task sheet shows: the agent and its model, effort and reviewer.
-struct BoardStartValues: Equatable {
-    var implementer: TaskImplementer
+/// Which model of the pair a choice is for: the session, or the other one.
+enum StartSlot: String, CaseIterable {
+    case session
+    case other
+}
+
+/// One model as the sheet shows it: its agent, model and effort. `choice()` checks the safe shape.
+struct RoleSlot: Equatable {
+    var agent: TaskImplementer
     var model: String
     var effort: String
-    var reviewer: String
-    var mode: TaskMode = .free
 
-    /// The launch options these values make; throws the refusal of `TaskLaunchOptions`.
-    func launchOptions() throws -> TaskLaunchOptions {
-        try TaskLaunchOptions(implementer: implementer, model: model, effort: effort, reviewer: reviewer, mode: mode)
+    func choice() throws -> RoleChoice {
+        try RoleChoice(agent: agent, model: model, effort: effort)
     }
 }
 
-/// The Start Task sheet's choices and their memory in user defaults: the last agent, and for each
-/// agent the last model, effort and reviewer. Written only when a start is accepted, so a refused
-/// start changes nothing.
+/// What the Start Task sheet shows: the mode, the session's role, the session's model, and the other
+/// model, which is used only when `independent` is on.
+struct BoardStartValues: Equatable {
+    var mode: TaskMode = .free
+    var sessionRole: SessionRole = .implementer
+    var session: RoleSlot
+    var independent: Bool
+    var other: RoleSlot
+
+    /// The launch options these values make; throws the refusal of `RoleChoice`.
+    func launchOptions() throws -> TaskLaunchOptions {
+        TaskLaunchOptions(
+            mode: mode, sessionRole: sessionRole, session: try session.choice(),
+            other: independent ? try other.choice() : nil
+        )
+    }
+}
+
+/// The Start Task sheet's choices and their memory in user defaults: the last mode, session role and
+/// independence, the last agent of each slot, and for each slot and agent the last model and effort.
+/// Written only when a start is accepted, so a refused start changes nothing.
 enum BoardStartMemory {
     static let defaultEffort = "high"
 
-    static func efforts(for implementer: TaskImplementer) -> [String] {
-        switch implementer {
+    static func efforts(for agent: TaskImplementer) -> [String] {
+        switch agent {
         case .claude: ["low", "medium", "high", "xhigh", "max"]
         case .codex: ["low", "medium", "high", "xhigh"]
         }
     }
 
-    static func defaultModel(for implementer: TaskImplementer) -> String {
-        switch implementer {
-        case .claude: "opus"
-        case .codex: "gpt-6-luna"
-        }
-    }
-
-    /// The models the sheet offers for `implementer`. A remembered model that is not offered stays as an
+    /// The models the sheet offers for `agent`. A remembered model that is not offered stays as an
     /// extra choice, so it is not lost.
-    static func models(for implementer: TaskImplementer, keeping current: String) -> [String] {
-        let offered = switch implementer {
+    static func models(for agent: TaskImplementer, keeping current: String) -> [String] {
+        let offered = switch agent {
         case .claude: ["opus", "sonnet", "haiku"]
         case .codex: ["gpt-6-luna"]
         }
         return offered.contains(current) || current.isEmpty ? offered : offered + [current]
     }
 
-    /// The reviewer choices, in the order the sheet shows them. The empty choice is None.
-    static let reviewerChoices = [
-        "", Strings.reviewerMe, Strings.reviewerOpus, Strings.reviewerSonnet, Strings.reviewerHaiku, Strings.reviewerCodex,
-    ]
-
-    /// The reviewer choices, with a remembered reviewer that is not one of them kept as an extra choice.
-    static func reviewers(keeping current: String) -> [String] {
-        reviewerChoices.contains(current) ? reviewerChoices : reviewerChoices + [current]
+    static func defaultModel(for agent: TaskImplementer) -> String {
+        switch agent {
+        case .claude: "opus"
+        case .codex: "gpt-6-luna"
+        }
     }
 
-    /// The text a reviewer choice shows: the empty choice reads as None.
-    static func reviewerName(_ reviewer: String) -> String {
-        reviewer.isEmpty ? Strings.reviewerNone : reviewer
+    /// The values of `slot` for `agent`: the last model and effort used for that slot and agent, else the defaults.
+    /// A stored effort that the agent does not offer falls back to the default effort.
+    static func slot(_ slot: StartSlot, agent: TaskImplementer, _ defaults: UserDefaults = .standard) -> RoleSlot {
+        let model = defaults.string(forKey: StartTaskKeys.model(slot, agent)) ?? defaultModel(for: agent)
+        let storedEffort = defaults.string(forKey: StartTaskKeys.effort(slot, agent))
+        let effort = storedEffort.flatMap { efforts(for: agent).contains($0) ? $0 : nil } ?? defaultEffort
+        return RoleSlot(agent: agent, model: model, effort: effort)
     }
 
-    static func lastImplementer(_ defaults: UserDefaults = .standard) -> TaskImplementer {
-        defaults.string(forKey: StartTaskKeys.implementer).flatMap(TaskImplementer.init(rawValue:)) ?? .claude
-    }
-
-    /// The last values used for `implementer`, else the defaults. A stored effort that the agent does
-    /// not offer falls back to the default effort.
-    static func values(for implementer: TaskImplementer, _ defaults: UserDefaults = .standard) -> BoardStartValues {
-        let model = defaults.string(forKey: StartTaskKeys.model(implementer)) ?? defaultModel(for: implementer)
-        let storedEffort = defaults.string(forKey: StartTaskKeys.effort(implementer))
-        let effort = storedEffort.flatMap { efforts(for: implementer).contains($0) ? $0 : nil } ?? defaultEffort
-        let reviewer = defaults.string(forKey: StartTaskKeys.reviewer(implementer)) ?? ""
+    /// The sheet's values as last used: the mode, the session role, the independence, and each slot's agent
+    /// with its remembered model and effort.
+    static func values(_ defaults: UserDefaults = .standard) -> BoardStartValues {
         let mode = defaults.string(forKey: StartTaskKeys.mode).flatMap(TaskMode.init(rawValue:)) ?? .free
-        return BoardStartValues(implementer: implementer, model: model, effort: effort, reviewer: reviewer, mode: mode)
+        let role = defaults.string(forKey: StartTaskKeys.sessionRole).flatMap(SessionRole.init(rawValue:)) ?? .implementer
+        let sessionAgent = agent(.session, defaults)
+        let otherAgent = agent(.other, defaults)
+        return BoardStartValues(
+            mode: mode, sessionRole: role,
+            session: slot(.session, agent: sessionAgent, defaults),
+            independent: defaults.bool(forKey: StartTaskKeys.independent),
+            other: slot(.other, agent: otherAgent, defaults)
+        )
     }
 
-    /// Remembers an accepted start's values: the agent becomes the last one, and its values the last used.
+    /// The agent last chosen for `slot`, Claude when none was.
+    static func agent(_ slot: StartSlot, _ defaults: UserDefaults = .standard) -> TaskImplementer {
+        defaults.string(forKey: StartTaskKeys.agent(slot)).flatMap(TaskImplementer.init(rawValue:)) ?? .claude
+    }
+
+    /// Remembers an accepted start's values. The other slot is remembered only when the start has one.
     static func remember(_ options: TaskLaunchOptions, _ defaults: UserDefaults = .standard) {
-        let implementer = options.implementer
-        defaults.set(implementer.rawValue, forKey: StartTaskKeys.implementer)
-        defaults.set(options.model, forKey: StartTaskKeys.model(implementer))
-        defaults.set(options.effort, forKey: StartTaskKeys.effort(implementer))
-        defaults.set(options.reviewer, forKey: StartTaskKeys.reviewer(implementer))
         defaults.set(options.mode.rawValue, forKey: StartTaskKeys.mode)
+        defaults.set(options.sessionRole.rawValue, forKey: StartTaskKeys.sessionRole)
+        defaults.set(options.other != nil, forKey: StartTaskKeys.independent)
+        remember(options.session, as: .session, defaults)
+        if let other = options.other {
+            remember(other, as: .other, defaults)
+        }
+    }
+
+    private static func remember(_ choice: RoleChoice, as slot: StartSlot, _ defaults: UserDefaults) {
+        defaults.set(choice.agent.rawValue, forKey: StartTaskKeys.agent(slot))
+        defaults.set(choice.model, forKey: StartTaskKeys.model(slot, choice.agent))
+        defaults.set(choice.effort, forKey: StartTaskKeys.effort(slot, choice.agent))
     }
 }

@@ -1,8 +1,8 @@
 import AgenticCore
 import Foundation
 
-/// The board's gestures: a card dragged inside the window onto a column or the trash zone, the card selection
-/// and the keys that act on the selected card. A drag is an in-app gesture, so nothing is placed on the
+/// The board's gestures: a card dragged inside the window onto a column or the trash zone, the card selection,
+/// the arrow keys that move it (the rule is `BoardNavigation` in Core) and the keys that act on the selected card. A drag is an in-app gesture, so nothing is placed on the
 /// pasteboard and a card released outside the board does nothing. Each drop runs the action the card's menu
 /// offers (`BoardActions`), and deletion goes through `delete(_:)`, so the confirm alert still asks first.
 extension BoardModel {
@@ -16,7 +16,7 @@ extension BoardModel {
 
     /// True while a sheet or an alert is open. The keys and drops do nothing then.
     var isModalOpen: Bool {
-        startItem != nil || isAddPresented || pendingDeletion != nil || message != nil
+        startItem != nil || detailItem != nil || isAddPresented || pendingDeletion != nil || message != nil
     }
 
     // MARK: - Drag
@@ -142,6 +142,23 @@ extension BoardModel {
         guard let card = selectedCard, BoardActions.deleteAction(for: card.item) != nil,
               case .task(let task) = card.item else { return false }
         delete(task)
+        return true
+    }
+
+    /// An arrow key moves the selection through the cards the columns show. False when nothing moves, a sheet
+    /// or alert is open, or a drag runs.
+    func pressArrow(_ direction: BoardNavigation.Direction) -> Bool {
+        guard !isModalOpen, draggingID == nil else { return false }
+        let rows = columns.map { visibleCards(in: $0).map(\.id) }
+        guard let id = BoardNavigation.next(from: selectedCardID, direction: direction, columns: rows) else { return false }
+        selectedCardID = id
+        return true
+    }
+
+    /// Space: opens the detail view of the selected card, as a double-click does. False when no card is selected.
+    func pressSpace() -> Bool {
+        guard draggingID == nil, let card = selectedCard else { return false }
+        openDetail(card.item)
         return true
     }
 

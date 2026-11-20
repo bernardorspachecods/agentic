@@ -14,8 +14,8 @@ func boardActionChecks() -> [Outcome] {
     return [
         expectEqual("board actions: a to-do offers Start and Delete", BoardActions.all(for: todo), [.start, .delete]),
         expectEqual("board actions: a to-do's primary is Start", BoardActions.primary(for: todo), .start),
-        expectEqual("board actions: a working task offers Show Window and Mark Done",
-                    BoardActions.all(for: working), [.showWindow, .markDone]),
+        expectEqual("board actions: a working task offers only Show Window, never Mark Done",
+                    BoardActions.all(for: working), [.showWindow]),
         expectEqual("board actions: a working task's primary is Show Window", BoardActions.primary(for: working), .showWindow),
         expectEqual("board actions: a review task offers Show Window and Mark Done",
                     BoardActions.all(for: review), [.showWindow, .markDone]),
@@ -27,7 +27,30 @@ func boardActionChecks() -> [Outcome] {
         expectEqual("board actions: a done task has no primary", BoardActions.primary(for: done), nil),
         expectEqual("board actions: a backlog entry offers only Start", BoardActions.all(for: backlog), [.start]),
         expectEqual("board actions: a backlog entry's primary is Start", BoardActions.primary(for: backlog), .start),
-    ] + boardActionsWithoutWindowChecks()
+    ] + boardActionsWithoutWindowChecks() + boardMenuChecks()
+}
+
+/// `BoardActions.menu`: every kind and status, with and without a window id, lists the actions the primary
+/// button does not show, so the menu never repeats the button.
+private func boardMenuChecks() -> [Outcome] {
+    let withWindow = #"{"tmux_window": "@3"}"#
+    let withoutWindow = #"{"tmux_window": null}"#
+    let backlog = BoardItem.backlog(repoPath: boardFolder("a"), entry: BacklogEntry(file: "b.md", heading: "H", body: "", key: "k"))
+    let cases: [(name: String, item: BoardItem, menu: [BoardAction])] = [
+        ("a backlog entry", backlog, []),
+        ("a to-do", .task(boardTask("t", status: "todo", session: withWindow)), [.delete]),
+        ("a working task with a window", .task(boardTask("w", status: "working", session: withWindow)), []),
+        ("a working task without a window", .task(boardTask("w", status: "working", session: withoutWindow)), []),
+        ("a review task with a window", .task(boardTask("r", status: "review", session: withWindow)), [.markDone]),
+        ("a review task without a window", .task(boardTask("r", status: "review", session: withoutWindow)), [.markDone]),
+        ("a failed task with a window", .task(boardTask("f", status: "failed", session: withWindow)), [.showWindow, .delete]),
+        ("a failed task without a window", .task(boardTask("f", status: "failed", session: withoutWindow)), [.delete]),
+        ("a done task", .task(boardTask("d", status: "done", session: withWindow)), [.delete]),
+    ]
+    return cases.map { entry in
+        expectEqual("board menu: \(entry.name) lists the actions the button does not show",
+                    BoardActions.menu(for: entry.item), entry.menu)
+    }
 }
 
 private func boardActionsWithoutWindowChecks() -> [Outcome] {
@@ -37,7 +60,7 @@ private func boardActionsWithoutWindowChecks() -> [Outcome] {
         ("an empty window", #"{"tmux_window": ""}"#),
     ]
     let cases: [(status: String, actions: [BoardAction], primary: BoardAction?)] = [
-        ("working", [.markDone], nil),
+        ("working", [], nil),
         ("review", [.markDone], nil),
         ("failed", [.start, .delete], .start),
     ]

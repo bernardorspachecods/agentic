@@ -14,6 +14,8 @@ enum Strings {
     static let deleteNoteTitle = "Delete note?"
     static let deleteButton = "Delete"
     static let cancelButton = "Cancel"
+    static let closeButton = "Close"
+    static let noDescription = "This card has no description."
     static func deleteNoteMessage(note: String, repo: String) -> String {
         "\"\(note)\" in \(repo) will be moved to the Trash."
     }
@@ -173,13 +175,12 @@ enum Strings {
     static let blankTaskTitle = "The title is empty."
 
     // Start Task sheet
-    static let startTask = "Start…"
+    static let startTask = "Start"
     static let startTaskTitle = "Start Task"
     static let startButton = "Start"
     static let agentLabel = "Agent"
     static let modelLabel = "Model"
     static let effortLabel = "Effort"
-    static let reviewerLabel = "Reviewer"
     static let modeLabel = "Mode"
     static func modeName(_ mode: TaskMode) -> String {
         switch mode {
@@ -188,21 +189,29 @@ enum Strings {
         case .talk: "Talk only"
         }
     }
-    static let implementerSection = "Implementer"
-    static let reviewerSection = "Review"
-    /// The reviewer choices. A chosen reviewer is stored as its label text, so these are also the stored values.
-    static let reviewerNone = "None"
-    static let reviewerMe = "Me"
-    static let reviewerOpus = "Opus subagent"
-    static let reviewerSonnet = "Sonnet subagent"
-    static let reviewerHaiku = "Haiku subagent"
-    static let reviewerCodex = "Codex"
+    static let sessionSection = "Session"
+    static let sessionRoleLabel = "Role"
+    static func roleName(_ role: SessionRole) -> String {
+        switch role {
+        case .implementer: "Implementer"
+        case .reviewer: "Reviewer"
+        }
+    }
+    /// The other model's section: "Review" when the session implements, "Implementation" when it reviews.
+    static func otherSection(_ sessionRole: SessionRole) -> String {
+        switch sessionRole.other {
+        case .implementer: "Implementation"
+        case .reviewer: "Review"
+        }
+    }
+    /// The label of the other model's row: "Reviewer" when the session implements, "Implementer" when it reviews.
+    static func otherModelLabel(_ sessionRole: SessionRole) -> String {
+        roleName(sessionRole.other)
+    }
+    static let independentChoice = "Independent"
+    static let noneChoice = "None"
     static let invalidModel = "The model must be 1 to 40 letters, digits, dots, underscores or hyphens."
     static let invalidEffort = "The effort must be 1 to 40 letters, digits, dots, underscores or hyphens."
-
-    static func reviewerTooLong(_ limit: Int) -> String {
-        "The reviewer must be at most \(limit) characters."
-    }
 
     static func implementerName(_ implementer: TaskImplementer) -> String {
         switch implementer {

@@ -46,18 +46,23 @@ struct BoardView: View {
     @ViewBuilder
     private var dragGhost: some View {
         if let id = model.draggingID, let point = model.dragLocation, let card = model.card(id: id) {
-            BoardCardView(card: card, isSelected: false, onSelect: {}, perform: { _ in })
+            BoardCardView(card: card, isSelected: false, onSelect: {}, onOpen: {}, perform: { _ in })
                 .frame(width: DesignSystem.boardGhostWidth)
                 .boardGhost()
                 .position(point)
         }
     }
 
-    /// Return, Delete (the Mac's Backspace, which may arrive as its character), forward Delete and Escape.
-    /// Every other key is left to the system.
+    /// The arrows move the selection, Space opens its detail, Return, Delete (the Mac's Backspace, which may
+    /// arrive as its character), forward Delete and Escape act as before. Every other key is left to the system.
     private func boardKey(_ press: KeyPress) -> KeyPress.Result {
         let backspace = press.characters == "\u{7F}" || press.characters == "\u{8}"
         switch press.key {
+        case .upArrow: return model.pressArrow(.up) ? .handled : .ignored
+        case .downArrow: return model.pressArrow(.down) ? .handled : .ignored
+        case .leftArrow: return model.pressArrow(.left) ? .handled : .ignored
+        case .rightArrow: return model.pressArrow(.right) ? .handled : .ignored
+        case .space: return model.pressSpace() ? .handled : .ignored
         case .return: return model.pressReturn() ? .handled : .ignored
         case .delete, .deleteForward: return model.pressDelete() ? .handled : .ignored
         case .escape: return model.pressEscape() ? .handled : .ignored
@@ -112,6 +117,11 @@ struct BoardView: View {
             .sheet(isPresented: startIsPresented) {
                 BoardStartSheet(model: model)
             }
+            .sheet(isPresented: detailIsPresented) {
+                if let item = model.detailItem {
+                    BoardDetailSheet(model: model, item: item)
+                }
+            }
         }
     }
 
@@ -129,6 +139,13 @@ struct BoardView: View {
         Binding(
             get: { model.startItem != nil },
             set: { if !$0 { model.cancelStart() } }
+        )
+    }
+
+    private var detailIsPresented: Binding<Bool> {
+        Binding(
+            get: { model.detailItem != nil },
+            set: { if !$0 { model.closeDetail() } }
         )
     }
 

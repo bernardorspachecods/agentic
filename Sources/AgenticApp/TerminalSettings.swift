@@ -19,19 +19,20 @@ enum SettingsKeys {
     static let keepAwakeScope = "keepAwakeScope"
 }
 
-/// The user defaults keys of the Start Task sheet, defined once next to `SettingsKeys`. The per-agent
-/// keys are built from the agent's raw value, so each agent keeps its own last values.
+/// The user defaults keys of the Start Task sheet, defined once next to `SettingsKeys`. The keys of a slot
+/// (session or other) and of an agent are built from their names, so each keeps its own last values.
 enum StartTaskKeys {
-    static let implementer = "startTaskImplementer"
     static let mode = "startTaskMode"
-    static func model(_ implementer: TaskImplementer) -> String {
-        "startTaskModel.\(implementer.rawValue)"
+    static let sessionRole = "startTaskSessionRole"
+    static let independent = "startTaskIndependent"
+    static func agent(_ slot: StartSlot) -> String {
+        "startTaskAgent.\(slot.rawValue)"
     }
-    static func effort(_ implementer: TaskImplementer) -> String {
-        "startTaskEffort.\(implementer.rawValue)"
+    static func model(_ slot: StartSlot, _ agent: TaskImplementer) -> String {
+        "startTaskModel.\(slot.rawValue).\(agent.rawValue)"
     }
-    static func reviewer(_ implementer: TaskImplementer) -> String {
-        "startTaskReviewer.\(implementer.rawValue)"
+    static func effort(_ slot: StartSlot, _ agent: TaskImplementer) -> String {
+        "startTaskEffort.\(slot.rawValue).\(agent.rawValue)"
     }
 }
 

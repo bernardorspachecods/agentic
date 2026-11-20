@@ -9,8 +9,6 @@ enum BoardMessages {
             return Strings.invalidModel
         case TaskLaunchError.invalidEffort:
             return Strings.invalidEffort
-        case TaskLaunchError.reviewerTooLong:
-            return Strings.reviewerTooLong(TaskLaunchOptions.maxReviewerLength)
         case BoardModel.StartRefusal.folderMissing(let path):
             return Strings.directoryNotFound(path)
         case is BkfError, is AppleScriptFailure, is TmuxError, is LaunchFailure:
