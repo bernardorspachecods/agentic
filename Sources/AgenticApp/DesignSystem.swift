@@ -45,6 +45,8 @@ enum DesignSystem {
     static let usagePopoverWidth: CGFloat = 300
     /// The color of a pace that will not last to the reset: a system color.
     static let usageWarning: Color = .orange
+    /// The color of the sidebar dot that marks Needs you cards: the system accent color, so it follows the owner's setting.
+    static let needsYouColor: Color = .accentColor
 
     /// The orange of a development build: the DEV pill in the toolbar and the dev app icon (`AppIcon-dev.svg`).
     static let devChannelColor: Color = Color(red: 1, green: 149.0 / 255.0, blue: 0)

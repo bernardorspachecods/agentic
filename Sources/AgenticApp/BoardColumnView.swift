@@ -19,7 +19,7 @@ struct BoardColumnView: View {
             coordinateSpace: .named(DesignSystem.boardCoordinateSpace)
         )
         .onChanged { value in
-            model.beginDrag(card.id)
+            model.beginDrag(card.id, inColumn: column.kind)
             model.moveDrag(to: value.location)
         }
         .onEnded { value in

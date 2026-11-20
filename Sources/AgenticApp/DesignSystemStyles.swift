@@ -20,6 +20,11 @@ extension View {
         foregroundStyle(needsAttention ? DesignSystem.usageWarning : Color.primary)
     }
 
+    /// The color of a Needs you mark, such as the sidebar dot: the accent color. Sets no size.
+    func needsYouTint() -> some View {
+        foregroundStyle(DesignSystem.needsYouColor)
+    }
+
     /// The tint of a usage gauge: the accent color, or the warning color when `isLate`.
     func usageGaugeTint(isLate: Bool) -> some View {
         tint(isLate ? DesignSystem.usageWarning : Color.accentColor)

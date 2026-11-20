@@ -21,9 +21,11 @@ extension BoardModel {
 
     // MARK: - Drag
 
-    /// A drag of card `id` began, at the first pointer movement. Nothing runs yet.
-    func beginDrag(_ id: String) {
-        guard !isModalOpen, draggingID == nil else { return }
+    /// A drag of card `id`, shown in `column`, began at the first pointer movement. Nothing runs yet. A card
+    /// that `BoardActions.isDraggable` refuses starts no drag: no ghost, no trash zone and no highlight.
+    func beginDrag(_ id: String, inColumn column: BoardColumnKind) {
+        guard !isModalOpen, draggingID == nil, let card = card(id: id),
+              BoardActions.isDraggable(card.item, inColumn: column) else { return }
         draggingID = id
         dragLocation = nil
     }

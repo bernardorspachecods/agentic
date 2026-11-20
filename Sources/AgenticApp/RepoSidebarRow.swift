@@ -57,7 +57,7 @@ struct RepoSidebarRow: View {
 struct AttentionDot: View {
     var body: some View {
         Circle()
-            .attentionColor(true)
+            .needsYouTint()
             .frame(width: DesignSystem.attentionDotSize, height: DesignSystem.attentionDotSize)
             .accessibilityLabel(Strings.columnTitle(.needsYou))
     }

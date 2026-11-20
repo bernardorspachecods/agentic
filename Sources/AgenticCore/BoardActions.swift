@@ -57,16 +57,27 @@ public enum BoardActions {
     }
 
     /// The action a drop of `item` on `column` runs; nil when the drop is refused. A to-do, backlog entry or
-    /// failed task dropped on "Working" starts, and a review task dropped on "Done" is marked done. A working
-    /// task is refused on "Done": Mark Done is not offered for it. The action must be one `all(for:)` offers, so a drop never does what the menu would not.
+    /// failed task dropped on "Working" starts. No other column takes a drop: "Done" takes none, and Mark Done
+    /// stays in the card's menu. The action must be one `all(for:)` offers, so a drop never does what the menu would not.
     public static func dropAction(for item: BoardItem, onColumn column: BoardColumnKind) -> BoardAction? {
         let action: BoardAction
         switch column {
         case .working: action = .start
-        case .done: action = .markDone
-        case .todo, .needsYou: return nil
+        case .todo, .needsYou, .done: return nil
         }
         return all(for: item).contains(action) ? action : nil
+    }
+
+    /// True when a card of `item` in `column` may start a drag. "Working" and "Needs you" have no drop target, so
+    /// their cards never drag. A "To-do" or "Done" card drags only when it has a drop target: a drop on Working
+    /// (see `dropAction`) or a drop on the trash zone (see `deleteAction`).
+    public static func isDraggable(_ item: BoardItem, inColumn column: BoardColumnKind) -> Bool {
+        switch column {
+        case .working, .needsYou: return false
+        case .todo, .done:
+            return BoardColumnKind.allCases.contains { dropAction(for: item, onColumn: $0) != nil }
+                || deleteAction(for: item) != nil
+        }
     }
 
     /// The action a drop on the trash zone, or the Delete key on a selected card, runs: `.delete` when the card

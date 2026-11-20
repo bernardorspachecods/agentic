@@ -69,7 +69,7 @@ The primary action appears as a button on the card. The card's other actions are
 | Failed task without a window | Start | Delete |
 | Done task | None | Delete |
 
-Drops and the Delete key use the full action list of the card, not the menu: a drop on Working starts a to-do, backlog entry or failed task, a drop on Done marks a review task done (a working task is refused), and the trash zone or Delete key deletes a card that offers Delete.
+Drops and the Delete key use the full action list of the card, not the menu: a drop on Working starts a to-do or backlog entry, and the trash zone or Delete key deletes a card that offers Delete. Mark Done is not a drop: it stays in the card's menu.
 
 A card's title is its most prominent line. Its repo, kind, parent, child count, units, branch, and note lines are smaller secondary text, and the body preview is the quietest line.
 
@@ -89,12 +89,14 @@ Action errors are shown in an alert. The alert for a missing `bkf` explains how 
 
 A gesture runs the same action as the card's menu. A dragged copy follows the pointer, and the source card fades. The gesture stays inside the app and puts nothing on the pasteboard. The target under the pointer highlights only when it accepts the card. Releasing over a refused target, outside the board, or pressing Escape during the drag leaves the task alone.
 
+Only some cards can be dragged. Cards in Working and Needs you never start a drag: no ghost, no trash zone and no highlight. A To-do or Done card starts a drag only when a drop would do something: a To-do task or backlog entry can be dropped on Working, and a To-do or Done task can be dropped on the trash zone. Their cards stay selectable and keep their buttons and menus. Use the card's button or menu for the actions of the other cards, such as Mark Done for a review task.
+
 | Drop target | Result |
 | --- | --- |
-| Working | Opens Start Task for a To-do task, backlog entry, or failed task. |
-| Done | Runs Mark Done for a review task, including an eligible card in Needs you. A working task is refused. |
+| Working | Opens Start Task for a To-do task or backlog entry. Failed tasks sit in Needs you and cannot be dragged; Start is on their card. |
+| Done | Refuses every drop. Mark Done stays in a review task's menu. |
 | To-do or Needs you | Refuses every drop. |
-| Drop here to delete | Appears during a drag without moving the columns. Accepts a To-do, failed, or Done task and asks for confirmation. |
+| Drop here to delete | Appears during a drag without moving the columns. Accepts a To-do or Done task and asks for confirmation. |
 
 Clicking a card selects it with an accent outline. Double-clicking a card opens its detail view: the full title, the repo's name with its folder, the facts from Core (the status and source of a task, the file of a backlog entry), and the complete body, which scrolls and can be selected. Close and Escape dismiss it. A single click still selects, the card's button and drags are unaffected, and while the detail view is open, keys and drops do nothing. The selection survives reloads while the card is still shown and clears when it disappears, including when its older Done group is hidden. While the board has keyboard focus and no sheet or alert is open, the arrow keys move the selection: Up and Down go to the previous or next card of the column and stop at its ends; Left and Right go to the nearest column that has cards, skipping empty ones, keep the same index or take the last card of a shorter column, and stop at the first or last column. With no selection, any arrow selects the first card of the first column that has cards. The selected card scrolls into view. Only the cards shown are reached, so cards in a collapsed older Done group are reached once revealed. Space opens the selected card's detail view, as a double-click does; Return runs its primary action, Delete or Backspace asks to delete an eligible task, and Escape clears the selection or cancels a drag. A drag in progress and an open sheet or alert stop the arrows, Space, Return and Delete. The sidebar and search field take focus away from the board.
 
