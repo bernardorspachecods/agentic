@@ -39,6 +39,12 @@ func bkfClientCallChecks() throws -> [Outcome] {
     let plainRecorder = BkfRecorder { _ in ProcessResult(status: 0, stdout: bkfSampleLaunchNoTask, stderr: "") }
     let plainLaunch = try bkfTestClient(plainRecorder).launch(BkfLaunchRequest(agent: .claude, dir: "/Volumes/Sample/repo"))
 
+    let insideTmux = BkfRecorder { _ in ProcessResult(status: 0, stdout: bkfSampleLaunchNoTask, stderr: "") }
+    _ = try BkfClient(
+        locate: { URL(fileURLWithPath: "/bin/sh") }, runner: insideTmux, timeout: 20,
+        path: { "/fake/bin:/usr/bin" },
+        environment: { ["HOME": "/h", "TMUX": "/tmp/tmux-501/default,1,0", "TMUX_PANE": "%7", "TERM_PROGRAM": "tmux"] }
+    ).launch(BkfLaunchRequest(agent: .claude, dir: "/Volumes/Sample/repo"))
     let nameRecorder = BkfRecorder { _ in ProcessResult(status: 0, stdout: "agentic-sample\n", stderr: "") }
     let name = try bkfTestClient(nameRecorder).sessionName(forRepoAt: "/Volumes/Sample/repo")
 
@@ -51,6 +57,8 @@ func bkfClientCallChecks() throws -> [Outcome] {
         expectEqual("bkf client: list passes the 20 second timeout", listCall?.timeout, 20),
         expectEqual("bkf client: the environment is the given one with the login PATH",
                     listCall?.environment, bkfTestEnvironment),
+        expectEqual("bkf client: a launch never carries TMUX or TMUX_PANE, so bkf places the window by the repo's rule",
+                    insideTmux.calls.first?.environment.keys.sorted(), ["HOME", "PATH", "TERM_PROGRAM"]),
         expectEqual("bkf client: list decodes the listing", listing.generation, 7),
         expectEqual("bkf client: create passes the title, repo, source, kind and no parent",
                     Array(createCall?.arguments.prefix(6) ?? []),

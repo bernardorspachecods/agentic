@@ -112,6 +112,10 @@ public struct BkfClient: Sendable {
         guard let executable = locate(), ExecutableFile.isRunnable(executable) else { throw BkfError.notInstalled }
         var environment = baseEnvironment()
         environment["PATH"] = path()
+        // The app is never inside a tmux pane: whatever started it (a shell in tmux, say) must not make
+        // `bkf` place the new window beside that pane's window instead of by the repo's rule.
+        environment.removeValue(forKey: "TMUX")
+        environment.removeValue(forKey: "TMUX_PANE")
         let result: ProcessResult
         do {
             result = try runner.run(executable, arguments: arguments, environment: environment, timeout: timeout)

@@ -36,4 +36,5 @@ print "[agentic] building…"
 "$repo_root/scripts/build-app.sh" debug >/dev/null
 
 print "[agentic] starting a new instance"
-open -na "$app_bundle"
+# The app must not inherit the pane it was restarted from: `bkf` would place windows beside it.
+env -u TMUX -u TMUX_PANE open -na "$app_bundle"
