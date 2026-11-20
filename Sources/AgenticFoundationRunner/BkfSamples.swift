@@ -6,7 +6,7 @@ import AgenticCore
 func bkfTaskJSON(
     id: String = "t-001", schema: Int = 1, kind: String = "unit", status: String = "working",
     parent: String = "\"t-000\"", source: String = "\"https://example.com/source\"",
-    attention: String = #"{"reason": "still", "since": "2026-11-20T10:00:00Z", "note": "waiting"}"#,
+    attention: String = #"{"reason": "prompt", "since": "2026-11-20T10:00:00Z", "note": "waiting"}"#,
     session: String = #"{"agent": "claude", "model": "sonnet", "effort": "high", "reviewer": "codex", "tmux_session": "agentic-sample", "tmux_window": "@3"}"#,
     worktree: String = #"{"path": "/Volumes/Sample/wt", "branch": "task/t-001", "head": "abc123"}"#,
     exit: String = "0"
@@ -29,7 +29,7 @@ let bkfSampleListing = bkfListingJSON(tasks: [
         session: #"{"agent": null, "model": null, "effort": null, "reviewer": null, "tmux_session": null, "tmux_window": null}"#,
         worktree: "null", exit: "null"
     ),
-    bkfTaskJSON(id: "t-003", kind: "crew", status: "failed", session: "null"),
+    bkfTaskJSON(id: "t-003", kind: "handoff", status: "failed", session: "null"),
 ])
 
 /// What `bkf launch --json` prints for a task launch and for a launch without a task.

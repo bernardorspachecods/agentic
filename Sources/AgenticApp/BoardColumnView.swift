@@ -28,17 +28,18 @@ struct BoardColumnView: View {
     }
 
     var body: some View {
+        let cards = model.visibleCards(in: column)
         VStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
             HStack {
                 Text(column.title)
                     .textRole(.groupTitle)
                 Spacer()
-                Text("\(column.cards.count)")
+                Text("\(cards.count)")
                     .textRole(.captionSecondary)
             }
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
-                    ForEach(column.cards) { card in
+                    ForEach(cards) { card in
                         BoardCardView(
                             card: card,
                             isSelected: model.selectedCardID == card.id,
@@ -47,6 +48,13 @@ struct BoardColumnView: View {
                         )
                         .boardCardDragged(model.draggingID == card.id)
                         .simultaneousGesture(dragGesture(for: card))
+                    }
+                    if !column.olderCards.isEmpty {
+                        Button(action: model.toggleOlderDone) {
+                            Text(model.showsOlderDone ? Strings.hideOlderDone : Strings.olderDone(column.olderCards.count))
+                                .textRole(.captionSecondary)
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
             }
@@ -58,10 +66,9 @@ struct BoardColumnView: View {
     }
 }
 
-/// One card: its repo when every repo is shown, its origin for a backlog entry, the kind, attention,
-/// parent and child lines of a stored task, its title, the branch, the note and exit code of a task to be
-/// merged or failed, and the first lines of its body, muted. The search matches in the title and the body
-/// are highlighted. Its primary action is a button on the card; every action is in the context menu. A click
+/// One card: its repo when every repo is shown, its origin for a backlog entry, and its details,
+/// title and body preview. Search matches in the title and preview are highlighted.
+/// Its primary action is a button on the card; every action is in the context menu. A click
 /// selects it (the accent outline), and a drag of it is set up by the column.
 struct BoardCardView: View {
     let card: BoardCardFacts
@@ -124,8 +131,7 @@ struct BoardCardView: View {
     }
 }
 
-/// The lines a stored task's card adds above its title: its kind, its attention reason with the note,
-/// the title of its parent and how many children it has. Shows what `BoardCardDetails` decided.
+/// The details a stored task's card adds above its title, as decided by `BoardCardDetails`.
 struct BoardCardDetailsLines: View {
     let details: BoardCardDetails
 
@@ -149,6 +155,12 @@ struct BoardCardDetailsLines: View {
         if details.childCount > 0 {
             Text(Strings.childTasks(details.childCount))
                 .textRole(.captionSecondary)
+        }
+        if let unitLine = details.units?.line {
+            Text(unitLine)
+                .textRole(.captionSecondary)
+                .lineLimit(1)
+                .help(unitLine)
         }
     }
 }

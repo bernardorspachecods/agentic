@@ -5,9 +5,7 @@ import Foundation
 public enum BkfKind: Decodable, Equatable, Sendable {
     case task
     case handoff
-    case coordinator
     case unit
-    case crew
     case other(String)
 
     public init(from decoder: Decoder) throws {
@@ -19,9 +17,7 @@ public enum BkfKind: Decodable, Equatable, Sendable {
         switch text {
         case "task": .task
         case "handoff": .handoff
-        case "coordinator": .coordinator
         case "unit": .unit
-        case "crew": .crew
         default: .other(text)
         }
     }
@@ -31,9 +27,7 @@ public enum BkfKind: Decodable, Equatable, Sendable {
         switch self {
         case .task: "task"
         case .handoff: "handoff"
-        case .coordinator: "coordinator"
         case .unit: "unit"
-        case .crew: "crew"
         case .other(let text): text
         }
     }
@@ -52,9 +46,6 @@ public enum BkfStatus: String, Decodable, Equatable, Sendable {
 /// text `bkf` printed, so a newer `bkf` adding a reason never fails the whole listing.
 public enum BkfAttentionReason: Decodable, Equatable, Sendable {
     case prompt
-    case still
-    case overdue
-    case gone
     case quota
     case launchFailed
     case escalated
@@ -65,9 +56,6 @@ public enum BkfAttentionReason: Decodable, Equatable, Sendable {
         let text = try decoder.singleValueContainer().decode(String.self)
         switch text {
         case "prompt": self = .prompt
-        case "still": self = .still
-        case "overdue": self = .overdue
-        case "gone": self = .gone
         case "quota": self = .quota
         case "launch-failed": self = .launchFailed
         case "escalated": self = .escalated

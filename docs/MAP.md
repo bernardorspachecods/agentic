@@ -12,7 +12,7 @@ description: "Current Agentic documentation: technical architecture (one documen
 | Check what is verified and what is not | [Verification and known gaps](/docs/technical/verification.md) |
 | Check what the notes window does and what is not done yet | [Notes window](/docs/behavior/notes.md) |
 | Check how repositories are managed and how Open Claude opens a session | [Repositories](/docs/behavior/repos.md) |
-| Check what the board section shows, its actions and what it never touches | [Board window](/docs/behavior/board.md) |
+| Check what the board section shows, its actions and what it never touches | [Board section](/docs/behavior/board.md) |
 | Check what the usage footer shows, its states and refresh rules | [Usage footer](/docs/behavior/usage.md) |
 | Check what the Settings window offers and when a size applies | [Settings](/docs/behavior/settings.md) |
 | Check how the Mac is kept awake (never, always, or while a task is working) and its scope | [Keep Awake](/docs/behavior/keep-awake.md) |
@@ -26,7 +26,7 @@ Before writing or revising a document here, follow [documentacao.md](/repo-libra
 <!-- BKF:GENERATED-MEMBER-INVENTORY:START -->
 | What it is | Document |
 | --- | --- |
-| What the board section does: its five columns and where each card comes from (the tasks bkf lists and the repos' backlogs), adding, deleting, marking done, showing a task's window and starting a task through bkf, the drag, trash and key gestures, what is never touched, the one-second watch, and the known gaps. | [board.md](/docs/behavior/board.md) |
+| The Board section's four columns, folded unit summaries, older Done cards, repository filters and counts, task actions and gestures, refresh rules, and known gaps. | [board.md](/docs/behavior/board.md) |
 | What Keep Awake does: one setting in the Keep Awake tab of Settings with three modes (never, always, while a task is working), Never by default; the rule of each mode, the 10-second check of the Board in the working mode, the always mode being remembered across launches, the scope of the hold (Mac only or Mac and display), the lid-closed limit, the blue middle line of the menu bar and toolbar glyph while the Mac is held, and the known gaps. | [keep-awake.md](/docs/behavior/keep-awake.md) |
 | What the notes window does: which files are notes (the notes files in each repository's root), the sidebar by repository, creating, deleting and editing notes, when text is saved, and the known gaps. | [notes.md](/docs/behavior/notes.md) |
 | What repositories do: the list kept in Settings, the Open Claude action from the menu bar panel (tmux session, new window or tab in iTerm, Automation permission), with the known gaps. | [repos.md](/docs/behavior/repos.md) |

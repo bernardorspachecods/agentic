@@ -149,12 +149,21 @@ enum Strings {
     static let addTaskButton = "Add"
     static let titleField = "Title"
     static let descriptionField = "Description"
-    static let columnTodo = "To-do"
-    static let columnWorking = "Working"
-    static let columnReview = "To be merged"
-    static let columnFailed = "Failed"
-    static let columnDone = "Done"
+    static func columnTitle(_ kind: BoardColumnKind) -> String {
+        switch kind {
+        case .todo: "To-do"
+        case .working: "Working"
+        case .needsYou: "Needs you"
+        case .done: "Done"
+        }
+    }
     static let backlogLabel = "Backlog"
+    static let hideOlderDone = "Hide older"
+
+    static func olderDone(_ count: Int) -> String {
+        "\(count) older"
+    }
+
     static let showWindow = "Show Window"
     static let markDone = "Mark Done"
     static let deleteTask = "Delete"
@@ -188,13 +197,8 @@ enum Strings {
 
     // Board card details: the kind badge, the attention reason, the parent and child lines.
     static let kindHandoff = "Handoff"
-    static let kindCoordinator = "Coordinator"
     static let kindUnit = "Unit"
-    static let kindCrew = "Crew"
     static let attentionPrompt = "Waiting for input"
-    static let attentionStill = "No activity"
-    static let attentionOverdue = "Overdue"
-    static let attentionGone = "Session ended"
     static let attentionQuota = "Quota reached"
     static let attentionLaunchFailed = "Launch failed"
     static let attentionEscalated = "Escalated"
@@ -205,9 +209,7 @@ enum Strings {
         switch kind {
         case .task: "Task"
         case .handoff: kindHandoff
-        case .coordinator: kindCoordinator
         case .unit: kindUnit
-        case .crew: kindCrew
         case .other(let text): text
         }
     }
@@ -216,9 +218,6 @@ enum Strings {
     static func attentionLabel(_ reason: BkfAttentionReason) -> String {
         switch reason {
         case .prompt: attentionPrompt
-        case .still: attentionStill
-        case .overdue: attentionOverdue
-        case .gone: attentionGone
         case .quota: attentionQuota
         case .launchFailed: attentionLaunchFailed
         case .escalated: attentionEscalated

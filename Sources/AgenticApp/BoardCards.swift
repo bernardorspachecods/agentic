@@ -9,7 +9,7 @@ struct BoardCardFacts: Equatable, Identifiable, Sendable {
     let repoName: String?
     /// "Backlog" and the file of a backlog entry; nil for a stored task.
     let origin: String?
-    /// The branch of a started task (working, to be merged or failed), when it has one.
+    /// The branch of a started task (working, review or failed), when it has one.
     let branch: String?
     /// The kind, attention, parent, children, note and exit of a stored task; nil for a backlog entry.
     let details: BoardCardDetails?
@@ -32,6 +32,8 @@ struct BoardColumnFacts: Equatable, Sendable {
     let kind: BoardColumnKind
     let title: String
     let cards: [BoardCardFacts]
+    /// The filtered older group, populated only for Done.
+    let olderCards: [BoardCardFacts]
 }
 
 extension BoardAction {

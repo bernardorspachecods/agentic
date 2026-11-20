@@ -6,10 +6,10 @@ import Foundation
 /// pasteboard and a card released outside the board does nothing. Each drop runs the action the card's menu
 /// offers (`BoardActions`), and deletion goes through `delete(_:)`, so the confirm alert still asks first.
 extension BoardModel {
-    /// The card with `id` as the columns show it; nil when it is filtered out, moved or gone.
+    /// The card with `id` as the columns show it; nil when it is hidden or gone.
     func card(id: String) -> BoardCardFacts? {
         for column in columns {
-            if let card = column.cards.first(where: { $0.id == id }) { return card }
+            if let card = visibleCards(in: column).first(where: { $0.id == id }) { return card }
         }
         return nil
     }
@@ -116,10 +116,10 @@ extension BoardModel {
         selectedCardID = id
     }
 
-    /// Clears the selection when its card is no longer among the shown `columns`. Called on each publish.
+    /// Clears the selection when its card is no longer shown.
     func keepSelection(in columns: [BoardColumnFacts]) {
         guard let id = selectedCardID else { return }
-        if !columns.contains(where: { $0.cards.contains { $0.id == id } }) {
+        if !columns.contains(where: { visibleCards(in: $0).contains { $0.id == id } }) {
             selectedCardID = nil
         }
     }

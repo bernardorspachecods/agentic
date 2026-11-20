@@ -2,7 +2,7 @@ import AgenticCore
 import SwiftUI
 
 /// The board's sidebar, as one flat list: one repo row per repo whose folder exists, the same rows as the
-/// Notes sidebar (`RepoSidebarRow`), built by `SidebarRows` in Core. Expanded, a repo's three column
+/// Notes sidebar (`RepoSidebarRow`), built by `SidebarRows` in Core. Expanded, a repo's nonempty column
 /// lines follow it. Selecting a repo row is the board's repository filter: no selected row shows every
 /// repo, and a double-click anywhere on the list clears it (`DoubleClickCatcher`, so single clicks are
 /// never delayed). The column lines cannot be selected. The search field filters the cards. It renders
@@ -24,8 +24,8 @@ struct BoardSidebar: View {
                 case .note:
                     // Notes rows only: the Board list never builds one.
                     EmptyView()
-                case .column(_, let status, let count, let needsAttention):
-                    BoardColumnRow(title: title(of: status), count: count, needsAttention: needsAttention)
+                case .column(_, let kind, let count, let needsAttention):
+                    BoardColumnRow(title: Strings.columnTitle(kind), count: count, needsAttention: needsAttention)
                         .padding(.leading, DesignSystem.sidebarChildIndent)
                         .selectionDisabled()
                 }
@@ -43,16 +43,6 @@ struct BoardSidebar: View {
 
     private var selectionBinding: Binding<String?> {
         Binding(get: { model.selectedRepoID }, set: { model.select(repo: $0) })
-    }
-
-    private func title(of status: BkfStatus) -> String {
-        switch status {
-        case .todo: Strings.columnTodo
-        case .working: Strings.columnWorking
-        case .review: Strings.columnReview
-        case .failed: Strings.columnFailed
-        case .done: Strings.columnDone
-        }
     }
 }
 

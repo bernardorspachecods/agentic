@@ -26,10 +26,12 @@ final class BoardModel {
     var query = "" {
         didSet { Task { await reload() } }
     }
-    /// The open cards of each repo id, read from every repo whatever the filter: the sidebar's totals. Repos with none are absent.
+    /// The sidebar's totals by repo id across the unfiltered board. Repos with no cards are absent.
     private(set) var repoCounts: [String: RepoCount] = [:]
-    /// The five columns, in status order, as the window shows them.
+    /// The four columns in display order.
     private(set) var columns: [BoardColumnFacts] = []
+    /// Older Done cards stay hidden until revealed in this launch.
+    private(set) var showsOlderDone = false
     /// The line under the columns: a failed listing, the unreadable task files. Nil when there is nothing to say.
     private(set) var footer: String?
     /// The message of the last failed action, shown as an alert until it is dismissed.
@@ -81,6 +83,11 @@ final class BoardModel {
     }
 
     // MARK: - Intents
+
+    func toggleOlderDone() {
+        showsOlderDone.toggle()
+        keepSelection(in: columns)
+    }
 
     /// Shows the cards of one repo, or of every repo when nil. Reloads at once, from the listing already read.
     func select(repo id: String?) {
@@ -200,7 +207,7 @@ final class BoardModel {
     /// Selects the task's window in iTerm. The pane query runs off the main actor; a task with no
     /// window, or a window that is closed, shows a message instead.
     func showWindow(_ task: BkfTask) {
-        guard let window = task.session?.tmuxWindow, !window.isEmpty else {
+        guard let window = BoardActions.windowID(for: task) else {
             message = Strings.taskWindowClosed
             return
         }
@@ -218,7 +225,7 @@ final class BoardModel {
         }
     }
 
-    /// Marks a working, to-be-merged or failed task done through `bkf task done`.
+    /// Marks a working or review task done through `bkf task done`.
     func markDone(_ task: BkfTask) {
         perform { client in try client.markDone(id: task.id) }
     }
@@ -282,21 +289,21 @@ final class BoardModel {
     private func publish(_ backlog: [String: [BacklogEntry]], scope: String?, list: [Repo], available: [Repo]) {
         let showRepoName = scope == nil
         let tasks = listing?.tasks ?? []
-        let shownTasks = tasks.filter { scope == nil || BoardRepoPath.repoID(for: $0.repo, in: list) == scope }
-        var scopeFolder: String?
-        if let scope, let repo = list.first(where: { $0.id == scope }) {
-            scopeFolder = Repo.canonicalPath(repo.path)
+        let board = BoardColumns.build(tasks: tasks, backlog: backlog, now: Date())
+        let scopedBoard = scope.map { board.filtered(forRepoID: $0, in: list) } ?? board
+        let shownBoard = scopedBoard.filtered(matching: query)
+        let cardFacts = { (item: BoardItem) in
+            self.facts(item, showRepoName: showRepoName, repos: list, tasks: tasks)
         }
-        let shownBacklog = scopeFolder.map { folder in backlog.filter { $0.key == folder } } ?? backlog
-        let board = BoardColumns.build(tasks: shownTasks, backlog: shownBacklog).filtered(matching: query)
-        let newColumns = [
-            BoardColumnFacts(kind: .todo, title: Strings.columnTodo, cards: board.todo.map { facts($0, showRepoName: showRepoName, repos: list, tasks: tasks) }),
-            BoardColumnFacts(kind: .working, title: Strings.columnWorking, cards: board.working.map { facts($0, showRepoName: showRepoName, repos: list, tasks: tasks) }),
-            BoardColumnFacts(kind: .review, title: Strings.columnReview, cards: board.review.map { facts($0, showRepoName: showRepoName, repos: list, tasks: tasks) }),
-            BoardColumnFacts(kind: .failed, title: Strings.columnFailed, cards: board.failed.map { facts($0, showRepoName: showRepoName, repos: list, tasks: tasks) }),
-            BoardColumnFacts(kind: .done, title: Strings.columnDone, cards: board.done.map { facts($0, showRepoName: showRepoName, repos: list, tasks: tasks) }),
-        ]
-        let counts = BoardCounts.perRepo(tasks: tasks, backlog: backlog)
+        let newColumns = BoardColumnKind.allCases.map { kind in
+            BoardColumnFacts(
+                kind: kind,
+                title: Strings.columnTitle(kind),
+                cards: shownBoard.items(in: kind).map(cardFacts),
+                olderCards: kind == .done ? shownBoard.doneOlder.map(cardFacts) : []
+            )
+        }
+        let counts = BoardCounts.perRepo(columns: board)
         let newCounts = Dictionary(
             list.compactMap { repo in counts[Repo.canonicalPath(repo.path)].map { (repo.id, $0) } },
             uniquingKeysWith: { first, _ in first }
@@ -345,6 +352,10 @@ final class BoardModel {
     }
 
     // MARK: - Card facts
+
+    func visibleCards(in column: BoardColumnFacts) -> [BoardCardFacts] {
+        showsOlderDone ? column.cards + column.olderCards : column.cards
+    }
 
     private func facts(_ item: BoardItem, showRepoName: Bool, repos: [Repo], tasks: [BkfTask]) -> BoardCardFacts {
         let preview = Self.preview(item.body)

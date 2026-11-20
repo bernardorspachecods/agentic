@@ -8,15 +8,6 @@ public enum BoardAction: Hashable, Sendable {
     case delete
 }
 
-/// The five columns of the board, named by what they hold. The window maps each of its columns to one of these.
-public enum BoardColumnKind: Hashable, CaseIterable, Sendable {
-    case todo
-    case working
-    case review
-    case failed
-    case done
-}
-
 /// The actions of a card, per kind and status. Pure, so the runner checks every status.
 public enum BoardActions {
     /// Every action the card offers, the primary one included, in menu order.
@@ -27,9 +18,11 @@ public enum BoardActions {
             switch task.status {
             case .todo: return [.start, .delete]
             case .done: return [.delete]
-            case .working, .review: return [.showWindow, .markDone]
+            case .working, .review:
+                return windowID(for: task) == nil ? [.markDone] : [.showWindow, .markDone]
             // `bkf` refuses `done` from failed, so Mark Done is not offered; a relaunch is.
-            case .failed: return [.start, .showWindow, .delete]
+            case .failed:
+                return windowID(for: task) == nil ? [.start, .delete] : [.start, .showWindow, .delete]
             }
         }
     }
@@ -41,21 +34,27 @@ public enum BoardActions {
         case .task(let task):
             switch task.status {
             case .todo, .failed: return .start
-            case .working, .review: return .showWindow
+            case .working, .review: return windowID(for: task) == nil ? nil : .showWindow
             case .done: return nil
             }
         }
     }
 
+    /// The tmux window recorded for the task, when there is one.
+    public static func windowID(for task: BkfTask) -> String? {
+        guard let window = task.session?.tmuxWindow, !window.isEmpty else { return nil }
+        return window
+    }
+
     /// The action a drop of `item` on `column` runs; nil when the drop is refused. A to-do, backlog entry or
-    /// failed task dropped on "Working" starts, and a working or to-be-merged task dropped on "Done" is marked
+    /// failed task dropped on "Working" starts, and a working or review task dropped on "Done" is marked
     /// done. The action must be one `all(for:)` offers, so a drop never does what the menu would not.
     public static func dropAction(for item: BoardItem, onColumn column: BoardColumnKind) -> BoardAction? {
         let action: BoardAction
         switch column {
         case .working: action = .start
         case .done: action = .markDone
-        case .todo, .review, .failed: return nil
+        case .todo, .needsYou: return nil
         }
         return all(for: item).contains(action) ? action : nil
     }

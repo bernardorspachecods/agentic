@@ -9,13 +9,13 @@ private func sidebarNote(_ id: String, _ title: String) -> NoteSummary {
     NoteSummary(id: id, title: title, modified: Date(timeIntervalSince1970: 0))
 }
 
-/// The ids of the rows, in order, as strings: "repo:<id>", "note:<repo>/<note>" or "column:<repo>/<status>".
+/// The ids of the rows, in order, as strings: "repo:<id>", "note:<repo>/<note>" or "column:<repo>/<kind>".
 private func rowNames(_ rows: [SidebarRow]) -> [String] {
     rows.map { row in
         switch row.id {
         case .repo(let id): return "repo:" + id
         case .note(let key): return "note:" + key.documentID
-        case .column(let repoID, let status): return "column:" + repoID + "/" + status.rawValue
+        case .column(let repoID, let kind): return "column:" + repoID + "/" + kind.rawValue
         }
     }
 }
@@ -105,29 +105,29 @@ private func boardSidebarRowsChecks() -> [Outcome] {
     let empty = sidebarRepo("empty", "Empty")
     let repos = [alpha, beta, empty]
     let counts: [String: RepoCount] = [
-        "alpha": RepoCount(todo: 1, working: 1, review: 1),
-        "beta": RepoCount(todo: 2, working: 0, review: 0),
+        "alpha": RepoCount(todo: 1, working: 1, needsYou: 1),
+        "beta": RepoCount(todo: 2, working: 0, needsYou: 0),
     ]
     outcomes.append(expectEqual("board rows: repos keep their order, each repo row then its non-empty columns",
                                 rowNames(SidebarRows.board(repos: repos, counts: counts, collapsed: [])),
-                                ["repo:alpha", "column:alpha/todo", "column:alpha/working", "column:alpha/review",
+                                ["repo:alpha", "column:alpha/todo", "column:alpha/working", "column:alpha/needsYou",
                                  "repo:beta", "column:beta/todo",
                                  "repo:empty"]))
     outcomes.append(expectEqual("board rows: a collapsed repo lists no columns",
                                 rowNames(SidebarRows.board(repos: repos, counts: counts, collapsed: ["alpha", "empty"])),
                                 ["repo:alpha", "repo:beta", "column:beta/todo", "repo:empty"]))
     let boardRows = SidebarRows.board(repos: repos, counts: counts, collapsed: [])
-    outcomes.append(expectEqual("board rows: a repo row counts its open cards and flags To be merged",
+    outcomes.append(expectEqual("board rows: a repo row counts its open cards and flags Needs you",
                                 boardRows.first { $0.id == .repo("alpha") },
                                 .repo(RepoRow(repoID: "alpha", name: "Alpha", count: 3,
                                               needsAttention: true, isExpanded: true,
                                               hasChildren: true, canToggle: true))))
     outcomes.append(expectEqual("board rows: a column row carries its count",
-                                boardRows.first { $0.id == .column(repoID: "beta", status: .todo) },
-                                .column(repoID: "beta", status: .todo, count: 2, needsAttention: false)))
-    outcomes.append(expectEqual("board rows: To be merged is flagged only with a card in it",
-                                boardRows.first { $0.id == .column(repoID: "alpha", status: .review) },
-                                .column(repoID: "alpha", status: .review, count: 1, needsAttention: true)))
+                                boardRows.first { $0.id == .column(repoID: "beta", kind: .todo) },
+                                .column(repoID: "beta", kind: .todo, count: 2, needsAttention: false)))
+    outcomes.append(expectEqual("board rows: Needs you is flagged only with a card in it",
+                                boardRows.first { $0.id == .column(repoID: "alpha", kind: .needsYou) },
+                                .column(repoID: "alpha", kind: .needsYou, count: 1, needsAttention: true)))
     outcomes.append(expectEqual("board rows: a repo with no card has no child rows and no chevron",
                                 boardRows.first { $0.id == .repo("empty") },
                                 .repo(RepoRow(repoID: "empty", name: "Empty", count: 0,
@@ -150,9 +150,9 @@ private func boardSidebarRowsChecks() -> [Outcome] {
     let zeroRepo = sidebarRepo("zero", "Zero")
     let allRepos = [doneRepo, oneRepo, fullRepo, zeroRepo]
     let allCounts: [String: RepoCount] = [
-        "done": RepoCount(todo: 0, working: 0, review: 0, done: 2),
-        "one": RepoCount(todo: 0, working: 1, review: 0, done: 0),
-        "full": RepoCount(todo: 1, working: 2, review: 3, done: 4),
+        "done": RepoCount(todo: 0, working: 0, needsYou: 0, done: 2),
+        "one": RepoCount(todo: 0, working: 1, needsYou: 0, done: 0),
+        "full": RepoCount(todo: 1, working: 2, needsYou: 3, done: 4),
     ]
     let allRows = SidebarRows.board(repos: allRepos, counts: allCounts, collapsed: [])
     outcomes.append(expectEqual("board rows: zero columns are hidden, a single non-empty column is shown alone",
@@ -163,11 +163,11 @@ private func boardSidebarRowsChecks() -> [Outcome] {
                                 ["repo:done", "column:done/done"]))
     outcomes.append(expectEqual("board rows: all four columns are shown in order, Done last",
                                 rowNames(SidebarRows.board(repos: [fullRepo], counts: allCounts, collapsed: [])),
-                                ["repo:full", "column:full/todo", "column:full/working", "column:full/review",
+                                ["repo:full", "column:full/todo", "column:full/working", "column:full/needsYou",
                                  "column:full/done"]))
     outcomes.append(expectEqual("board rows: a Done line carries its count and is not flagged",
-                                allRows.first { $0.id == .column(repoID: "done", status: .done) },
-                                .column(repoID: "done", status: .done, count: 2, needsAttention: false)))
+                                allRows.first { $0.id == .column(repoID: "done", kind: .done) },
+                                .column(repoID: "done", kind: .done, count: 2, needsAttention: false)))
     outcomes.append(expectEqual("board rows: a repo with only Done cards keeps its chevron and shows no open count",
                                 allRows.first { $0.id == .repo("done") },
                                 .repo(RepoRow(repoID: "done", name: "Done only", count: 0,

@@ -53,12 +53,12 @@ struct RepoSidebarRow: View {
     }
 }
 
-/// The small dot that marks a card in To be merged.
+/// The small dot that marks a repo or column with Needs you cards.
 struct AttentionDot: View {
     var body: some View {
         Circle()
             .attentionColor(true)
             .frame(width: DesignSystem.attentionDotSize, height: DesignSystem.attentionDotSize)
-            .accessibilityLabel(Strings.columnReview)
+            .accessibilityLabel(Strings.columnTitle(.needsYou))
     }
 }

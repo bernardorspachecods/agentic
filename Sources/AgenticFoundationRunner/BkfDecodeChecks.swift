@@ -27,7 +27,7 @@ func bkfDecodeChecks() throws -> [Outcome] {
         expectEqual("bkf decoding: full task note", full.note, "a note"),
         expectEqual("bkf decoding: full task created stays text", full.created, "2026-11-20T09:00:00Z"),
         expectEqual("bkf decoding: full task updated stays text", full.updated, "2026-11-20T10:00:00Z"),
-        expectEqual("bkf decoding: attention reason", full.attention?.reason, .still),
+        expectEqual("bkf decoding: attention reason", full.attention?.reason, .prompt),
         expectEqual("bkf decoding: attention since", full.attention?.since, "2026-11-20T10:00:00Z"),
         expectEqual("bkf decoding: attention note", full.attention?.note, "waiting"),
         expectEqual("bkf decoding: session agent", full.session?.agent, "claude"),
@@ -43,7 +43,7 @@ func bkfDecodeChecks() throws -> [Outcome] {
         expectEqual("bkf decoding: null exit is nil", bare.exit, nil),
         expectEqual("bkf decoding: session with null values keeps the object", bare.session?.agent, nil),
         expectEqual("bkf decoding: null session is nil", noSession.session, nil),
-        expectEqual("bkf decoding: crew kind", noSession.kind, .crew),
+        expectEqual("bkf decoding: handoff kind", noSession.kind, .handoff),
         expectEqual("bkf decoding: failed status", noSession.status, .failed),
         expectEqual("bkf decoding: done status", bare.status, .done),
         expect("bkf decoding: a malformed text is refused", !decodes("not json")),
@@ -52,10 +52,15 @@ func bkfDecodeChecks() throws -> [Outcome] {
     for status in ["todo", "working", "review", "done", "failed"] {
         outcomes.append(expect("bkf decoding: status \(status) is known", decodes(bkfListingJSON(tasks: [bkfTaskJSON(status: status)]))))
     }
-    for kind in ["task", "handoff", "coordinator", "unit", "crew"] {
+    for kind in ["task", "handoff", "unit"] {
         outcomes.append(expect("bkf decoding: kind \(kind) is known", decodes(bkfListingJSON(tasks: [bkfTaskJSON(kind: kind)]))))
     }
-    for reason in ["prompt", "still", "overdue", "gone", "quota", "launch-failed", "escalated", "paused"] {
+    for kind in ["coordinator", "crew"] {
+        outcomes.append(expectEqual("bkf decoding: removed kind \(kind) decodes to other with its text",
+                                    try BkfTaskListing.decode(Data(bkfListingJSON(tasks: [bkfTaskJSON(kind: kind)]).utf8)).tasks.first?.kind,
+                                    .other(kind)))
+    }
+    for reason in ["prompt", "quota", "launch-failed", "escalated", "paused"] {
         let attention = #"{"reason": "\#(reason)", "since": "2026-11-20T10:00:00Z", "note": null}"#
         outcomes.append(expect("bkf decoding: attention \(reason) is known", decodes(bkfListingJSON(tasks: [bkfTaskJSON(attention: attention)]))))
     }
@@ -64,6 +69,21 @@ func bkfDecodeChecks() throws -> [Outcome] {
     outcomes.append(expectEqual("bkf decoding: launch-failed maps to launchFailed",
                                 launchFailed.tasks.first?.attention?.reason, .launchFailed))
     outcomes += [
+        expectEqual("bkf decoding: removed reason still decodes to other with its text",
+                    try BkfTaskListing.decode(Data(bkfListingJSON(tasks: [bkfTaskJSON(
+                        attention: #"{"reason": "still", "since": "2026-11-20T10:00:00Z", "note": null}"#)]).utf8))
+                        .tasks.first?.attention?.reason,
+                    .other("still")),
+        expectEqual("bkf decoding: removed reason overdue decodes to other with its text",
+                    try BkfTaskListing.decode(Data(bkfListingJSON(tasks: [bkfTaskJSON(
+                        attention: #"{"reason": "overdue", "since": "2026-11-20T10:00:00Z", "note": null}"#)]).utf8))
+                        .tasks.first?.attention?.reason,
+                    .other("overdue")),
+        expectEqual("bkf decoding: removed reason gone decodes to other with its text",
+                    try BkfTaskListing.decode(Data(bkfListingJSON(tasks: [bkfTaskJSON(
+                        attention: #"{"reason": "gone", "since": "2026-11-20T10:00:00Z", "note": null}"#)]).utf8))
+                        .tasks.first?.attention?.reason,
+                    .other("gone")),
         expect("bkf decoding: an unknown status is refused", !decodes(bkfListingJSON(tasks: [bkfTaskJSON(status: "paused")]))),
         expectEqual("bkf decoding: an unknown kind decodes to other with its text",
                     try BkfTaskListing.decode(Data(bkfListingJSON(tasks: [bkfTaskJSON(kind: "project")]).utf8)).tasks.first?.kind,

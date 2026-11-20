@@ -39,68 +39,113 @@ public enum BoardItem: Equatable, Sendable, Identifiable {
     }
 }
 
-/// The five columns of the board. Pure: it derives the columns from the tasks and the backlog entries given.
+/// The columns of the board, in display order.
+public enum BoardColumnKind: String, CaseIterable, Sendable {
+    case todo
+    case working
+    case needsYou
+    case done
+}
+
+/// The four columns of the board, with older Done cards kept separately.
 public struct BoardColumns: Equatable, Sendable {
     public var todo: [BoardItem]
     public var working: [BoardItem]
-    public var review: [BoardItem]
-    public var failed: [BoardItem]
+    public var needsYou: [BoardItem]
     public var done: [BoardItem]
+    public var doneOlder: [BoardItem]
 
-    public init(todo: [BoardItem], working: [BoardItem], review: [BoardItem], failed: [BoardItem], done: [BoardItem]) {
+    public init(todo: [BoardItem], working: [BoardItem], needsYou: [BoardItem], done: [BoardItem], doneOlder: [BoardItem]) {
         self.todo = todo
         self.working = working
-        self.review = review
-        self.failed = failed
+        self.needsYou = needsYou
         self.done = done
+        self.doneOlder = doneOlder
+    }
+
+    /// The cards shown in a column.
+    public func items(in column: BoardColumnKind) -> [BoardItem] {
+        switch column {
+        case .todo: todo
+        case .working: working
+        case .needsYou: needsYou
+        case .done: done
+        }
     }
 
     /// The same columns, each keeping only the cards whose title or body contains every word of `query`
     /// (`NoteRules.matches`). A blank query keeps every card.
     public func filtered(matching query: String) -> BoardColumns {
-        func keep(_ items: [BoardItem]) -> [BoardItem] {
-            items.filter { NoteRules.matches(query, text: $0.title + "\n" + $0.body) }
-        }
-        return BoardColumns(
-            todo: keep(todo), working: keep(working), review: keep(review), failed: keep(failed), done: keep(done)
+        filtering { NoteRules.matches(query, text: $0.title + "\n" + $0.body) }
+    }
+
+    /// Scopes the derived board to one repo after units have been folded against the full listing.
+    public func filtered(forRepoID repoID: String, in repos: [Repo]) -> BoardColumns {
+        filtering { BoardRepoPath.repoID(for: $0.repoPath, in: repos) == repoID }
+    }
+
+    private func filtering(_ include: (BoardItem) -> Bool) -> BoardColumns {
+        BoardColumns(
+            todo: todo.filter(include), working: working.filter(include), needsYou: needsYou.filter(include),
+            done: done.filter(include), doneOlder: doneOlder.filter(include)
         )
     }
 
-    /// The columns. Each task goes to the column of its status. `todo` lists the todo tasks first, then the
-    /// backlog entries of each folder (folders sorted by path, entries in file order), without any entry whose
-    /// key is the `source` of a task of the same folder in any status. `done` is newest first; the others
-    /// keep the order given. Folders are compared by `Repo.canonicalPath`, so a task and a backlog of the
-    /// same folder match whatever spelling of the path each one carries.
-    public static func build(tasks: [BkfTask], backlog: [String: [BacklogEntry]]) -> BoardColumns {
+    /// Derives cards from the full listing. Units with a listed parent fold into it. To-do lists tasks
+    /// first and then unstarted backlog entries by canonical folder path and file order. Open tasks
+    /// keep listing order. Done is split at 24 hours, with each list newest first.
+    public static func build(tasks: [BkfTask], backlog: [String: [BacklogEntry]], now: Date) -> BoardColumns {
+        let taskIDs = Set(tasks.map(\.id))
+        var columns = BoardColumns(todo: [], working: [], needsYou: [], done: [], doneOlder: [])
+        var doneTasks: [BkfTask] = []
+        for task in tasks {
+            if task.kind == .unit, let parent = task.parent, taskIDs.contains(parent) { continue }
+            switch task.status {
+            case .todo: columns.todo.append(.task(task))
+            case .working where task.attention == nil: columns.working.append(.task(task))
+            case .working, .review, .failed: columns.needsYou.append(.task(task))
+            case .done: doneTasks.append(task)
+            }
+        }
+        columns.todo += unstartedBacklog(tasks: tasks, backlog: backlog)
+        (columns.done, columns.doneOlder) = splitDone(doneTasks, now: now)
+        return columns
+    }
+
+    private static func unstartedBacklog(tasks: [BkfTask], backlog: [String: [BacklogEntry]]) -> [BoardItem] {
         let started = Set(tasks.compactMap { task in
             task.source.map { StartedKey(folder: Repo.canonicalPath(task.repo), source: $0) }
         })
         let folders = Dictionary(backlog.map { (Repo.canonicalPath($0.key), $0.value) }, uniquingKeysWith: +)
-        var todo = tasks.filter { $0.status == .todo }.map(BoardItem.task)
+        var items: [BoardItem] = []
         for folder in folders.keys.sorted() {
             for entry in folders[folder] ?? [] where !started.contains(StartedKey(folder: folder, source: entry.key)) {
-                todo.append(.backlog(repoPath: folder, entry: entry))
+                items.append(.backlog(repoPath: folder, entry: entry))
             }
         }
-        return BoardColumns(
-            todo: todo,
-            working: tasks.filter { $0.status == .working }.map(BoardItem.task),
-            review: tasks.filter { $0.status == .review }.map(BoardItem.task),
-            failed: tasks.filter { $0.status == .failed }.map(BoardItem.task),
-            done: newestFirst(tasks.filter { $0.status == .done })
-        )
+        return items
     }
 
-    /// Sorted by `updated`, newest first; equal times keep the order given. The times are UTC text in
-    /// one format, so their text order is their time order.
-    private static func newestFirst(_ tasks: [BkfTask]) -> [BoardItem] {
-        tasks.enumerated()
+    /// Equal dates keep listing order. Unparseable dates go last in the older list.
+    private static func splitDone(_ tasks: [BkfTask], now: Date) -> (recent: [BoardItem], older: [BoardItem]) {
+        let formatter = ISO8601DateFormatter()
+        let recentRange = now.addingTimeInterval(-24 * 60 * 60)...now
+        let sorted = tasks.map { (task: $0, updated: formatter.date(from: $0.updated)) }
             .sorted { first, second in
-                first.element.updated != second.element.updated
-                    ? first.element.updated > second.element.updated
-                    : first.offset < second.offset
+                guard let firstDate = first.updated else { return false }
+                guard let secondDate = second.updated else { return true }
+                return firstDate > secondDate
             }
-            .map { BoardItem.task($0.element) }
+        var recent: [BoardItem] = []
+        var older: [BoardItem] = []
+        for (task, updated) in sorted {
+            if let updated, recentRange.contains(updated) {
+                recent.append(.task(task))
+            } else {
+                older.append(.task(task))
+            }
+        }
+        return (recent, older)
     }
 }
 

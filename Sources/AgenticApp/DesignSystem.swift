@@ -117,7 +117,7 @@ enum DesignSystem {
     /// The text color of a search match: dark on the yellow highlight, in both appearances, as Apple's find does.
     static let searchHighlightText: Color = .black
 
-    /// The sidebar's repo rows: the diameter of the dot that marks a card in To be merged, drawn small
+    /// The sidebar's repo rows: the diameter of the dot that marks Needs you cards, drawn small
     /// so it sits beside a count rather than standing out as a symbol.
     static let attentionDotSize: CGFloat = 6
     /// The parts of a repo row, left to right: the chevron's width, the folder symbol's fixed width and
