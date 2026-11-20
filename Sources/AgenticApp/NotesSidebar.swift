@@ -12,13 +12,12 @@ struct NotesSidebar: View {
         List(selection: selectionBinding) {
             ForEach(model.sections) { section in
                 DisclosureGroup(isExpanded: expandedBinding(section.repo.id)) {
-                    ForEach(section.notes) { note in
-                        let key = NoteKey(repoID: section.repo.id, noteID: note.id)
-                        NoteRow(note: note)
-                            .tag(key)
+                    ForEach(entries(of: section)) { entry in
+                        NoteRow(note: entry.note)
+                            .tag(entry.key)
                             .contextMenu {
                                 Button(Strings.deleteNote, systemImage: "trash", role: .destructive) {
-                                    model.requestDelete(key)
+                                    model.requestDelete(entry.key)
                                 }
                             }
                     }
@@ -29,6 +28,12 @@ struct NotesSidebar: View {
         }
         .overlay { emptyState }
         .searchable(text: $model.query, prompt: Strings.searchPrompt)
+    }
+
+    /// The rows of a repo's notes. A note's file name repeats across repos ("notes" in each), so each row
+    /// is identified by its key, which includes the repo: one identity for the whole list.
+    private func entries(of section: RepoSection) -> [NoteEntry] {
+        section.notes.map { NoteEntry(key: NoteKey(repoID: section.repo.id, noteID: $0.id), note: $0) }
     }
 
     private var selectionBinding: Binding<NoteKey?> {
@@ -57,6 +62,14 @@ struct NotesSidebar: View {
             }
         }
     }
+}
+
+/// A note row's data, identified by its key across the whole list.
+private struct NoteEntry: Identifiable {
+    let key: NoteKey
+    let note: NoteSummary
+
+    var id: NoteKey { key }
 }
 
 /// One note's row: the note's name.

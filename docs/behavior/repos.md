@@ -6,7 +6,7 @@ tags: [behavior, repos, tmux, iterm]
 
 # Repositories
 
-Repositories are opened only from the menu bar panel and managed only in the Settings window. The main window has a Notes section, described in [notes.md](/docs/behavior/notes.md), which shows the notes found in the root of each repo in the list, and a Board section, described in [board.md](/docs/behavior/board.md). The panel is described in [usage](/docs/behavior/usage.md); besides the repo rows it has "Open Agentic", which brings the main window forward on the section last shown, and "Open Board", which brings it forward on Board.
+Repositories are opened only from the menu bar panel and managed only in the Settings window. The main window has a Notes section, described in [notes.md](/docs/behavior/notes.md), which shows the notes found in the root of each repo in the list, and a Board section, described in [board.md](/docs/behavior/board.md). The panel is described in [usage](/docs/behavior/usage.md); besides the repo rows it has "Open Agentic", which brings the main window forward on the section last shown.
 
 ## The list
 
@@ -28,7 +28,7 @@ Each repo in the list has one row in the menu bar panel, under the "Open Claude"
 
 The only things selected or activated are iTerm and the one window that displays the repo's session, and only when that session was already displayed (step 2). Nothing is closed, killed, detached or moved, in tmux or in iTerm, and no other window is selected. Any failure of the launch shows the step and tmux's message as a native alert, which needs no main window; the panel has already closed when it appears. A failure of step 2 never shows anything and never stops the launch.
 
-The menu bar panel closes as soon as a repo row, "Open Agentic" or "Open Board" is chosen, as a native menu does. Only the panel's own window is hidden; the menu bar item stays.
+The menu bar panel closes as soon as a repo row or "Open Agentic" is chosen, as a native menu does. Only the panel's own window is hidden; the menu bar item stays.
 
 ## Automation permission
 

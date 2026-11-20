@@ -24,6 +24,8 @@ struct ContentView: View {
                     BoardSidebar(model: board, expansion: expansion)
                 }
             }
+            // Each section's sidebar is a new list: SwiftUI must not reuse the other section's outline rows.
+            .id(sections.selected)
             .navigationSplitViewColumnWidth(
                 min: DesignSystem.sidebarMinWidth,
                 ideal: DesignSystem.sidebarIdealWidth,

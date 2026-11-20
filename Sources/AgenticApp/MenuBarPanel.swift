@@ -23,13 +23,13 @@ struct UsageMenuLabel: View {
     }
 }
 
-/// The panel behind the menu bar item: the usage rows, one "Open Claude" per repo, then the window
-/// actions ("Open Agentic" and "Open Board"). Renders the models and sends intents; it runs no process itself. Each action
-/// closes the panel first, as a native menu does; a launch error then shows as an alert.
+/// The panel behind the menu bar item: the usage rows, one "Open Claude" per repo, then "Open Agentic",
+/// which brings the main window forward on the section last shown. Renders the models and sends intents;
+/// it runs no process itself. The action closes the panel first, as a native menu does; a launch error
+/// then shows as an alert.
 struct MenuBarPanel: View {
     let usage: UsageModel
     let repos: ReposModel
-    let sections: SectionModel
     @State private var panelWindow = MenuPanelWindow()
     /// Changes each time the panel hides. The usage rows carry `.id(hideCount)`, so their state (which
     /// rows are expanded, an open popover) is dropped and the panel always opens collapsed: the
@@ -46,12 +46,6 @@ struct MenuBarPanel: View {
             separator
             Button(Strings.openAgentic) {
                 panelWindow.close()
-                show(AgenticWindow.main)
-            }
-            .buttonStyle(MenuRowButtonStyle())
-            Button(Strings.openBoard) {
-                panelWindow.close()
-                sections.select(.board)
                 show(AgenticWindow.main)
             }
             .buttonStyle(MenuRowButtonStyle())

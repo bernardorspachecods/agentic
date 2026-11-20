@@ -36,6 +36,7 @@ let groups: [(name: String, run: () throws -> [Outcome])] = [
     ("repo notes image safety", repoNotesImageSafetyChecks),
     ("folder stamps", stampsChecks),
     ("note sync decision", noteSyncChecks),
+    ("note search selection", { noteSearchSelectionChecks() }),
     ("repo session name", repoSessionNameChecks),
     ("repo add", repoAddChecks),
     ("repo list and persistence", repoListChecks),

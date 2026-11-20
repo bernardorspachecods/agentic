@@ -50,7 +50,7 @@ struct AgenticMain: App {
         }
 
         MenuBarExtra {
-            MenuBarPanel(usage: usage, repos: reposModel, sections: sections)
+            MenuBarPanel(usage: usage, repos: reposModel)
         } label: {
             UsageMenuLabel(usage: usage)
         }

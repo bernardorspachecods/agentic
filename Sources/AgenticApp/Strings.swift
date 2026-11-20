@@ -137,7 +137,6 @@ enum Strings {
     static let notesTitle = "Notes"
     static let sectionsLabel = "Section"
     static let boardTitle = "Board"
-    static let openBoard = "Open Board"
 
     // Board section
     static let repositoryLabel = "Repository"
