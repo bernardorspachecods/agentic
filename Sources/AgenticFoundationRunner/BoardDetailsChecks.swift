@@ -60,7 +60,7 @@ func boardDetailsChecks() -> [Outcome] {
     let workingFacts = BoardCardDetails.build(for: working, in: [working])
     outcomes.append(expectEqual("board details: a working task shows no note", workingFacts.note, nil))
     outcomes.append(expectEqual("board details: a working task shows no exit code", workingFacts.exit, nil))
-    return outcomes + boardUnitSummaryChecks()
+    return outcomes + boardUnitSummaryChecks() + boardColumnDetailsChecks()
 }
 
 private func boardUnitSummaryChecks() -> [Outcome] {
@@ -90,5 +90,48 @@ private func boardUnitSummaryChecks() -> [Outcome] {
                     BoardCardDetails.build(for: parent, in: [parent, handoff, unrelatedUnit]).units, nil),
         expectEqual("board details: only done unit children give no unit summary",
                     BoardCardDetails.build(for: parent, in: [parent, units[4]]).units, nil),
+    ]
+}
+
+/// `BoardCardDetails.shown`: a prompt's reason and note are dropped in Needs you and kept elsewhere, another
+/// reason is kept in Needs you, the unit summary is dropped in Working and kept in the other columns, and a
+/// card with no details stays without details.
+private func boardColumnDetailsChecks() -> [Outcome] {
+    let promptNote = #"{"reason": "prompt", "since": "2026-11-20T10:00:00Z", "note": "waiting for your reply"}"#
+    let quotaNote = #"{"reason": "quota", "since": "2026-11-20T10:00:00Z", "note": "usage limit reached"}"#
+    let waiting = detailTask("t-waiting", status: "working", attention: promptNote)
+    let quota = detailTask("t-quota", status: "working", attention: quotaNote)
+    let parent = detailTask("t-units-parent", kind: "handoff", status: "working")
+    let unitRunning = detailTask("t-unit-running", kind: "unit", parent: "\"t-units-parent\"", status: "working")
+    let unitReview = detailTask("t-unit-review", kind: "unit", parent: "\"t-units-parent\"", status: "review")
+    let listing = [parent, unitRunning, unitReview]
+    let waitingDetails = BoardCardDetails.build(for: waiting, in: [waiting])
+    let quotaDetails = BoardCardDetails.build(for: quota, in: [quota])
+    let parentDetails = BoardCardDetails.build(for: parent, in: listing)
+
+    let hiddenPrompt = BoardCardDetails.shown(waitingDetails, in: .needsYou)
+    let keptQuota = BoardCardDetails.shown(quotaDetails, in: .needsYou)
+    let workingUnits = BoardCardDetails.shown(parentDetails, in: .working)
+    let todoUnits = BoardCardDetails.shown(parentDetails, in: .todo)
+    let doneUnits = BoardCardDetails.shown(parentDetails, in: .done)
+    let needsUnits = BoardCardDetails.shown(parentDetails, in: .needsYou)
+    return [
+        expectEqual("board column details: a waiting-for-input card in Needs you hides its reason",
+                    hiddenPrompt?.attention, nil),
+        expectEqual("board column details: a waiting-for-input card in Needs you keeps its other lines",
+                    hiddenPrompt?.kind, waitingDetails.kind),
+        expectEqual("board column details: a waiting-for-input card outside Needs you keeps its reason",
+                    BoardCardDetails.shown(waitingDetails, in: .working)?.attention?.note, "waiting for your reply"),
+        expectEqual("board column details: another reason in Needs you keeps its label and note",
+                    keptQuota?.attention?.note, "usage limit reached"),
+        expectEqual("board column details: units in Working are hidden",
+                    workingUnits?.units, nil),
+        expectEqual("board column details: units in Working keep the other lines",
+                    workingUnits?.partOf == parentDetails.partOf && workingUnits?.kind == .handoff, true),
+        expectEqual("board column details: units in To-do are kept", todoUnits?.units, parentDetails.units),
+        expectEqual("board column details: units in Done are kept", doneUnits?.units, parentDetails.units),
+        expectEqual("board column details: units in Needs you are kept", needsUnits?.units, parentDetails.units),
+        expectEqual("board column details: no details stay without details",
+                    BoardCardDetails.shown(nil, in: .working) == nil, true),
     ]
 }

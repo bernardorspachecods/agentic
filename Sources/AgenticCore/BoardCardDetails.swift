@@ -33,6 +33,24 @@ public struct BoardCardDetails: Equatable, Sendable {
     /// The exit code of a failed task, when `bkf` recorded one.
     public let exit: Int?
 
+    /// The details a card shows in `column`, or nil when there are none. The column already says what a
+    /// "Needs you" card with a prompt waits for, so that reason and its note are dropped there. The unit
+    /// summary is dropped in "Working", where it adds nothing. Every other line is kept.
+    public static func shown(_ details: BoardCardDetails?, in column: BoardColumnKind) -> BoardCardDetails? {
+        guard let details else { return nil }
+        let hidesPrompt = column == .needsYou && details.attention?.reason == .prompt
+        let hidesUnits = column == .working
+        return BoardCardDetails(
+            kind: details.kind,
+            attention: hidesPrompt ? nil : details.attention,
+            partOf: details.partOf,
+            childCount: details.childCount,
+            units: hidesUnits ? nil : details.units,
+            note: details.note,
+            exit: details.exit
+        )
+    }
+
     /// The details of `task`, using parent and child relationships across the whole listing.
     public static func build(for task: BkfTask, in tasks: [BkfTask]) -> BoardCardDetails {
         let parent = task.parent.flatMap { id in tasks.first { $0.id == id } }

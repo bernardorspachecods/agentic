@@ -294,15 +294,15 @@ final class BoardModel {
         let board = BoardColumns.build(tasks: tasks, backlog: backlog, now: Date())
         let scopedBoard = scope.map { board.filtered(forRepoID: $0, in: list) } ?? board
         let shownBoard = scopedBoard.filtered(matching: query)
-        let cardFacts = { (item: BoardItem) in
-            self.facts(item, showRepoName: showRepoName, repos: list, tasks: tasks)
+        let cardFacts = { (item: BoardItem, column: BoardColumnKind) in
+            self.facts(item, column: column, showRepoName: showRepoName, repos: list, tasks: tasks)
         }
         let newColumns = BoardColumnKind.allCases.map { kind in
             BoardColumnFacts(
                 kind: kind,
                 title: Strings.columnTitle(kind),
-                cards: shownBoard.items(in: kind).map(cardFacts),
-                olderCards: kind == .done ? shownBoard.doneOlder.map(cardFacts) : []
+                cards: shownBoard.items(in: kind).map { cardFacts($0, kind) },
+                olderCards: kind == .done ? shownBoard.doneOlder.map { cardFacts($0, kind) } : []
             )
         }
         let counts = BoardCounts.perRepo(columns: board)
@@ -359,7 +359,9 @@ final class BoardModel {
         showsOlderDone ? column.cards + column.olderCards : column.cards
     }
 
-    private func facts(_ item: BoardItem, showRepoName: Bool, repos: [Repo], tasks: [BkfTask]) -> BoardCardFacts {
+    private func facts(
+        _ item: BoardItem, column: BoardColumnKind, showRepoName: Bool, repos: [Repo], tasks: [BkfTask]
+    ) -> BoardCardFacts {
         let preview = Self.preview(item.body)
         var origin: String?
         var branch: String?
@@ -369,7 +371,7 @@ final class BoardModel {
         }
         if case .task(let task) = item {
             branch = task.status == .todo || task.status == .done ? nil : task.worktree?.branch
-            details = BoardCardDetails.build(for: task, in: tasks)
+            details = BoardCardDetails.shown(BoardCardDetails.build(for: task, in: tasks), in: column)
         }
         return BoardCardFacts(
             item: item,
