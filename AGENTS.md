@@ -4,8 +4,6 @@ description: "Agent rules for this repository: structural rules for code and doc
 tags: [agents, workflow]
 ---
 
-[Repository map](/MAP.md)
-
 Document rules in more depth: [documentation](/repo-library/modules/documentacao.md).
 
 # Repository-specific instructions
