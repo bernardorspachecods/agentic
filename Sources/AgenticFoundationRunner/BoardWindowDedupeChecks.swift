@@ -98,5 +98,16 @@ func boardWindowDedupeChecks() -> [Outcome] {
                         boardTask("reused", status: "working", updated: "2026-11-20T12:00:00Z", session: sessionOf("@90", "agentic-old")),
                         boardTask("live", status: "working", updated: "2026-11-20T08:00:00Z", session: sessionOf("@90", "agentic-a")),
                     ], [LiveTmuxWindow(id: "@90", session: "agentic-a")]), ["live"]),
+        expectEqual("one card per window: Claude preference cannot replace a newer non-working winner",
+                    BoardLiveTasks.listed([
+                        boardTask("review-new", status: "review", updated: "2026-11-20T12:00:00Z", session: sessionOf("@80", "agentic-a")),
+                        boardTask("work-live", status: "working", updated: "2026-11-20T08:00:00Z", session: sessionOf("@80", "agentic-a")),
+                    ], windows: [LiveTmuxWindow(id: "@80", session: "agentic-a")], preferredClaudeTasks: ["work-live"]).map(\.id),
+                    ["review-new"]),
+        expectEqual("one card per window: Claude preference preserves the shared working count",
+                    KeepAwake.workingCount(BoardLiveTasks.listed([
+                        boardTask("work-old", status: "working", updated: "2026-11-20T08:00:00Z", session: sessionOf("@81", "agentic-a")),
+                        boardTask("work-live", status: "working", updated: "2026-11-20T12:00:00Z", session: sessionOf("@81", "agentic-a")),
+                    ], windows: [LiveTmuxWindow(id: "@81", session: "agentic-a")], preferredClaudeTasks: ["work-old"])), 1),
     ]
 }

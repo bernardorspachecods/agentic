@@ -7,6 +7,10 @@ func boardActionChecks() -> [Outcome] {
     let session = #"{"tmux_window": "@3"}"#
     let todo = BoardItem.task(boardTask("t", status: "todo", session: session))
     let working = BoardItem.task(boardTask("w", status: "working", session: session))
+    let idleClaude = BoardItem.task(boardTask("idle", status: "working", session: session)
+        .showing(attention: nil, claudeStatus: .idle))
+    let busyClaude = BoardItem.task(boardTask("busy", status: "working", session: session)
+        .showing(attention: nil, claudeStatus: .busy))
     let workingAttention = BoardItem.task(boardTask("a", status: "working", attention: boardAttention, session: session))
     let toMerge = BoardItem.task(boardTask("m", status: "to-merge", session: session))
     let review = BoardItem.task(boardTask("r", status: "review", session: session))
@@ -22,6 +26,10 @@ func boardActionChecks() -> [Outcome] {
         expectEqual("board actions: a working task that needs attention offers Show Window and Add to To be merged",
                     BoardActions.all(for: workingAttention), [.showWindow, .enterMerge]),
         expectEqual("board actions: a working task's primary is Show Window", BoardActions.primary(for: working), .showWindow),
+        expectEqual("board actions: an officially idle Claude task can enter the merge queue from Working",
+                    BoardActions.all(for: idleClaude), [.showWindow, .enterMerge]),
+        expectEqual("board actions: a busy Claude task still cannot enter the merge queue from Working",
+                    BoardActions.all(for: busyClaude), [.showWindow]),
         expectEqual("board actions: a to-merge task offers Show Window and Take out of To be merged",
                     BoardActions.all(for: toMerge), [.showWindow, .leaveMerge]),
         expectEqual("board actions: a to-merge task's primary is Show Window", BoardActions.primary(for: toMerge), .showWindow),

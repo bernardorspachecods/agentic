@@ -3,8 +3,8 @@ import AgenticCore
 
 /// `BoardActions.dropAction`, `deleteAction` and `isDraggable`: every item kind and status against every column.
 /// A drop starts a to-do or backlog entry on Working, and enters the merge queue on To be merged for a card whose
-/// menu offers Add to To be merged, the same set. Nothing else is taken, and a Working card has no way in. Only a To-do card and a Needs you card that can enter the
-/// queue drag; Working, failed and To be merged cards never do. The trash zone accepts only a card that offers Delete.
+/// menu offers Add to To be merged. An officially idle Claude card can also enter from Working. The trash zone
+/// accepts only a card that offers Delete.
 func boardGestureChecks() -> [Outcome] {
     let window = #"{"tmux_window": "@3"}"#
     let items: [(name: String, item: BoardItem, onWorking: BoardAction?, onToMerge: BoardAction?)] = [
@@ -58,6 +58,18 @@ func boardGestureChecks() -> [Outcome] {
     outcomes.append(expectEqual("board drop: a to-merge task is not dropped back on Working; leaving stays in the menu",
                                 BoardActions.dropAction(for: items[4].item, onColumn: .working), nil))
     outcomes.append(expectEqual("board drop: a working task is not deletable", BoardActions.deleteAction(for: items[1].item), nil))
+    let idleClaude = BoardItem.task(boardTask("idle", status: "working", session: window)
+        .showing(attention: nil, claudeStatus: .idle))
+    let busyClaude = BoardItem.task(boardTask("busy", status: "working", session: window)
+        .showing(attention: nil, claudeStatus: .busy))
+    outcomes.append(expectEqual("board drop: officially idle Claude can enter from Working",
+                                BoardActions.dropAction(for: idleClaude, onColumn: .toMerge), .enterMerge))
+    outcomes.append(expectEqual("board drop: busy Claude cannot enter from Working",
+                                BoardActions.dropAction(for: busyClaude, onColumn: .toMerge), nil))
+    outcomes.append(expectEqual("board draggable: officially idle Claude can drag from Working",
+                                BoardActions.isDraggable(idleClaude, inColumn: .working), true))
+    outcomes.append(expectEqual("board draggable: busy Claude cannot drag from Working",
+                                BoardActions.isDraggable(busyClaude, inColumn: .working), false))
     outcomes.append(expectEqual("board drop: a to-merge task is not deletable", BoardActions.deleteAction(for: items[4].item), nil))
     outcomes.append(expectEqual("board drop: a review task is not deletable", BoardActions.deleteAction(for: items[6].item), nil))
     outcomes.append(expectEqual("board drop: a backlog entry is not deletable", BoardActions.deleteAction(for: items[11].item), nil))

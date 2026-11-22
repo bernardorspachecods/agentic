@@ -78,6 +78,12 @@ public struct BkfAttention: Decodable, Equatable, Sendable {
     public let reason: BkfAttentionReason
     public let since: String
     public let note: String?
+
+    public init(reason: BkfAttentionReason, since: String, note: String?) {
+        self.reason = reason
+        self.since = since
+        self.note = note
+    }
 }
 
 /// The agent session of a task. Each value is a string or null, as `bkf` printed it.
@@ -88,11 +94,14 @@ public struct BkfSession: Decodable, Equatable, Sendable {
     public let reviewer: String?
     public let tmuxSession: String?
     public let tmuxWindow: String?
+    /// The current interactive Claude Code UUID, when BKF has linked one to this card.
+    public let claudeSessionId: String?
 
     enum CodingKeys: String, CodingKey {
         case agent, model, effort, reviewer
         case tmuxSession = "tmux_session"
         case tmuxWindow = "tmux_window"
+        case claudeSessionId = "claude_session_id"
     }
 }
 
@@ -117,6 +126,8 @@ public struct BkfTask: Decodable, Equatable, Sendable, Identifiable {
     public let status: BkfStatus
     public let attention: BkfAttention?
     public let session: BkfSession?
+    /// The supported live Claude observation attached only to a Board display copy, never stored by BKF.
+    public let observedClaudeStatus: ClaudeSessionStatus?
     public let worktree: BkfWorktree?
     public let runDir: String?
     public let exit: Int?
@@ -127,7 +138,18 @@ public struct BkfTask: Decodable, Equatable, Sendable, Identifiable {
     enum CodingKeys: String, CodingKey {
         case schema, id, kind, parent, repo, title, body, source, status, attention
         case session, worktree, exit, note, created, updated
+        case observedClaudeStatus = "observed_claude_status"
         case runDir = "run_dir"
+    }
+
+    /// A copy with a derived status and attention, leaving the task store's workflow data untouched.
+    public func showing(attention: BkfAttention?, claudeStatus: ClaudeSessionStatus? = nil) -> BkfTask {
+        BkfTask(
+            schema: schema, id: id, kind: kind, parent: parent, repo: repo, title: title, body: body,
+            source: source, status: status, attention: attention, session: session,
+            observedClaudeStatus: claudeStatus, worktree: worktree,
+            runDir: runDir, exit: exit, note: note, created: created, updated: updated
+        )
     }
 }
 

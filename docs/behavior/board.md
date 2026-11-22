@@ -29,8 +29,8 @@ The board has four equal-width columns. Each scrolls independently and shows its
 | Column | Cards |
 | --- | --- |
 | To-do | To-do tasks, then unstarted backlog entries by repository path and file order. |
-| Working | Working tasks without an attention reason. |
-| Needs you | Working and to-be-merged tasks with an attention reason, failed tasks, and legacy review tasks. |
+| Working | Working tasks without an attention reason. An idle Claude session stays here and shows that it is ready for another prompt. |
+| Needs you | Working and to-be-merged tasks with an attention reason, failed tasks, and legacy review tasks. A Claude session reported as waiting is shown here. |
 | To be merged | To-be-merged tasks without an attention reason. Each card shows its place in the merge queue. |
 
 There is no Done column. A legacy `done` task, which `bkf` no longer writes, shows no card and counts nowhere. A legacy `review` task, also no longer written, is in Needs you, where its window can still be shown. Neither is an error.
@@ -49,11 +49,13 @@ With an empty repository list in Settings, the board prompts the user to add a r
 
 A working, Needs you, or To be merged card is shown only while its agent's tmux window exists. Such a task records the window of its session, so one with no live window is not a card: it is a ghost of a session that has closed. When a window closes, its card leaves every column and the sidebar counts within about a second, although the task file is unchanged; when the window exists again, the card returns. Agentic never changes the task for this.
 
+For Claude sessions, Agentic also polls the supported `claude agents --json --all` command on every visible-board tick. It matches only interactive rows by the full `sessionId` UUID that `bkf` exposes on the task; it never matches by repository path, working directory, window, or transcript. `busy` clears BKF's known hook-generated waiting marks, `waiting` puts a working task in Needs you, and `idle` keeps it in Working with an idle detail line. These are display overlays: BKF's task status, merge state, failed tasks, and attention set for another reason remain authoritative. A missing UUID or row, unknown state, malformed result, or command failure cannot confirm a wait; known hook-generated waiting marks are cleared, and a failed command shows a footer message. The last successful snapshot is not carried through a failed poll. Older task listings can still get the UUID from their sole valid `.sessions` link; ambiguous old links are left unmatched. A current UUID takes precedence over historical links.
+
 Two kinds of card are not subject to the window rule. A to-do has no session yet. A failed task keeps its card and its Start, with or without a window, so a failed launch that never opened a window can still be started from the board.
 
 A window matches by its id and, when the task records a session name, by that name too. An id that tmux reused in another session therefore does not bring a card back. The board reads every window of the tmux server in one read-only call each tick, and only while a listed task records a window. Without tmux installed, no window exists. A failed read shows a footer line, and the board keeps the last read that worked.
 
-One card per window. A window holds one card: when several working, Needs you, or To be merged cards record the same window, only one is shown, the one most recently updated. A tie goes to the smaller task id. The cards are compared by window id: once the window-alive check has passed, a live window id belongs to one session, so the id alone names the window. These cards are exempt from it:
+One card per window. A window holds one card: when several working, Needs you, or To be merged cards record the same window, only one is shown, the one most recently updated. A live Claude UUID match can replace that winner only when the ordinary newest card is Working; a non-working winner stays selected so Keep Awake's working count remains unchanged. Otherwise a tie goes to the smaller task id. Protected merge cards, failed tasks, and units keep their existing exemptions. The cards are compared by window id: once the window-alive check has passed, a live window id belongs to one session, so the id alone names the window. These cards are exempt from it:
 
 - A to-be-merged card, and a card whose merge failed, is never hidden by this step. Every such card on a window stays, and it hides the other cards on its window, so the owner's queued work is never shown as a stale duplicate and never disappears.
 - A failed task keeps its card and is not compared with the others.
@@ -76,13 +78,14 @@ The search field filters every column. Every query word must occur in a card's t
 
 ## Actions
 
-The primary action appears as a button on the card. The card's other actions are in its context menu, opened with a right click. The menu never repeats the primary button, and a card with no other actions has no context menu. Show Window is offered only for a task with a recorded tmux window, which every card except a to-do and a failed task has, as [Live windows](#live-windows) requires. Add to To be merged is offered only on a card in Needs you that has a window, because the owner's message goes into that window: a working task that needs attention, a review task, or a to-be-merged task whose merge failed (it joins the queue again after its fix). A Working card, one that needs no attention, has no way into To be merged: neither its menu nor a drag offers it.
+The primary action appears as a button on the card. The card's other actions are in its context menu, opened with a right click. The menu never repeats the primary button, and a card with no other actions has no context menu. Show Window is offered only for a task with a recorded tmux window, which every card except a to-do and a failed task has, as [Live windows](#live-windows) requires. Add to To be merged is offered on a card in Needs you that has a window, because the owner's message goes into that window: a working task that needs attention, a review task, or a to-be-merged task whose merge failed (it joins the queue again after its fix). It is also offered on an officially idle Claude task in Working, so its finished turn can continue through the merge workflow. Other Working cards cannot enter the queue.
 
 | Card | Primary button | Menu actions |
 | --- | --- | --- |
 | To-do task | Start | Delete |
 | Backlog entry | Start | None |
 | Working task | Show Window | None |
+| Officially idle Claude task in Working | Show Window | Add to To be merged |
 | Working task that needs attention | Show Window | Add to To be merged |
 | To-be-merged task | Show Window | Take out of To be merged |
 | To-be-merged task whose merge failed | Show Window | Add to To be merged, Take out of To be merged |
@@ -90,7 +93,7 @@ The primary action appears as a button on the card. The card's other actions are
 | Review task (legacy) | Show Window | Add to To be merged |
 | Done task (legacy) | None | No card, so no actions |
 
-Drops and the Delete key use the full action list of the card, not the menu: a drop on Working starts a to-do or backlog entry, and the trash zone or Delete key deletes a card that offers Delete. Adding and taking out of To be merged are not drops: they stay in the card's menu.
+Drops and the Delete key use the full action list of the card, not the menu: a drop on Working starts a to-do or backlog entry, and the trash zone or Delete key deletes a card that offers Delete. The To be merged drop is available to cards whose menu offers Add to To be merged, including officially idle Claude cards in Working. Taking a card out of To be merged stays in its menu.
 
 A card's title is its most prominent line. The repo name on top is secondary text. Every line under the title, the detail lines and the body preview, is the same light detail style, so a card reads the same whichever column it is in.
 
@@ -110,12 +113,12 @@ Action errors are shown in an alert. The alert for a missing `bkf` explains how 
 
 A gesture runs the same action as the card's menu. A dragged copy follows the pointer, and the source card fades. The gesture stays inside the app and puts nothing on the pasteboard. The target under the pointer highlights only when it accepts the card. Releasing over a refused target, outside the board, or pressing Escape during the drag leaves the task alone.
 
-Only two kinds of card start a drag, and only when a drop would do something. A To-do card can be dropped on Working, which opens Start Task, or on the trash zone, which asks to delete it. A Needs you card whose menu offers Add to To be merged (one with a window: a working task that needs attention, a review task, or a to-be-merged task whose merge failed) can be dropped on To be merged, which enters the merge queue exactly as its menu item does. A dragged card stays selectable and keeps its buttons and menu. Working cards never drag and have no way into To be merged, failed cards never drag, a Needs you card without a window never drags, and a card in To be merged never drags, so taking a card out of the queue stays in its menu.
+Only cards that have a useful drop action can start a drag. A To-do card can be dropped on Working, which opens Start Task, or on the trash zone, which asks to delete it. A Needs you card whose menu offers Add to To be merged (one with a window: a working task that needs attention, a review task, or a to-be-merged task whose merge failed) can be dropped on To be merged. An officially idle Claude card in Working can also be dropped there, so its finished turn can continue through the merge workflow. Both drops enter the queue exactly as the menu item does. A dragged card stays selectable and keeps its buttons and menu. Busy or unmatched Claude cards in Working cannot enter the queue; failed cards never drag, a Needs you card without a window never drags, and a card in To be merged never drags, so taking a card out of the queue stays in its menu.
 
 | Drop target | Result |
 | --- | --- |
 | Working | Opens Start Task for a To-do task or backlog entry. Failed tasks sit in Needs you and cannot be dragged; Start is on their card. |
-| To be merged | Accepts a Needs you card that its menu can send to the queue: `bkf merge enter`, then the owner's message, as the menu item does. Refuses every other card. |
+| To be merged | Accepts a Needs you card or officially idle Claude card in Working that its menu can send to the queue: `bkf merge enter`, then the owner's message, as the menu item does. Refuses every other card. |
 | To-do or Needs you | Refuses every drop. |
 | Drop here to delete | Appears during a drag without moving the columns. Accepts a To-do task and asks for confirmation. |
 
@@ -130,7 +133,7 @@ The To be merged column shows the tasks that have joined the merge queue `bkf` k
 
 A task the queue does not list shows no standing line. The board never merges. The task's agent does the merge, following the git-merge-queue skill.
 
-**Add to To be merged** runs `bkf merge enter --task ID` and then types the owner's message into the task's window with `bkf task send`. Dragging a Needs you card whose menu offers it onto the column does the same thing; the drop and the menu item are the same set of cards. The message names the steps: `bkf merge wait`, merge the target branch into the task's branch, run the repo checks, then `bkf merge verify` and `bkf merge land`, or `bkf merge fail --reason` when a step fails. If `bkf merge enter` fails, its message is shown and nothing is typed. If the typing fails after the task has joined the queue, the alert shows that failure and the task stays in the queue, so the owner must tell the agent another way.
+**Add to To be merged** runs `bkf merge enter --task ID` and then types the owner's message into the task's window with `bkf task send`. Dragging a card whose menu offers it onto the column does the same thing; this includes Needs you cards and officially idle Claude cards in Working. The message names the steps: `bkf merge wait`, merge the target branch into the task's branch, run the repo checks, then `bkf merge verify` and `bkf merge land`, or `bkf merge fail --reason` when a step fails. If `bkf merge enter` fails, its message is shown and nothing is typed. If the typing fails after the task has joined the queue, the alert shows that failure and the task stays in the queue, so the owner must tell the agent another way.
 
 **Take out of To be merged** runs `bkf merge leave --task ID`, then types the owner's message into the task's window with `bkf task send`. The message tells the agent that the owner took the task out of the queue: it stops the merge flow, does not run `bkf merge land` or re-enter the queue, and goes on with its work or waits for instructions. If `bkf merge leave` fails, nothing is typed and the alert shows its message, so the task stays where it was. If the typing fails after the task has left the queue, the alert shows that failure and the task stays out of the queue; the agent then has to be told another way.
 
@@ -142,13 +145,14 @@ The board reads backlog files and leaves them untouched. It works with the task 
 
 ## Changes made outside the app
 
-While Board is shown and the window is visible, the board checks the task store generation and reads the available repositories' backlogs once per second, including while another app is active. It asks `bkf` for a new listing when the generation changes, on the first tick, after the watch resumes, and after its own task actions. It reads the merge queue with each such listing that shows a To be merged card. Each tick it also reads the tmux windows when a listed task records one, so a closed window leaves the board within about a second even though no task file changes. Keep Awake reads the same windows through the same rule. It publishes changes as they arrive. Leaving Board, closing the window, hiding the app, or covering its window stops the watch.
+While Board is shown and the window is visible, the board checks the task store generation and reads the available repositories' backlogs once per second, including while another app is active. It asks `bkf` for a new listing when the generation changes, on the first tick, after the watch resumes, and after its own task actions. It reads the merge queue with each such listing that shows a To be merged card. Each tick it also polls Claude's official live status and reads the tmux windows when a listed task records one, so a closed window or turn-state change appears within about a second even though no task file changes. Keep Awake reads the same windows through the same rule. It publishes changes as they arrive. Leaving Board, closing the window, hiding the app, or covering its window stops the watch.
 
 ## Known gaps
 
 - Cards keep their derived order. Dragging cannot reorder them or export them to another app or folder. The system decides whether a drag that begins on a card button works or whether a drag over a scrolling column also scrolls it.
 - Show Window depends on an iTerm tab displaying the task's tmux window. A failed pane query is reported as a closed window. After a tmux server restart, an old window ID can point to a different window.
 - A working task that needs the owner's attention (for example a prompt waiting for input) is in Needs you, but Keep Awake counts it too, as a working task with an open window. The two surfaces count it differently, as they did before this rule.
+- Claude's status command is only available when Claude Code is installed on the login `PATH`. Without a matching current UUID row, the Board cannot distinguish an old hook waiting mark from a real current prompt; it clears only BKF's known waiting notes and leaves other attention in place.
 - Taking a card out of To be merged is by its menu only. Dragging it back to Working would be a second route into the same action, and it is not offered.
 - The merge queue is read with a listing, which runs when the task store's generation changes. A queue change that `bkf` does not record in that generation shows only at the next store change. The standing lines are not checked against a live `bkf` here.
 - External changes can take about a second to appear. A listing failure keeps the last successful tasks and shows a footer message. The listing is retried on a store change, resume, or action.

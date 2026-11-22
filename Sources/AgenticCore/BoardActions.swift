@@ -75,9 +75,8 @@ public enum BoardActions {
     }
 
     /// True when a card of `item` in `column` may start a drag. A To-do card drags to Working (start) or to the trash
-    /// zone (delete). A Needs you card drags only to To be merged, and only when its menu offers entering the queue
-    /// (`dropAction`): a card with a window that is not failed. Working cards, failed cards, and cards already in
-    /// To be merged never drag; leaving the queue stays in the card's menu.
+    /// zone (delete). A Needs you card, or an officially idle Claude card in Working, may drag to To be merged when
+    /// its menu offers entering the queue (`dropAction`). Failed cards and cards already in To be merged never drag.
     public static func isDraggable(_ item: BoardItem, inColumn column: BoardColumnKind) -> Bool {
         // A card drags only in the column it sits in: a failed or Working card in Needs you or Working is not a drag.
         guard cardColumn(of: item) == column else { return false }
@@ -86,8 +85,9 @@ public enum BoardActions {
             return dropAction(for: item, onColumn: .working) != nil || deleteAction(for: item) != nil
         case .needsYou:
             return dropAction(for: item, onColumn: .toMerge) != nil
-        case .working, .toMerge:
-            return false
+        case .working:
+            return dropAction(for: item, onColumn: .toMerge) != nil
+        case .toMerge: return false
         }
     }
 
@@ -104,11 +104,12 @@ public enum BoardActions {
         enter ? leading + [.enterMerge] : leading
     }
 
-    /// True when the card's menu and drop offer Add to To be merged. Only a card in Needs you with a window can enter
-    /// the queue: a working card that needs attention, a review card, or a to-be-merged card whose merge failed (it
-    /// joins again after its fix). A Working card has no way into To be merged, and a failed card never does.
+    /// True when the menu and drop offer Add to To be merged. Needs you keeps its existing rules; an officially idle
+    /// Claude task in Working may also enter so its finished turn can continue through the merge workflow.
     public static func offersEnterMerge(_ task: BkfTask) -> Bool {
-        guard windowID(for: task) != nil, BoardColumns.column(for: task) == .needsYou, task.status != .failed else { return false }
+        guard windowID(for: task) != nil, task.status != .failed else { return false }
+        if task.status == .working, task.observedClaudeStatus == .idle { return true }
+        guard BoardColumns.column(for: task) == .needsYou else { return false }
         return task.status == .toMerge ? isMergeFailed(task) : true
     }
 

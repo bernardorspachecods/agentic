@@ -74,6 +74,7 @@ let groups: [(name: String, run: () throws -> [Outcome])] = [
     ("bkf locator and login path", bkfLocatorChecks),
     ("bkf client calls", bkfClientCallChecks),
     ("bkf client errors", bkfClientErrorChecks),
+    ("Claude session status", claudeSessionChecks),
     ("bkf late install", { bkfLateInstallChecks() }),
     ("bkf launch reviewer", bkfLaunchReviewerChecks),
     ("board rules", { boardRulesChecks() }),
