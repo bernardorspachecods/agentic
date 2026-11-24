@@ -52,6 +52,11 @@ struct BoardStartSheet: View {
                     .pickerStyle(.segmented)
                     .focusable(false)
                     .focusEffectDisabled()
+                    if values.session.agent == .claude {
+                        Toggle(Strings.remoteControlLabel, isOn: $values.remoteControl)
+                            .focusable(false)
+                            .focusEffectDisabled()
+                    }
                 }
             }
             .formStyle(.grouped)
@@ -70,8 +75,7 @@ struct BoardStartSheet: View {
                 Button(Strings.startButton) {
                     model.start(values)
                 }
-                .keyboardShortcut(.defaultAction)
-                .disabled(model.isStarting || model.startProblem(values) != nil)
+                .sheetPrimaryButton(isEnabled: !model.isStarting && model.startProblem(values) == nil)
             }
         }
         .padding(DesignSystem.Space.lg)

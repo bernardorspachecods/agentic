@@ -124,6 +124,9 @@ public struct BkfClient: Sendable {
         if let reviewer = request.reviewer {
             arguments += ["--reviewer", reviewer]
         }
+        if request.remoteControl {
+            arguments.append("--remote-control")
+        }
         if let size = request.size {
             arguments += ["--size", "\(size.columns)x\(size.rows)"]
         }

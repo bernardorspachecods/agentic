@@ -149,6 +149,7 @@ enum Strings {
     static let repositoryLabel = "Repository"
     static let addTask = "Add To-do"
     static let addTaskButton = "Add"
+    static let addAndStartButton = "Add and Start"
     static let titleField = "Title"
     static let descriptionField = "Description"
     static func columnTitle(_ kind: BoardColumnKind) -> String {
@@ -178,6 +179,7 @@ enum Strings {
     static let modelLabel = "Model"
     static let effortLabel = "Effort"
     static let modeLabel = "Mode"
+    static let remoteControlLabel = "Remote Control from the start"
     static func modeName(_ mode: TaskMode) -> String {
         switch mode {
         case .free: "Free"

@@ -47,6 +47,22 @@ extension View {
         )
     }
 
+    /// The sheet's primary button: the default action while `isEnabled`, disabled otherwise. A default
+    /// button keeps its blue fill while disabled, so it stops being the default, and looks like any
+    /// other disabled button, when it cannot run.
+    func sheetPrimaryButton(isEnabled: Bool) -> some View {
+        keyboardShortcut(isEnabled ? .defaultAction : nil)
+            .disabled(!isEnabled)
+    }
+
+    /// The outlined box of a multi-line field in a sheet, like the title field's: a separator outline.
+    func sheetFieldBox() -> some View {
+        background(
+            RoundedRectangle(cornerRadius: DesignSystem.boardSheetFieldCornerRadius, style: .continuous)
+                .strokeBorder(.separator)
+        )
+    }
+
     /// The outline of a board card: the accent color while `isSelected`, nothing otherwise. The card's corners.
     func boardCardSelection(_ isSelected: Bool) -> some View {
         overlay(

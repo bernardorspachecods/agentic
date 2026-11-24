@@ -25,6 +25,7 @@ enum StartTaskKeys {
     static let mode = "startTaskMode"
     static let sessionRole = "startTaskSessionRole"
     static let independent = "startTaskIndependent"
+    static let remoteControl = "startTaskRemoteControl"
     static func agent(_ slot: StartSlot) -> String {
         "startTaskAgent.\(slot.rawValue)"
     }

@@ -122,7 +122,9 @@ enum DesignSystem {
     /// The card detail sheet: its width, and the height of its scrolling body.
     static let detailSheetWidth: CGFloat = 520
     static let detailBodyHeight: CGFloat = 280
-    static let boardSheetEditorHeight: CGFloat = 120
+    static let boardSheetEditorHeight: CGFloat = 160
+    /// The corners of the Add To-do sheet's description box, close to the title field's.
+    static let boardSheetFieldCornerRadius: CGFloat = 6
     /// The background behind a search match in a board card. The system's find highlight, which is light
     /// on light and dark on dark, so the match reads in both appearances.
     static let searchHighlight: Color = Color(nsColor: .findHighlightColor)

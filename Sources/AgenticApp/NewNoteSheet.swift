@@ -26,8 +26,7 @@ struct NewNoteSheet: View {
                         model.createNote(in: repoID)
                     }
                 }
-                .keyboardShortcut(.defaultAction)
-                .disabled(repoID == nil)
+                .sheetPrimaryButton(isEnabled: repoID != nil)
             }
         }
         .padding(DesignSystem.Space.lg)
