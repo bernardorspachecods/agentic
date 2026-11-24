@@ -16,10 +16,12 @@ public struct BkfLaunchRequest: Equatable, Sendable {
     public let effort: String?
     public let reviewer: String?
     public let size: TerminalSize?
+    public let remoteControl: Bool
 
     public init(
         agent: BkfAgent, dir: String, task: String? = nil, promptFile: String? = nil,
-        model: String? = nil, effort: String? = nil, reviewer: String? = nil, size: TerminalSize? = nil
+        model: String? = nil, effort: String? = nil, reviewer: String? = nil, size: TerminalSize? = nil,
+        remoteControl: Bool = false
     ) {
         self.agent = agent
         self.dir = dir
@@ -29,6 +31,7 @@ public struct BkfLaunchRequest: Equatable, Sendable {
         self.effort = effort
         self.reviewer = reviewer
         self.size = size
+        self.remoteControl = remoteControl
     }
 }
 

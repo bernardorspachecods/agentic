@@ -132,7 +132,8 @@ extension BoardModel {
         return try client.launch(BkfLaunchRequest(
             agent: agent(for: options.session.agent), dir: target.folder, task: target.taskID,
             promptFile: promptFile.path, model: options.session.model, effort: options.session.effort,
-            reviewer: options.reviewerLine, size: size
+            reviewer: options.reviewerLine, size: size,
+            remoteControl: options.launchesWithRemoteControl
         ))
     }
 

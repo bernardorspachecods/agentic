@@ -39,13 +39,14 @@ struct BoardDetailSheet: View {
             }
             if isEditing {
                 TextField(Strings.titleField, text: $title)
-                    .textFieldStyle(.roundedBorder)
                 Text(Strings.descriptionField)
                     .textRole(.captionSecondary)
                 TextEditor(text: $bodyText)
                     .textRole(.body)
+                    .scrollContentBackground(.hidden)
+                    .padding(DesignSystem.Space.sm)
                     .frame(height: DesignSystem.boardSheetEditorHeight)
-                    .descriptionEditorField()
+                    .sheetFieldBox()
             } else {
                 ScrollView {
                     Text(model.detailBody(for: item) ?? Strings.noDescription)

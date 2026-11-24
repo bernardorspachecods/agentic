@@ -65,12 +65,22 @@ public struct TaskLaunchOptions: Equatable, Sendable {
     public let sessionRole: SessionRole
     public let session: RoleChoice
     public let other: RoleChoice?
+    /// Remote Control on from the start of the session. Only Claude has it, so `launchesWithRemoteControl` is the truth.
+    public let remoteControl: Bool
 
-    public init(mode: TaskMode, sessionRole: SessionRole, session: RoleChoice, other: RoleChoice?) {
+    public init(
+        mode: TaskMode, sessionRole: SessionRole, session: RoleChoice, other: RoleChoice?, remoteControl: Bool = false
+    ) {
         self.mode = mode
         self.sessionRole = sessionRole
         self.session = session
         self.other = other
+        self.remoteControl = remoteControl
+    }
+
+    /// What `bkf launch --remote-control` gets: asked for, and the session is Claude.
+    public var launchesWithRemoteControl: Bool {
+        remoteControl && session.agent == .claude
     }
 
     /// The `--reviewer` text of `bkf launch`: the other model when the session implements, "This session"

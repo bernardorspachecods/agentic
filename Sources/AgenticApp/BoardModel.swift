@@ -138,8 +138,11 @@ final class BoardModel {
     }
 
     /// Creates a to-do in the repo `repoID` through `bkf task new`, with `source` (`manual` by default).
-    /// Closes the sheet on success; on failure the sheet stays open and the message is shown.
-    func addTask(repoID: String, title: String, body: String, source: String = TaskDraft.manualSource) {
+    /// Closes the sheet on success; on failure the sheet stays open and the message is shown. With
+    /// `thenStart`, the Start Task sheet opens on the new to-do right after it is created.
+    func addTask(
+        repoID: String, title: String, body: String, source: String = TaskDraft.manualSource, thenStart: Bool = false
+    ) {
         guard let clean = try? TaskTitle.clean(title) else {
             message = Strings.blankTaskTitle
             return
@@ -151,11 +154,12 @@ final class BoardModel {
         let client = self.client
         Task {
             do {
-                _ = try await Task.detached {
+                let task = try await Task.detached {
                     try client.create(repoPath: folder, title: clean, body: body, source: source, kind: .task)
                 }.value
                 addDraft = nil
                 isAddPresented = false
+                if thenStart { startItem = .task(task) }
             } catch {
                 message = BoardMessages.message(for: error)
             }

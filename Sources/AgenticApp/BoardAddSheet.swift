@@ -18,29 +18,25 @@ struct BoardAddSheet: View {
                 }
             }
             TextField(Strings.titleField, text: $title)
-                .textFieldStyle(.roundedBorder)
             Text(Strings.descriptionField)
                 .textRole(.captionSecondary)
             TextEditor(text: $details)
                 .textRole(.body)
+                .scrollContentBackground(.hidden)
+                .padding(DesignSystem.Space.sm)
                 .frame(height: DesignSystem.boardSheetEditorHeight)
-                .descriptionEditorField()
+                .sheetFieldBox()
             HStack {
                 Spacer()
                 Button(Strings.cancelButton, role: .cancel) {
                     model.cancelAddTask()
                 }
                 .keyboardShortcut(.cancelAction)
-                Button(Strings.addTaskButton) {
-                    if let repoID {
-                        model.addTask(
-                            repoID: repoID, title: title, body: details,
-                            source: model.addDraft?.source ?? TaskDraft.manualSource
-                        )
-                    }
-                }
-                .keyboardShortcut(.defaultAction)
-                .disabled(!model.canAddTask(title: title, repoID: repoID))
+                let canAdd = model.canAddTask(title: title, repoID: repoID)
+                Button(Strings.addTaskButton) { add(thenStart: false) }
+                    .disabled(!canAdd)
+                Button(Strings.addAndStartButton) { add(thenStart: true) }
+                    .sheetPrimaryButton(isEnabled: canAdd)
             }
         }
         .padding(DesignSystem.Space.lg)
@@ -50,5 +46,13 @@ struct BoardAddSheet: View {
             title = model.addDraft?.title ?? ""
             details = model.addDraft?.body ?? ""
         }
+    }
+
+    private func add(thenStart: Bool) {
+        guard let repoID else { return }
+        model.addTask(
+            repoID: repoID, title: title, body: details,
+            source: model.addDraft?.source ?? TaskDraft.manualSource, thenStart: thenStart
+        )
     }
 }

@@ -26,12 +26,13 @@ struct BoardStartValues: Equatable {
     var session: RoleSlot
     var independent: Bool
     var other: RoleSlot
+    var remoteControl = true
 
     /// The launch options these values make; throws the refusal of `RoleChoice`.
     func launchOptions() throws -> TaskLaunchOptions {
         TaskLaunchOptions(
             mode: mode, sessionRole: sessionRole, session: try session.choice(),
-            other: independent ? try other.choice() : nil
+            other: independent ? try other.choice() : nil, remoteControl: remoteControl
         )
     }
 }
@@ -86,7 +87,8 @@ enum BoardStartMemory {
             mode: mode, sessionRole: role,
             session: slot(.session, agent: sessionAgent, defaults),
             independent: defaults.bool(forKey: StartTaskKeys.independent),
-            other: slot(.other, agent: otherAgent, defaults)
+            other: slot(.other, agent: otherAgent, defaults),
+            remoteControl: defaults.object(forKey: StartTaskKeys.remoteControl) as? Bool ?? true
         )
     }
 
@@ -100,6 +102,7 @@ enum BoardStartMemory {
         defaults.set(options.mode.rawValue, forKey: StartTaskKeys.mode)
         defaults.set(options.sessionRole.rawValue, forKey: StartTaskKeys.sessionRole)
         defaults.set(options.other != nil, forKey: StartTaskKeys.independent)
+        defaults.set(options.remoteControl, forKey: StartTaskKeys.remoteControl)
         remember(options.session, as: .session, defaults)
         if let other = options.other {
             remember(other, as: .other, defaults)
