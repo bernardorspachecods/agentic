@@ -18,11 +18,13 @@ struct BoardAddSheet: View {
                 }
             }
             TextField(Strings.titleField, text: $title)
+                .textFieldStyle(.roundedBorder)
             Text(Strings.descriptionField)
                 .textRole(.captionSecondary)
             TextEditor(text: $details)
                 .textRole(.body)
                 .frame(height: DesignSystem.boardSheetEditorHeight)
+                .descriptionEditorField()
             HStack {
                 Spacer()
                 Button(Strings.cancelButton, role: .cancel) {

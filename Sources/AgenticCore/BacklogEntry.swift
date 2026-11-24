@@ -1,7 +1,6 @@
 import Foundation
 
-/// One backlog entry: a `###` section of a repo's backlog file, read as text. Entries are only read;
-/// nothing in Agentic writes a backlog file.
+/// One backlog entry: a `###` section of a repo's backlog file, read as text and optionally edited in place.
 public struct BacklogEntry: Equatable, Sendable {
     /// The file, relative to the repo root (for example `plans/backlog.md`).
     public let file: String

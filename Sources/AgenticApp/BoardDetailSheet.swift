@@ -6,12 +6,21 @@ import SwiftUI
 struct BoardDetailSheet: View {
     let model: BoardModel
     let item: BoardItem
+    @State private var isEditing = false
+    @State private var isSaving = false
+    @State private var title = ""
+    @State private var bodyText = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: DesignSystem.Space.md) {
-            Text(item.title)
-                .textRole(.sheetTitle)
-                .textSelection(.enabled)
+            if isEditing {
+                Text(Strings.editDetailTitle)
+                    .textRole(.subtitle)
+            } else {
+                Text(item.title)
+                    .textRole(.sheetTitle)
+                    .textSelection(.enabled)
+            }
             VStack(alignment: .leading, spacing: DesignSystem.Space.xs) {
                 Text(model.detailRepoName(for: item))
                     .textRole(.body)
@@ -28,23 +37,70 @@ struct BoardDetailSheet: View {
                         .textSelection(.enabled)
                 }
             }
-            ScrollView {
-                Text(model.detailBody(for: item) ?? Strings.noDescription)
+            if isEditing {
+                TextField(Strings.titleField, text: $title)
+                    .textFieldStyle(.roundedBorder)
+                Text(Strings.descriptionField)
+                    .textRole(.captionSecondary)
+                TextEditor(text: $bodyText)
                     .textRole(.body)
-                    .textSelection(.enabled)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .frame(height: DesignSystem.boardSheetEditorHeight)
+                    .descriptionEditorField()
+            } else {
+                ScrollView {
+                    Text(model.detailBody(for: item) ?? Strings.noDescription)
+                        .textRole(.body)
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .frame(maxHeight: DesignSystem.detailBodyHeight)
             }
-            .frame(maxHeight: DesignSystem.detailBodyHeight)
             HStack {
                 Spacer()
-                Button(Strings.closeButton) {
-                    model.closeDetail()
+                if isEditing {
+                    Button(Strings.cancelButton, role: .cancel) {
+                        cancelEdit()
+                    }
+                    .keyboardShortcut(.cancelAction)
+                    Button(Strings.saveButton) {
+                        Task {
+                            isSaving = true
+                            let saved = await model.saveDetailEdit(item: item, title: title, body: bodyText)
+                            isSaving = false
+                            if saved { isEditing = false }
+                        }
+                    }
+                    .keyboardShortcut(.return, modifiers: .command)
+                    .disabled(isSaving || title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                } else {
+                    if case .backlog = item {
+                        Button(Strings.editButton) { beginEdit() }
+                    } else if model.canEditDetail(item) {
+                        Button(Strings.editButton) {
+                            beginEdit()
+                        }
+                    }
+                    Button(Strings.closeButton) {
+                        model.closeDetail()
+                    }
+                    .keyboardShortcut(.cancelAction)
                 }
-                .keyboardShortcut(.cancelAction)
             }
         }
         .padding(DesignSystem.Space.lg)
         .frame(width: DesignSystem.detailSheetWidth)
         .focusEffectDisabled()
+    }
+
+    private func cancelEdit() {
+        title = item.title
+        bodyText = item.body
+        isEditing = false
+    }
+
+    private func beginEdit() {
+        title = item.title
+        bodyText = item.body
+        isEditing = true
     }
 }

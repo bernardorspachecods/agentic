@@ -58,7 +58,7 @@ struct AgenticMain: App {
         }
 
         MenuBarExtra {
-            MenuBarPanel(usage: usage, repos: reposModel)
+            MenuBarPanel(usage: usage, repos: reposModel, sections: sections)
         } label: {
             UsageMenuLabel(keepAwake: keepAwake)
         }

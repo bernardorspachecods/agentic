@@ -39,6 +39,26 @@ public enum BacklogParser {
         }
     }
 
+    /// Replaces one parsed entry while preserving every character outside its section.
+    public static func replacing(
+        markdown: String, entry: BacklogEntry, title: String, body: String
+    ) throws -> String {
+        let parsed = entries(markdown: markdown, file: entry.file)
+        guard let current = parsed.first(where: { $0.key == entry.key }),
+              current.heading == entry.heading, current.body == entry.body else {
+            throw BacklogWriteError.entryChanged
+        }
+        let headings = sectionStarts(markdown, file: entry.file)
+        guard let index = headings.firstIndex(where: { $0.heading == entry.heading && $0.key == entry.key }) else {
+            throw BacklogWriteError.entryChanged
+        }
+        let start = headings[index].offset
+        let end = index + 1 < headings.count ? headings[index + 1].offset : markdown.utf16.count
+        let ns = markdown as NSString
+        let replacement = "### \(title)\n\(body.isEmpty ? "" : "\n\(body)")\n\n"
+        return ns.replacingCharacters(in: NSRange(location: start, length: end - start), with: replacement)
+    }
+
     // MARK: - Private
 
     /// The number of lines in the frontmatter block: 0 when there is none (no closing `---` line).
@@ -71,5 +91,35 @@ public enum BacklogParser {
         guard let first = lines.firstIndex(where: { !isBlank($0) }),
               let last = lines.lastIndex(where: { !isBlank($0) }) else { return "" }
         return lines[first...last].joined(separator: "\n")
+    }
+
+    private static func sectionStarts(_ markdown: String, file: String) -> [(heading: String, key: String, offset: Int)] {
+        let ns = markdown as NSString
+        var offset = 0
+        var inFence = false
+        var seen = [String: Int]()
+        var starts = [(String, String, Int)]()
+        let lines = markdown.components(separatedBy: "\n")
+        let skipped = frontmatterLength(lines)
+        for (lineIndex, line) in lines.enumerated() {
+            let clean = line.hasSuffix("\r") ? String(line.dropLast()) : line
+            if lineIndex < skipped {
+                offset += line.utf16.count + (offset + line.utf16.count < ns.length ? 1 : 0)
+                continue
+            } else if isFenceMarker(clean) {
+                inFence.toggle()
+            } else if !inFence, let (level, text) = heading(clean) {
+                if level == 3, !text.isEmpty {
+                    let count = (seen[text] ?? 0) + 1
+                    seen[text] = count
+                    let suffix = count == 1 ? "" : "~\(count)"
+                    starts.append((text, "backlog:\(file)#\(text)\(suffix)", offset))
+                } else {
+                    starts.append(("", "", offset))
+                }
+            }
+            offset += line.utf16.count + (offset + line.utf16.count < ns.length ? 1 : 0)
+        }
+        return starts
     }
 }

@@ -6,7 +6,21 @@ tags: [behavior, notes, saving]
 
 # Notes window
 
-The app's main window is titled "Agentic"; the title stays in the Window menu, Mission Control and accessibility, but its toolbar shows the menu bar glyph (the template icon of the menu bar item, not the app icon) at the leading side instead of the title text. It has two sections, switched with the "Notes" and "Board" segmented control at the leading side of its toolbar, after the glyph (and the DEV pill in a development build): Notes, which is this document's subject, a sidebar and an editor, and Board, the board of tasks described in [board.md](/docs/behavior/board.md). The Notes commands (New note, Delete note, Add Selection to Board and the Format menu) are disabled while Board is shown. Repositories are managed in [Settings](/docs/behavior/settings.md) and opened from the menu bar, see [repos](/docs/behavior/repos.md); the window shows the notes of the repositories in that list. The usage panel behind the menu bar item is described in [usage](/docs/behavior/usage.md).
+The app's main window is titled "Agentic"; the title stays in the Window menu, Mission Control and accessibility, but its toolbar shows the menu bar glyph (the template icon of the menu bar item, not the app icon) at the leading side instead of the title text. It has two sections, switched with the "Notes" and "Board" segmented control at the leading side of its toolbar, after the glyph (and the DEV pill in a development build): Notes, which is this document's subject, a sidebar and an editor, and Board, the board of tasks described in [board.md](/docs/behavior/board.md). The Notes commands (New note, Delete note, Add Selection to Board and the Format menu) are disabled while Board is shown. Repositories are managed in [Settings](/docs/behavior/settings.md) and opened from the menu bar, see [repos](/docs/behavior/repos.md); the window shows the notes of the repositories in that list. The usage panel's "Open Notes" action brings this section forward; see [usage](/docs/behavior/usage.md) for the panel's navigation actions.
+
+## Navigation map
+
+| What you are looking for | Section |
+| --- | --- |
+| Which repository files appear as notes | [Which files are notes](#which-files-are-notes) |
+| How repositories, notes, and search results are listed | [List and search](#list-and-search) |
+| How notes are created, selected, and deleted | [Creating, selecting and deleting](#creating-selecting-and-deleting) |
+| When text is saved | [Editing and saving](#editing-and-saving) |
+| How changes from another program appear | [Changes made outside the app](#changes-made-outside-the-app) |
+| Which formatting commands are available | [Formatting](#formatting) |
+| How selected text is added to the board | [Adding the selection to the board](#adding-the-selection-to-the-board) |
+| How images are pasted and displayed | [Images](#images) |
+| Known gaps | [Known gaps](#known-gaps) |
 
 ## Which files are notes
 
@@ -18,7 +32,7 @@ The app's main window is titled "Agentic"; the title stays in the Window menu, M
 ## List and search
 
 - When the Notes section is shown, its sidebar list has the keyboard focus, so the selected note shows in the accent color.
-- The sidebar lists one row per repository whose folder exists, in the alphabetical order of the repositories (see [repos](/docs/behavior/repos.md#the-list)). The row is the same as the Board sidebar's row: a folder symbol, the repository's name and, at its trailing side, the number of notes listed under it. A chevron at the row's leading side opens or closes it, and a repo row is not selectable. Expanded, it lists the repository's notes by file name (`notes`, `notes2`), never by text from the file, the most recently modified first; the time is not shown. A repository with no notes shows 0, no chevron and nothing under it; its name still lines up with the others. Which repositories are expanded is shared with the Board sidebar and remembered across launches; a repository seen for the first time is expanded (see [board.md](/docs/behavior/board.md)).
+- The sidebar lists one row per repository whose folder exists, in the alphabetical order of the repositories (see [repos](/docs/behavior/repos.md#the-list)). The row is the same as the Board sidebar's row: a folder symbol, the repository's name and, at its trailing side, the number of notes listed under it. A chevron at the row's leading side opens or closes it, and a repo row is not selectable. Expanded, it lists the repository's notes by file id, never by text from the file. Repository notes use numeric-aware order (`notes`, `notes2`, `notes10`); timestamped notes use descending id so the newest timestamp comes first. Editing a note does not change its position. A repository with no notes shows 0, no chevron and nothing under it; its name still lines up with the others. Which repositories are expanded is shared with the Board sidebar and remembered across launches; a repository seen for the first time is expanded (see [board.md](/docs/behavior/board.md)).
 - The search field filters by name and text, ignoring case and accents. Every word must match, in any order. While a search is not blank, every repository with a match is expanded, its count is the number of matching notes, and a repository with no match disappears, including one with no notes. Expanding or collapsing is not possible while the search is not blank.
 - While the search is not blank and a note is open, the editor highlights the matches in that note and scrolls to the first one. The highlight is shown only; the note's text and file are not changed. Opening another note while the search is not blank highlights it too. A search of several words highlights only that exact phrase as typed, see the known gaps.
 - A search that matches exactly one note opens that note in the editor, as if it had been selected. Two or more matches select nothing. Clearing the search returns the sidebar and the editor to the note that was open when the search began, or to no note when none was open or that note no longer exists. A note the owner picked by hand during the search (a click on a row, Cmd+N or the New Note sheet) stays selected when the search is cleared.

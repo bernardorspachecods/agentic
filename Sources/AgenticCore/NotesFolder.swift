@@ -18,7 +18,8 @@ public struct NotesFolder: Sendable {
         self.now = now
     }
 
-    /// Notes in the root, newest modification first (ties ordered by id). Ignores non-`.md`
+    /// Notes in the root, ordered by id. Repo note numbers sort naturally; timestamped ids sort newest first.
+    /// Ignores non-`.md`
     /// files, hidden files, directories and any link that leads outside the root.
     public func list() throws -> [NoteSummary] {
         let summaries = try noteFiles().map { note in
@@ -26,7 +27,12 @@ public struct NotesFolder: Sendable {
             return NoteSummary(id: note.id, title: scheme.title(id: note.id, text: text), modified: Self.modified(note.file))
         }
         return summaries.sorted { lhs, rhs in
-            lhs.modified == rhs.modified ? lhs.id < rhs.id : lhs.modified > rhs.modified
+            switch scheme {
+            case .timestamped:
+                lhs.id > rhs.id
+            case .repoNotes:
+                lhs.id.localizedStandardCompare(rhs.id) == .orderedAscending
+            }
         }
     }
 

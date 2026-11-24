@@ -6,7 +6,7 @@ import Observation
 /// merge-queue, show-window and start intents, and the one-second watch while the section is shown and the
 /// window can be seen, whether or not the app is active. Views send intents here and render what it publishes.
 /// Every task and merge gesture goes through the `bkf` client; the app never reads or writes the task store
-/// itself. The backlog files are read each tick and never written. The tmux windows are read each tick, so a
+/// itself. Backlog files are read each tick and edited only through the detail view. The tmux windows are read each tick, so a
 /// card whose window closed leaves the board on the next tick. The start flow is in `BoardModel+Start.swift`.
 @MainActor
 @Observable
@@ -80,6 +80,17 @@ final class BoardModel {
     var draggingID: String?
     /// The pointer during a drag, in the board's coordinate space; nil until it moves.
     var dragLocation: CGPoint?
+
+    /// Whether the last complete task listing links a backlog entry to an existing task.
+    func hasTask(source: String) -> Bool {
+        listing?.tasks.contains(where: { $0.source == source }) ?? false
+    }
+
+    /// The latest successfully listed task with this id, or nil when the store no longer lists it.
+    func listedTask(id: String) -> BkfTask? {
+        listing?.tasks.first { $0.id == id }
+    }
+
     /// The frame of each drop target, in the board's coordinate space, as the views report them.
     var dropFrames: [BoardDropTarget: CGRect] = [:]
 
@@ -305,6 +316,10 @@ final class BoardModel {
         case .read(let fresh):
             listing = fresh
             listingFailure = nil
+            if case .task(let task) = detailItem,
+               let updated = fresh.tasks.first(where: { $0.id == task.id }) {
+                detailItem = .task(updated)
+            }
         case .failed(let text):
             listingFailure = text
         }

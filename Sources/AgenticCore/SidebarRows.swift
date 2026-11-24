@@ -53,7 +53,7 @@ public enum SidebarRow: Equatable, Identifiable, Sendable {
 /// The rows of the two sidebars. Pure: the sections or repos come from the caller, and the expansion
 /// is passed as the set of collapsed repo ids, the same set `RepoExpansion` keeps.
 public enum SidebarRows {
-    /// The Notes sidebar: each section's repo row, then its notes, newest first, while the repo is
+    /// The Notes sidebar: each section's repo row, then its notes in the section's order, while the repo is
     /// expanded. While `searching`, every repo is expanded and cannot be collapsed. A repo with no note
     /// has no child rows and cannot toggle.
     public static func notes(sections: [RepoSection], collapsed: Set<String>, searching: Bool) -> [SidebarRow] {

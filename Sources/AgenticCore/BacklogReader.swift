@@ -1,6 +1,6 @@
 import Foundation
 
-/// The backlog entries of one repo, read from its root. Read only.
+/// The backlog entries of one repo, read from its root.
 public enum BacklogReader {
     /// The backlog files Agentic reads, relative to the repo root, in the order their entries are listed.
     public static let relativePaths = ["backlog.md", "plans/backlog.md"]

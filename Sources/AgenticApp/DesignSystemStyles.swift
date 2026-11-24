@@ -113,4 +113,18 @@ extension View {
     func barBackground() -> some View {
         background(.bar)
     }
+
+    /// The rounded, inset box shared by multi-line description editors in the board sheets.
+    func descriptionEditorField() -> some View {
+        scrollContentBackground(.hidden)
+            .padding(DesignSystem.descriptionEditorInset)
+            .background(
+                RoundedRectangle(cornerRadius: DesignSystem.descriptionEditorCornerRadius, style: .continuous)
+                    .fill(DesignSystem.descriptionEditorBackground)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: DesignSystem.descriptionEditorCornerRadius, style: .continuous)
+                    .strokeBorder(DesignSystem.descriptionEditorBorder, lineWidth: DesignSystem.descriptionEditorBorderWidth)
+            )
+    }
 }

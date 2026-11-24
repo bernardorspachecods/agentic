@@ -44,6 +44,9 @@ let bkfSampleMergeStatus = #"""
 /// The task `bkf task new --json` prints.
 let bkfSampleNewTask = bkfTaskJSON(id: "t-009", kind: "handoff", status: "todo", parent: "null", source: "null", attention: "null", session: "null", worktree: "null", exit: "null")
 
+/// What `bkf task edit --json` prints after a successful edit.
+let bkfSampleEditedTask = #"{"schema": 1, "id": "t-001", "kind": "task", "parent": null, "repo": "/Volumes/Sample/repo", "title": "Edited title", "body": "Edited body\nline two", "source": null, "status": "todo", "attention": null, "session": null, "worktree": null, "run_dir": null, "exit": null, "note": null, "created": "2026-11-20T09:00:00Z", "updated": "2026-11-24T10:00:00Z"}"#
+
 /// Records every call and answers with `answer`, which receives the arguments and may throw. It
 /// never starts a process.
 final class BkfRecorder: ProcessRunning, @unchecked Sendable {

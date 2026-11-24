@@ -21,6 +21,7 @@ func repoNotesListChecks() throws -> [Outcome] {
         let root = base.appendingPathComponent("repo", isDirectory: true)
         try write(root.appendingPathComponent("notes.md"), "# Plan\n")
         try write(root.appendingPathComponent("notes2.md"), "second")
+        try write(root.appendingPathComponent("notes10.md"), "tenth")
         try write(root.appendingPathComponent("notes1.md"), "not a notes file")
         try write(root.appendingPathComponent("notes02.md"), "not a notes file")
         try write(root.appendingPathComponent("Notes3.md"), "not a notes file")
@@ -33,6 +34,7 @@ func repoNotesListChecks() throws -> [Outcome] {
         )
         try setModified(root.appendingPathComponent("notes.md"), localDate(2020, 1, 1, 9, 0))
         try setModified(root.appendingPathComponent("notes2.md"), localDate(2026, 5, 1, 9, 0))
+        try setModified(root.appendingPathComponent("notes10.md"), localDate(2023, 5, 1, 9, 0))
         let outside = base.appendingPathComponent("outside.md")
         try write(outside, "secret")
         try FileManager.default.createSymbolicLink(
@@ -42,9 +44,9 @@ func repoNotesListChecks() throws -> [Outcome] {
         let folder = NotesFolder(root: root, scheme: .repoNotes)
         let summaries = try folder.list()
         var outcomes = [
-            expectEqual("repo list shows only notes files, newest first", summaries.map(\.id), ["notes2", "notes"]),
-            expectEqual("repo list titles are the names", summaries.map(\.title), ["notes2", "notes"]),
-            expectEqual("repo stamps cover the same notes", Set(try folder.stamps().keys), Set(["notes", "notes2"])),
+            expectEqual("repo list uses numeric-aware id order", summaries.map(\.id), ["notes", "notes2", "notes10"]),
+            expectEqual("repo list titles are the names", summaries.map(\.title), ["notes", "notes2", "notes10"]),
+            expectEqual("repo stamps cover the same notes", Set(try folder.stamps().keys), Set(["notes", "notes2", "notes10"])),
             expectEqual("repo read returns the text", try folder.read("notes"), "# Plan\n"),
             expectThrows("repo read of a non-notes file throws invalidNoteID", .invalidNoteID("todo")) {
                 try folder.read("todo")

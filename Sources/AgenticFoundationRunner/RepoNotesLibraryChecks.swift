@@ -29,7 +29,7 @@ private struct LibraryFixture {
     }
 }
 
-/// What the sidebar sections show: order, hidden repos, newest first, filtering.
+/// What the sidebar sections show: order, hidden repos, stable note order, filtering.
 func repoNotesSectionChecks() throws -> [Outcome] {
     try withSandbox { base in
         let fixture = try LibraryFixture(base: base)
@@ -40,8 +40,8 @@ func repoNotesSectionChecks() throws -> [Outcome] {
                         sections.map(\.repo.id), ["b2", "e3", "a1"]),
             expectEqual("a repo with no notes has an empty section", sections.first { $0.repo.id == "e3" }?.notes, []),
             expect("a repo whose folder is gone has no section", !sections.contains { $0.repo.id == "g4" }),
-            expectEqual("a section lists only notes files, newest first",
-                        sections.last?.notes.map(\.id), ["notes2", "notes"]),
+            expectEqual("a section lists notes in numeric-aware id order",
+                        sections.last?.notes.map(\.id), ["notes", "notes2"]),
             expectEqual("a section carries its repo", sections.first?.repo, fixture.beta),
             expectEqual("available repos keep list order and leave out the gone one",
                         library.availableRepos.map(\.id), ["b2", "e3", "a1"]),

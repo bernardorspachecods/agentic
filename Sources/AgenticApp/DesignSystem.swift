@@ -123,6 +123,12 @@ enum DesignSystem {
     static let detailSheetWidth: CGFloat = 520
     static let detailBodyHeight: CGFloat = 280
     static let boardSheetEditorHeight: CGFloat = 120
+    /// The rounded background and outline of a multi-line description field in board sheets.
+    static let descriptionEditorCornerRadius: CGFloat = 6
+    static let descriptionEditorInset: CGFloat = Space.sm
+    static let descriptionEditorBorderWidth: CGFloat = 1
+    static let descriptionEditorBackground: Color = Color(nsColor: .textBackgroundColor)
+    static let descriptionEditorBorder: Color = Color(nsColor: .separatorColor)
     /// The background behind a search match in a board card. The system's find highlight, which is light
     /// on light and dark on dark, so the match reads in both appearances.
     static let searchHighlight: Color = Color(nsColor: .findHighlightColor)

@@ -9,27 +9,28 @@ func listChecks() throws -> [Outcome] {
         var outcomes = [expectEqual("list of a missing root is empty", emptyList.count, 0)]
 
         let root = base.appendingPathComponent("notes")
-        try write(root.appendingPathComponent("old.md"), "# Antigo\n")
-        try write(root.appendingPathComponent("new.md"), "# Novo\n")
-        try write(root.appendingPathComponent("middle.md"), "No heading\n")
+        try write(root.appendingPathComponent("2020-01-01-0900.md"), "# Antigo\n")
+        try write(root.appendingPathComponent("2026-05-01-0900.md"), "# Novo\n")
+        try write(root.appendingPathComponent("2024-06-01-0900.md"), "No heading\n")
         try write(root.appendingPathComponent("ignored.txt"), "# Texto\n")
         try write(root.appendingPathComponent(".hidden.md"), "# Oculto\n")
         try write(root.appendingPathComponent("assets/picture.png"), "png")
         try FileManager.default.createDirectory(
             at: root.appendingPathComponent("folder.md"), withIntermediateDirectories: true
         )
-        try setModified(root.appendingPathComponent("old.md"), localDate(2020, 1, 1, 9, 0))
-        try setModified(root.appendingPathComponent("middle.md"), localDate(2024, 6, 1, 9, 0))
-        try setModified(root.appendingPathComponent("new.md"), localDate(2026, 5, 1, 9, 0))
+        try setModified(root.appendingPathComponent("2020-01-01-0900.md"), localDate(2026, 1, 1, 9, 0))
+        try setModified(root.appendingPathComponent("2024-06-01-0900.md"), localDate(2024, 6, 1, 9, 0))
+        try setModified(root.appendingPathComponent("2026-05-01-0900.md"), localDate(2020, 1, 1, 9, 0))
 
         let folder = NotesFolder(root: root)
         let summaries = try folder.list()
-        outcomes.append(expectEqual("list is sorted newest first", summaries.map(\.id), ["new", "middle", "old"]))
+        outcomes.append(expectEqual("timestamped notes sort by descending id", summaries.map(\.id),
+                                    ["2026-05-01-0900", "2024-06-01-0900", "2020-01-01-0900"]))
         outcomes.append(expectEqual("list ignores non-md, hidden, directories and assets",
                                     summaries.count, 3))
         outcomes.append(expectEqual("list takes titles from the file", summaries.first?.title, "Novo"))
         outcomes.append(expectEqual("modified comes from the file",
-                                    summaries.last?.modified, localDate(2020, 1, 1, 9, 0)))
+                                    summaries.first?.modified, localDate(2020, 1, 1, 9, 0)))
         return outcomes
     }
 }

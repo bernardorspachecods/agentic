@@ -4,6 +4,7 @@ import AgenticCore
 /// Each client call: the exact arguments, the environment with the login `PATH`, the timeout, the
 /// body file written then removed, and the typed outcome decoded from the printed text.
 func bkfClientCallChecks() throws -> [Outcome] {
+    var outcomes = try bkfClientEditChecks()
     let listRecorder = BkfRecorder { _ in ProcessResult(status: 0, stdout: bkfSampleListing, stderr: "") }
     let listing = try bkfTestClient(listRecorder).list()
     let listCall = listRecorder.calls.first
@@ -56,7 +57,7 @@ func bkfClientCallChecks() throws -> [Outcome] {
 
     let launchArguments = launchRecorder.calls.first?.arguments ?? []
     let bodyFileGone = bodyPath.map { !exists(URL(fileURLWithPath: $0)) } ?? false
-    return [
+    outcomes += [
         expectEqual("bkf client: list runs exactly task list --json",
                     listCall?.arguments, ["task", "list", "--json"]),
         expectEqual("bkf client: list uses the configured executable", listCall?.executable.path, "/bin/sh"),
@@ -109,4 +110,5 @@ func bkfClientCallChecks() throws -> [Outcome] {
                     nameRecorder.calls.first?.arguments, ["launch", "--session-name", "--dir", "/Volumes/Sample/repo"]),
         expectEqual("bkf client: sessionName returns the trimmed name", name, "agentic-sample"),
     ]
+    return outcomes
 }

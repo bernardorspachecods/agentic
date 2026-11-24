@@ -64,6 +64,7 @@ let groups: [(name: String, run: () throws -> [Outcome])] = [
     ("task selection title", { taskSelectionTitleChecks() }),
     ("backlog parser", { backlogParserChecks() }),
     ("backlog reader", backlogReaderChecks),
+    ("backlog writer", backlogWriterChecks),
     ("board columns", { boardColumnsChecks() }),
     ("board sidebar", { boardSidebarChecks() }),
     ("board detail", { boardDetailChecks() }),

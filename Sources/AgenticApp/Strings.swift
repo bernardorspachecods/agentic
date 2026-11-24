@@ -135,7 +135,8 @@ enum Strings {
     // Menu bar item and its panel
     static let menuBarLabel = "Agentic usage and sessions"
     static let menuNoRepos = "No repos yet. Add them in Settings."
-    static let openAgentic = "Open Agentic"
+    static let openBoard = "Open Board"
+    static let openNotes = "Open Notes"
 
     // Main window sections
     /// The accessibility label of the toolbar's glyph; the window's title stays the app name.
@@ -160,6 +161,14 @@ enum Strings {
         }
     }
     static let backlogLabel = "Backlog"
+    static let editButton = "Edit"
+    static let saveButton = "Save"
+    static let editDetailTitle = "Edit Details"
+    static let backlogEntryChanged = "This backlog entry changed on disk. Reload the board and try again."
+    static let backlogEntryUnsafe = "This backlog file is missing, linked, or is not a regular file."
+    static let backlogEntryInvalidTitle = "Enter a one-line title."
+    static let backlogRenameLinked = "This entry has a task linked to its current heading, so it cannot be renamed."
+    static let backlogEditFailed = "Could not save the backlog entry."
 
     static let showWindow = "Show Window"
     static let addToMergeQueue = "Add to To be merged"

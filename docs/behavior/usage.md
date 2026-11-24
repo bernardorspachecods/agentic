@@ -6,7 +6,7 @@ tags: [behavior, usage, codexbar]
 
 # Usage panel
 
-The menu bar item shows how much of the Claude and Codex usage is spent. Clicking it opens a panel with that usage, the session shortcuts described in [repos](/docs/behavior/repos.md), and an action to open Agentic. Usage is not shown in the main window. The numbers are CodexBar's, read through its command line; Agentic computes nothing from the provider itself.
+The menu bar item shows how much of the Claude and Codex usage is spent. Clicking it opens a panel with that usage, the session shortcuts described in [repos](/docs/behavior/repos.md), and actions for the main window. Usage is not shown in the main window. The numbers are CodexBar's, read through its command line; Agentic computes nothing from the provider itself.
 
 ## The menu bar item
 
@@ -25,7 +25,7 @@ From top to bottom:
    - Clicking a window row (the label line or the bar) expands it in place, and clicking again collapses it. A chevron at the leading edge of the label shows that the row expands, and it turns when the row is open. Several rows may be open at once, and the panel grows and shrinks with its content. The panel does not remember which rows were open: it hides when an action closes it, when the owner clicks elsewhere or presses Escape, and it always opens with every row collapsed.
    - The expanded details of a window, in secondary style, are its reset: "Resets in 3 h 20 min (5:10 AM)" when the window resets on the same day, and "Resets in 4 d 2 h (Sat, Nov 24, 1:15 PM)" when it resets on another day. A reset time that has passed reads "Resets now". The panel shows no wording about the expected pace: the pace only drives the warning color.
 2. A divider, then the header "Open Claude" with one button per repo, labeled with the repo's name. A button is disabled for a repo whose folder is missing and while a launch runs. With no repos the panel shows the text "No repos yet. Add them in Settings."
-3. A divider, then "Open Agentic" (brings the main window forward on the section last shown, and reopens it if it was closed). The panel has no Quit button: the app quits with Cmd+Q or from its Dock menu, and closing the main window does not quit it.
+3. A divider, then "Open Board" and "Open Notes". Each closes the panel, selects its section, brings the main window forward and reopens it if it was closed. The section is remembered across launches. The panel has no Quit button: the app quits with Cmd+Q or from its Dock menu, and closing the main window does not quit it.
 
 The panel closes as soon as one of its actions is chosen. A failed launch is then shown as a native alert, which needs no main window. See [repos](/docs/behavior/repos.md).
 

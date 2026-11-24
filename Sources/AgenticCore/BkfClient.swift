@@ -61,6 +61,22 @@ public struct BkfClient: Sendable {
         }
     }
 
+    /// `bkf task edit ID`: changes a task title and body. The body goes through a temporary file,
+    /// removed when the call returns. `bkf` decides whether the task is still editable.
+    public func edit(id: String, title: String, body: String) throws -> BkfTask {
+        let bodyFile = FileManager.default.temporaryDirectory
+            .appendingPathComponent("bkf-body-\(UUID().uuidString).md")
+        try Data(body.utf8).write(to: bodyFile)
+        defer { try? FileManager.default.removeItem(at: bodyFile) }
+        let text = try run(["task", "edit", try Self.checkedID(id), "--title", title,
+                            "--body-file", bodyFile.path, "--json"])
+        return try parse(text) { data in
+            let task = try JSONDecoder().decode(BkfTask.self, from: data)
+            guard task.schema == BkfTaskListing.supportedSchema else { throw BkfError.unsupportedSchema(task.schema) }
+            return task
+        }
+    }
+
     /// `bkf merge status --json`: every merge queue of the store. Read only.
     public func mergeStatus() throws -> BkfMergeStatus {
         let text = try run(["merge", "status", "--json"])
