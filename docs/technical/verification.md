@@ -11,6 +11,7 @@ tags: [verification, gaps]
 | What you are looking for | Section |
 | --- | --- |
 | Which command to run and what its checks cover | [Run everything](#run-everything) |
+| How an agent drives a test copy of the app without taking the focus | [Driving the app in the background](#driving-the-app-in-the-background) |
 | What requires manual verification | [Known gaps](#known-gaps) |
 
 ## Run everything
