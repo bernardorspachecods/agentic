@@ -13,6 +13,7 @@ The main window's toolbar and View menu switch between Notes and Board. Board de
 | What you are looking for | Section |
 | --- | --- |
 | Where a task or backlog entry appears and how units fold | [Columns and cards](#columns-and-cards) |
+| How to change a side column's width and reset it | [Resizing the side columns](#resizing-the-side-columns) |
 | Why a card is missing although bkf lists its task | [Live windows](#live-windows) |
 | What the To be merged column shows and how cards enter and leave it | [Merge queue](#merge-queue) |
 | How to filter cards and read the repository counts | [Sidebar and search](#sidebar-and-search) |
@@ -20,11 +21,12 @@ The main window's toolbar and View menu switch between Notes and Board. Board de
 | Where cards can be dropped and how selection and keys work | [Gestures](#gestures) |
 | What the board can read and change | [Boundaries](#boundaries) |
 | When external task and backlog changes appear | [Changes made outside the app](#changes-made-outside-the-app) |
+| Where the code that showed a waiting Claude session is kept | [Dormant: Claude live status](#dormant-claude-live-status) |
 | Known gaps | [Known gaps](#known-gaps) |
 
 ## Columns and cards
 
-The board has three columns. To-do and To be merged are side columns of a fixed 150 points each. Working takes the rest of the row and is always the widest, with a minimum of 280 points. When the board is narrower than the row's minimum (150 + 150 + 280 points, plus the two spaces between the columns), the row scrolls horizontally instead of squeezing the columns. The window and sidebar minimum widths do not change. Each column scrolls independently and shows its name and the number of cards shown in it. Tasks come from `bkf task list` and keep their listing order. A card is shown only while its agent window exists, as [Live windows](#live-windows) describes.
+The board has three columns. To-do and To be merged are side columns of 150 points each by default; the owner can drag the boundary between each side column and Working to change its width, from 120 to 600 points, and the widths are remembered across launches (see [Resizing the side columns](#resizing-the-side-columns)). Working takes the rest of the row, with a minimum of 280 points. When the board is narrower than the row's minimum (the two side widths plus 280 points, plus the two spaces between the columns), the row scrolls horizontally instead of squeezing the columns. The window and sidebar minimum widths do not change. Each column scrolls independently and shows its name and the number of cards shown in it. Tasks come from `bkf task list` and keep their listing order. A card is shown only while its agent window exists, as [Live windows](#live-windows) describes.
 
 | Column | Cards |
 | --- | --- |
@@ -45,6 +47,10 @@ A unit whose parent is in the listing folds into that parent, even across reposi
 Every card has one layout, in every column: the repository name on top (in the all-repositories view only), then the title in the most prominent style, then the detail lines in the light detail style, then up to three lines of the body in the same light style, then, on a Working card only, the terminal preview described in [Terminal preview](#terminal-preview), then the primary button. Nothing is shown above the title except the repository name. The detail lines, in this order, are: a backlog entry's origin (“Backlog” and its file); a non-default kind; the attention reason and its note, but only for a failed merge, which shows “Merge failed” and its note; a card in To be merged's standing in the merge queue, as [Merge queue](#merge-queue) describes; the title of a listed parent; the child task count; the Units line; a recorded branch; and a recorded task note. Every other attention reason is not shown. The Units line is not shown in Working. A recorded branch is shown for working, to-be-merged, and review cards, and a recorded task note for review cards.
 
 With an empty repository list in Settings, the board prompts the user to add a repository and hides the columns.
+
+## Resizing the side columns
+
+Each boundary between a side column and Working is a thin drag area in the space between the columns, the full height of the columns, with the left-right resize cursor. Dragging the boundary between To-do and Working changes To-do's width, and dragging the boundary between Working and To be merged changes To be merged's width (dragging it left widens it). The width follows the pointer while the drag is on and is saved when it ends. Each width stays between 120 and 600 points, and Working never goes below its 280-point minimum: a wider side column makes the row scroll. Card drags, clicks and the scrolling of a column are not affected by the drag areas. The default and the range are defined in `BoardColumnWidths` (`Sources/AgenticCore/BoardColumnWidths.swift`), and a missing or invalid stored value gives the default. The reset is on the Board tab of Settings, as [Settings](/docs/behavior/settings.md) describes. Resizing the sidebar, the window or the card grid is not offered.
 
 ## Live windows
 
@@ -162,6 +168,7 @@ The board used to poll Claude Code's `claude agents --json --all` on every tick,
 
 - Cards keep their derived order. Dragging cannot reorder them or export them to another app or folder. The system decides whether a drag that begins on a card button works or whether a drag over a scrolling column also scrolls it.
 - Show Window depends on an iTerm tab displaying the task's tmux window. A failed pane query is reported as a closed window. After a tmux server restart, an old window ID can point to a different window.
+- The drag areas are checked by hand only: the live width, the cursor and that a card drag is not taken by them. The widths and their rules are checked by the runner.
 - Taking a card out of To be merged is by its menu only. Dragging it back to Working would be a second route into the same action, and it is not offered.
 - The terminal preview has no colors, no ANSI styling, and no scrollback. It shows only the visible screen of the pane, not the history. It has no refresh button and no larger view, and it sends no input to the session.
 - The merge queue is read with a listing, which runs when the task store's generation changes. A queue change that `bkf` does not record in that generation shows only at the next store change. The standing lines are not checked against a live `bkf` here.

@@ -8,6 +8,8 @@ import SwiftUI
 struct BoardColumnView: View {
     let column: BoardColumnFacts
     let model: BoardModel
+    /// The width of a side column; Working ignores it and takes the rest of the row.
+    let sideWidth: CGFloat
     /// Selects the card with the id and takes the keyboard for the board.
     let select: (String) -> Void
 
@@ -54,8 +56,8 @@ struct BoardColumnView: View {
             }
         }
         .frame(
-            minWidth: isWorking ? DesignSystem.boardWorkingMinWidth : DesignSystem.boardSideColumnWidth,
-            maxWidth: isWorking ? .infinity : DesignSystem.boardSideColumnWidth,
+            minWidth: isWorking ? DesignSystem.boardWorkingMinWidth : sideWidth,
+            maxWidth: isWorking ? .infinity : sideWidth,
             maxHeight: .infinity,
             alignment: .top
         )

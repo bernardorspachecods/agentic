@@ -84,13 +84,16 @@ enum DesignSystem {
     static let settingsWidth: CGFloat = 420
     static let settingsFieldWidth: CGFloat = 64
     static let settingsFieldSpacing: CGFloat = Space.sm
-    /// The board section: the fixed width of each side column (To-do and To be merged), the smallest width of
-    /// Working, which takes the rest of the row, and the space between columns. Below the row's minimum
-    /// (two side columns, Working and two spaces) the row scrolls horizontally instead of squeezing.
-    static let boardSideColumnWidth: CGFloat = 150
+    /// The board section: the smallest width of Working, which takes the rest of the row, and the
+    /// space between columns. Below the row's minimum (the two side columns, Working and two spaces) the row
+    /// scrolls horizontally instead of squeezing.
     static let boardWorkingMinWidth: CGFloat = 280
     static let boardColumnSpacing: CGFloat = Space.md
-    static let boardColumnsMinWidth: CGFloat = boardSideColumnWidth * 2 + boardWorkingMinWidth + boardColumnSpacing * 2
+    /// The smallest width of the row for the given side column widths: both sides, Working's minimum and two
+    /// spaces. The side widths are the owner's, see `BoardColumnWidths`, which holds their default.
+    static func boardColumnsMinWidth(toDo: CGFloat, toMerge: CGFloat) -> CGFloat {
+        toDo + boardWorkingMinWidth + toMerge + boardColumnSpacing * 2
+    }
     /// The smallest width of a card in Working's grid: a wide window shows as many cards per row as fit, and
     /// the space between the cards of a row and between the rows.
     static let boardCardMinWidth: CGFloat = 420

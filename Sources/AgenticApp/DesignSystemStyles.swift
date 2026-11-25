@@ -83,6 +83,15 @@ extension View {
         opacity(isDragged ? DesignSystem.boardDraggedOpacity : 1)
     }
 
+    /// The drag area between two board columns: the column spacing wide, the full height, and it takes the
+    /// pointer but draws nothing.
+    func boardResizeArea() -> some View {
+        frame(width: DesignSystem.boardColumnSpacing)
+            .frame(maxHeight: .infinity)
+            .contentShape(Rectangle())
+            .opacity(0)
+    }
+
     /// The copy of a card that follows the pointer while it is dragged: slightly larger and see-through, and
     /// it takes no clicks.
     func boardGhost() -> some View {

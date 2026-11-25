@@ -364,6 +364,11 @@ enum Strings {
     // Keep Awake (menu bar panel and Settings tab)
     static let keepAwakeFailed = "Could not keep the Mac awake."
     static let keepAwakeTab = "Keep Awake"
+
+    // Board (Settings tab and the column widths)
+    static let boardSettingsTab = "Board"
+    static let resetColumnWidths = "Reset Column Widths"
+    static let resetColumnWidthsCaption = "Puts the To-do and To be merged columns back to their default width."
     static let keepAwakeModeSection = "Keep the Mac awake"
     static let keepAwakeNever = "Never"
     static let keepAwakeAlways = "Always"

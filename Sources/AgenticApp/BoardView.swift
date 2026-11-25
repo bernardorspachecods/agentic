@@ -1,3 +1,4 @@
+import AgenticCore
 import AppKit
 import SwiftUI
 
@@ -9,6 +10,12 @@ struct BoardView: View {
     /// True while the board holds the keyboard, so Return, Delete and Escape reach it. A click on a card
     /// gives it the keyboard; the sidebar and the search field take it back.
     @FocusState private var boardFocused: Bool
+    /// The side column widths the owner stored, read here so a reset in Settings shows at once.
+    @AppStorage(SettingsKeys.boardToDoWidth) private var storedToDoWidth: Double?
+    @AppStorage(SettingsKeys.boardToMergeWidth) private var storedToMergeWidth: Double?
+    /// The widths when a drag of a boundary began, and the widths the drag shows while it is on.
+    @State private var resizeStart: BoardColumnWidths?
+    @State private var resizeLive: BoardColumnWidths?
 
     var body: some View {
         boardContent
@@ -119,21 +126,61 @@ struct BoardView: View {
     }
 
     /// The columns in a row. The row takes the width it is given, and Working takes what the side columns leave;
-    /// below the row's minimum width it keeps that minimum and scrolls horizontally.
+    /// below the row's minimum width it keeps that minimum and scrolls horizontally. The boundaries of the side
+    /// columns are drag handles in the column spacing.
     private var columnsRow: some View {
-        GeometryReader { geometry in
+        let widths = shownWidths
+        let minWidth = DesignSystem.boardColumnsMinWidth(toDo: CGFloat(widths.toDo), toMerge: CGFloat(widths.toMerge))
+        return GeometryReader { geometry in
             ScrollView(.horizontal) {
-                HStack(alignment: .top, spacing: DesignSystem.boardColumnSpacing) {
+                HStack(alignment: .top, spacing: DesignSystem.Space.none) {
                     ForEach(model.columns, id: \.title) { column in
-                        BoardColumnView(column: column, model: model) { id in
+                        if column.kind == .working { resizeHandle(.toDo) }
+                        if column.kind == .toMerge { resizeHandle(.toMerge) }
+                        BoardColumnView(column: column, model: model, sideWidth: CGFloat(sideWidth(of: column.kind, widths))) { id in
                             model.select(card: id)
                             boardFocused = true
                         }
                     }
                 }
-                .frame(width: max(geometry.size.width, DesignSystem.boardColumnsMinWidth), height: geometry.size.height, alignment: .topLeading)
+                .frame(width: max(geometry.size.width, minWidth), height: geometry.size.height, alignment: .topLeading)
             }
         }
+    }
+
+    /// The side column widths on screen: the live ones during a drag, else the stored ones (or the defaults).
+    private var shownWidths: BoardColumnWidths {
+        resizeLive ?? storedWidths
+    }
+
+    private var storedWidths: BoardColumnWidths {
+        BoardColumnWidths.resolved(toDo: storedToDoWidth, toMerge: storedToMergeWidth)
+    }
+
+    private func sideWidth(of kind: BoardColumnKind, _ widths: BoardColumnWidths) -> Double {
+        switch kind {
+        case .todo: widths.toDo
+        case .toMerge: widths.toMerge
+        case .working: Double(DesignSystem.boardWorkingMinWidth)
+        }
+    }
+
+    /// The drag handle on the boundary of `side`: its drag follows the pointer live and is stored when it ends.
+    private func resizeHandle(_ side: BoardColumnSide) -> some View {
+        BoardColumnResizeHandle(
+            onDragChange: { translation in
+                let start = resizeStart ?? storedWidths
+                resizeStart = start
+                resizeLive = start.applying(delta: Double(translation), to: side)
+            },
+            onDragEnd: { translation in
+                let final = (resizeStart ?? storedWidths).applying(delta: Double(translation), to: side)
+                storedToDoWidth = final.toDo
+                storedToMergeWidth = final.toMerge
+                resizeStart = nil
+                resizeLive = nil
+            }
+        )
     }
 
     @ViewBuilder

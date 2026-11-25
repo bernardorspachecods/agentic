@@ -17,6 +17,10 @@ enum SettingsKeys {
     static let keepAwakeMode = "keepAwakeMode"
     /// The Keep Awake scope: the raw value of `KeepAwakeScope`.
     static let keepAwakeScope = "keepAwakeScope"
+    /// The width of the board's To-do column, in points (see `BoardColumnWidths`); missing means the default.
+    static let boardToDoWidth = "boardToDoColumnWidth"
+    /// The width of the board's To be merged column, in points; missing means the default.
+    static let boardToMergeWidth = "boardToMergeColumnWidth"
 }
 
 /// The user defaults keys of the Start Task sheet, defined once next to `SettingsKeys`. The keys of a slot

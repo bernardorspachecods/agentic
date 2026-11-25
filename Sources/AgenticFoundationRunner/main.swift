@@ -47,6 +47,7 @@ let groups: [(name: String, run: () throws -> [Outcome])] = [
     ("tmux displayed panes", tmuxDisplayedPanesChecks),
     ("tmux window panes", { tmuxWindowPanesChecks() }),
     ("terminal size", { terminalSizeChecks() }),
+    ("board column widths", { boardColumnWidthsChecks() }),
     ("tmux locator", tmuxLocatorChecks),
     ("iterm attach script", itermAttachChecks),
     ("window placement", { windowPlacementChecks() }),
