@@ -2,11 +2,14 @@ import AgenticCore
 import AppKit
 import SwiftUI
 
-/// The usage rows of the menu bar panel: Claude then Codex, each with a session and a weekly
+/// The usage rows of the menu bar panel: Claude, then Codex when `showsCodex`, each with a session and a weekly
 /// gauge that expands to its details, or the state that replaces them. Renders `UsageModel`; runs no
 /// process.
 struct UsageSection: View {
     let model: UsageModel
+    /// Codex is not in use right now: its row is hidden, but the parsing and the model still carry it.
+    /// Set to true to show it again.
+    static let showsCodex = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: DesignSystem.usageRowSpacing) {
@@ -27,7 +30,9 @@ struct UsageSection: View {
         } else {
             if model.snapshot != nil {
                 UsageProviderRow(model: model, provider: .claude, name: Strings.claudeName)
-                UsageProviderRow(model: model, provider: .codex, name: Strings.codexName)
+                if Self.showsCodex {
+                    UsageProviderRow(model: model, provider: .codex, name: Strings.codexName)
+                }
             }
             if model.error != nil {
                 UsageUnavailableLine(model: model)
