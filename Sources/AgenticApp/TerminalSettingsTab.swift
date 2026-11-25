@@ -79,12 +79,14 @@ struct TerminalSettingsTab: View {
 
 /// One dimension: a text field and a stepper for the same stored value. Typing is kept as text
 /// until it is a number inside the limits, so an intermediate entry such as "1" for "140" is never
-/// stored. Submitting clamps the text to the nearest limit, and nothing invalid is ever stored.
-private struct TerminalDimensionRow: View {
+/// stored. Submitting clamps the text to the nearest limit, and nothing invalid is ever stored. Text
+/// that is not a number (empty included) gives `fallback` when one is set, else keeps the stored value.
+struct TerminalDimensionRow: View {
     let title: String
     @Binding var value: Int
     let range: ClosedRange<Int>
     let clamp: (Int) -> Int
+    var fallback: Int?
     @State private var text = ""
 
     var body: some View {
@@ -113,10 +115,13 @@ private struct TerminalDimensionRow: View {
         value = typed
     }
 
-    /// On submit: a number is clamped to the limits; anything else reverts to the stored value.
+    /// On submit: a number is clamped to the limits; anything else gives the fallback, or reverts to the
+    /// stored value when there is none.
     private func commit() {
         if let typed = Int(text.trimmingCharacters(in: .whitespaces)) {
             value = clamp(typed)
+        } else if let fallback {
+            value = fallback
         }
         text = String(value)
     }

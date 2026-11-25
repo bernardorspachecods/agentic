@@ -21,6 +21,10 @@ enum SettingsKeys {
     static let boardToDoWidth = "boardToDoColumnWidth"
     /// The width of the board's To be merged column, in points; missing means the default.
     static let boardToMergeWidth = "boardToMergeColumnWidth"
+    /// The reset widths of the board's side columns, in points, set on the Board tab of Settings: used when
+    /// no width is dragged, and what Reset Column Widths returns to. Missing means the default.
+    static let boardToDoResetWidth = "boardToDoResetWidth"
+    static let boardToMergeResetWidth = "boardToMergeResetWidth"
 }
 
 /// The user defaults keys of the Start Task sheet, defined once next to `SettingsKeys`. The keys of a slot

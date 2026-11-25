@@ -84,12 +84,20 @@ extension View {
     }
 
     /// The drag area between two board columns: the column spacing wide, the full height, and it takes the
-    /// pointer but draws nothing.
-    func boardResizeArea() -> some View {
-        frame(width: DesignSystem.boardColumnSpacing)
+    /// pointer. It draws nothing at rest; while `isActive` it draws a thin line down its center. The fill is
+    /// clear rather than an opacity of 0, because SwiftUI does not hit-test a view that is fully transparent.
+    func boardResizeArea(isActive: Bool) -> some View {
+        foregroundStyle(.clear)
+            .frame(width: DesignSystem.boardColumnSpacing)
             .frame(maxHeight: .infinity)
             .contentShape(Rectangle())
-            .opacity(0)
+            .overlay {
+                if isActive {
+                    Rectangle()
+                        .fill(DesignSystem.boardResizeLineColor)
+                        .frame(width: DesignSystem.boardResizeLineWidth)
+                }
+            }
     }
 
     /// The copy of a card that follows the pointer while it is dragged: slightly larger and see-through, and

@@ -1,7 +1,8 @@
 import AgenticCore
 
-/// `BoardColumnWidths`: the defaults, stored values (missing, invalid, out of range), the drag of each side
-/// in both directions, and the clamping at both ends.
+/// `BoardColumnWidths`: the defaults, stored values (missing, invalid, out of range), the precedence of
+/// dragged, reset and built-in widths for each side, the drag of each side in both directions, and the
+/// clamping at both ends.
 func boardColumnWidthsChecks() -> [Outcome] {
     let widths = BoardColumnWidths.resolved(toDo: nil, toMerge: nil)
     return [
@@ -53,5 +54,33 @@ func boardColumnWidthsChecks() -> [Outcome] {
                     [BoardColumnWidths.resolved(toDo: 200, toMerge: 260).width(of: .toDo),
                      BoardColumnWidths.resolved(toDo: 200, toMerge: 260).width(of: .toMerge)],
                     [200, 260]),
+        expectEqual("board column widths: a dragged width wins over the reset width, To-do",
+                    BoardColumnWidths.resolved(toDo: 200, toMerge: nil, resetToDo: 180, resetToMerge: 170).toDo, 200),
+        expectEqual("board column widths: a dragged width wins over the reset width, To be merged",
+                    BoardColumnWidths.resolved(toDo: nil, toMerge: 260, resetToDo: 180, resetToMerge: 170).toMerge, 260),
+        expectEqual("board column widths: with no dragged width the reset width is used, To-do and To be merged",
+                    [BoardColumnWidths.resolved(toDo: nil, toMerge: nil, resetToDo: 180, resetToMerge: 170).toDo,
+                     BoardColumnWidths.resolved(toDo: nil, toMerge: nil, resetToDo: 180, resetToMerge: 170).toMerge],
+                    [180, 170]),
+        expectEqual("board column widths: a reset width is read for its own side",
+                    BoardColumnWidths.resolved(toDo: nil, toMerge: nil, resetToDo: nil, resetToMerge: 230).toMerge, 230),
+        expectEqual("board column widths: no dragged and no reset width gives the built-in default",
+                    BoardColumnWidths.resolved(toDo: nil, toMerge: nil, resetToDo: nil, resetToMerge: nil),
+                    BoardColumnWidths.default),
+        expectEqual("board column widths: an invalid dragged width falls to the reset width",
+                    BoardColumnWidths.resolved(toDo: .nan, toMerge: .infinity, resetToDo: 180, resetToMerge: 170),
+                    BoardColumnWidths.resolved(toDo: nil, toMerge: nil, resetToDo: 180, resetToMerge: 170)),
+        expectEqual("board column widths: an invalid reset width falls to the built-in default",
+                    BoardColumnWidths.resolved(toDo: nil, toMerge: nil, resetToDo: .nan, resetToMerge: -.infinity),
+                    BoardColumnWidths.default),
+        expectEqual("board column widths: an invalid dragged width and an invalid reset width give the default",
+                    BoardColumnWidths.resolved(toDo: .nan, toMerge: nil, resetToDo: .infinity, resetToMerge: nil).toDo, 150),
+        expectEqual("board column widths: an out-of-range reset width is clamped, both ends",
+                    [BoardColumnWidths.resolved(toDo: nil, toMerge: nil, resetToDo: 900, resetToMerge: 10).toDo,
+                     BoardColumnWidths.resolved(toDo: nil, toMerge: nil, resetToDo: 900, resetToMerge: 10).toMerge],
+                    [600, 120]),
+        expectEqual("board column widths: an out-of-range dragged width wins and is clamped",
+                    BoardColumnWidths.resolved(toDo: 900, toMerge: -5, resetToDo: 200, resetToMerge: 200),
+                    BoardColumnWidths.resolved(toDo: 600, toMerge: 120)),
     ]
 }

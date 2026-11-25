@@ -13,6 +13,9 @@ struct BoardView: View {
     /// The side column widths the owner stored, read here so a reset in Settings shows at once.
     @AppStorage(SettingsKeys.boardToDoWidth) private var storedToDoWidth: Double?
     @AppStorage(SettingsKeys.boardToMergeWidth) private var storedToMergeWidth: Double?
+    /// The reset widths the owner set in Settings, used where no width is dragged.
+    @AppStorage(SettingsKeys.boardToDoResetWidth) private var resetToDoWidth = Int(BoardColumnWidths.defaultWidth)
+    @AppStorage(SettingsKeys.boardToMergeResetWidth) private var resetToMergeWidth = Int(BoardColumnWidths.defaultWidth)
     /// The widths when a drag of a boundary began, and the widths the drag shows while it is on.
     @State private var resizeStart: BoardColumnWidths?
     @State private var resizeLive: BoardColumnWidths?
@@ -148,13 +151,18 @@ struct BoardView: View {
         }
     }
 
-    /// The side column widths on screen: the live ones during a drag, else the stored ones (or the defaults).
+    /// The side column widths on screen: the live ones during a drag, else the dragged ones, else the reset ones.
     private var shownWidths: BoardColumnWidths {
         resizeLive ?? storedWidths
     }
 
     private var storedWidths: BoardColumnWidths {
-        BoardColumnWidths.resolved(toDo: storedToDoWidth, toMerge: storedToMergeWidth)
+        BoardColumnWidths.resolved(
+            toDo: storedToDoWidth,
+            toMerge: storedToMergeWidth,
+            resetToDo: Double(resetToDoWidth),
+            resetToMerge: Double(resetToMergeWidth)
+        )
     }
 
     private func sideWidth(of kind: BoardColumnKind, _ widths: BoardColumnWidths) -> Double {

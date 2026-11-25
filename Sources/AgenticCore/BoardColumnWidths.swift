@@ -33,10 +33,16 @@ public struct BoardColumnWidths: Equatable, Sendable {
         min(max(value, widthRange.lowerBound), widthRange.upperBound)
     }
 
-    /// The widths for stored values: a missing or non-finite value gives the default, and any other value
-    /// is clamped. Never fails.
-    public static func resolved(toDo: Double?, toMerge: Double?) -> BoardColumnWidths {
-        BoardColumnWidths(toDo: stored(toDo), toMerge: stored(toMerge))
+    /// The widths for stored values. Each side takes its dragged width when that is valid (finite), else its
+    /// reset width (the owner's widths from Settings) when that is valid, else the default. Every width is
+    /// clamped. Never fails.
+    public static func resolved(
+        toDo: Double?,
+        toMerge: Double?,
+        resetToDo: Double? = nil,
+        resetToMerge: Double? = nil
+    ) -> BoardColumnWidths {
+        BoardColumnWidths(toDo: stored(toDo, reset: resetToDo), toMerge: stored(toMerge, reset: resetToMerge))
     }
 
     /// The widths after a drag of the boundary of `side` by `delta` points to the right. A positive delta
@@ -51,8 +57,9 @@ public struct BoardColumnWidths: Equatable, Sendable {
         }
     }
 
-    private static func stored(_ value: Double?) -> Double {
-        guard let value, value.isFinite else { return defaultWidth }
-        return clamp(value)
+    private static func stored(_ dragged: Double?, reset: Double?) -> Double {
+        if let dragged, dragged.isFinite { return clamp(dragged) }
+        if let reset, reset.isFinite { return clamp(reset) }
+        return defaultWidth
     }
 }

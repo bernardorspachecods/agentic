@@ -4,7 +4,8 @@ import SwiftUI
 /// The drag area on the boundary between two board columns: a thin strip of the column spacing, full column
 /// height. It shows the left-right cursor while the pointer is on it or the drag is on, and reports the drag's
 /// horizontal offset from where the drag began; the board turns that into widths. It sits between columns,
-/// never over a card, so a card drag and a card click do not reach it.
+/// never over a card, so a card drag and a card click do not reach it. It shows a line while the pointer is
+/// on it or the drag is on.
 struct BoardColumnResizeHandle: View {
     /// The drag's horizontal offset so far, in points, positive to the right.
     let onDragChange: (CGFloat) -> Void
@@ -17,7 +18,7 @@ struct BoardColumnResizeHandle: View {
 
     var body: some View {
         Rectangle()
-            .boardResizeArea()
+            .boardResizeArea(isActive: hovering || dragging)
             .onHover { inside in
                 hovering = inside
                 updateCursor()

@@ -368,7 +368,10 @@ enum Strings {
     // Board (Settings tab and the column widths)
     static let boardSettingsTab = "Board"
     static let resetColumnWidths = "Reset Column Widths"
-    static let resetColumnWidthsCaption = "Puts the To-do and To be merged columns back to their default width."
+    static let useCurrentWidths = "Use Current Widths"
+    static let toDoWidthLabel = "To-do width"
+    static let toMergeWidthLabel = "To be merged width"
+    static let resetColumnWidthsCaption = "These widths hold until a column is dragged. Reset Column Widths returns to them; Use Current Widths copies the widths on the board into them."
     static let keepAwakeModeSection = "Keep the Mac awake"
     static let keepAwakeNever = "Never"
     static let keepAwakeAlways = "Always"

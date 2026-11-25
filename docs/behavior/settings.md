@@ -1,12 +1,12 @@
 ---
 bkf: document
-description: "What the Settings window offers: a tabbed window with a Terminal tab (the size of the terminal windows Agentic opens, in columns and rows, and where the new iTerm window appears), a Repositories tab (the list of repos), a Shortcuts tab (every menu shortcut, changeable by recording a key) a Keep Awake tab (when the Mac is kept awake and the scope) and a Board tab (the reset of the board's column widths), when a change applies, the defaults and limits, how to add a tab, and the known gaps about iTerm."
+description: "What the Settings window offers: a tabbed window with a Terminal tab (the size of the terminal windows Agentic opens, in columns and rows, and where the new iTerm window appears), a Repositories tab (the list of repos), a Shortcuts tab (every menu shortcut, changeable by recording a key) a Keep Awake tab (when the Mac is kept awake and the scope) and a Board tab (the reset widths of the board's side columns, and buttons to reset them or to use the widths on the board), when a change applies, the defaults and limits, how to add a tab, and the known gaps about iTerm."
 tags: [behavior, settings, tmux, iterm, shortcuts]
 ---
 
 # Settings
 
-The app's Settings window (Cmd+,) is a tabbed window in the system's style, with a row of icon-and-title tabs. "Terminal" holds the sections "Size" (the size of the tmux session that Agentic creates for a repo, and so of the terminal the owner sees when they open Claude from a repo) and "iTerm window" (where the new iTerm window appears). "Repositories" holds the list of repos. "Shortcuts" holds the menu shortcuts, which the owner can change. "Keep Awake" holds the choice of when the Mac is kept awake (never, always, or while a task is working) and the scope of the hold; its behavior is in [Keep Awake](/docs/behavior/keep-awake.md). "Board" holds the Reset Column Widths button, which puts the To-do and To be merged columns of the board back to their default width.
+The app's Settings window (Cmd+,) is a tabbed window in the system's style, with a row of icon-and-title tabs. "Terminal" holds the sections "Size" (the size of the tmux session that Agentic creates for a repo, and so of the terminal the owner sees when they open Claude from a repo) and "iTerm window" (where the new iTerm window appears). "Repositories" holds the list of repos. "Shortcuts" holds the menu shortcuts, which the owner can change. "Keep Awake" holds the choice of when the Mac is kept awake (never, always, or while a task is working) and the scope of the hold; its behavior is in [Keep Awake](/docs/behavior/keep-awake.md). "Board" holds the reset widths of the To-do and To be merged columns of the board, with the buttons Reset Column Widths and Use Current Widths.
 
 ## The tabs
 
@@ -62,7 +62,9 @@ A grouped form with two sections, in this order: "Keep the Mac awake", a radio g
 
 ## The Board tab
 
-One grouped section with the button "Reset Column Widths" and a footer, "Puts the To-do and To be merged columns back to their default width." The button removes the two stored widths, so an open board shows the defaults at once. The widths are described in [Board](/docs/behavior/board.md#resizing-the-side-columns).
+Two grouped sections. The first holds two number fields, "To-do width" and "To be merged width", in points, each with a stepper, as the Terminal tab's fields have. They hold the reset widths: the widths a side column takes when no width is dragged. Each is clamped to 120 to 600 points when submitted; an empty or invalid entry gives the default, 150. The values are stored under the Settings keys `boardToDoResetWidth` and `boardToMergeResetWidth` and survive relaunches, and an open board shows a change at once.
+
+The second section has the buttons "Reset Column Widths", which removes the two dragged widths so the board shows the reset widths, and "Use Current Widths", which copies the widths the board shows now (the dragged ones, or the reset ones where none is dragged) into the two fields, in whole points. Its footer is one line: "These widths hold until a column is dragged. Reset Column Widths returns to them; Use Current Widths copies the widths on the board into them." The rule for the widths is in [Board](/docs/behavior/board.md#resizing-the-side-columns).
 
 ## Adding a tab
 

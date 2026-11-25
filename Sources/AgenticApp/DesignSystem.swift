@@ -89,6 +89,9 @@ enum DesignSystem {
     /// scrolls horizontally instead of squeezing.
     static let boardWorkingMinWidth: CGFloat = 280
     static let boardColumnSpacing: CGFloat = Space.md
+    /// The line that shows a boundary is under the pointer or dragged: its width and color.
+    static let boardResizeLineWidth: CGFloat = 2
+    static let boardResizeLineColor: Color = Color(nsColor: .separatorColor)
     /// The smallest width of the row for the given side column widths: both sides, Working's minimum and two
     /// spaces. The side widths are the owner's, see `BoardColumnWidths`, which holds their default.
     static func boardColumnsMinWidth(toDo: CGFloat, toMerge: CGFloat) -> CGFloat {
