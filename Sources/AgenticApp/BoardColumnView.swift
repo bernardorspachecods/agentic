@@ -1,8 +1,8 @@
 import AgenticCore
 import SwiftUI
 
-/// One status column: its name and count, then its cards in a scroll view of their own. Columns share
-/// the window's width equally. It renders the facts it is given and sends intents to the model: a card
+/// One status column: its name and count, then its cards in a scroll view of their own. The side columns have a
+/// fixed width; Working takes the rest of the row, and its cards flow in a grid. It renders the facts it is given and sends intents to the model: a card
 /// action, a selection and the drag of a card. It reports its frame as a drop target and lights up only while
 /// a dragged card is over it and would be accepted.
 struct BoardColumnView: View {
@@ -10,6 +10,9 @@ struct BoardColumnView: View {
     let model: BoardModel
     /// Selects the card with the id and takes the keyboard for the board.
     let select: (String) -> Void
+
+    /// Working is the main column: its cards flow in a grid, and it shows each card's terminal preview.
+    private var isWorking: Bool { column.kind == .working }
 
     /// The drag of a card: it begins at the first movement, follows the pointer and ends on release. A drag
     /// is in the board's space, so a release anywhere is seen, and nothing is placed on the pasteboard.
@@ -40,20 +43,7 @@ struct BoardColumnView: View {
             Divider()
             ScrollViewReader { proxy in
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
-                        ForEach(cards) { card in
-                            BoardCardView(
-                                card: card,
-                                isSelected: model.selectedCardID == card.id,
-                                onSelect: { select(card.id) },
-                                onOpen: { model.openDetail(card.item) },
-                                perform: { action in model.run(action, on: card.item) }
-                            )
-                            .id(card.id)
-                            .boardCardDragged(model.draggingID == card.id)
-                            .simultaneousGesture(dragGesture(for: card))
-                        }
-                    }
+                    cardList(cards)
                 }
                 // Only the card this column shows is scrolled to; a card in another column is another list's.
                 .onChange(of: model.selectedCardID) { _, id in
@@ -63,10 +53,56 @@ struct BoardColumnView: View {
                 }
             }
         }
-        .frame(minWidth: DesignSystem.boardColumnMinWidth, maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .frame(
+            minWidth: isWorking ? DesignSystem.boardWorkingMinWidth : DesignSystem.boardSideColumnWidth,
+            maxWidth: isWorking ? .infinity : DesignSystem.boardSideColumnWidth,
+            maxHeight: .infinity,
+            alignment: .top
+        )
         .padding(DesignSystem.Space.xs)
         .reportsDropFrame(.column(column.kind))
         .boardColumnTarget(model.highlightedTarget == .column(column.kind))
+    }
+
+    /// The cards of the column: a grid in Working, a vertical list in the other two columns.
+    @ViewBuilder
+    private func cardList(_ cards: [BoardCardFacts]) -> some View {
+        if isWorking {
+            LazyVGrid(
+                columns: [GridItem(.adaptive(minimum: DesignSystem.boardCardMinWidth), spacing: DesignSystem.boardCardGridSpacing)],
+                alignment: .leading,
+                spacing: DesignSystem.boardCardGridSpacing
+            ) {
+                cardViews(cards)
+            }
+        } else {
+            LazyVStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
+                cardViews(cards)
+            }
+        }
+    }
+
+    private func cardViews(_ cards: [BoardCardFacts]) -> some View {
+        ForEach(cards) { card in
+            BoardCardView(
+                card: card,
+                isSelected: model.selectedCardID == card.id,
+                onSelect: { select(card.id) },
+                onOpen: { model.openDetail(card.item) },
+                perform: { action in model.run(action, on: card.item) },
+                showsPreview: isWorking,
+                preview: previewCapture(for: card)
+            )
+            .id(card.id)
+            .boardCardDragged(model.draggingID == card.id)
+            .simultaneousGesture(dragGesture(for: card))
+        }
+    }
+
+    /// The pane capture of a card's task, read from the board's previews; nil when the card is not a task or none is read yet.
+    private func previewCapture(for card: BoardCardFacts) -> PaneCapture? {
+        guard isWorking, case .task(let task) = card.item else { return nil }
+        return model.panePreviews.capture(forTask: task.id)
     }
 }
 
@@ -83,6 +119,9 @@ struct BoardCardView: View {
     /// Opens the card's detail view on a double-click.
     let onOpen: () -> Void
     let perform: (BoardAction) -> Void
+    /// Shows the terminal preview above the primary button: true for a Working card, with its `preview` (nil while none is read).
+    var showsPreview = false
+    var preview: PaneCapture? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: DesignSystem.Space.xs) {
@@ -100,6 +139,9 @@ struct BoardCardView: View {
                 Text(SearchHighlight.attributed(body, matches: card.bodyMatches))
                     .textRole(.cardBody)
                     .lineLimit(DesignSystem.boardCardBodyLines)
+            }
+            if showsPreview {
+                BoardPanePreview(capture: preview)
             }
             if let primary = card.primary {
                 Button(primary.title) {

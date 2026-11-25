@@ -43,21 +43,18 @@ public enum BoardItem: Equatable, Sendable, Identifiable {
 public enum BoardColumnKind: String, CaseIterable, Sendable {
     case todo
     case working
-    case needsYou
     case toMerge
 }
 
-/// The four columns of the board.
+/// The three columns of the board.
 public struct BoardColumns: Equatable, Sendable {
     public var todo: [BoardItem]
     public var working: [BoardItem]
-    public var needsYou: [BoardItem]
     public var toMerge: [BoardItem]
 
-    public init(todo: [BoardItem], working: [BoardItem], needsYou: [BoardItem], toMerge: [BoardItem]) {
+    public init(todo: [BoardItem], working: [BoardItem], toMerge: [BoardItem]) {
         self.todo = todo
         self.working = working
-        self.needsYou = needsYou
         self.toMerge = toMerge
     }
 
@@ -66,7 +63,6 @@ public struct BoardColumns: Equatable, Sendable {
         switch column {
         case .todo: todo
         case .working: working
-        case .needsYou: needsYou
         case .toMerge: toMerge
         }
     }
@@ -83,24 +79,20 @@ public struct BoardColumns: Equatable, Sendable {
     }
 
     private func filtering(_ include: (BoardItem) -> Bool) -> BoardColumns {
-        BoardColumns(
-            todo: todo.filter(include), working: working.filter(include), needsYou: needsYou.filter(include),
-            toMerge: toMerge.filter(include)
-        )
+        BoardColumns(todo: todo.filter(include), working: working.filter(include), toMerge: toMerge.filter(include))
     }
 
     /// Derives cards from the listing it is given. Units with a listed parent fold into it. To-do lists tasks
     /// first and then unstarted backlog entries by canonical folder path and file order. The other columns keep
-    /// listing order. A task that `column(for:)` places nowhere (a legacy done task) is not a card.
+    /// listing order. A task that `column(for:)` places nowhere (a failed or legacy done task) is not a card.
     public static func build(tasks: [BkfTask], backlog: [String: [BacklogEntry]]) -> BoardColumns {
         let taskIDs = Set(tasks.map(\.id))
-        var columns = BoardColumns(todo: [], working: [], needsYou: [], toMerge: [])
+        var columns = BoardColumns(todo: [], working: [], toMerge: [])
         for task in tasks {
             if task.kind == .unit, let parent = task.parent, taskIDs.contains(parent) { continue }
             switch column(for: task) {
             case .todo?: columns.todo.append(.task(task))
             case .working?: columns.working.append(.task(task))
-            case .needsYou?: columns.needsYou.append(.task(task))
             case .toMerge?: columns.toMerge.append(.task(task))
             case nil: break
             }
@@ -109,16 +101,15 @@ public struct BoardColumns: Equatable, Sendable {
         return columns
     }
 
-    /// The column a stored task belongs to, or nil when the board shows it nowhere. A task that needs the
-    /// person's attention is in Needs you, whatever its status: a working one, or one in the merge queue whose
-    /// merge failed. Legacy `review` is in Needs you, and legacy `done` is in no column.
+    /// The column a stored task belongs to, or nil when the board shows it nowhere. Attention does not move a
+    /// card: a working task stays in Working, and a task in the merge queue stays in To be merged, even when its
+    /// merge failed. Legacy `review` is in Working. Failed and legacy `done` tasks are in no column.
     public static func column(for task: BkfTask) -> BoardColumnKind? {
         switch task.status {
         case .todo: .todo
-        case .done: nil
-        case .review, .failed: .needsYou
-        case .working: task.attention == nil ? .working : .needsYou
-        case .toMerge: task.attention == nil ? .toMerge : .needsYou
+        case .working, .review: .working
+        case .toMerge: .toMerge
+        case .failed, .done, .ended: nil
         }
     }
 

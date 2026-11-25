@@ -103,44 +103,49 @@ private func boardUnitSummaryChecks() -> [Outcome] {
     ]
 }
 
-/// `BoardCardDetails.shown`: a prompt's reason and note are dropped in Needs you and kept elsewhere, another
-/// reason is kept in Needs you, the unit summary is dropped in Working and kept in the other columns, and a
+/// `BoardCardDetails.shown`: an attention reason other than a failed merge is dropped in every column, a failed
+/// merge keeps its reason and note, the unit summary is dropped in Working and kept in the other columns, and a
 /// card with no details stays without details.
 private func boardColumnDetailsChecks() -> [Outcome] {
     let promptNote = #"{"reason": "prompt", "since": "2026-11-20T10:00:00Z", "note": "waiting for your reply"}"#
     let quotaNote = #"{"reason": "quota", "since": "2026-11-20T10:00:00Z", "note": "usage limit reached"}"#
+    let mergeNote = #"{"reason": "merge-failed", "since": "2026-11-20T10:00:00Z", "note": "tests failed on main"}"#
     let waiting = detailTask("t-waiting", status: "working", attention: promptNote)
     let quota = detailTask("t-quota", status: "working", attention: quotaNote)
     let parent = detailTask("t-units-parent", kind: "handoff", status: "working")
     let unitRunning = detailTask("t-unit-running", kind: "unit", parent: "\"t-units-parent\"", status: "working")
     let unitReview = detailTask("t-unit-review", kind: "unit", parent: "\"t-units-parent\"", status: "review")
+    let failedMerge = detailTask("t-merge-failed", status: "to-merge", attention: mergeNote)
     let listing = [parent, unitRunning, unitReview]
     let waitingDetails = BoardCardDetails.build(for: waiting, in: [waiting])
     let quotaDetails = BoardCardDetails.build(for: quota, in: [quota])
     let parentDetails = BoardCardDetails.build(for: parent, in: listing)
 
-    let hiddenPrompt = BoardCardDetails.shown(waitingDetails, in: .needsYou)
-    let keptQuota = BoardCardDetails.shown(quotaDetails, in: .needsYou)
+    let hiddenPrompt = BoardCardDetails.shown(waitingDetails, in: .working)
+    let hiddenQuota = BoardCardDetails.shown(quotaDetails, in: .toMerge)
     let workingUnits = BoardCardDetails.shown(parentDetails, in: .working)
     let todoUnits = BoardCardDetails.shown(parentDetails, in: .todo)
     let mergeUnits = BoardCardDetails.shown(parentDetails, in: .toMerge)
-    let needsUnits = BoardCardDetails.shown(parentDetails, in: .needsYou)
+    let shownMerge = BoardCardDetails.shown(BoardCardDetails.build(for: failedMerge, in: [failedMerge]), in: .toMerge)
     return [
-        expectEqual("board column details: a waiting-for-input card in Needs you hides its reason",
+        expectEqual("board column details: a waiting-for-input reason is hidden in Working",
                     hiddenPrompt?.attention, nil),
-        expectEqual("board column details: a waiting-for-input card in Needs you keeps its other lines",
+        expectEqual("board column details: a waiting-for-input card keeps its other lines",
                     hiddenPrompt?.kind, waitingDetails.kind),
-        expectEqual("board column details: a waiting-for-input card outside Needs you keeps its reason",
-                    BoardCardDetails.shown(waitingDetails, in: .working)?.attention?.note, "waiting for your reply"),
-        expectEqual("board column details: another reason in Needs you keeps its label and note",
-                    keptQuota?.attention?.note, "usage limit reached"),
+        expectEqual("board column details: a waiting-for-input reason is hidden in To be merged too",
+                    BoardCardDetails.shown(waitingDetails, in: .toMerge)?.attention, nil),
+        expectEqual("board column details: another reason, a quota, is hidden in To be merged",
+                    hiddenQuota?.attention, nil),
+        expectEqual("board column details: a failed merge keeps its reason in To be merged",
+                    shownMerge?.attention?.reason, .mergeFailed),
+        expectEqual("board column details: a failed merge keeps its note in To be merged",
+                    shownMerge?.attention?.note, "tests failed on main"),
         expectEqual("board column details: units in Working are hidden",
                     workingUnits?.units, nil),
         expectEqual("board column details: units in Working keep the other lines",
                     workingUnits?.partOf == parentDetails.partOf && workingUnits?.kind == .handoff, true),
         expectEqual("board column details: units in To-do are kept", todoUnits?.units, parentDetails.units),
         expectEqual("board column details: units in To be merged are kept", mergeUnits?.units, parentDetails.units),
-        expectEqual("board column details: units in Needs you are kept", needsUnits?.units, parentDetails.units),
         expectEqual("board column details: no details stay without details",
                     BoardCardDetails.shown(nil, in: .working) == nil, true),
     ]

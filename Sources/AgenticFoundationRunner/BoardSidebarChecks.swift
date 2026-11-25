@@ -3,7 +3,7 @@ import AgenticCore
 
 /// The ids of the cards in a set of columns, in column order; a backlog card is named by its heading.
 private func cardNames(_ columns: BoardColumns) -> [String] {
-    boardItemNames(columns.todo + columns.working + columns.needsYou + columns.toMerge)
+    boardItemNames(columns.todo + columns.working + columns.toMerge)
 }
 
 /// The board's card search (`BoardColumns.filtered`) and the sidebar's counts (`BoardCounts`, keyed by folder).
@@ -18,7 +18,6 @@ private func boardSearchChecks() -> [Outcome] {
             boardTask("title-hit", title: "Fix the Login page", status: "todo"),
             boardTask("body-hit", title: "Unrelated", body: "The cache is stale", status: "working"),
             boardTask("both-words-split", title: "Alpha", body: "beta gamma", status: "review"),
-            boardTask("failed-hit", title: "Broke on login", status: "failed"),
             boardTask("miss", title: "Nothing here", body: "plain", status: "to-merge"),
             boardTask("merge-hit", title: "Archived task", status: "to-merge"),
         ],
@@ -31,7 +30,7 @@ private func boardSearchChecks() -> [Outcome] {
                                 cardNames(columns.filtered(matching: "  \t ")), cardNames(columns)))
     outcomes.append(expectEqual("board search: a word found in the title matches",
                                 cardNames(columns.filtered(matching: "login")),
-                                ["title-hit", "entry:Backlog login", "failed-hit"]))
+                                ["title-hit", "entry:Backlog login"]))
     outcomes.append(expectEqual("board search: a word found in the body matches",
                                 cardNames(columns.filtered(matching: "stale")), ["body-hit"]))
     outcomes.append(expectEqual("board search: every word is required, in any order",
@@ -42,7 +41,7 @@ private func boardSearchChecks() -> [Outcome] {
                                 cardNames(columns.filtered(matching: "login missing")), []))
     outcomes.append(expectEqual("board search: case is ignored",
                                 cardNames(columns.filtered(matching: "LOGIN")),
-                                ["title-hit", "entry:Backlog login", "failed-hit"]))
+                                ["title-hit", "entry:Backlog login"]))
     outcomes.append(expectEqual("board search: accents are ignored",
                                 cardNames(BoardColumns.build(
                                     tasks: [boardTask("cafe", title: "Café menu", status: "todo")],
@@ -58,7 +57,7 @@ private func boardSearchChecks() -> [Outcome] {
     outcomes.append(expectEqual("board search: all lists are filtered",
                                 cardNames(mergeSearch), ["miss"]))
     outcomes.append(expect("board search: the filter leaves the other columns empty",
-                           mergeSearch.todo.isEmpty && mergeSearch.working.isEmpty && mergeSearch.needsYou.isEmpty))
+                           mergeSearch.todo.isEmpty && mergeSearch.working.isEmpty))
     outcomes.append(expectEqual("board search: a matching card in To be merged stays in To be merged",
                                 boardItemNames(columns.filtered(matching: "archived").toMerge), ["merge-hit"]))
     return outcomes
@@ -87,17 +86,17 @@ private func boardCountChecks() -> [Outcome] {
     let counts = countsFor(tasks, backlog: backlog)
     outcomes.append(expectEqual("board counts: totals agree between a listing and its derived columns",
                                 BoardCounts.perRepo(tasks: tasks, backlog: backlog), counts))
-    outcomes.append(expectEqual("board counts: each column is counted per folder, excluding folded units and legacy done",
-                                counts[boardFolder("a")], RepoCount(todo: 1, working: 1, needsYou: 3, toMerge: 1)))
-    outcomes.append(expectEqual("board counts: open cards are To-do, Working, Needs you and To be merged per folder",
-                                counts[boardFolder("a")]?.open, 6))
+    outcomes.append(expectEqual("board counts: each column is counted per folder, excluding folded units, failed and legacy done",
+                                counts[boardFolder("a")], RepoCount(todo: 1, working: 3, toMerge: 1)))
+    outcomes.append(expectEqual("board counts: open cards are To-do, Working and To be merged per folder",
+                                counts[boardFolder("a")]?.open, 5))
     outcomes.append(expectEqual("board counts: a started backlog entry counts once, as its task",
                                 counts[boardFolder("a")]?.todo, 1))
     outcomes.append(expectEqual("board counts: a backlog entry not started counts in To-do",
                                 countsFor([], backlog: [boardFolder("f"): [boardEntry("F1"), boardEntry("F2")]])[boardFolder("f")],
-                                RepoCount(todo: 2, working: 0, needsYou: 0)))
+                                RepoCount(todo: 2, working: 0)))
     outcomes.append(expectEqual("board counts: a legacy done task counts nowhere",
-                                counts[boardFolder("b")], RepoCount(todo: 1, working: 0, needsYou: 0)))
+                                counts[boardFolder("b")], RepoCount(todo: 1, working: 0)))
     outcomes.append(expectEqual("board counts: a folder with only legacy done tasks has no entry",
                                 countsFor([boardTask("only-done", repo: boardFolder("g"), status: "done")])[boardFolder("g")],
                                 nil))
@@ -109,27 +108,23 @@ private func boardCountChecks() -> [Outcome] {
                                 counts[boardFolder("none")] ?? .empty, RepoCount.empty))
     outcomes.append(expectEqual("board counts: a folder with a backlog entry only counts it",
                                 countsFor([], backlog: [boardFolder("d"): [boardEntry("D1")]])[boardFolder("d")],
-                                RepoCount(todo: 1, working: 0, needsYou: 0)))
-    outcomes.append(expectEqual("board counts: the attention flag is per folder",
-                                counts[boardFolder("b")]?.needsAttention, false))
-    outcomes.append(expectEqual("board counts: the attention flag follows the Needs you count",
-                                counts[boardFolder("a")]?.needsAttention, true))
-    outcomes.append(expectEqual("board counts: a merge that failed counts in Needs you, so it sets the attention flag",
-                                counts[boardFolder("e")], RepoCount(todo: 0, working: 0, needsYou: 1, toMerge: 0)))
-    let reviewOnly = countsFor([boardTask("r", status: "review")])[boardFolder("a")]
-    outcomes.append(expectEqual("board counts: a legacy review task counts in Needs you",
-                                reviewOnly, RepoCount(todo: 0, working: 0, needsYou: 1)))
-    let failed = boardTask("x", status: "failed")
-    let failedOnly = countsFor([failed])[boardFolder("a")]
-    outcomes.append(expectEqual("board counts: a failed task counts in Needs you",
-                                failedOnly, RepoCount(todo: 0, working: 0, needsYou: 1)))
-    outcomes.append(expectEqual("board counts: a failed task alone sets the attention flag",
-                                failedOnly?.needsAttention, true))
-    outcomes.append(expectEqual("board counts: open includes failed tasks and excludes legacy done",
-                                countsFor([failed, boardTask("y", status: "done")])[boardFolder("a")]?.open, 1))
+                                RepoCount(todo: 1, working: 0)))
+    outcomes.append(expectEqual("board counts: a merge that failed counts in To be merged",
+                                counts[boardFolder("e")], RepoCount(todo: 0, working: 0, toMerge: 1)))
+    outcomes.append(expectEqual("board counts: a legacy review task counts in Working",
+                                countsFor([boardTask("r", status: "review")])[boardFolder("a")],
+                                RepoCount(todo: 0, working: 1, toMerge: 0)))
+    outcomes.append(expectEqual("board counts: a working task with attention counts in Working",
+                                countsFor([boardTask("w", status: "working", attention: boardAttention)])[boardFolder("a")],
+                                RepoCount(todo: 0, working: 1, toMerge: 0)))
+    outcomes.append(expectEqual("board counts: a failed task counts nowhere",
+                                countsFor([boardTask("x", status: "failed")])[boardFolder("a")], nil))
+    outcomes.append(expectEqual("board counts: open excludes failed tasks and legacy done",
+                                countsFor([boardTask("x", status: "failed"), boardTask("y", status: "done"),
+                                           boardTask("z", status: "working")])[boardFolder("a")]?.open, 1))
     outcomes.append(expectEqual("board counts: a to-merge task alone counts in To be merged, and is open",
                                 countsFor([boardTask("m", status: "to-merge")])[boardFolder("a")],
-                                RepoCount(todo: 0, working: 0, needsYou: 0, toMerge: 1)))
+                                RepoCount(todo: 0, working: 0, toMerge: 1)))
     outcomes.append(expectEqual("board counts: no tasks and no backlog gives no counts",
                                 countsFor([]), [:]))
     return outcomes

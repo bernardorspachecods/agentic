@@ -26,7 +26,7 @@ Before writing or revising a document here, follow [documentacao.md](/repo-libra
 <!-- BKF:GENERATED-MEMBER-INVENTORY:START -->
 | What it is | Document |
 | --- | --- |
-| The Board section's four columns (To-do, Working, Needs you, To be merged), the cards that need a live agent window, the merge queue and its standing, folded unit summaries, repository filters and counts, task actions and gestures, refresh rules, and known gaps. | [board.md](/docs/behavior/board.md) |
+| The Board section's three columns (To-do, Working, To be merged), the cards that need a live agent window, the merge queue and its standing, folded unit summaries, repository filters and counts, task actions and gestures, refresh rules, and known gaps. | [board.md](/docs/behavior/board.md) |
 | What Keep Awake does: one setting in the Keep Awake tab of Settings with three modes (never, always, while a task is working), Never by default; the rule of each mode, the 10-second check of the Board in the working mode, the always mode being remembered across launches, the scope of the hold (Mac only or Mac and display), the lid-closed limit, the blue middle line of the menu bar and toolbar glyph while the Mac is held, and the known gaps. | [keep-awake.md](/docs/behavior/keep-awake.md) |
 | What the notes window does: which files are notes (the notes files in each repository's root), the sidebar by repository, creating, deleting and editing notes, when text is saved, and the known gaps. | [notes.md](/docs/behavior/notes.md) |
 | What repositories do: the list kept in Settings, the Open Claude action from the menu bar panel (tmux session, new window or tab in iTerm, Automation permission), with the known gaps. | [repos.md](/docs/behavior/repos.md) |

@@ -87,15 +87,8 @@ struct BoardView: View {
             QuietEmptyState(title: Strings.noRepos, detail: Strings.addReposInSettings)
         } else {
             VStack(alignment: .leading, spacing: DesignSystem.Space.none) {
-                HStack(alignment: .top, spacing: DesignSystem.boardColumnSpacing) {
-                    ForEach(model.columns, id: \.title) { column in
-                        BoardColumnView(column: column, model: model) { id in
-                            model.select(card: id)
-                            boardFocused = true
-                        }
-                    }
-                }
-                .padding(DesignSystem.Space.lg)
+                columnsRow
+                    .padding(DesignSystem.Space.lg)
                 // An overlay, so the columns keep their size while a card is dragged.
                 .overlay(alignment: .bottom) {
                     if model.draggingID != nil {
@@ -121,6 +114,24 @@ struct BoardView: View {
                 if let item = model.detailItem {
                     BoardDetailSheet(model: model, item: item)
                 }
+            }
+        }
+    }
+
+    /// The columns in a row. The row takes the width it is given, and Working takes what the side columns leave;
+    /// below the row's minimum width it keeps that minimum and scrolls horizontally.
+    private var columnsRow: some View {
+        GeometryReader { geometry in
+            ScrollView(.horizontal) {
+                HStack(alignment: .top, spacing: DesignSystem.boardColumnSpacing) {
+                    ForEach(model.columns, id: \.title) { column in
+                        BoardColumnView(column: column, model: model) { id in
+                            model.select(card: id)
+                            boardFocused = true
+                        }
+                    }
+                }
+                .frame(width: max(geometry.size.width, DesignSystem.boardColumnsMinWidth), height: geometry.size.height, alignment: .topLeading)
             }
         }
     }

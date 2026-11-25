@@ -17,15 +17,15 @@ struct BoardSidebar: View {
             ForEach(rows) { row in
                 switch row {
                 case .repo(let repo):
-                    RepoSidebarRow(title: repo.name, count: repo.count, needsAttention: repo.needsAttention,
+                    RepoSidebarRow(title: repo.name, count: repo.count,
                                    isExpanded: repo.isExpanded, hasChildren: repo.hasChildren,
                                    toggle: expansion.toggleAction(repo))
                         .tag(repo.repoID)
                 case .note:
                     // Notes rows only: the Board list never builds one.
                     EmptyView()
-                case .column(_, let kind, let count, let needsAttention):
-                    BoardColumnRow(title: Strings.columnTitle(kind), count: count, needsAttention: needsAttention)
+                case .column(_, let kind, let count):
+                    BoardColumnRow(title: Strings.columnTitle(kind), count: count)
                         .padding(.leading, DesignSystem.sidebarChildIndent)
                         .selectionDisabled()
                 }
@@ -50,7 +50,6 @@ struct BoardSidebar: View {
 private struct BoardColumnRow: View {
     let title: String
     let count: Int
-    var needsAttention = false
 
     var body: some View {
         HStack {
@@ -58,9 +57,6 @@ private struct BoardColumnRow: View {
                 .textRole(.body)
                 .lineLimit(1)
             Spacer()
-            if needsAttention {
-                AttentionDot()
-            }
             Text("\(count)")
                 .textRole(.captionSecondary)
         }

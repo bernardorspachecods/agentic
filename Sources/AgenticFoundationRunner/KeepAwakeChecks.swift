@@ -73,11 +73,12 @@ func keepAwakeWorkingCountChecks() -> [Outcome] {
         keepAwakeTask("b", status: .working),
         keepAwakeTask("c", status: .review),
         keepAwakeTask("d", status: .done),
+        keepAwakeTask("h", status: .ended),
         keepAwakeTask("e", status: .working),
     ]
     return [
         expectEqual("keep awake count: no tasks is zero", KeepAwake.workingCount([]), 0),
-        expectEqual("keep awake count: todo, review and done tasks do not count",
+        expectEqual("keep awake count: todo, review, done and ended tasks do not count",
                     KeepAwake.workingCount(mixed.filter { $0.status != .working }), 0),
         expectEqual("keep awake count: each working task counts once", KeepAwake.workingCount(mixed), 2),
         expectEqual("keep awake count: one working task among others counts as one",

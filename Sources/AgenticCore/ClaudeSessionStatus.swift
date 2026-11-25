@@ -1,3 +1,4 @@
+// The board does not use this file since the board dropped its waiting column; see docs/behavior/board.md, "Dormant: Claude live status".
 import Foundation
 
 /// Live state from Claude Code's supported `claude agents --json --all` interface.

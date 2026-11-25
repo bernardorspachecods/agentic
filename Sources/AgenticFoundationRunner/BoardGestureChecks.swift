@@ -3,13 +3,13 @@ import AgenticCore
 
 /// `BoardActions.dropAction`, `deleteAction` and `isDraggable`: every item kind and status against every column.
 /// A drop starts a to-do or backlog entry on Working, and enters the merge queue on To be merged for a card whose
-/// menu offers Add to To be merged. An officially idle Claude card can also enter from Working. The trash zone
+/// menu offers Add to To be merged. A Working card with a window offers it whatever Claude reports. The trash zone
 /// accepts only a card that offers Delete.
 func boardGestureChecks() -> [Outcome] {
     let window = #"{"tmux_window": "@3"}"#
     let items: [(name: String, item: BoardItem, onWorking: BoardAction?, onToMerge: BoardAction?)] = [
         ("to-do", .task(boardTask("t", status: "todo")), .start, nil),
-        ("working with a window", .task(boardTask("w", status: "working", session: window)), nil, nil),
+        ("working with a window", .task(boardTask("w", status: "working", session: window)), nil, .enterMerge),
         ("working without a window", .task(boardTask("n", status: "working")), nil, nil),
         ("working with attention", .task(boardTask("a", status: "working", attention: boardAttention, session: window)), nil, .enterMerge),
         ("to-merge", .task(boardTask("m", status: "to-merge", session: window)), nil, nil),
@@ -28,7 +28,7 @@ func boardGestureChecks() -> [Outcome] {
             switch column {
             case .working: expected = entry.onWorking
             case .toMerge: expected = entry.onToMerge
-            case .todo, .needsYou: expected = nil
+            case .todo: expected = nil
             }
             outcomes.append(expectEqual(
                 "board drop: \(entry.name) on \(column)",
@@ -62,14 +62,12 @@ func boardGestureChecks() -> [Outcome] {
         .showing(attention: nil, claudeStatus: .idle))
     let busyClaude = BoardItem.task(boardTask("busy", status: "working", session: window)
         .showing(attention: nil, claudeStatus: .busy))
-    outcomes.append(expectEqual("board drop: officially idle Claude can enter from Working",
+    outcomes.append(expectEqual("board drop: a working task enters from Working whatever Claude reported as idle",
                                 BoardActions.dropAction(for: idleClaude, onColumn: .toMerge), .enterMerge))
-    outcomes.append(expectEqual("board drop: busy Claude cannot enter from Working",
-                                BoardActions.dropAction(for: busyClaude, onColumn: .toMerge), nil))
-    outcomes.append(expectEqual("board draggable: officially idle Claude can drag from Working",
-                                BoardActions.isDraggable(idleClaude, inColumn: .working), true))
-    outcomes.append(expectEqual("board draggable: busy Claude cannot drag from Working",
-                                BoardActions.isDraggable(busyClaude, inColumn: .working), false))
+    outcomes.append(expectEqual("board drop: a working task enters from Working whatever Claude reported as busy",
+                                BoardActions.dropAction(for: busyClaude, onColumn: .toMerge), .enterMerge))
+    outcomes.append(expectEqual("board draggable: a working task with a window drags from Working whatever Claude reports",
+                                BoardActions.isDraggable(busyClaude, inColumn: .working), true))
     outcomes.append(expectEqual("board drop: a to-merge task is not deletable", BoardActions.deleteAction(for: items[4].item), nil))
     outcomes.append(expectEqual("board drop: a review task is not deletable", BoardActions.deleteAction(for: items[6].item), nil))
     outcomes.append(expectEqual("board drop: a backlog entry is not deletable", BoardActions.deleteAction(for: items[11].item), nil))
@@ -77,17 +75,17 @@ func boardGestureChecks() -> [Outcome] {
 }
 
 /// `BoardActions.isDraggable`: every item kind against every column. The To-do column drags a to-do or backlog entry
-/// (to Working) or a to-do (to the trash zone). The Needs you column drags a card that can enter the queue; no other
+/// (to Working) or a to-do (to the trash zone). The Working column drags a card that can enter the queue; no other
 /// column drags anything.
 private func boardDraggableChecks() -> [Outcome] {
     let window = #"{"tmux_window": "@3"}"#
-    let items: [(name: String, item: BoardItem, draggableInTodo: Bool, draggableInNeedsYou: Bool)] = [
+    let items: [(name: String, item: BoardItem, draggableInTodo: Bool, draggableInWorking: Bool)] = [
         ("to-do", .task(boardTask("t", status: "todo")), true, false),
-        ("working with a window", .task(boardTask("w", status: "working", session: window)), false, false),
+        ("working with a window", .task(boardTask("w", status: "working", session: window)), false, true),
         ("working without a window", .task(boardTask("n", status: "working")), false, false),
         ("working with attention", .task(boardTask("a", status: "working", attention: boardAttention, session: window)), false, true),
         ("to-merge", .task(boardTask("m", status: "to-merge", session: window)), false, false),
-        ("to-merge whose merge failed", .task(boardTask("x", status: "to-merge", attention: boardMergeFailed, session: window)), false, true),
+        ("to-merge whose merge failed", .task(boardTask("x", status: "to-merge", attention: boardMergeFailed, session: window)), false, false),
         ("review with a window", .task(boardTask("r", status: "review", session: window)), false, true),
         ("review without a window", .task(boardTask("q", status: "review")), false, false),
         ("failed with a window", .task(boardTask("f", status: "failed", session: window)), false, false),
@@ -100,8 +98,8 @@ private func boardDraggableChecks() -> [Outcome] {
             let expected: Bool
             switch column {
             case .todo: expected = entry.draggableInTodo
-            case .needsYou: expected = entry.draggableInNeedsYou
-            case .working, .toMerge: expected = false
+            case .working: expected = entry.draggableInWorking
+            case .toMerge: expected = false
             }
             return expectEqual("board draggable: \(entry.name) in \(column)",
                                BoardActions.isDraggable(entry.item, inColumn: column), expected)

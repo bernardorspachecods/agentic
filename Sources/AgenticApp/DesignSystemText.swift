@@ -86,4 +86,10 @@ extension View {
     func textRole(_ role: TextRole) -> some View {
         font(role.font).foregroundStyle(role.style)
     }
+
+    /// The monospaced font of a terminal preview line at `size` points, in the primary color: the text of a
+    /// pane as it is, with no color of its own. The size is computed from the card's width, so it is a parameter.
+    func terminalPreviewText(size: CGFloat) -> some View {
+        font(.system(size: size, design: .monospaced)).foregroundStyle(HierarchicalShapeStyle.primary)
+    }
 }

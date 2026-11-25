@@ -14,7 +14,7 @@ public enum TmuxSessionName {
 /// Reads tmux for the app: the pane numbers of a window and of a session, and the windows that exist now.
 /// The app never creates, types into, attaches or kills a session through tmux; `bkf` does that. Every tmux
 /// call is an argument array sent through `runner`, and it runs only `has-session`, `list-clients`, `list-panes`
-/// and the read-only `list-windows`.
+/// the read-only `list-windows`, `display-message -p` and `capture-pane -p`.
 public struct TmuxLauncher: Sendable {
     public let tmux: URL
     /// When set, every tmux call gets `-L <socket>`. Nil uses tmux's default server.
@@ -64,6 +64,20 @@ public struct TmuxLauncher: Sendable {
             throw TmuxError.commandFailed(step: "list-windows", status: result.status, stderr: result.stderr)
         }
         return Self.parseWindows(result.stdout)
+    }
+
+    /// The visible plain text of one window's active pane (`capture-pane -p`, no escapes) and its width
+    /// (`display-message -p`), as a `PanePreview`. Read only: nothing is selected, resized or sent. The target is
+    /// `<session>:<window>` when the session name is known, else the window id. A window id that is not `@` followed
+    /// by digits is refused before any process starts.
+    public func capturePane(window: String, session: String?, maxLines: Int = PanePreview.defaultMaxLines) throws -> PanePreview {
+        guard window.wholeMatch(of: /@[0-9]+/) != nil else { throw TaskWindowError.invalidWindow(window) }
+        if let session { try TmuxSessionName.validate(session) }
+        guard TmuxLocator.isRunnableFile(tmux) else { throw TmuxError.tmuxNotExecutable(tmux.path) }
+        let target = session.map { "\($0):\(window)" } ?? window
+        let width = try call("display-message", ["-p", "-t", target, "#{pane_width}"])
+        let text = try call("capture-pane", ["-p", "-t", target])
+        return PanePreview.build(text: text.stdout, widthText: width.stdout, maxLines: maxLines)
     }
 
     /// The windows in `list-windows -F "#{window_id} #{session_name}"` lines: the id is the first word, and the

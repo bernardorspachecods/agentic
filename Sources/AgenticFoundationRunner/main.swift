@@ -88,6 +88,8 @@ let groups: [(name: String, run: () throws -> [Outcome])] = [
     ("board one card per window", { boardWindowDedupeChecks() }),
     ("bkf merge", { try bkfMergeChecks() }),
     ("tmux session names", { tmuxSessionNameChecks() }),
+    ("tmux capture pane", { tmuxCapturePaneChecks() }),
+    ("pane preview", { panePreviewChecks() }),
     ("bkf store watch", bkfStoreWatchChecks),
     ("bkf process", bkfProcessChecks),
     ("bkf live", bkfLiveChecks),

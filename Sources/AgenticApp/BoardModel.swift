@@ -16,8 +16,6 @@ final class BoardModel {
     let reposProvider: @MainActor () -> [Repo]
     /// The `bkf` client. Every call runs through it, so a missing `bkf` is one typed error everywhere.
     let client: BkfClient
-    /// Polls Claude's supported live session listing on every visible-board tick.
-    let claudeStatuses: ClaudeSessionStatuses
     /// The repos of the Settings list, in list order, as of the last reload. Card names come from here.
     private(set) var repos: [Repo] = []
     /// The repos whose folder exists, in list order: the rows of the board's sidebar.
@@ -51,6 +49,8 @@ final class BoardModel {
     /// True while a start runs. Set and cleared by `BoardModel+Start.swift`; a second start cannot begin meanwhile.
     var isStarting = false
     private var pollTask: Task<Void, Never>?
+    /// The pane captures of the Working cards. Started and stopped with the watch; see `BoardPanePreviews.swift`.
+    let panePreviews = BoardPanePreviews()
     /// Counts the reloads started. A reload whose result is no longer the latest publishes nothing.
     private var generation = 0
     /// The last listing `bkf` printed; nil until one succeeds.
@@ -65,9 +65,6 @@ final class BoardModel {
     private var liveWindows: [LiveTmuxWindow]?
     /// The message of the last tmux windows read that failed, as the footer shows it; nil when the last one worked.
     private var windowsFailure: String?
-    /// The last successful Claude state listing; failures retain it for the current view.
-    private var liveClaudeStatuses: [String: ClaudeSessionStatus] = [:]
-    private var claudeStatusFailure: String?
     /// Says when the task store changed since the last listing. Read on the main actor, once per tick.
     private let watch = BkfStoreWatch()
     /// Decides whether this tick lists `bkf` again: on the first tick, after a resume and after a gesture.
@@ -97,13 +94,9 @@ final class BoardModel {
     /// - Parameters:
     ///   - repos: the current repository list; read at every reload, so a change in Settings shows.
     ///   - client: the `bkf` client; the one that finds `bkf` on the login `PATH` by default.
-    init(
-        repos: @escaping @MainActor () -> [Repo], client: BkfClient = BkfClient(),
-        claudeStatuses: ClaudeSessionStatuses = ClaudeSessionStatuses()
-    ) {
+    init(repos: @escaping @MainActor () -> [Repo], client: BkfClient = BkfClient()) {
         reposProvider = repos
         self.client = client
-        self.claudeStatuses = claudeStatuses
     }
 
     /// The repo a new to-do goes to when the sheet opens: the selected repo, else the first one whose folder exists.
@@ -209,6 +202,7 @@ final class BoardModel {
     func resumeWatch() {
         gate.force()
         Task { await reload() }
+        panePreviews.resume { [weak self] in self?.workingTasks ?? [] }
         guard pollTask == nil else { return }
         pollTask = Task { [weak self] in
             while true {
@@ -224,6 +218,7 @@ final class BoardModel {
     func pauseWatch() {
         pollTask?.cancel()
         pollTask = nil
+        panePreviews.pause()
     }
 
     /// Shows a message in the board's alert.
@@ -304,11 +299,10 @@ final class BoardModel {
         let watch = self.watch
         let known = listing?.tasks ?? []
         let reading = await Task.detached {
-            Self.read(client: client, claudeStatuses: self.claudeStatuses, watch: watch, listNow: listNow, repos: available, known: known)
+            Self.read(client: client, watch: watch, listNow: listNow, repos: available, known: known)
         }.value
         apply(reading)
         guard current == generation else { return }
-        applyClaudeStatuses(reading.claudeStatuses)
         publish(reading.backlog, scope: scope, list: list, available: available)
     }
 
@@ -345,33 +339,17 @@ final class BoardModel {
         }
     }
 
-    /// A session snapshot belongs to exactly one reload; an overtaken result must never replace a newer poll.
-    private func applyClaudeStatuses(_ outcome: ReadOutcome<[String: ClaudeSessionStatus]>) {
-        switch outcome {
-        case .skipped: break
-        case .read(let statuses):
-            liveClaudeStatuses = statuses
-            claudeStatusFailure = nil
-        case .failed(let text):
-            liveClaudeStatuses = [:]
-            claudeStatusFailure = text
-        }
-    }
-
     private func publish(_ backlog: [String: [BacklogEntry]], scope: String?, list: [Repo], available: [Repo]) {
         let showRepoName = scope == nil
         // A task whose window is gone is not a card: the listing is filtered by the windows that exist now.
-        let statesByTaskID = ClaudeBoardOverlay.statesByTaskID(listing?.tasks ?? [], statuses: liveClaudeStatuses)
-        let overlaid = ClaudeBoardOverlay.apply(listing?.tasks ?? [], statesByTaskID: statesByTaskID)
-        let preferred = Set(statesByTaskID.keys)
-        let tasks = BoardLiveTasks.listed(overlaid, windows: liveWindows ?? [], preferredClaudeTasks: preferred)
+        let tasks = BoardLiveTasks.listed(listing?.tasks ?? [], windows: liveWindows ?? [])
         let board = BoardColumns.build(tasks: tasks, backlog: backlog)
         let scopedBoard = scope.map { board.filtered(forRepoID: $0, in: list) } ?? board
         let shownBoard = scopedBoard.filtered(matching: query)
         let cardFacts = { (item: BoardItem, column: BoardColumnKind) in
             self.facts(
                 item, column: column, showRepoName: showRepoName, repos: list, tasks: tasks,
-                statesByTaskID: statesByTaskID, mergeStatus: self.mergeStatus
+                mergeStatus: self.mergeStatus
             )
         }
         let newColumns = BoardColumnKind.allCases.map { kind in
@@ -384,7 +362,7 @@ final class BoardModel {
         )
         // A merge queue that cannot be read matters only while a card of To be merged is shown.
         let queueFailure = board.toMerge.isEmpty ? nil : mergeFailure
-        let failure = listingFailure ?? windowsFailure ?? queueFailure ?? claudeStatusFailure
+        let failure = listingFailure ?? windowsFailure ?? queueFailure
         let newFooter = Self.footerText(failure: failure, unreadable: listing?.unreadable ?? [], folder: listing?.store ?? "")
         keepSelection(in: newColumns)
         if newColumns != columns { columns = newColumns }
@@ -399,7 +377,7 @@ final class BoardModel {
     /// every tick, because a closed window changes no file of the store; the read is skipped when no listed task
     /// records a window. The backlogs of the available repos are read each tick.
     nonisolated private static func read(
-        client: BkfClient, claudeStatuses: ClaudeSessionStatuses, watch: BkfStoreWatch,
+        client: BkfClient, watch: BkfStoreWatch,
         listNow: Bool, repos: [Repo], known: [BkfTask]
     ) -> BoardReading {
         let listing: ReadOutcome<BkfTaskListing> = listNow ? fetchListing(client: client, watch: watch) : .skipped
@@ -414,19 +392,8 @@ final class BoardModel {
             backlog[Repo.canonicalPath(repo.path)] = BacklogReader.entries(repoRoot: URL(fileURLWithPath: repo.path, isDirectory: true))
         }
         return BoardReading(
-            listing: listing, merge: merge, windows: readWindows(tasks),
-            claudeStatuses: fetchClaudeStatuses(claudeStatuses, tasks: tasks), backlog: backlog
+            listing: listing, merge: merge, windows: readWindows(tasks), backlog: backlog
         )
-    }
-
-    nonisolated private static func fetchClaudeStatuses(
-        _ reader: ClaudeSessionStatuses, tasks: [BkfTask]
-    ) -> ReadOutcome<[String: ClaudeSessionStatus]> {
-        guard tasks.contains(where: { $0.session?.agent == "claude" && $0.session?.claudeSessionId != nil }) else {
-            return .read([:])
-        }
-        do { return .read(try reader.fetch()) }
-        catch { return .failed("Claude Code status unavailable") }
     }
 
     /// One `bkf task list`. A success moves the store watch to the listing's generation.
@@ -477,7 +444,6 @@ private struct BoardReading: Sendable {
     let listing: ReadOutcome<BkfTaskListing>
     let merge: ReadOutcome<BkfMergeStatus>
     let windows: ReadOutcome<[LiveTmuxWindow]>
-    let claudeStatuses: ReadOutcome<[String: ClaudeSessionStatus]>
     /// The backlog entries of each available repo, keyed by `Repo.canonicalPath` of its folder.
     let backlog: [String: [BacklogEntry]]
 }

@@ -41,10 +41,13 @@ public enum BkfStatus: String, Decodable, Equatable, Sendable {
     /// The owner moved the task into the merge queue; `bkf` names it `to-merge`.
     case toMerge = "to-merge"
     case failed
-    /// Legacy: the task waits for the owner's review. The board shows it in Needs you.
+    /// Legacy: the task waits for the owner's review. The board shows it in Working.
     case review
     /// Legacy: the task is finished. The board shows no card for it.
     case done
+    /// A working task whose session ended without landing. `bkf` lists it only with `--all` or `--status ended`;
+    /// the board shows no card for it.
+    case ended
 }
 
 /// Why a task needs the user's attention. A reason this client does not know decodes to `other` with the

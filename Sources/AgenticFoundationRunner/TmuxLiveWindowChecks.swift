@@ -9,7 +9,7 @@ private func windowSession(_ window: String?, tmuxSession: String? = nil) -> Str
 }
 
 /// `TmuxLauncher.liveWindows()` and `parseWindows` on a recording runner, and the rule `BoardLiveTasks` applies:
-/// a Working, Needs you or To be merged card stays only while its tmux window exists, a to-do and a failed task are
+/// a Working or To be merged card stays only while its tmux window exists, a to-do and a failed task are
 /// always listed, a reused window id in another session does not count, and Keep Awake counts only the working
 /// tasks that pass the same rule.
 func tmuxLiveWindowChecks() -> [Outcome] {

@@ -157,7 +157,6 @@ enum Strings {
         switch kind {
         case .todo: "To-do"
         case .working: "Working"
-        case .needsYou: "Needs you"
         case .toMerge: "To be merged"
         }
     }
@@ -178,6 +177,7 @@ enum Strings {
     static let deleteTaskTitle = "Delete task?"
     static let trashZone = "Drop here to delete"
     static let taskWindowClosed = "The task's window is closed."
+    static let panePreviewUnavailable = "Preview unavailable"
     static let blankTaskTitle = "The title is empty."
 
     // Start Task sheet

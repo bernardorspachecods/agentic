@@ -46,6 +46,8 @@ func bkfDecodeChecks() throws -> [Outcome] {
         expectEqual("bkf decoding: handoff kind", noSession.kind, .handoff),
         expectEqual("bkf decoding: failed status", noSession.status, .failed),
         expectEqual("bkf decoding: done status", bare.status, .done),
+        expectEqual("bkf decoding: ended status", try BkfTaskListing.decode(Data(bkfListingJSON(
+            tasks: [bkfTaskJSON(status: "ended")]).utf8)).tasks.first?.status, .ended),
         expectEqual("bkf decoding: to-merge status", try BkfTaskListing.decode(Data(bkfListingJSON(
             tasks: [bkfTaskJSON(status: "to-merge")]).utf8)).tasks.first?.status, .toMerge),
         expect("bkf decoding: an unknown status is refused, so a new status is never shown as a card",
@@ -53,7 +55,7 @@ func bkfDecodeChecks() throws -> [Outcome] {
         expect("bkf decoding: a malformed text is refused", !decodes("not json")),
         expect("bkf decoding: a listing missing its tasks is refused", !decodes(#"{"schema": 1, "store": "/s", "generation": 1, "unreadable": []}"#)),
     ]
-    for status in ["todo", "working", "to-merge", "review", "done", "failed"] {
+    for status in ["todo", "working", "to-merge", "review", "done", "failed", "ended"] {
         outcomes.append(expect("bkf decoding: status \(status) is known", decodes(bkfListingJSON(tasks: [bkfTaskJSON(status: status)]))))
     }
     for kind in ["task", "handoff", "unit"] {

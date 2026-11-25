@@ -5,7 +5,7 @@ import Foundation
 extension BoardModel {
     func facts(
         _ item: BoardItem, column: BoardColumnKind, showRepoName: Bool, repos: [Repo], tasks: [BkfTask],
-        statesByTaskID: [String: ClaudeSessionStatus], mergeStatus: BkfMergeStatus?
+        mergeStatus: BkfMergeStatus?
     ) -> BoardCardFacts {
         let preview = Self.preview(item.body)
         var origin: String?
@@ -17,10 +17,7 @@ extension BoardModel {
             let queue = task.status == .toMerge ? mergeStatus?.standing(ofTask: task.id) : nil
             details = BoardCardDetails.shown(BoardCardDetails.build(for: task, in: tasks, queue: queue), in: column)
         }
-        var detailLines = BoardCardFacts.detailLines(origin: origin, branch: branch, details: details)
-        if case .task(let task) = item, ClaudeBoardOverlay.isIdle(task, statesByTaskID: statesByTaskID) {
-            detailLines.append(ClaudeBoardOverlay.idleDetail)
-        }
+        let detailLines = BoardCardFacts.detailLines(origin: origin, branch: branch, details: details)
         return BoardCardFacts(
             item: item, title: item.title,
             repoName: showRepoName ? BoardRepoPath.label(for: item.repoPath, in: repos) : nil,

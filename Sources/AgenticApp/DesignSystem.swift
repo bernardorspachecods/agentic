@@ -1,4 +1,5 @@
 import AppKit
+import AgenticCore
 import CoreGraphics
 import SwiftUI
 
@@ -45,8 +46,6 @@ enum DesignSystem {
     static let usagePopoverWidth: CGFloat = 300
     /// The color of a pace that will not last to the reset: a system color.
     static let usageWarning: Color = .orange
-    /// The color of the sidebar dot that marks Needs you cards: the system accent color, so it follows the owner's setting.
-    static let needsYouColor: Color = .accentColor
 
     /// The orange of a development build: the DEV pill in the toolbar and the dev app icon (`AppIcon-dev.svg`).
     static let devChannelColor: Color = Color(red: 1, green: 149.0 / 255.0, blue: 0)
@@ -85,14 +84,34 @@ enum DesignSystem {
     static let settingsWidth: CGFloat = 420
     static let settingsFieldWidth: CGFloat = 64
     static let settingsFieldSpacing: CGFloat = Space.sm
-    /// The board section: the smallest width of a column (four of them and their spacing fit in the
-    /// window's smallest width, 700 less the padding), the space between columns,
-    /// the padding and corner radius of a card, the lines of a card's body shown, and the sheet's size.
-    static let boardColumnMinWidth: CGFloat = 150
+    /// The board section: the fixed width of each side column (To-do and To be merged), the smallest width of
+    /// Working, which takes the rest of the row, and the space between columns. Below the row's minimum
+    /// (two side columns, Working and two spaces) the row scrolls horizontally instead of squeezing.
+    static let boardSideColumnWidth: CGFloat = 150
+    static let boardWorkingMinWidth: CGFloat = 280
     static let boardColumnSpacing: CGFloat = Space.md
+    static let boardColumnsMinWidth: CGFloat = boardSideColumnWidth * 2 + boardWorkingMinWidth + boardColumnSpacing * 2
+    /// The smallest width of a card in Working's grid: a wide window shows as many cards per row as fit, and
+    /// the space between the cards of a row and between the rows.
+    static let boardCardMinWidth: CGFloat = 420
+    static let boardCardGridSpacing: CGFloat = Space.sm
+    /// The padding and corner radius of a card, the lines of a card's body shown, and the sheet's size.
     static let boardCardPadding: CGFloat = Space.sm
     static let boardCardCornerRadius: CGFloat = 8
     static let boardCardBodyLines: Int = 3
+    /// The terminal preview on a Working card: the block's inset, corner radius, the opacity of its
+    /// background (the primary color, so it is a subtle shade in both appearances), and the font size range.
+    /// The font size fits the pane's columns to the card's width, using the width of one glyph as a share of the
+    /// font size; the line height is a share of the font size too. The block holds `boardPreviewLines` lines.
+    static let boardPreviewPadding: CGFloat = Space.xs
+    static let boardPreviewCornerRadius: CGFloat = 6
+    static let boardPreviewOpacity: Double = 0.06
+    static let boardPreviewBackground: Color = Color.primary.opacity(boardPreviewOpacity)
+    static let boardPreviewGlyphRatio: CGFloat = 0.6
+    static let boardPreviewLineHeightRatio: CGFloat = 1.2
+    static let boardPreviewMinFontSize: CGFloat = 6
+    static let boardPreviewMaxFontSize: CGFloat = 11
+    static let boardPreviewLines: Int = PanePreview.defaultMaxLines
     /// The outline of a selected card, the corners of a column while a card would drop on it, and the
     /// opacity of that highlight.
     static let boardCardSelectionWidth: CGFloat = 2
@@ -131,9 +150,6 @@ enum DesignSystem {
     /// The text color of a search match: dark on the yellow highlight, in both appearances, as Apple's find does.
     static let searchHighlightText: Color = .black
 
-    /// The sidebar's repo rows: the diameter of the dot that marks Needs you cards, drawn small
-    /// so it sits beside a count rather than standing out as a symbol.
-    static let attentionDotSize: CGFloat = 6
     /// The parts of a repo row, left to right: the chevron's width, the folder symbol's fixed width and
     /// the spacing between the parts of the row. The indent of the rows under a repo (its notes or
     /// columns) is their sum, so the child rows start where the repo's name starts, whatever these are.

@@ -1,14 +1,13 @@
 import SwiftUI
 
 /// A repo's row in either sidebar, the same in Notes and Board: a chevron that opens or closes the repo,
-/// a folder symbol, the repo's name, a dot while `needsAttention`, then the trailing count. The rows
+/// a folder symbol, the repo's name, then the trailing count. The rows
 /// under it follow the row in the same flat list (see `SidebarRows`). Without child rows the same chevron
 /// button is built but hidden: it draws nothing, is disabled and hidden from accessibility, and keeps its
 /// layout so the names line up.
 struct RepoSidebarRow: View {
     let title: String
     let count: Int
-    var needsAttention = false
     let isExpanded: Bool
     /// False when the repo has no child row to show: no chevron, only its reserved space.
     let hasChildren: Bool
@@ -44,21 +43,8 @@ struct RepoSidebarRow: View {
                 .textRole(.body)
                 .lineLimit(1)
             Spacer()
-            if needsAttention {
-                AttentionDot()
-            }
             Text("\(count)")
                 .textRole(.captionSecondary)
         }
-    }
-}
-
-/// The small dot that marks a repo or column with Needs you cards.
-struct AttentionDot: View {
-    var body: some View {
-        Circle()
-            .needsYouTint()
-            .frame(width: DesignSystem.attentionDotSize, height: DesignSystem.attentionDotSize)
-            .accessibilityLabel(Strings.columnTitle(.needsYou))
     }
 }

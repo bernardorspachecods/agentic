@@ -20,11 +20,6 @@ extension View {
         foregroundStyle(needsAttention ? DesignSystem.usageWarning : Color.primary)
     }
 
-    /// The color of a Needs you mark, such as the sidebar dot: the accent color. Sets no size.
-    func needsYouTint() -> some View {
-        foregroundStyle(DesignSystem.needsYouColor)
-    }
-
     /// The tint of a usage gauge: the accent color, or the warning color when `isLate`.
     func usageGaugeTint(isLate: Bool) -> some View {
         tint(isLate ? DesignSystem.usageWarning : Color.accentColor)
@@ -94,6 +89,15 @@ extension View {
         opacity(DesignSystem.boardGhostOpacity)
             .scaleEffect(DesignSystem.boardGhostScale)
             .allowsHitTesting(false)
+    }
+
+    /// The block of a card's terminal preview: a subtle background with rounded corners, and the text clipped to it.
+    func boardPreviewBlock() -> some View {
+        background(
+            RoundedRectangle(cornerRadius: DesignSystem.boardPreviewCornerRadius, style: .continuous)
+                .fill(DesignSystem.boardPreviewBackground)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: DesignSystem.boardPreviewCornerRadius, style: .continuous))
     }
 
     /// The highlight of a board column that a dragged card would drop on: the accent color while `isTarget`.

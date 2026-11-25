@@ -11,6 +11,7 @@ func boardActionChecks() -> [Outcome] {
         .showing(attention: nil, claudeStatus: .idle))
     let busyClaude = BoardItem.task(boardTask("busy", status: "working", session: session)
         .showing(attention: nil, claudeStatus: .busy))
+    let workingNoWindow = BoardItem.task(boardTask("n", status: "working"))
     let workingAttention = BoardItem.task(boardTask("a", status: "working", attention: boardAttention, session: session))
     let toMerge = BoardItem.task(boardTask("m", status: "to-merge", session: session))
     let review = BoardItem.task(boardTask("r", status: "review", session: session))
@@ -21,15 +22,17 @@ func boardActionChecks() -> [Outcome] {
     return [
         expectEqual("board actions: a to-do offers Start and Delete", BoardActions.all(for: todo), [.start, .delete]),
         expectEqual("board actions: a to-do's primary is Start", BoardActions.primary(for: todo), .start),
-        expectEqual("board actions: a working task offers only Show Window, never Add to To be merged",
-                    BoardActions.all(for: working), [.showWindow]),
+        expectEqual("board actions: a working task with a window offers Show Window and Add to To be merged",
+                    BoardActions.all(for: working), [.showWindow, .enterMerge]),
         expectEqual("board actions: a working task that needs attention offers Show Window and Add to To be merged",
                     BoardActions.all(for: workingAttention), [.showWindow, .enterMerge]),
+        expectEqual("board actions: a working task without a window offers nothing",
+                    BoardActions.all(for: workingNoWindow), []),
         expectEqual("board actions: a working task's primary is Show Window", BoardActions.primary(for: working), .showWindow),
-        expectEqual("board actions: an officially idle Claude task can enter the merge queue from Working",
+        expectEqual("board actions: a Claude-idle working task offers the same as any working task",
                     BoardActions.all(for: idleClaude), [.showWindow, .enterMerge]),
-        expectEqual("board actions: a busy Claude task still cannot enter the merge queue from Working",
-                    BoardActions.all(for: busyClaude), [.showWindow]),
+        expectEqual("board actions: a Claude-busy working task offers the same as any working task",
+                    BoardActions.all(for: busyClaude), [.showWindow, .enterMerge]),
         expectEqual("board actions: a to-merge task offers Show Window and Take out of To be merged",
                     BoardActions.all(for: toMerge), [.showWindow, .leaveMerge]),
         expectEqual("board actions: a to-merge task's primary is Show Window", BoardActions.primary(for: toMerge), .showWindow),
@@ -57,7 +60,7 @@ private func boardMenuChecks() -> [Outcome] {
     let cases: [(name: String, item: BoardItem, menu: [BoardAction])] = [
         ("a backlog entry", backlog, []),
         ("a to-do", .task(boardTask("t", status: "todo", session: withWindow)), [.delete]),
-        ("a working task with a window", .task(boardTask("w", status: "working", session: withWindow)), []),
+        ("a working task with a window", .task(boardTask("w", status: "working", session: withWindow)), [.enterMerge]),
         ("a working task that needs attention, with a window",
          .task(boardTask("a", status: "working", attention: boardAttention, session: withWindow)), [.enterMerge]),
         ("a working task without a window", .task(boardTask("w", status: "working", session: withoutWindow)), []),
@@ -70,6 +73,7 @@ private func boardMenuChecks() -> [Outcome] {
         ("a failed task with a window", .task(boardTask("f", status: "failed", session: withWindow)), [.showWindow, .delete]),
         ("a failed task without a window", .task(boardTask("f", status: "failed", session: withoutWindow)), [.delete]),
         ("a legacy done task", .task(boardTask("d", status: "done", session: withWindow)), []),
+        ("an ended task with a window", .task(boardTask("e", status: "ended", session: withWindow)), []),
     ]
     return cases.map { entry in
         expectEqual("board menu: \(entry.name) lists the actions the button does not show",

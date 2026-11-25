@@ -32,6 +32,7 @@ public enum BoardDetail {
         case .review: "Review"
         case .failed: "Failed"
         case .done: "Done"
+        case .ended: "Ended"
         }
     }
 }
