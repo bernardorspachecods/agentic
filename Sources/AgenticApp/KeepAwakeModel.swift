@@ -132,8 +132,9 @@ final class KeepAwakeModel {
 
     /// Applies the rule: one hold while the Mac is to be kept awake, none otherwise. A changed scope
     /// replaces the hold (the assertion does that).
+    /// The agent test copy (`BuildChannel.runsKeepAwake` false) never holds the assertion.
     private func apply() {
-        if isAwake {
+        if isAwake, BuildChannel.current.runsKeepAwake {
             holdFailed = !assertion.hold(scope)
         } else {
             assertion.release()

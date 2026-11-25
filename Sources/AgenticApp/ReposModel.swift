@@ -22,7 +22,7 @@ final class ReposModel {
     /// The message of a failed add, remove or folder pick, shown as an alert in the Settings window.
     var listActionError: String?
 
-    init(store: RepoStore = RepoStore(file: RepoStore.defaultURL), client: BkfClient = BkfClient()) {
+    init(store: RepoStore = RepoStore(file: RepoStore.defaultURL(for: .current)), client: BkfClient = BkfClient()) {
         self.store = store
         self.client = client
         reload()

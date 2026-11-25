@@ -52,6 +52,7 @@ struct ContentView: View {
         }
         .frame(minWidth: DesignSystem.windowMinWidth, minHeight: DesignSystem.windowMinHeight)
         .navigationTitle(BuildChannel.current.windowTitle(base: AgenticInfo.appName))
+        .background(ForegroundWindowHook())
         .toolbar(removing: .title)
         .toolbar {
             ToolbarItem(placement: .navigation) {

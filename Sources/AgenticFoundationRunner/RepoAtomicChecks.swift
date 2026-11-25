@@ -19,7 +19,14 @@ func repoAtomicChecks() throws -> [Outcome] {
         outcomes.append(expect("the list file is pretty-printed, one repo field per line",
                                text.split(separator: "\n").count > 4, "text was \(text)"))
         outcomes.append(expect("the default list file is in Agentic/repos.json",
-                               RepoStore.defaultURL.path.hasSuffix("/Agentic/repos.json")))
+                               RepoStore.defaultURL(for: BuildChannel(infoValue: "release")).path
+                                   .hasSuffix("/Agentic/repos.json")))
+        outcomes.append(expect("a dev build shares the owner's list file",
+                               RepoStore.defaultURL(for: BuildChannel(infoValue: "dev")).path
+                                   .hasSuffix("/Agentic/repos.json")))
+        outcomes.append(expect("the agent test copy has its own list file",
+                               RepoStore.defaultURL(for: BuildChannel(infoValue: "agenttest")).path
+                                   .hasSuffix("/Agentic-agenttest/repos.json")))
         return outcomes
     }
 }

@@ -25,6 +25,6 @@ struct SectionCommands: Commands {
     private func show(_ section: AppSection) {
         sections.select(section)
         openWindow(id: AgenticWindow.main)
-        NSApplication.shared.activate()
+        Foreground.activateApp()
     }
 }

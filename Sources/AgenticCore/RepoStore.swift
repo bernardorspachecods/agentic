@@ -4,12 +4,13 @@ import Foundation
 /// is cached. Writes are atomic. A corrupt file is never overwritten. Nothing here touches a
 /// repo's own directory.
 public struct RepoStore: Sendable {
-    /// `Agentic/repos.json` under the user's Application Support directory.
-    public static var defaultURL: URL {
+    /// `<channel folder>/repos.json` under the user's Application Support directory: `Agentic/repos.json`,
+    /// or the agent test copy's own folder (`BuildChannel.supportFolderName`).
+    public static func defaultURL(for channel: BuildChannel) -> URL {
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? FileManager.default.homeDirectoryForCurrentUser
                 .appendingPathComponent("Library/Application Support", isDirectory: true)
-        return support.appendingPathComponent("Agentic/repos.json")
+        return support.appendingPathComponent("\(channel.supportFolderName)/repos.json")
     }
 
     public let file: URL

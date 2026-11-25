@@ -111,6 +111,6 @@ struct MenuBarPanel: View {
     /// Brings a window forward, reopening it when it was closed.
     private func show(_ windowID: String) {
         openWindow(id: windowID)
-        NSApplication.shared.activate()
+        Foreground.activateApp()
     }
 }

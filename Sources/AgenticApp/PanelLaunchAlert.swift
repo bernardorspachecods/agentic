@@ -33,7 +33,7 @@ final class PanelLaunchAlert {
         alert.messageText = Strings.errorTitle
         alert.informativeText = message
         alert.addButton(withTitle: Strings.okButton)
-        NSApplication.shared.activate()
+        Foreground.activateApp()
         alert.runModal()
         repos.acknowledgeLaunchError()
     }
