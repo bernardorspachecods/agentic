@@ -131,6 +131,20 @@ enum Strings {
     }
 
     static let resetNow = "Resets now"
+    static let providerFailed = "CodexBar could not read it"
+
+    // Usage (Settings tab)
+    static let usageSettingsTab = "Usage"
+    static let usagePanelSection = "Menu bar panel"
+    static let usagePanelCaption = "The providers whose usage the menu bar panel shows. At least one stays on."
+    static let codexSignInSection = "Codex sign-in"
+    static let codexSignIn = "Sign In to Codex Again…"
+    static let codexSignInCaption = "Runs codex login in a new iTerm window; finish the sign-in in the browser, then choose Refresh in the panel. When CodexBar reads Codex from the web dashboard instead, sign in again in CodexBar's own settings."
+    static let openCodexBar = "Open CodexBar"
+    static let codexNotInstalled = "The Codex command line was not found in /opt/homebrew/bin or /usr/local/bin."
+    static func codexSignInFailed(_ reason: String) -> String {
+        "Couldn't open iTerm for the sign-in: \(reason)"
+    }
 
     // Menu bar item and its panel
     static let menuBarLabel = "Agentic usage and sessions"

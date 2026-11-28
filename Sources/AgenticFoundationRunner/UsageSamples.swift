@@ -59,3 +59,20 @@ let messyUsageSample = """
     "pace": { "primary": { "deltaPercent": 5, "expectedUsedPercent": 10 } } }
 ]
 """
+
+/// A provider that failed, in the shape CodexBar prints it. The message is invented.
+let codexErrorElement = """
+[ { "provider": "codex", "source": "invented",
+    "error": { "kind": "provider", "code": 1, "message": "invented failure" } } ]
+"""
+
+/// What CodexBar prints, with exit status 1, when Codex fails and Claude succeeds.
+let partialUsageSample = """
+[
+  { "provider": "codex", "source": "invented",
+    "error": { "kind": "provider", "code": 1, "message": "invented failure" } },
+  { "provider": "claude",
+    "usage": { "primary":   { "usedPercent": 10, "resetsAt": "2026-11-30T06:00:00Z", "windowMinutes": 300 },
+               "secondary": { "usedPercent": 20, "resetsAt": "2026-12-03T14:00:00Z", "windowMinutes": 10080 } } }
+]
+"""

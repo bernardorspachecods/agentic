@@ -69,6 +69,7 @@ struct AgenticMain: App {
                 .environment(reposModel)
                 .environment(shortcuts)
                 .environment(keepAwake)
+                .environment(usage)
         }
     }
 }

@@ -1,18 +1,18 @@
 ---
 bkf: document
-description: "What the Settings window offers: a tabbed window with a Terminal tab (the size of the terminal windows Agentic opens, in columns and rows, and where the new iTerm window appears), a Repositories tab (the list of repos), a Shortcuts tab (every menu shortcut, changeable by recording a key) a Keep Awake tab (when the Mac is kept awake and the scope) and a Board tab (the reset widths of the board's side columns, and buttons to reset them or to use the widths on the board), when a change applies, the defaults and limits, how to add a tab, and the known gaps about iTerm."
+description: "What the Settings window offers: a tabbed window with a Terminal tab (the size of the terminal windows Agentic opens, in columns and rows, and where the new iTerm window appears), a Repositories tab (the list of repos), a Shortcuts tab (every menu shortcut, changeable by recording a key) a Keep Awake tab (when the Mac is kept awake and the scope), a Usage tab (which providers the menu bar panel shows, and the Codex sign-in) and a Board tab (the reset widths of the board's side columns, and buttons to reset them or to use the widths on the board), when a change applies, the defaults and limits, how to add a tab, and the known gaps about iTerm."
 tags: [behavior, settings, tmux, iterm, shortcuts]
 ---
 
 # Settings
 
-The app's Settings window (Cmd+,) is a tabbed window in the system's style, with a row of icon-and-title tabs. "Terminal" holds the sections "Size" (the size of the tmux session that Agentic creates for a repo, and so of the terminal the owner sees when they open Claude from a repo) and "iTerm window" (where the new iTerm window appears). "Repositories" holds the list of repos. "Shortcuts" holds the menu shortcuts, which the owner can change. "Keep Awake" holds the choice of when the Mac is kept awake (never, always, or while a task is working) and the scope of the hold; its behavior is in [Keep Awake](/docs/behavior/keep-awake.md). "Board" holds the reset widths of the To-do and To be merged columns of the board, with the buttons Reset Column Widths and Use Current Widths.
+The app's Settings window (Cmd+,) is a tabbed window in the system's style, with a row of icon-and-title tabs. "Terminal" holds the sections "Size" (the size of the tmux session that Agentic creates for a repo, and so of the terminal the owner sees when they open Claude from a repo) and "iTerm window" (where the new iTerm window appears). "Repositories" holds the list of repos. "Shortcuts" holds the menu shortcuts, which the owner can change. "Keep Awake" holds the choice of when the Mac is kept awake (never, always, or while a task is working) and the scope of the hold; its behavior is in [Keep Awake](/docs/behavior/keep-awake.md). "Usage" holds which providers the menu bar panel shows and the Codex sign-in; its behavior is in [Usage panel](/docs/behavior/usage.md#choosing-the-providers). "Board" holds the reset widths of the To-do and To be merged columns of the board, with the buttons Reset Column Widths and Use Current Widths.
 
 ## The tabs
 
 - The window shows its tabs in its toolbar area. The window title is the selected tab's name, and the window's width is fixed while its height follows the selected tab.
 - The selected tab is remembered across opens of the window. A missing or unknown stored value selects the first tab.
-- **Terminal**, **Repositories**, **Shortcuts**, **Keep Awake** and **Board** are the tabs, in that order. Terminal is the first and is selected when nothing is remembered.
+- **Terminal**, **Repositories**, **Shortcuts**, **Keep Awake**, **Usage** and **Board** are the tabs, in that order. Terminal is the first and is selected when nothing is remembered.
 
 ## The Repositories tab
 
@@ -59,6 +59,10 @@ The tab is a grouped form in the system's style: each group has a title, and its
 ## The Keep Awake tab
 
 A grouped form with two sections, in this order: "Keep the Mac awake", a radio group with "Never" (the default), "Always" and "While a task is working", whose footer explains the third option and, when the system refuses the hold, says "Could not keep the Mac awake."; then "Scope" ("Mac only" or "Mac and display"), whose footer states that closing the lid of a MacBook on battery still sleeps the Mac. The rule, the modes, the scope and the saved values are described in [Keep Awake](/docs/behavior/keep-awake.md); the tab only shows them.
+
+## The Usage tab
+
+A grouped form with two sections: "Menu bar panel", one toggle per provider (Claude, Codex), and "Codex sign-in", with the buttons "Sign In to Codex Again…" and "Open CodexBar". The rules are in [Usage panel](/docs/behavior/usage.md#choosing-the-providers); the tab only shows them.
 
 ## The Board tab
 

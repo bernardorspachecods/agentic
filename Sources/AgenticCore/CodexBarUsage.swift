@@ -54,11 +54,25 @@ public struct CodexBarUsage: Sendable {
         } catch {
             throw CodexBarUsageError.cliNotFound
         }
+        let output = Data(result.stdout.utf8)
         guard result.status == 0 else {
+            if let providers = Self.partialProviders(result.stdout) {
+                return snapshot(providers, output)
+            }
             throw CodexBarUsageError.commandFailed(status: result.status, stderr: Self.bounded(result.stderr))
         }
-        let providers = try UsageParser.parse(Data(result.stdout.utf8))
-        return UsageSnapshot(providers: providers, fetchedAt: now())
+        return snapshot(try UsageParser.parse(output), output)
+    }
+
+    private func snapshot(_ providers: [ProviderUsage], _ output: Data) -> UsageSnapshot {
+        UsageSnapshot(providers: providers, failedProviders: UsageParser.failedProviders(output), fetchedAt: now())
+    }
+
+    /// CodexBar exits non-zero when any one provider fails (for example an expired Codex login),
+    /// yet still prints the providers that succeeded. Those are kept; nil when none is usable.
+    static func partialProviders(_ stdout: String) -> [ProviderUsage]? {
+        guard let providers = try? UsageParser.parse(Data(stdout.utf8)), !providers.isEmpty else { return nil }
+        return providers
     }
 
     static func bounded(_ text: String) -> String {

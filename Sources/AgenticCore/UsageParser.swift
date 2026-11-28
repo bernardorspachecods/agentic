@@ -16,6 +16,21 @@ public enum UsageParser {
         return usages
     }
 
+    /// The Claude and Codex entries that carry an `error` object and no usage. Only the presence of
+    /// the error is read: its text may hold account details and is never decoded. Unreadable output
+    /// gives an empty list.
+    public static func failedProviders(_ data: Data) -> [UsageProvider] {
+        let elements = (try? JSONSerialization.jsonObject(with: data)) as? [Any] ?? []
+        return elements.compactMap { element in
+            guard let object = element as? [String: Any],
+                  let name = object["provider"] as? String,
+                  object["error"] is [String: Any],
+                  !(object["usage"] is [String: Any]) else { return nil }
+            let provider = UsageProvider(name: name)
+            return provider == .claude || provider == .codex ? provider : nil
+        }
+    }
+
     /// One element, or nil when it is not an object, has no provider, has no usage object, or
     /// names a provider Agentic does not show.
     private static func providerUsage(_ element: Any) -> ProviderUsage? {

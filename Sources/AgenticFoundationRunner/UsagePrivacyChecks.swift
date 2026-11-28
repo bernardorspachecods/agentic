@@ -30,7 +30,7 @@ func usagePrivacyChecks() throws -> [Outcome] {
                     ["provider", "session", "weekly", "extraWindows", "sessionPace", "weeklyPace", "isExact", "updatedAt"]),
         expectEqual("usage privacy: UsageSnapshot has only the agreed fields",
                     fieldNames(of: snapshot),
-                    ["providers", "fetchedAt"]),
+                    ["providers", "failedProviders", "fetchedAt"]),
         expectEqual("usage privacy: UsageWindow has only the agreed fields",
                     providers[0].session.map(fieldNames(of:)) ?? [],
                     ["usedPercent", "resetsAt", "windowMinutes"]),

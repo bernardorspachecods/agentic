@@ -25,6 +25,9 @@ enum SettingsKeys {
     /// no width is dragged, and what Reset Column Widths returns to. Missing means the default.
     static let boardToDoResetWidth = "boardToDoResetWidth"
     static let boardToMergeResetWidth = "boardToMergeResetWidth"
+    /// Whether the menu bar panel shows each provider's usage (see `UsageVisibility`); missing means its default.
+    static let usageShowsClaude = "usageShowsClaude"
+    static let usageShowsCodex = "usageShowsCodex"
 }
 
 /// The user defaults keys of the Start Task sheet, defined once next to `SettingsKeys`. The keys of a slot

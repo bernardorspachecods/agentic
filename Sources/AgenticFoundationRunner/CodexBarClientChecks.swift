@@ -66,6 +66,8 @@ func codexBarErrorChecks() throws -> [Outcome] {
         let timingOut = CodexBarRecorder { throw ProcessTimedOut() }
         let broken = CodexBarRecorder { throw CheckFailure(message: "could not start") }
         let garbage = CodexBarRecorder { ProcessResult(status: 0, stdout: "{", stderr: "") }
+        let partial = CodexBarRecorder { ProcessResult(status: 1, stdout: partialUsageSample, stderr: "codex failed") }
+        let onlyErrors = CodexBarRecorder { ProcessResult(status: 1, stdout: codexErrorElement, stderr: "") }
         let custom = CodexBarRecorder { ProcessResult(status: 0, stdout: "[]", stderr: "") }
         _ = try? CodexBarUsage(executable: shell, runner: custom, timeout: 5).fetch()
         return [
@@ -89,6 +91,13 @@ func codexBarErrorChecks() throws -> [Outcome] {
             },
             expectError("codexbar errors: unparseable stdout is unrecognizedFormat", CodexBarUsageError.unrecognizedFormat) {
                 try CodexBarUsage(executable: shell, runner: garbage).fetch()
+            },
+            expectEqual("codexbar errors: non-zero status keeps the providers that succeeded",
+                        try CodexBarUsage(executable: shell, runner: partial).fetch().providers.map(\.provider),
+                        [.claude]),
+            expectError("codexbar errors: non-zero status with no usable provider is commandFailed",
+                        CodexBarUsageError.commandFailed(status: 1, stderr: "")) {
+                try CodexBarUsage(executable: shell, runner: onlyErrors).fetch()
             },
             expectEqual("codexbar errors: a custom timeout is passed through",
                         custom.calls.last?.timeout, 5),

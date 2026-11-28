@@ -22,14 +22,24 @@ final class UsageModel {
     /// The last refresh's failure, nil after a success.
     private(set) var error: CodexBarUsageError?
     private(set) var isRefreshing = false
+    /// The providers the panel shows, saved in user defaults. The fetch reads both regardless.
+    private(set) var visibility: UsageVisibility
+    /// Why the last Codex sign-in could not start, nil when it started or none was tried.
+    private(set) var codexSignInError: String?
 
     private let throttle: UsageThrottle
+    private let defaults: UserDefaults
     private var lastStart: Date?
     private var refreshTask: Task<Void, Never>?
     private var timerTask: Task<Void, Never>?
 
-    init(throttle: UsageThrottle = UsageThrottle()) {
+    init(throttle: UsageThrottle = UsageThrottle(), defaults: UserDefaults = .standard) {
         self.throttle = throttle
+        self.defaults = defaults
+        visibility = UsageVisibility(
+            storedClaude: defaults.object(forKey: SettingsKeys.usageShowsClaude) as? Bool,
+            storedCodex: defaults.object(forKey: SettingsKeys.usageShowsCodex) as? Bool
+        )
     }
 
     isolated deinit {
@@ -46,7 +56,35 @@ final class UsageModel {
         snapshot?.providers.first { $0.provider == provider }
     }
 
+    /// True when CodexBar reported `provider` as failed in the last snapshot.
+    func failed(_ provider: UsageProvider) -> Bool {
+        snapshot?.failedProviders.contains(provider) ?? false
+    }
+
     // MARK: - Intents
+
+    /// Shows or hides a provider in the panel and saves the choice. Hiding the last one is ignored.
+    func setShown(_ provider: UsageProvider, _ shown: Bool) {
+        visibility.set(provider, shown: shown)
+        defaults.set(visibility.showsClaude, forKey: SettingsKeys.usageShowsClaude)
+        defaults.set(visibility.showsCodex, forKey: SettingsKeys.usageShowsCodex)
+    }
+
+    /// Opens a new iTerm window that runs `codex login`. Agentic never touches the sign-in itself.
+    func signInToCodex() {
+        guard let codex = CodexLocator.find() else {
+            codexSignInError = Strings.codexNotInstalled
+            return
+        }
+        do {
+            try AppleScriptRunner.run(CodexLogin.script(codex: codex))
+            codexSignInError = nil
+        } catch let failure as AppleScriptFailure {
+            codexSignInError = Strings.codexSignInFailed(failure.message)
+        } catch {
+            codexSignInError = Strings.codexSignInFailed(error.localizedDescription)
+        }
+    }
 
     /// The app launched: refresh if due, then poll for as long as the model lives.
     func start() {

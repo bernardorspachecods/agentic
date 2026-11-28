@@ -2,7 +2,7 @@ import Foundation
 
 /// The providers whose usage Agentic reads. `other` exists only so that a provider we do not show
 /// is recognized while decoding; it never becomes a `ProviderUsage`.
-public enum UsageProvider: Equatable, Sendable {
+public enum UsageProvider: Hashable, Sendable {
     case claude
     case codex
     case other(String)
@@ -92,12 +92,18 @@ public struct ProviderUsage: Equatable, Sendable {
 /// One refresh of usage: Claude then Codex, in that order, whatever order they arrived in.
 public struct UsageSnapshot: Equatable, Sendable {
     public let providers: [ProviderUsage]
+    /// The providers CodexBar reported as failed (an `error` entry with no usage), Claude then Codex.
+    public let failedProviders: [UsageProvider]
     public let fetchedAt: Date
 
-    public init(providers: [ProviderUsage], fetchedAt: Date) {
-        self.providers = [UsageProvider.claude, .codex].compactMap { wanted in
+    public init(providers: [ProviderUsage], failedProviders: [UsageProvider] = [], fetchedAt: Date) {
+        let known: [UsageProvider] = [.claude, .codex]
+        let ordered = known.compactMap { wanted in
             providers.first { $0.provider == wanted }
         }
+        let read = ordered.map(\.provider)
+        self.providers = ordered
+        self.failedProviders = known.filter { failedProviders.contains($0) && !read.contains($0) }
         self.fetchedAt = fetchedAt
     }
 }

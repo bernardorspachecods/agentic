@@ -1,6 +1,6 @@
 ---
 bkf: document
-description: "What the menu bar usage panel shows: the Claude and Codex session and weekly usage from the CodexBar command line, the expandable rows with their reset time, each failure state, the refresh rules, and the known gaps."
+description: "What the menu bar usage panel shows: the Claude and Codex session and weekly usage from the CodexBar command line, which providers are shown and the Codex sign-in from Settings, the expandable rows with their reset time, each failure state, the refresh rules, and the known gaps."
 tags: [behavior, usage, codexbar]
 ---
 
@@ -18,7 +18,7 @@ The menu bar item shows how much of the Claude and Codex usage is spent. Clickin
 From top to bottom:
 
 1. The usage:
-   - Two rows, Claude then Codex. Each row has its name and two bars, "Session" (the 5 h session window) and "Weekly" (the weekly window), with the spent percentage as a whole number. A bar is clamped to 0 to 100; the number is not.
+   - One row per provider chosen in Settings, Claude then Codex (see [Choosing the providers](#choosing-the-providers)). Each row has its name and two bars, "Session" (the 5 h session window) and "Weekly" (the weekly window), with the spent percentage as a whole number. A bar is clamped to 0 to 100; the number is not.
    - The rows are collapsed: a window shows only its label, its spent percentage and its bar. No pace text is shown in a collapsed row.
    - A window whose pace says it will not last to its reset shows the warning color on its bar and its percentage. Nothing else in the row changes color, and a pace that is above expectation but will last stays in the normal colors.
    - Colors are system colors only.
@@ -28,6 +28,23 @@ From top to bottom:
 3. A divider, then "Open Board" and "Open Notes". Each closes the panel, selects its section, brings the main window forward and reopens it if it was closed. The section is remembered across launches. The panel has no Quit button: the app quits with Cmd+Q or from its Dock menu, and closing the main window does not quit it.
 
 The panel closes as soon as one of its actions is chosen. A failed launch is then shown as a native alert, which needs no main window. See [repos](/docs/behavior/repos.md).
+
+## Choosing the providers
+
+The Usage tab of Settings has one toggle per provider under "Menu bar panel". The panel shows a row for each provider that is on.
+
+- Claude is on and Codex is off by default. The choice is saved under the Settings keys `usageShowsClaude` and `usageShowsCodex` and applies to the panel at once.
+- At least one stays on: the toggle of the only provider still on is disabled. A stored pair with both off reads as the default.
+- The fetch always reads both, whatever is shown, so a provider that is turned on has its numbers without a new refresh. The rule is `UsageVisibility` in Core.
+
+## Signing in to Codex again
+
+When the Codex sign-in expires, CodexBar reports Codex as failed and its row reads "CodexBar could not read it". Under "Codex sign-in" in the Usage tab:
+
+- **Sign In to Codex Again…** opens a new iTerm window and types `codex login` in the owner's login shell. The owner finishes the sign-in in the browser, then chooses Refresh in the panel. The window stays open, so the result of the command is visible. The Codex command line is looked for in `/opt/homebrew/bin` and `/usr/local/bin`; when it is not found, or iTerm cannot be driven, the section's footer says so.
+- **Open CodexBar** opens the CodexBar app, for when CodexBar reads Codex from the OpenAI web dashboard rather than from the Codex command line: that sign-in is CodexBar's own.
+
+Agentic never reads or writes the Codex sign-in itself; it only starts the command. The script is `CodexLogin` in Core.
 
 ## Details
 
@@ -44,8 +61,10 @@ Each state is visible; none is silent.
 
 - **CodexBar not installed**: the panel shows "CodexBar not installed" and a button that opens https://codexbar.app/ in the browser.
 - **Command failed, timed out, unrecognized output or no known provider**: the panel shows "Usage unavailable". Its popover gives the reason: the exit code for a failed command, "CodexBar did not respond in time." for a timeout, and a message for the other two. The last good values stay above the line when there are any.
+- **One provider failed, another succeeded**: CodexBar then exits non-zero but still prints the providers that succeeded (for example Claude while the Codex login has expired). Those values are shown as a normal refresh; a command is a failure only when its output has no usable provider.
 - **No data yet**: a progress indicator with "Reading usage…".
 - **Provider missing from the result** (not set up in CodexBar): that row shows "Not set up in CodexBar".
+- **Provider failed** (CodexBar printed an `error` entry for it, for example an expired sign-in): that row shows "CodexBar could not read it". Only the presence of the error is read, never its text.
 
 The text CodexBar writes to explain a failure is never shown, because it may contain account text.
 
@@ -70,4 +89,6 @@ The fetch runs off the main thread. The refresh rules are `UsageThrottle` in Cor
 - Each refresh is a network call made by CodexBar. While the app runs, that is one call every 5 minutes.
 - The numbers can be a few minutes old, because CodexBar reports its own last fetch.
 - The reset line's relative part is written by the app ("3 h 20 min"), but its absolute time and weekday follow the system locale.
+- A failed provider's row does not say why it failed, because CodexBar's error text may hold account details. An expired sign-in is the usual reason, but the app cannot tell it apart from others.
+- Whether `codex login` fixes a failed Codex depends on where CodexBar reads Codex from (the Codex command line or the web dashboard); the app cannot tell which.
 - The menu bar item and the panel have no automated test. See [verification](/docs/technical/verification.md). Behavior of the menu bar item (its glyph, the panel opening and closing) is verified by hand only.
