@@ -59,8 +59,12 @@ public enum VoiceFilingPrompt {
         let repo = repoName.lowercased() == "inbox" ? nil : repos.first {
             $0.name.caseInsensitiveCompare(repoName) == .orderedSame
         }
-        let target = fileTarget(answer.file, in: repo)
-        let section = sectionChoice(answer.section ?? "", in: repo, target: target)
+        // The Daily file is one file, owned by the repo that has it: whatever repo was chosen, it goes there.
+        let dailyOwner = repos.first { repo in repo.files.contains { $0.target == .daily } }
+        let wantsDaily = answer.file?.trimmingCharacters(in: .whitespacesAndNewlines) == VoiceFilingTarget.daily.modelValue
+        let target = wantsDaily && dailyOwner != nil ? .daily : fileTarget(answer.file, in: repo)
+        let sectionRepo = target == .daily ? dailyOwner : repo
+        let section = sectionChoice(answer.section ?? "", in: sectionRepo, target: target)
         return VoiceFilingProposal(
             repoID: repo?.id,
             section: section.name,

@@ -5,6 +5,8 @@ extension Strings {
     static let voiceNoteChooseRepo = "Choose a repo before saving."
     static let voiceNoteEmptyLine = "The note has no text to save."
     static let voiceNoteEditorUnsaved = "The note open in the editor could not be saved first, so this voice note was not filed. Try again."
+    static let voiceNoteCorrectionFailed = "The correction could not be applied. The draft is unchanged, so try again or edit it yourself."
+    static let voiceNoteCorrectionNoModel = "No local model answered, so the correction was not applied. The draft is unchanged."
     static let voiceNoteSaveFailed = "The voice note could not be saved. The draft is still here, so try again."
     static let voiceNoteNotesNameUnexpected = "The repo's notes file could not be created under its name. Check the repo folder and try again."
 

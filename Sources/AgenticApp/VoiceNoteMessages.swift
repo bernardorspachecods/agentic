@@ -20,6 +20,13 @@ enum VoiceNoteMessages {
         return Strings.voiceNoteFilingFailed
     }
 
+    static func correctionProblem(for error: Error) -> String {
+        switch error as? LocalModelError {
+        case .noModelAvailable: Strings.voiceNoteCorrectionNoModel
+        default: Strings.voiceNoteCorrectionFailed
+        }
+    }
+
     static func saveProblem(for error: Error) -> String {
         switch error as? VoiceNoteSaveError {
         case .emptyLine: Strings.voiceNoteEmptyLine

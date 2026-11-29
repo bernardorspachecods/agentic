@@ -56,7 +56,7 @@ struct VoiceNotePreviewForm: View {
 
     /// The chosen repo's existing sections, to pick from instead of typing.
     private func sectionMenu(_ draft: VoiceNoteDraft) -> some View {
-        let sections = model.sections(ofRepo: draft.repoID ?? "")
+        let sections = model.sections(ofRepo: draft.repoID ?? "", target: draft.target)
         return Menu {
             ForEach(sections, id: \.self) { name in
                 Button(name) { model.setSection(name) }

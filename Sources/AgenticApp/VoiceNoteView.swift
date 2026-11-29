@@ -22,11 +22,11 @@ struct VoiceNoteView: View {
             }
         case .preparing:
             VoiceRecordingPreparingView(model: model)
-        case .recording:
+        case .recording, .correcting:
             VoiceRecordingView(model: model)
         case .typing:
             VoiceTypingView(model: model)
-        case .filing:
+        case .filing, .revising:
             VoiceFilingView(transcript: model.filingText)
         case .preview:
             VoiceNotePreviewForm(model: model)

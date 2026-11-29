@@ -55,7 +55,7 @@ struct AgenticMain: App {
         _shortcuts = State(initialValue: ShortcutSettingsModel())
         let keepAwakeModel = KeepAwakeModel()
         _keepAwake = State(initialValue: keepAwakeModel)
-        let voice = VoiceNoteModel(repos: repos, notes: notes, recorder: SpeechRecorder(), filer: VoiceFiler())
+        let voice = VoiceNoteModel(repos: repos, notes: notes, daily: dailyModel, recorder: SpeechRecorder(), filer: VoiceFiler())
         _voiceNote = State(initialValue: voice)
         voiceHotKeys = Self.registerVoiceHotKeys(voice)
         lifecycle = AppLifecycle(notes: notes, daily: dailyModel)

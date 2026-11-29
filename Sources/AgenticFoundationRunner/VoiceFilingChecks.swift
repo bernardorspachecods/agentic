@@ -333,10 +333,27 @@ private func voiceFilingProposalFileChecks() -> [Outcome] {
                                       line: "- x", target: .daily)
     ))
     outcomes.append(proposalCheck(
-        "voice filing proposal maps daily for a repo without a daily file to notes",
+        "voice filing proposal maps daily for another repo to the daily file of the repo that has it",
+        json(repo: "data-science", file: "daily", section: "29 november>AGENTIC", new: true, line: "- x"),
+        expected: VoiceFilingProposal(repoID: "r2", section: "29 November > agentic", isNewSection: false,
+                                      line: "- x", target: .daily)
+    ))
+    outcomes.append(proposalCheck(
+        "voice filing proposal maps inbox daily to the daily file of the repo that has it",
+        json(repo: "inbox", file: "daily", section: "29 November > agentic", new: true, line: "- x"),
+        expected: VoiceFilingProposal(repoID: nil, section: "29 November > agentic", isNewSection: false,
+                                      line: "- x", target: .daily)
+    ))
+    let noDaily = filingRepos.map { repo in
+        VoiceFilingRepo(id: repo.id, name: repo.name, about: repo.about,
+                        files: repo.files.filter { $0.target != .daily })
+    }
+    outcomes.append(proposalCheck(
+        "voice filing proposal maps daily to notes when no repo has a daily file",
         json(repo: "data-science", file: "daily", section: "Reading", new: true, line: "- x"),
         expected: VoiceFilingProposal(repoID: "r2", section: "Reading", isNewSection: true, line: "- x",
-                                      target: .note("notes"))
+                                      target: .note("notes")),
+        repos: noDaily
     ))
     outcomes.append(proposalCheck(
         "voice filing proposal maps an unknown file to notes",
@@ -399,9 +416,10 @@ private func json(repo: String, file: String, section: String, new: Bool, line: 
     return String(decoding: data, as: UTF8.self)
 }
 
-private func proposalCheck(_ name: String, _ answer: String, expected: VoiceFilingProposal) -> Outcome {
+private func proposalCheck(_ name: String, _ answer: String, expected: VoiceFilingProposal,
+                           repos: [VoiceFilingRepo] = filingRepos) -> Outcome {
     do {
-        let actual = try VoiceFilingPrompt.proposal(fromModelJSON: answer, repos: filingRepos)
+        let actual = try VoiceFilingPrompt.proposal(fromModelJSON: answer, repos: repos)
         return expectEqual(name, actual, expected)
     } catch {
         return Outcome(name: name, failure: "threw \(error)")
