@@ -37,4 +37,5 @@ print "[agentic] building…"
 
 print "[agentic] starting a new instance"
 # The app must not inherit the pane it was restarted from: `bkf` would place windows beside it.
-env -u TMUX -u TMUX_PANE open -na "$app_bundle"
+# `-g` opens it in the background, so a restart never takes the owner's focus from the app in front.
+env -u TMUX -u TMUX_PANE open -g -na "$app_bundle"
