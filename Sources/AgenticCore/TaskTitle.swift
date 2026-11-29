@@ -16,11 +16,12 @@ public enum TaskTitle {
         return title
     }
 
-    /// The title of a to-do made from selected text: the first line that has text once its leading
-    /// Markdown markers are removed, cut by `clean`. Nil when no line has text.
+    /// The title of a to-do made from selected text: the first line that has text once its image references and
+    /// its leading Markdown markers are removed, cut by `clean`. Nil when no line has text.
     public static func fromSelection(_ text: String) -> String? {
         for line in text.split(whereSeparator: \.isNewline) {
-            if let title = try? clean(String(stripMarkers(line))) {
+            let withoutImages = PromptImages.removingReferences(from: String(line))
+            if let title = try? clean(String(stripMarkers(withoutImages[...]))) {
                 return title
             }
         }

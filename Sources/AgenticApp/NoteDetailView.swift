@@ -1,8 +1,11 @@
+import AgenticCore
 import SwiftUI
 
 /// The detail column: the editor for the selected note, or an empty state.
 struct NoteDetailView: View {
     @Bindable var model: NotesModel
+    /// The right-click "Add to Board…" and "Start Task…" of a selection; see `NoteEditorView`.
+    let onSelectionAction: (AddTaskChoice, String) -> Void
 
     var body: some View {
         if let key = model.selection {
@@ -11,7 +14,8 @@ struct NoteDetailView: View {
                 documentId: key.documentID,
                 isFocused: $model.editorFocused,
                 imageFolder: model.imageFolder,
-                onPasteImage: model.markdownForPastedImage
+                onPasteImage: model.markdownForPastedImage,
+                onSelectionAction: onSelectionAction
             )
             .safeAreaInset(edge: .top) {
                 if model.conflictKey == key {

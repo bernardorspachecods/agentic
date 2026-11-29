@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 /// The text roles: each bundles a font and a color, and is the only way a view gives text a style.
@@ -97,4 +98,11 @@ extension View {
     func terminalPreviewText(size: CGFloat) -> some View {
         font(.system(size: size, design: .monospaced)).foregroundStyle(HierarchicalShapeStyle.primary)
     }
+}
+
+extension TextRole {
+    /// The body role's font and color for an AppKit text view, which SwiftUI's `.textRole` cannot style, such as
+    /// `PasteImageTextEditor`. The same system body font and primary label color as `.body`.
+    static var appKitBodyFont: NSFont { NSFont.preferredFont(forTextStyle: .body) }
+    static var appKitBodyColor: NSColor { NSColor.labelColor }
 }

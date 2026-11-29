@@ -17,8 +17,8 @@ enum FindRequest {
 }
 
 /// Menu commands for the notes. Each command calls the same intent as its section "+"
-/// or context-menu counterpart. They are disabled while the board section is shown. The Format commands also
-/// act on the Daily document while it is shown; Delete Note and Add Selection to Board do not.
+/// or context-menu counterpart. They are disabled while the board section is shown. The Format commands and
+/// Add Selection to Board also act on the Daily document while it is shown; Delete Note does not.
 struct NotesCommands: Commands {
     let model: NotesModel
     /// The one board: "Add Selection to Board" opens its "Add To-do" sheet on the main window.
@@ -51,7 +51,7 @@ struct NotesCommands: Commands {
                 model.addSelectionToBoard(board)
             }
             .shortcut(.addSelectionToBoard, shortcuts)
-            .disabled(!notesShown || model.selection == nil)
+            .disabled(!notesShown || !model.editorIsShown)
         }
 
         CommandMenu(Strings.formatMenu) {

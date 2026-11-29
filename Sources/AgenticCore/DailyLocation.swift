@@ -5,6 +5,9 @@ public enum DailyLocation {
     /// The file name at the repository root.
     public static let fileName = "daily.md"
 
+    /// The source of a to-do made from a selection in Daily; a note's is `notes:<id>.md`.
+    public static let source = "daily"
+
     /// The first repo, in list order, whose folder is named `agentic` (compared ignoring case).
     /// Nil when no repo in the list is one.
     public static func agenticRepo(in repos: [Repo]) -> Repo? {

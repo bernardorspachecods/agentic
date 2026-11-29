@@ -72,14 +72,17 @@ Another program, typically an agent or an editor, can create, change or delete n
 
 ## Adding the selection to the board
 
-- "Add Selection to Board" (Cmd+Shift+T, in the File menu next to "Delete note") is enabled when a note is selected. It reads the selected text of the editor and does not change the text or the note.
-- With text selected, the board's "Add To-do" sheet opens over the notes window, prefilled: the note's repository, the title (the first line with text, its leading Markdown markers removed: `#`, `-`, `*`, `>`, a number and a dot, `[ ]`, `[x]`, cut to the title rule), and the description (the whole selection). Adding creates a to-do with the source `notes:<note file name>`, for example `notes:notes2.md`. Cancel changes nothing. The sheet is the one board's sheet, see [board.md](/docs/behavior/board.md).
-- With no text selected, or only blank text, an alert says "Select text in the note first."
+- "Add Selection to Board" (Cmd+Shift+T, in the File menu next to "Delete note") is enabled while a note or Daily is shown. It reads the selected text of the editor and does not change the text or the note. While Daily is shown it works the same way, and it keeps the remembered Add or Start choice.
+- Right-clicking a selection in a note or in Daily shows "Add to Board…" and "Start Task…" at the top of the menu, above a separator and the editor's own items. Each opens the board's "Add To-do" sheet with the matching choice already chosen, Add or Start, and the selected text as the description. With no selection the menu is unchanged. A real right-click cannot be driven in the background; see [verification](/docs/technical/verification.md#known-gaps).
+- The sheet opens prefilled: the title (the first line with text, its leading Markdown markers removed: `#`, `-`, `*`, `>`, a number and a dot, `[ ]`, `[x]`, cut to the title rule; image references do not count), and the description (the whole selection). Images in the selection are made absolute against the repository's folder, so they stay valid in any repository the sheet picks and in a task's worktree. The sheet lists the images that exist as thumbnails under the description, see [board.md](/docs/behavior/board.md).
+- The repository is the note's. For Daily it is the agentic repository. Adding creates a to-do with the source `notes:<note file name>`, for example `notes:notes2.md`, or `daily` for Daily. Cancel changes nothing. The sheet is the one board's sheet, see [board.md](/docs/behavior/board.md).
+- With no text selected, or only blank text (or text that is only images), an alert says "Select text in the note first."
 
 ## Images
 
 - Paste: an image file copied in Finder is copied into `.notes-assets/`, a hidden folder in the root of the note's repository (its name keeps the original name, made safe, with a timestamp prefix). A screenshot (image data with no text or HTML on the clipboard) is saved as PNG in the same folder. Both insert `![](.notes-assets/<name>)`. Any other paste, including an image copied from a web page, pastes as text.
 - If saving the image fails, the error "Could not save the image." appears and nothing is inserted from the image; see the known gaps for a Finder file.
+- The same paste works in the board sheets (Add To-do's Description and Start Task's Additional text), which save into the same folder and insert an absolute reference; see [Image thumbnails](/docs/behavior/board.md#image-thumbnails).
 - Images show in the editor, including one pasted just now. The image goes to the repository of the open note.
 - The images folder is never listed as a note, and an image is not removed when its note is deleted or its reference is removed.
 - If a save fails, an error appears, the text stays in the editor, and the selection does not change.

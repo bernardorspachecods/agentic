@@ -55,6 +55,7 @@ struct AgenticMain: App {
         usageModel.start()
         keepAwakeModel.start()
         AgentTestLaunch.openNewTaskPanelIfRequested(newTaskPanel)
+        AgentTestLaunch.pasteIntoPanelOnRequest()
     }
 
     var body: some Scene {

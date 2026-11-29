@@ -1,0 +1,97 @@
+import AppKit
+import SwiftUI
+
+/// A multi-line text editor for the board sheets, built on AppKit because SwiftUI's `TextEditor` cannot
+/// intercept a paste. Its text is plain and bound to `text`, updated on every edit. A paste first goes to
+/// `onPaste`, which returns the Markdown to insert at the selection (undoable), or nil to paste as usual.
+/// `focus` makes the text view the first responder once it is in a window, and only once.
+struct PasteImageTextEditor: NSViewRepresentable {
+    @Binding var text: String
+    var focus: Bool
+    var onPaste: (NSPasteboard) -> String?
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(text: $text)
+    }
+
+    func makeNSView(context: Context) -> NSScrollView {
+        let scrollView = NSScrollView()
+        let textView = PasteImageTextView()
+        textView.minSize = NSSize(width: 0, height: 0)
+        textView.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
+        textView.isVerticallyResizable = true
+        textView.isHorizontallyResizable = false
+        textView.autoresizingMask = [.width]
+        textView.textContainer?.widthTracksTextView = true
+        textView.isRichText = false
+        textView.isAutomaticQuoteSubstitutionEnabled = false
+        textView.isAutomaticDashSubstitutionEnabled = false
+        textView.font = TextRole.appKitBodyFont
+        textView.textColor = TextRole.appKitBodyColor
+        textView.drawsBackground = false
+        textView.focusRingType = .none
+        textView.delegate = context.coordinator
+        textView.onPaste = onPaste
+        textView.string = text
+
+        scrollView.documentView = textView
+        scrollView.hasVerticalScroller = true
+        scrollView.drawsBackground = false
+        scrollView.borderType = .noBorder
+        return scrollView
+    }
+
+    func updateNSView(_ scrollView: NSScrollView, context: Context) {
+        guard let textView = scrollView.documentView as? PasteImageTextView else { return }
+        textView.onPaste = onPaste
+        // Only a text that differs from the view is written, so the caret stays where the owner left it.
+        if textView.string != text {
+            textView.string = text
+        }
+        if focus, !context.coordinator.didRequestFocus {
+            context.coordinator.didRequestFocus = true
+            DispatchQueue.main.async {
+                textView.window?.makeFirstResponder(textView)
+            }
+        }
+    }
+
+    final class Coordinator: NSObject, NSTextViewDelegate {
+        var text: Binding<String>
+        var didRequestFocus = false
+
+        init(text: Binding<String>) {
+            self.text = text
+        }
+
+        func textDidChange(_ notification: Notification) {
+            guard let textView = notification.object as? NSTextView else { return }
+            text.wrappedValue = textView.string
+        }
+    }
+}
+
+/// The text view of `PasteImageTextEditor`: an image paste goes to `onPaste`; every other paste is AppKit's.
+final class PasteImageTextView: NSTextView {
+    var onPaste: ((NSPasteboard) -> String?)?
+
+    override func paste(_ sender: Any?) {
+        guard let onPaste, let markdown = onPaste(.general) else {
+            super.paste(sender)
+            return
+        }
+        // An empty result is an image paste that failed: the error is shown and nothing is inserted or pasted.
+        if !markdown.isEmpty {
+            insertText(markdown, replacementRange: selectedRange())
+        }
+    }
+
+    /// Paste (Cmd+V and Edit > Paste) is enabled for an image too. A plain-text view enables it only for text, so
+    /// without this an image on the clipboard leaves Paste disabled and Cmd+V does nothing.
+    override func validateUserInterfaceItem(_ item: any NSValidatedUserInterfaceItem) -> Bool {
+        if item.action == #selector(paste(_:)), onPaste != nil, ImagePaste.source(of: .general) != nil {
+            return true
+        }
+        return super.validateUserInterfaceItem(item)
+    }
+}

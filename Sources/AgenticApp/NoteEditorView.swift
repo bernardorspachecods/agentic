@@ -13,6 +13,9 @@ struct NoteEditorView: View {
     let imageFolder: NotesFolder?
     /// Called for a paste; returns the Markdown to insert, or nil to let the editor paste the text as usual.
     let onPasteImage: @MainActor (NSPasteboard) -> String?
+    /// Called from the right-click menu of a selection, with "Add to Board…" or "Start Task…" and the selected text.
+    /// Nil leaves the menu as it is.
+    let onSelectionAction: ((AddTaskChoice, String) -> Void)?
     private let configuration: MarkdownEditorConfiguration
 
     init(
@@ -20,13 +23,15 @@ struct NoteEditorView: View {
         documentId: String,
         isFocused: Binding<Bool>,
         imageFolder: NotesFolder?,
-        onPasteImage: @escaping @MainActor (NSPasteboard) -> String?
+        onPasteImage: @escaping @MainActor (NSPasteboard) -> String?,
+        onSelectionAction: ((AddTaskChoice, String) -> Void)? = nil
     ) {
         _text = text
         self.documentId = documentId
         _isFocused = isFocused
         self.imageFolder = imageFolder
         self.onPasteImage = onPasteImage
+        self.onSelectionAction = onSelectionAction
         configuration = Self.makeConfiguration(imageFolder: imageFolder)
     }
 
@@ -39,8 +44,23 @@ struct NoteEditorView: View {
             isFocused: $isFocused,
             onPasteImage: { pasteboard in
                 MainActor.assumeIsolated { onPasteImage(pasteboard) }
-            }
+            },
+            onBuildContextMenu: contextMenu
         )
+    }
+
+    /// The right-click menu builder: with a selection and a callback, it adds the two board items above the
+    /// editor's own items. The selected text is read when the menu is built.
+    private var contextMenu: ((NSMenu, NSRange) -> NSMenu)? {
+        guard let onSelectionAction else { return nil }
+        let binding = $text
+        return { menu, range in
+            let text = binding.wrappedValue as NSString
+            // The range is the text view's; a binding that lags behind it must not be read past its end.
+            guard range.length > 0, NSMaxRange(range) <= text.length else { return menu }
+            let selected = text.substring(with: range)
+            return SelectionMenu.adding(to: menu) { choice in onSelectionAction(choice, selected) }
+        }
     }
 
     private static func makeConfiguration(imageFolder: NotesFolder?) -> MarkdownEditorConfiguration {

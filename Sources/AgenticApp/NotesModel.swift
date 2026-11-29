@@ -24,7 +24,7 @@ final class NotesModel {
     private let reposProvider: @MainActor () -> [Repo]
     /// The Daily document, shown in the detail column while `showsDaily` is true. Its methods are in `NotesModel+Daily.swift`.
     let daily: DailyModel
-    private var library: RepoNotesLibrary
+    private(set) var library: RepoNotesLibrary
     private(set) var sections: [RepoSection] = []
     /// The repos whose folder exists now, in list order. Stored so the views that depend on it
     /// update when a repo's folder appears or disappears.

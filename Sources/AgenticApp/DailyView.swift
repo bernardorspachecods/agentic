@@ -9,6 +9,8 @@ import SwiftUI
 /// (`AppLifecycle`).
 struct DailyView: View {
     @Bindable var model: DailyModel
+    /// The right-click "Add to Board…" and "Start Task…" of a selection; see `NoteEditorView`.
+    let onSelectionAction: (AddTaskChoice, String) -> Void
     @State private var isEditorFocused = false
 
     var body: some View {
@@ -41,7 +43,8 @@ struct DailyView: View {
                 documentId: DailyLocation.fileName,
                 isFocused: $isEditorFocused,
                 imageFolder: model.imageFolder,
-                onPasteImage: model.markdownForPastedImage
+                onPasteImage: model.markdownForPastedImage,
+                onSelectionAction: onSelectionAction
             )
             .safeAreaInset(edge: .top) {
                 if model.conflict {

@@ -42,7 +42,7 @@ struct ContentView: View {
             Group {
                 switch sections.selected {
                 case .notes:
-                    NotesView(model: model, daily: daily)
+                    NotesView(model: model, daily: daily, board: board)
                 case .board:
                     BoardView(model: board)
                 }

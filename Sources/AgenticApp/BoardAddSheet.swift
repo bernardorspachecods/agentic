@@ -13,10 +13,19 @@ struct BoardAddSheet: View {
     @State private var repoID: String?
     @State private var title = ""
     @State private var details = ""
-    @State private var choice = BoardStartMemory.addChoice()
+    @State private var choice: AddTaskChoice
     @State private var startValues = BoardStartMemory.values(visibility: UsageVisibility.stored())
     @FocusState private var titleFocused: Bool
-    @FocusState private var detailsFocused: Bool
+    /// Asks the description's editor for the keys once the panel shows it.
+    @State private var detailsFocusRequested = false
+
+    /// The choice opens on the draft's (a selection's "Add to Board…" or "Start Task…"), else on the last one used,
+    /// from the first frame.
+    init(model: BoardModel, presentation: AddPresentation) {
+        self.model = model
+        self.presentation = presentation
+        _choice = State(initialValue: model.addDraft?.choice ?? BoardStartMemory.addChoice())
+    }
 
     var body: some View {
         BoardSheetLayout {
@@ -49,7 +58,9 @@ struct BoardAddSheet: View {
                 label: Strings.descriptionField, text: $details,
                 prompt: choice == .start ? Strings.requiredField : nil,
                 height: choice == .start ? DesignSystem.boardStartSheetEditorHeight : DesignSystem.boardSheetEditorHeight,
-                focus: $detailsFocused
+                focus: detailsFocusRequested,
+                imagePaths: model.addImagePaths(details: details, repoID: repoID),
+                onPasteImage: { model.pastedImageMarkdown($0, folder: model.repoPath(id: repoID)) }
             )
         } footer: {
             if presentation == .panel, let message = model.message {
@@ -85,7 +96,7 @@ struct BoardAddSheet: View {
             details = model.addDraft?.body ?? ""
             if presentation == .panel {
                 // The panel has no sheet to focus its first field, so the form takes the keys here.
-                if choice == .add { titleFocused = true } else { detailsFocused = true }
+                if choice == .add { titleFocused = true } else { detailsFocusRequested = true }
             }
         }
     }

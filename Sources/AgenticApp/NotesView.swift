@@ -1,3 +1,4 @@
+import AgenticCore
 import AppKit
 import SwiftUI
 
@@ -8,6 +9,8 @@ import SwiftUI
 struct NotesView: View {
     @Bindable var model: NotesModel
     let daily: DailyModel
+    /// The one board: a selection's "Add to Board…" and "Start Task…" open its "Add To-do" sheet.
+    let board: BoardModel
 
     var body: some View {
         detail
@@ -46,10 +49,15 @@ struct NotesView: View {
     @ViewBuilder
     private var detail: some View {
         if model.showsDaily {
-            DailyView(model: daily)
+            DailyView(model: daily, onSelectionAction: addSelection)
         } else {
-            NoteDetailView(model: model)
+            NoteDetailView(model: model, onSelectionAction: addSelection)
         }
+    }
+
+    /// Adds the selected text as a to-do on the board, with `choice`, from the open note or Daily.
+    private func addSelection(_ choice: AddTaskChoice, _ text: String) {
+        model.addSelectionToBoard(board, text: text, choice: choice)
     }
 
     /// True while the "New Note" sheet is shown. Closing it by any other way cancels.

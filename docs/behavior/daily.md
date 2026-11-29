@@ -6,7 +6,7 @@ tags: [behavior, daily, saving]
 
 # Daily
 
-Daily is one Markdown file, `daily.md`, at the root of the agentic repository. It is a section of its own at the top of the Notes sidebar, headed "Daily", with one row that names the file. Selecting the row shows the file in the notes window's detail column, in an editor of the same kind as the note editor. The notes rules in [notes.md](/docs/behavior/notes.md) apply to the editor and the image paste; the board is in [board.md](/docs/behavior/board.md).
+Daily is one Markdown file, `daily.md`, at the root of the agentic repository. It is a section of its own at the top of the Notes sidebar, headed "Daily", with one row that names the file. Selecting the row shows the file in the notes window's detail column, in an editor of the same kind as the note editor. The notes rules in [notes.md](/docs/behavior/notes.md) apply to the editor and the image paste, and a selection in Daily can be added to the board the same way, see [Adding the selection to the board](/docs/behavior/notes.md#adding-the-selection-to-the-board); the board is in [board.md](/docs/behavior/board.md).
 
 ## Navigation map
 

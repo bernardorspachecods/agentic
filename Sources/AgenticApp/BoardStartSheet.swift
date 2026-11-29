@@ -26,7 +26,9 @@ struct BoardStartSheet: View {
             BoardStartForm(model: model, values: $values)
             BoardSheetEditorSection(
                 label: Strings.additionalTextField, text: $additionalText,
-                height: DesignSystem.boardStartSheetEditorHeight
+                height: DesignSystem.boardStartSheetEditorHeight,
+                imagePaths: model.startImagePaths(additionalText: additionalText),
+                onPasteImage: { model.pastedImageMarkdown($0, folder: model.startFolder) }
             )
         } footer: {
             if let problem = model.startProblem(values) {

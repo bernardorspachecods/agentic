@@ -10,6 +10,9 @@ enum Strings {
     static let expandRepo = "Expand"
     static let collapseRepo = "Collapse"
     static let addSelectionToBoard = "Add Selection to Board"
+    /// The selection's context menu items, which open the Add To-do sheet with Add or Start chosen.
+    static let addToBoardMenuItem = "Add to Board…"
+    static let startTaskMenuItem = "Start Task…"
     static let selectTextFirst = "Select text in the note first."
     static let deleteNoteTitle = "Delete note?"
     static let deleteButton = "Delete"

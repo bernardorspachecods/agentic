@@ -132,10 +132,11 @@ extension BoardModel {
     nonisolated private static func launchTask(
         _ target: StartTarget, options: TaskLaunchOptions, additionalText: String, client: BkfClient, size: TerminalSize
     ) throws -> BkfLaunchOutcome {
+        let images = Self.promptImagePaths(in: target.body + "\n" + additionalText, folder: target.folder)
         let prompt = TaskPrompt.text(
             title: target.title, body: target.body, source: target.source,
             sessionRole: options.sessionRole, other: options.other, mode: options.mode,
-            extraText: additionalText
+            extraText: additionalText, images: images
         )
         let promptFile = FileManager.default.temporaryDirectory
             .appendingPathComponent("agentic-prompt-\(UUID().uuidString).md")

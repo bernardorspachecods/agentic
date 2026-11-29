@@ -44,6 +44,14 @@ func taskPromptChecks() -> [Outcome] {
                            TaskPrompt.text(title: "T", body: "", source: nil, mode: .implement).hasPrefix("w: Task: T\n\n")))
     outcomes.append(expect("task prompt: talk starts with t:",
                            TaskPrompt.text(title: "T", body: "", source: nil, mode: .talk).hasPrefix("t: Task: T\n\n")))
+    let imagePaths = ["/work/a.png", "/work/b.png"]
+    outcomes.append(expectEqual("task prompt: image paths are listed after the extra text, before the source",
+                                TaskPrompt.text(title: "T", body: "B", source: "S", other: nil, extraText: "E", images: imagePaths),
+                                "Task: T\n\nB\n\nE\n\nImages (open each file to see it):\n- /work/a.png\n- /work/b.png\n\n"
+                                    + "Source: S\n\nReview: no separate review was requested.\n"))
+    outcomes.append(expectEqual("task prompt: no images adds no section",
+                                TaskPrompt.text(title: "T", body: "B", source: nil, other: nil, images: []),
+                                TaskPrompt.text(title: "T", body: "B", source: nil, other: nil)))
     outcomes.append(expectEqual("task mode: each mode's prefix",
                                 TaskMode.allCases.map(\.promptPrefix), ["", "w: ", "t: "]))
     return outcomes

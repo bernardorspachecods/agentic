@@ -151,6 +151,12 @@ enum DesignSystem {
     static let detailSheetWidth: CGFloat = 520
     static let detailBodyHeight: CGFloat = 280
     static let boardSheetEditorHeight: CGFloat = 160
+    /// The thumbnails of the images a task's prompt will show, under the sheet's text: their height, the
+    /// space between them, their corners, and the width of the larger image a thumbnail's popover shows.
+    static let promptImageThumbnailHeight: CGFloat = 56
+    static let promptImageSpacing: CGFloat = Space.sm
+    static let promptImageCornerRadius: CGFloat = 6
+    static let promptImagePopoverWidth: CGFloat = 480
     /// The description box of the Add To-do sheet when Start is chosen: shorter, so the start options fit on a laptop screen.
     static let boardStartSheetEditorHeight: CGFloat = 80
     /// Where the first character of a `TextEditor` line starts: its text container's line fragment padding. An

@@ -78,6 +78,7 @@ let groups: [(name: String, run: () throws -> [Outcome])] = [
     ("sidebar rows", { sidebarRowsChecks() }),
     ("task launch options", { taskLaunchOptionChecks() }),
     ("task prompt", { taskPromptChecks() }),
+    ("prompt images", { promptImagesChecks() }),
     ("bkf decoding", bkfDecodeChecks),
     ("bkf locator and login path", bkfLocatorChecks),
     ("bkf client calls", bkfClientCallChecks),
