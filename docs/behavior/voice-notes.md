@@ -1,6 +1,6 @@
 ---
 bkf: document
-description: "What voice notes do: the spoken and typed captures from two global shortcuts and the menu bar panel, the preview, the owner's corrections, the save into a repository's notes file or the Daily file, how the local model is chosen and what it is told, what happens with no model, permissions, and the known gaps."
+description: "What voice notes do: the spoken and typed capture from one global shortcut and the menu bar panel, the preview, the owner's corrections, the save into a repository's notes file or the Daily file, how the local model is chosen and what it is told, what happens with no model, permissions, and the known gaps."
 tags: [behavior, notes, voice, model]
 ---
 
@@ -14,7 +14,7 @@ The code that runs this is listed in [technical architecture](/docs/technical/ar
 
 | What you are looking for | Section |
 | --- | --- |
-| The shortcuts and the buttons of the panel | [Starting a capture](#starting-a-capture) |
+| The shortcut, the menu row and the buttons of the panel | [Starting a capture](#starting-a-capture) |
 | The phases a capture goes through | [Phases](#phases) |
 | Which model runs, on which host, and when | [Choosing the model](#choosing-the-model) |
 | What the model is told about each repository and file | [What the model is told](#what-the-model-is-told) |
@@ -28,31 +28,26 @@ The code that runs this is listed in [technical architecture](/docs/technical/ar
 
 ## Starting a capture
 
-- Control-Option-Command-N starts a spoken capture from idle, and stops it while it records. Control-Option-Command-T opens a typed capture. Both are system-wide and work while another app is in front; they are fixed and cannot be changed in Settings. If one cannot be registered at launch, the menu bar panel shows "Shortcut unavailable" beside it, and the other shortcut and the rest of the app still work.
-- The menu bar panel has two rows, "Voice Note" and "Type Note", with the same shortcuts. Choosing one closes the panel and does the same as the shortcut.
-- A capture starts only from idle or after a failure. A press that does not fit the current phase is ignored, so it never loses a capture or a draft: for example, Control-Option-Command-T while recording does nothing.
-- The panel does not take the focus of the app in front. It takes the keyboard only when it needs it: a typed capture and a preview.
-- Buttons by phase:
-  - Preparing: "Getting ready…" and Cancel, so a stalled permission prompt or model download can always be left. The shortcut is ignored while preparing.
-  - Recording: Stop (the default button, and Return while the panel has the keyboard) files what was said; Cancel discards the recording without filing.
-  - Typing: a text field with the focus. Return files the text; Escape cancels. Blank text goes back to idle.
+- Control-Option-Command-N opens a capture, and only from idle: while a capture is open (typing, filing, the preview, a correction) the press does nothing, so it never loses a capture or a draft. It is system-wide, works while another app is in front, is fixed and cannot be changed in Settings. If it cannot be registered at launch, the menu bar panel shows "Shortcut unavailable" beside its row, and the rest of the app still works.
+- The menu bar panel has one row, "Note", with the same shortcut. Choosing it closes the panel and does the same as the shortcut.
+- The panel does not take the focus of the app in front. It takes the keyboard only when it needs it: the capture field and the preview.
+- The capture field (phase typing) has the focus as soon as it opens. Return files the text; Escape cancels; blank text goes back to idle. There are no buttons in this phase.
+- Holding the space bar dictates into the field, in the field and in the preview's correction field alike. A short press types a space as usual. A press held for 0.3 seconds or more starts dictation at the cursor: the live transcript shows there while the key is held, and the release ends it, leaving the final text in the field. While dictating, Return and typed keys do nothing. Escape while dictating stops it and removes its text. A dictated text is then edited or filed like a typed one.
+- The panel's buttons, by phase:
   - Preview: the repository picker, the file picker, the section, the line, a correction field ("Tell the model what to change…"), the transcript and the host that answered; Cancel (Escape) discards the draft; Save (Return, when it is enabled and the correction field does not have the focus) saves it. Return in the correction field sends the correction and never saves.
-  - Correcting: "Listening for a correction…", with Stop and Cancel. Cancel returns to the preview with the draft as it was.
   - Revising: "Updating…" with Cancel, which keeps the draft as it was.
-  - Failed: Close cancels. The spoken shortcut starts again.
-  - Saved: a confirmation "Saved to <repo> › <section>" stays for 2 seconds, then the panel hides. A new capture clears it.
+  - Filing: "Filing…" with no button.
+  - Saved: a confirmation "Saved to <repo> › <file> › <section>" stays for 2 seconds, then the panel hides. A new capture clears it.
 
 ## Phases
 
-1. **Preparing**: the microphone and speech recognition are checked (macOS asks once for each), the Portuguese (Portugal) recognition model is installed if needed, and the audio starts. The panel shows "Getting ready…" and Cancel. The shortcut does nothing in this phase.
-2. **Recording**: "Listening…", the live transcript, Stop and Cancel. The transcript is what the recognizer heard; it is not edited before filing.
-3. **Filing**: the transcript is sent to the model (or the fallback is built). The panel shows "Filing…" with no button.
-4. **Preview**: the proposal, which the owner may change. Nothing is written yet.
+1. **Typing**: the capture field. Opening the note checks the microphone and speech recognition (macOS asks once for each) and installs the Portuguese (Portugal) recognition model if needed, in the background, without starting the microphone, so a hold can start at once. A problem with them shows under the field, and the typed text stays.
+2. **Filing**: the typed text, or the dictated text, is sent to the model (or the fallback is built). The panel shows "Filing…" with no button.
+3. **Preview**: the proposal, which the owner may change. Nothing is written yet.
+4. **Revising**: a correction is being sent to the model; see [Corrections](#corrections).
 5. **Saved**: the confirmation above, then idle.
 
-From the preview a correction goes through **Correcting** (a spoken one) or straight to **Revising** (a typed one), and back to the preview; see [Corrections](#corrections).
-
-A stop with no recognized text, or a typed text that is blank, returns to idle and files nothing. A failure in preparing or recording (see [Permissions](#permissions)) shows its message in the panel and moves to Failed.
+The transcript is what the recognizer heard; it is not edited before filing. A blank typed text returns to idle and files nothing. A dictation that fails, or a problem with the recognizer, shows its message under the field or in the preview, and the owner's text stays.
 
 ## Choosing the model
 
@@ -92,7 +87,7 @@ A stop with no recognized text, or a typed text that is blank, returns to idle a
 
 ## Corrections
 
-- In the preview, Control-Option-Command-N starts a spoken correction, and stops it while it records. Return in the correction field sends a typed one. A blank typed correction does nothing.
+- A correction is written or spoken into the preview's correction field: holding the space bar dictates into it, as in the capture field, and Return sends the text. A spoken correction is sent only when the owner presses Return after the release. A blank correction does nothing.
 - The model is sent the current draft (repository, file, section, new section, line) and the correction, and answers the whole proposal again. The prompt asks it to change only what the correction asks. The transcript is kept, and nothing is saved.
 - The answer replaces the draft and the host that answered is shown. A correction can change the repository, the file, the section or the line.
 - A failed correction keeps the draft as it was and shows its message in the preview: "No local model answered, so the correction was not applied. The draft is unchanged." when no model answered, and "The correction could not be applied. The draft is unchanged, so try again or edit it yourself." for any other failure. The owner can try again or edit the draft.
@@ -122,14 +117,15 @@ A stop with no recognized text, or a typed text that is blank, returns to idle a
 
 ## Known gaps
 
-- The shortcuts are fixed and are not in Settings.
+- The shortcut is fixed and is not in Settings.
 - The model may file a note into the Daily or a new notes file when the owner did not ask for it; the preview is where the owner catches it. Nothing else checks the file.
 - A correction is applied by the model and is not checked against the owner's words; the owner sees the result in the preview and corrects it again or saves it.
 - There is no pending queue. A capture open in the preview, or a recording, is kept only in memory: quitting or a crash loses it, and Cancel discards the draft.
 - Only Portuguese (Portugal) recognition is set up. Other languages are not offered.
 - The model sometimes writes Brazilian Portuguese or English; the preview is where the owner catches it. Nothing else checks the line.
-- Escape cancels only while the panel has the keyboard: the typed capture and the preview. While preparing or recording, the panel does not have the keyboard, so use Cancel (or Stop while recording).
+- Escape cancels only while the panel has the keyboard: the capture field and the preview. While the owner dictates, Escape stops the dictation and drops its text, and does not cancel the capture.
+- Losing the panel's key status or the field's focus ends a dictation, and its text stays in the field; the release may then never reach the field.
 - A capture cannot be cancelled while it is being filed; it finishes in the preview.
 - The Mac needs `gpt-oss:20b` pulled for the fallback, and a Mac that is used for filing keeps the model loaded for 30 seconds.
 - If devlab answers the check and the filing request fails, the app does not try the Mac.
-- No check runs a microphone, real key presses, the speech recognizer, the global shortcut, the panel, or a live Ollama. Those are verified by hand only, see [verification](/docs/technical/verification.md#known-gaps). The checks cover the rules that the filing and the save apply, with a fake transport and temporary folders.
+- No check runs a microphone, real key presses, the hold and release of the space bar, the speech recognizer, the global shortcut, the panel, or a live Ollama. Those are verified by hand only, see [verification](/docs/technical/verification.md#known-gaps); the look of the panel is checked by eye on the renders named there. The checks cover the rules that the filing and the save apply, with a fake transport and temporary folders.
