@@ -46,20 +46,34 @@ Decisions so far (2026-11-29, the owner may change them):
   owner runs there. Decide per capture with a short check (`/api/version`, about 1 s
   timeout) on devlab first. On the Mac, pass a short `keep_alive` so the model unloads
   soon after the capture instead of staying in memory for Ollama's default 5 minutes.
-- devlab's Ollama is at `http://100.114.139.82:11434` over Tailscale, model `qwen3:8b`
-  (~80 tokens/s, correct on classification and JSON extraction in a test on
-  2026-11-29); the `~/homelab` repository owns devlab and its checks. The Mac's Ollama
-  (Homebrew) has no model pulled yet; use the same model on both so results do not
-  depend on where it ran. Call `/api/generate` with `"think": false`, a JSON schema in
-  `format` (`{repo, section, line}`), and an explicit `num_ctx`.
+- devlab's Ollama is at `http://100.114.139.82:11434` over Tailscale; the `~/homelab`
+  repository owns devlab and its checks. Model `gpt-oss:20b`, chosen from a test of
+  seven tasks on 2026-11-29 (one run each, on devlab's RTX 5060 with 8 GB of VRAM):
+  - `gpt-oss:20b` (mixture of experts, 13 GB, 85% on the GPU): ~45 tokens/s, the best
+    summary, normalized JSON (ISO date, numeric total), the reasoning task right, the
+    closest to Portuguese from Portugal ("apanhar o autocarro", "ficheiro", "ecrã"),
+    but it answered one Portuguese prompt in English and still wrote "Você" and
+    "na ecrã".
+  - `qwen3:8b`: ~80 tokens/s, right on classification, simple code and the bash bug,
+    but Brazilian forms ("rodar o arquivo na tela") and a fact changed in the summary.
+  - `qwen3:14b`: ~14 tokens/s (42% on the CPU), no better than the 8B.
+  - With thinking off, both Qwen3 models got a simple arithmetic task right about half
+    the time (5 runs each); with thinking on, always. Filing a note is classification
+    and needs no thinking; `gpt-oss` cannot turn thinking off, only set it to `low`.
+- Call `/api/generate` with `"think": "low"`, a JSON schema in `format`
+  (`{repo, section, line}`), an explicit `num_ctx`, and a prompt that names the
+  language to write in. The Mac's Ollama (Homebrew) has no model pulled yet; use the
+  same model on both so results do not depend on where it ran (13 GB fits the Mac's
+  48 GB, loaded only for the capture). While loaded on devlab it holds 7.8 of the
+  GPU's 8 GB.
 - When neither answers (the Mac's Ollama not running), the capture is kept as pending
   (transcript and time) and filed when a model answers again; nothing spoken is lost.
 - Transcription on the Mac with Apple's on-device speech recognition (Portuguese from
   Portugal and English), which is light and needs no install. Whisper on devlab's GPU
   is the fallback if its quality is poor.
 - The model only chooses and condenses; it keeps the language the owner spoke and
-  writes Portuguese from Portugal, not Brazil (the 8B model slips into Brazilian forms,
-  so the prompt must say so and the preview catches the rest).
+  writes Portuguese from Portugal, not Brazil (every model tested slips into Brazilian
+  forms or into English, so the prompt must say so and the preview catches the rest).
 - Append only, never rewrite existing lines: `notes.md` is git-ignored, so it has no
   history. A section that does not exist is created at the end of the file.
 
@@ -73,8 +87,9 @@ Open questions and risks:
   the default ad-hoc signing; check it in the real app.
 - Repositories with several notes files (`notes2.md`, ...): which file the model may
   choose.
-- Whether a larger model on devlab (`qwen3:14b`, `gpt-oss:20b`, being downloaded on
-  2026-11-29) files and condenses better is unmeasured; the homelab benchmark answers it.
+- The model test above had no task like filing a note; how well `gpt-oss:20b` picks the
+  repository and section and condenses a spoken idea is measured only once this is
+  built.
 
 ### Use Agentic from the iPhone through a native iOS app
 
