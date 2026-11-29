@@ -7,6 +7,12 @@ enum StartSlot: String, CaseIterable {
     case other
 }
 
+/// What the Add To-do sheet does with the to-do: only add it, or add it and start it.
+enum AddTaskChoice: String, CaseIterable {
+    case add
+    case start
+}
+
 /// One model as the sheet shows it: its agent, model and effort. `choice()` checks the safe shape.
 struct RoleSlot: Equatable {
     var agent: TaskImplementer
@@ -42,6 +48,16 @@ struct BoardStartValues: Equatable {
 /// Written only when a start is accepted, so a refused start changes nothing.
 enum BoardStartMemory {
     static let defaultEffort = "high"
+
+    /// The choice the Add To-do sheet opens on: the one used last, Start the first time.
+    static func addChoice(_ defaults: UserDefaults = .standard) -> AddTaskChoice {
+        defaults.string(forKey: StartTaskKeys.addChoice).flatMap(AddTaskChoice.init(rawValue:)) ?? .start
+    }
+
+    /// Remembers the choice with which the owner added or started a to-do.
+    static func rememberAddChoice(_ choice: AddTaskChoice, _ defaults: UserDefaults = .standard) {
+        defaults.set(choice.rawValue, forKey: StartTaskKeys.addChoice)
+    }
 
     static func efforts(for agent: TaskImplementer) -> [String] {
         switch agent {

@@ -119,24 +119,38 @@ final class BoardModel {
         isAddPresented = true
     }
 
-    /// Closes the "Add To-do" sheet without adding anything.
+    /// Closes the "Add To-do" sheet without adding anything. Not while a start runs.
     func cancelAddTask() {
+        guard !isStarting else { return }
         addDraft = nil
         isAddPresented = false
     }
 
-    /// Add is enabled only when the title is not blank and a repo is chosen.
-    func canAddTask(title: String, repoID: String?) -> Bool {
-        repoID != nil && (try? TaskTitle.clean(title)) != nil
+    /// The title of the to-do the sheet adds: the typed title for Add; for Start, the title the description
+    /// gives (`TaskTitle.fromSelection`), since Start has no title field. Nil when there is no title.
+    nonisolated static func addedTitle(typed: String, body: String, start: BoardStartValues?) -> String? {
+        start == nil ? (try? TaskTitle.clean(typed)) : TaskTitle.fromSelection(body)
     }
 
-    /// Creates a to-do in the repo `repoID` through `bkf task new`, with `source` (`manual` by default).
-    /// Closes the sheet on success; on failure the sheet stays open and the message is shown. With
-    /// `thenStart`, the Start Task sheet opens on the new to-do right after it is created.
+    /// Add is enabled when a repo is chosen and the to-do has a title. Start also needs values that can start and
+    /// a description that gives a title (`addStartProblem`).
+    func canAddTask(title: String, body: String, repoID: String?, start: BoardStartValues?) -> Bool {
+        guard repoID != nil, Self.addedTitle(typed: title, body: body, start: start) != nil else { return false }
+        guard let start else { return true }
+        return addStartProblem(body: body, values: start) == nil
+    }
+
+    /// Creates a to-do in the repo `repoID` through `bkf task new`, with `source` (`manual` by default), titled by
+    /// `addedTitle`. Closes the sheet on success; on failure the sheet stays open and the message is shown. With
+    /// `start`, the created to-do is launched with those values (`runStart`, the Start Task launch, with the
+    /// description as the body and no extra text), and the sheet stays open, its controls disabled, until the
+    /// start ends. Values that cannot start create nothing. A failed launch shows the board's message and leaves
+    /// the to-do in "To-do".
     func addTask(
-        repoID: String, title: String, body: String, source: String = TaskDraft.manualSource, thenStart: Bool = false
+        repoID: String, title: String, body: String, source: String = TaskDraft.manualSource, start: BoardStartValues? = nil
     ) {
-        guard let clean = try? TaskTitle.clean(title) else {
+        guard !isStarting else { return }
+        guard let clean = Self.addedTitle(typed: title, body: body, start: start) else {
             message = Strings.blankTaskTitle
             return
         }
@@ -144,18 +158,27 @@ final class BoardModel {
             message = Strings.unknownRepo
             return
         }
+        let options: TaskLaunchOptions?
+        if let start {
+            guard let launch = try? start.launchOptions() else { return }
+            options = launch
+        } else {
+            options = nil
+        }
         let client = self.client
+        isStarting = options != nil
         Task {
             do {
                 let task = try await Task.detached {
                     try client.create(repoPath: folder, title: clean, body: body, source: source, kind: .task)
                 }.value
+                if let options { await runStart(.task(task), options: options) }
                 addDraft = nil
                 isAddPresented = false
-                if thenStart { startItem = .task(task) }
             } catch {
                 message = BoardMessages.message(for: error)
             }
+            isStarting = false
             await refreshAfterGesture()
         }
     }

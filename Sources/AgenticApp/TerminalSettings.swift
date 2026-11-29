@@ -33,6 +33,8 @@ enum SettingsKeys {
 /// The user defaults keys of the Start Task sheet, defined once next to `SettingsKeys`. The keys of a slot
 /// (session or other) and of an agent are built from their names, so each keeps its own last values.
 enum StartTaskKeys {
+    /// The Add or Start choice the Add To-do sheet opened on last.
+    static let addChoice = "addTaskChoice"
     static let mode = "startTaskMode"
     static let sessionRole = "startTaskSessionRole"
     static let independent = "startTaskIndependent"

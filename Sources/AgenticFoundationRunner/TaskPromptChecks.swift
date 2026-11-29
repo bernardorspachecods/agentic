@@ -1,8 +1,8 @@
 import Foundation
 import AgenticCore
 
-/// `TaskPrompt.text` for a task started through `bkf`: the title, body, source, the other role and the mode prefix,
-/// and nothing about where to work or how to signal (no folder, no command, no signals).
+/// `TaskPrompt.text` for a task started through `bkf`: the title, body, extra text, source, the other role and the mode
+/// prefix, and nothing about where to work or how to signal (no folder, no command, no signals).
 func taskPromptChecks() -> [Outcome] {
     let claude = try? RoleChoice(agent: .claude, model: "opus", effort: "high")
     let codex = try? RoleChoice(agent: .codex, model: "gpt-6-luna", effort: "high")
@@ -27,6 +27,16 @@ func taskPromptChecks() -> [Outcome] {
                                 TaskPrompt.text(title: "T", body: "", source: nil, sessionRole: .reviewer, other: claude),
                                 "Task: T\n\nYou are the reviewer. Implementer: Claude opus (high): "
                                     + "send the implementation to it and review its result.\n"))
+    let extra = TaskPrompt.text(title: "T", body: "B", source: nil, other: nil, extraText: "  Extra line.  ")
+    outcomes.append(expectEqual("task prompt: extra text follows the body, trimmed",
+                                extra,
+                                "Task: T\n\nB\n\nExtra line.\n\nReview: no separate review was requested.\n"))
+    outcomes.append(expectEqual("task prompt: extra text follows the title when there is no body",
+                                TaskPrompt.text(title: "T", body: "", source: nil, other: nil, extraText: "Extra"),
+                                "Task: T\n\nExtra\n\nReview: no separate review was requested.\n"))
+    outcomes.append(expectEqual("task prompt: blank extra text adds nothing",
+                                TaskPrompt.text(title: "T", body: "B", source: nil, other: nil, extraText: " \n\t "),
+                                TaskPrompt.text(title: "T", body: "B", source: nil, other: nil)))
     outcomes.append(expectEqual("task prompt: free adds no prefix",
                                 TaskPrompt.text(title: "T", body: "", source: nil, other: nil, mode: .free),
                                 "Task: T\n\nReview: no separate review was requested.\n"))

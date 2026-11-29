@@ -164,9 +164,21 @@ enum Strings {
     static let repositoryLabel = "Repository"
     static let addTask = "Add To-do"
     static let addTaskButton = "Add"
-    static let addAndStartButton = "Add and Start"
+    static let addOrStartLabel = "Add or Start"
+    /// The segment and the primary button of the Add To-do sheet's choice.
+    static func addChoiceName(_ choice: AddTaskChoice) -> String {
+        switch choice {
+        case .add: addTaskButton
+        case .start: startButton
+        }
+    }
     static let titleField = "Title"
+    /// The prompt a Title field shows while it is empty, so the row reads as editable.
+    static let requiredField = "Required"
     static let descriptionField = "Description"
+    static let startNeedsDescription = "Write a description to start."
+    /// The last section of the Start Task sheet: text added to the prompt the session gets, not stored in the to-do.
+    static let additionalTextField = "Additional text"
     static func columnTitle(_ kind: BoardColumnKind) -> String {
         switch kind {
         case .todo: "To-do"

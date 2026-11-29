@@ -2,9 +2,10 @@ import AgenticCore
 import Foundation
 
 /// The Start Task flow of the board: the sheet's intents and the start of a to-do through `bkf`. A backlog
-/// entry first becomes a stored task through `bkf task new`, so a failed launch never loses it. The launch
+/// entry first becomes a stored task through `bkf task new`, so a failed launch never loses it. The Add To-do
+/// sheet's Start choice creates its to-do in `BoardModel.addTask` and then runs `runStart` too. The launch
 /// steps shared with Open Claude are in `RepoSessionFlow`. Views only render `startItem` and send the
-/// sheet's intents here.
+/// sheets' intents here.
 extension BoardModel {
     /// The refusals that stop a start before anything runs. Each has its message in `BoardMessages`.
     enum StartRefusal: Error, Equatable {
@@ -51,6 +52,13 @@ extension BoardModel {
         BoardStartMemory.slot(slot, agent: agent)
     }
 
+    /// The reason the Start choice of the Add To-do sheet cannot start yet: the values' reason, else a description
+    /// that gives no title. Nil when the to-do can be added and started.
+    func addStartProblem(body: String, values: BoardStartValues) -> String? {
+        if let problem = startProblem(values) { return problem }
+        return TaskTitle.fromSelection(body) == nil ? Strings.startNeedsDescription : nil
+    }
+
     /// The reason the values cannot start, shown under the sheet's fields; nil when Start may run.
     func startProblem(_ values: BoardStartValues) -> String? {
         do {
@@ -61,27 +69,37 @@ extension BoardModel {
         }
     }
 
-    /// The sheet's Start: starts the to-do the sheet is open for. The sheet closes when the start ends,
-    /// and any failure is shown as the board's alert; the to-do then stays in "To-do".
-    func start(_ values: BoardStartValues) {
+    /// The sheet's Start: starts the to-do the sheet is open for, with `additionalText` added to its prompt (never
+    /// stored). The sheet closes when the start ends, and any failure is shown as the board's alert; the to-do then
+    /// stays in "To-do".
+    func start(_ values: BoardStartValues, additionalText: String) {
         guard let item = startItem, !isStarting, let options = try? values.launchOptions() else { return }
-        // Read at the click: the screen under the pointer, and the owner's placement and size.
-        let placement = TerminalSettings.placement()
-        let area = placement == .system ? nil : ITermPlacement.currentScreenArea()
-        let size = TerminalSettings.current()
-        let client = self.client
         isStarting = true
         Task {
-            await launch(item, options: options, client: client, size: size, placement: placement, area: area)
+            await runStart(item, options: options, additionalText: additionalText)
             isStarting = false
             startItem = nil
             await refreshAfterGesture()
         }
     }
 
+    /// Runs the launch of `item` with `options`: the Start Task sheet's Start and the Add To-do sheet's Start
+    /// both run it. `additionalText` goes into the prompt only; the Add To-do sheet passes none. The screen under
+    /// the pointer and the owner's placement and size are read here. Every failure becomes the board's message;
+    /// nothing is thrown.
+    func runStart(_ item: BoardItem, options: TaskLaunchOptions, additionalText: String = "") async {
+        let placement = TerminalSettings.placement()
+        let area = placement == .system ? nil : ITermPlacement.currentScreenArea()
+        let size = TerminalSettings.current()
+        await launch(
+            item, options: options, additionalText: additionalText, client: client,
+            size: size, placement: placement, area: area
+        )
+    }
+
     /// Refuses or runs the start. Every failure becomes the board's message; nothing is thrown.
     private func launch(
-        _ item: BoardItem, options: TaskLaunchOptions, client: BkfClient,
+        _ item: BoardItem, options: TaskLaunchOptions, additionalText: String, client: BkfClient,
         size: TerminalSize, placement: WindowPlacement, area: ScreenArea?
     ) async {
         do {
@@ -91,7 +109,7 @@ extension BoardModel {
             let session = try await Task.detached { try client.sessionName(forRepoAt: target.folder) }.value
             await RepoSessionFlow.bringDisplayedWindowForward(session: session)
             let outcome = try await Task.detached {
-                try Self.launchTask(target, options: options, client: client, size: size)
+                try Self.launchTask(target, options: options, additionalText: additionalText, client: client, size: size)
             }.value
             if let problem = try await RepoSessionFlow.attachWindow(
                 session: outcome.session, needsAttach: outcome.needsAttach, placement: placement, area: area
@@ -119,11 +137,12 @@ extension BoardModel {
 
     /// Writes the prompt to a temporary file, runs `bkf launch` with it and removes the file after the call.
     nonisolated private static func launchTask(
-        _ target: StartTarget, options: TaskLaunchOptions, client: BkfClient, size: TerminalSize
+        _ target: StartTarget, options: TaskLaunchOptions, additionalText: String, client: BkfClient, size: TerminalSize
     ) throws -> BkfLaunchOutcome {
         let prompt = TaskPrompt.text(
             title: target.title, body: target.body, source: target.source,
-            sessionRole: options.sessionRole, other: options.other, mode: options.mode
+            sessionRole: options.sessionRole, other: options.other, mode: options.mode,
+            extraText: additionalText
         )
         let promptFile = FileManager.default.temporaryDirectory
             .appendingPathComponent("agentic-prompt-\(UUID().uuidString).md")
