@@ -24,6 +24,7 @@ struct MenuBarPanel: View {
     let board: BoardModel
     /// "New Task…" shows the "Add To-do" form in its own floating panel, over any section.
     let newTask: NewTaskPanelController
+    let voiceNote: VoiceNoteModel
     @State private var panelWindow = MenuPanelWindow()
     /// Changes each time the panel hides. The usage rows carry `.id(hideCount)`, so their state (which
     /// rows are expanded, an open popover) is dropped and the panel always opens collapsed: the
@@ -55,6 +56,26 @@ struct MenuBarPanel: View {
                 panelWindow.close()
                 sections.select(.notes)
                 show(AgenticWindow.main)
+            }
+            .buttonStyle(MenuRowButtonStyle())
+            Button {
+                panelWindow.close()
+                voiceNote.toggle()
+            } label: {
+                menuActionLabel(
+                    Strings.voiceNoteMenuTitle,
+                    shortcut: voiceNote.hotKeyUnavailable ? Strings.shortcutUnavailable : Strings.voiceNoteMenuShortcut
+                )
+            }
+            .buttonStyle(MenuRowButtonStyle())
+            Button {
+                panelWindow.close()
+                voiceNote.startTyping()
+            } label: {
+                menuActionLabel(
+                    Strings.typeNoteMenuTitle,
+                    shortcut: voiceNote.typeHotKeyUnavailable ? Strings.shortcutUnavailable : Strings.typeNoteMenuShortcut
+                )
             }
             .buttonStyle(MenuRowButtonStyle())
         }
@@ -115,6 +136,16 @@ struct MenuBarPanel: View {
                     .disabled(!repos.canOpen(repo))
                 }
             }
+        }
+    }
+
+    /// A menu action's title, with its shortcut (or the note that it is unavailable) at the trailing side.
+    private func menuActionLabel(_ title: String, shortcut: String) -> some View {
+        HStack(spacing: DesignSystem.Space.sm) {
+            Text(title)
+            Spacer()
+            Text(shortcut)
+                .textRole(.captionSecondary)
         }
     }
 

@@ -182,6 +182,9 @@ enum DesignSystem {
     static let repoRowSpacing: CGFloat = Space.sm
     static let sidebarChildIndent: CGFloat = repoChevronWidth + repoRowSpacing + repoSymbolWidth + repoRowSpacing
 
+    /// The voice note panel: its fixed width. Its height follows its content.
+    static let voiceNotePanelWidth: CGFloat = 340
+
     /// The height of the Repositories tab in the Settings window: about five rows, so the window does
     /// not collapse when the list is empty and does not grow with a long list, which scrolls.
     static let settingsRepoListHeight: CGFloat = 360

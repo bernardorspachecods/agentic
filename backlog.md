@@ -23,73 +23,11 @@ entry must stand alone: say what to do and why, without relying on the other ent
 
 ## Not a priority yet
 
-### Capture a note by voice and file it in the right repository's notes
+### Extend voice notes: configurable shortcuts, a pending queue, other notes files and languages
 
-**Result:** From a global shortcut (and a button in the menu bar panel), the owner
-speaks an idea; Agentic transcribes it, a local model (devlab, or the Mac when devlab
-is off) picks the repository and the
-`###` section of its notes file and condenses the idea into one line (usually a
-`- [ ]` to-do), a preview shows "repo › section: line" for the owner to confirm, edit
-or cancel, and on confirm the line is appended to that notes file.
+**Result:** The voice note feature (see [voice-notes.md](/docs/behavior/voice-notes.md)) also has: shortcuts the owner can change in Settings, Shortcuts, with the conflict check that other shortcuts use; a pending queue, so a capture that is open in the preview survives a quit or a crash; the choice of a notes file other than `notes.md` (`notes2.md` and so on) when a repository has several; and recognition in languages other than Portuguese (Portugal), with the model's prompt in each language; and, if the owner wants it, capture from the iPhone through the iOS app below.
 
-**Reason:** The owner's notes are short to-do lists in each repository's `notes.md`
-(see `~/desmor-hub/notes.md`), and ideas come up away from the keyboard. Choosing a repo
-and a section among a few is classification, which a small local model does well; the
-value is capturing fast without opening a Claude session, at no cost. The preview
-shows where the model ran (devlab or Mac).
-
-Decisions so far (2026-11-29, the owner may change them):
-
-- The model runs on devlab when devlab answers, and on the Mac's own Ollama
-  (`http://localhost:11434`) when it does not, so the Mac's memory and GPU are used
-  only when there is no other choice: a model on the Mac slows the agents and tests the
-  owner runs there. Decide per capture with a short check (`/api/version`, about 1 s
-  timeout) on devlab first. On the Mac, pass a short `keep_alive` so the model unloads
-  soon after the capture instead of staying in memory for Ollama's default 5 minutes.
-- devlab's Ollama is at `http://100.114.139.82:11434` over Tailscale; the `~/homelab`
-  repository owns devlab and its checks. Model `gpt-oss:20b`, chosen from a test of
-  seven tasks on 2026-11-29 (one run each, on devlab's RTX 5060 with 8 GB of VRAM):
-  - `gpt-oss:20b` (mixture of experts, 13 GB, 85% on the GPU): ~45 tokens/s, the best
-    summary, normalized JSON (ISO date, numeric total), the reasoning task right, the
-    closest to Portuguese from Portugal ("apanhar o autocarro", "ficheiro", "ecrã"),
-    but it answered one Portuguese prompt in English and still wrote "Você" and
-    "na ecrã".
-  - `qwen3:8b`: ~80 tokens/s, right on classification, simple code and the bash bug,
-    but Brazilian forms ("rodar o arquivo na tela") and a fact changed in the summary.
-  - `qwen3:14b`: ~14 tokens/s (42% on the CPU), no better than the 8B.
-  - With thinking off, both Qwen3 models got a simple arithmetic task right about half
-    the time (5 runs each); with thinking on, always. Filing a note is classification
-    and needs no thinking; `gpt-oss` cannot turn thinking off, only set it to `low`.
-- Call `/api/generate` with `"think": "low"`, a JSON schema in `format`
-  (`{repo, section, line}`), an explicit `num_ctx`, and a prompt that names the
-  language to write in. The Mac's Ollama (Homebrew) has no model pulled yet; use the
-  same model on both so results do not depend on where it ran (13 GB fits the Mac's
-  48 GB, loaded only for the capture). While loaded on devlab it holds 7.8 of the
-  GPU's 8 GB.
-- When neither answers (the Mac's Ollama not running), the capture is kept as pending
-  (transcript and time) and filed when a model answers again; nothing spoken is lost.
-- Transcription on the Mac with Apple's on-device speech recognition (Portuguese from
-  Portugal and English), which is light and needs no install. Whisper on devlab's GPU
-  is the fallback if its quality is poor.
-- The model only chooses and condenses; it keeps the language the owner spoke and
-  writes Portuguese from Portugal, not Brazil (every model tested slips into Brazilian
-  forms or into English, so the prompt must say so and the preview catches the rest).
-- Append only, never rewrite existing lines: `notes.md` is git-ignored, so it has no
-  history. A section that does not exist is created at the end of the file.
-
-Open questions and risks:
-
-- Today's shortcuts are menu shortcuts that work only with the app in front; a global
-  one is new (for example `RegisterEventHotKey`, which needs no Accessibility
-  permission).
-- Microphone and speech recognition need usage descriptions in
-  `Resources/Agentic-Info.plist`, and the permission prompts may behave differently with
-  the default ad-hoc signing; check it in the real app.
-- Repositories with several notes files (`notes2.md`, ...): which file the model may
-  choose.
-- The model test above had no task like filing a note; how well `gpt-oss:20b` picks the
-  repository and section and condenses a spoken idea is measured only once this is
-  built.
+**Reason:** Today the two shortcuts are fixed and not in Settings, a capture open in the preview is lost on quit or crash, only `notes.md` is ever written, and only pt-PT is recognized. Each of these is a gap the owner has to work around. The shortcuts belong in the same Settings tab as every other shortcut, and the notes files and languages need only the rules the feature already has. An iPhone capture would reuse the same filing rules through the iOS app, so it waits for that app.
 
 ### Use Agentic from the iPhone through a native iOS app
 

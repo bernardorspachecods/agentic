@@ -1,0 +1,108 @@
+---
+bkf: document
+description: "What voice notes do: the spoken and typed captures from two global shortcuts and the menu bar panel, the preview and the save into a repository's notes.md, how the local model is chosen and what it is told, what happens with no model, permissions, and the known gaps."
+tags: [behavior, notes, voice, model]
+---
+
+# Voice notes
+
+A voice note turns one spoken or typed idea into one Markdown line in the `notes.md` of the repository it belongs to. A local model proposes the repository, the section and the line; the owner sees the proposal in a floating panel, can change it, and saves it. Nothing is written before Save. Only the repository's `notes.md` is ever changed, and only by appending. The notes files that the notes window shows are described in [notes.md](/docs/behavior/notes.md).
+
+The code that runs this is listed in [technical architecture](/docs/technical/architecture.md#voice-notes).
+
+## Navigation map
+
+| What you are looking for | Section |
+| --- | --- |
+| The shortcuts and the buttons of the panel | [Starting a capture](#starting-a-capture) |
+| The phases a capture goes through | [Phases](#phases) |
+| Which model runs, on which host, and when | [Choosing the model](#choosing-the-model) |
+| What the model is told about each repository | [What the model is told](#what-the-model-is-told) |
+| How the proposal's repository, section and line are read | [Proposal rules](#proposal-rules) |
+| What happens when no model answers | [With no model](#with-no-model) |
+| What the save adds to `notes.md` | [Saving a line](#saving-a-line) |
+| Which permissions it needs | [Permissions](#permissions) |
+| What is not built or not tested | [Known gaps](#known-gaps) |
+
+## Starting a capture
+
+- Control-Option-Command-N starts a spoken capture from idle, and stops it while it records. Control-Option-Command-T opens a typed capture. Both are system-wide and work while another app is in front; they are fixed and cannot be changed in Settings. If one cannot be registered at launch, the menu bar panel shows "Shortcut unavailable" beside it, and the other shortcut and the rest of the app still work.
+- The menu bar panel has two rows, "Voice Note" and "Type Note", with the same shortcuts. Choosing one closes the panel and does the same as the shortcut.
+- A capture starts only from idle or after a failure. A press that does not fit the current phase is ignored, so it never loses a capture or a draft: for example, Control-Option-Command-T while recording does nothing.
+- The panel does not take the focus of the app in front. It takes the keyboard only when it needs it: a typed capture and a preview.
+- Buttons by phase:
+  - Preparing: "Getting ready…" and Cancel, so a stalled permission prompt or model download can always be left. The shortcut is ignored while preparing.
+  - Recording: Stop (the default button, and Return while the panel has the keyboard) files what was said; Cancel discards the recording without filing.
+  - Typing: a text field with the focus. Return files the text; Escape cancels. Blank text goes back to idle.
+  - Preview: the repository picker, the section, the line, the transcript and the host that answered; Cancel (Escape) discards the draft; Save (Return, when it is enabled) saves it.
+  - Failed: Close cancels. The spoken shortcut starts again.
+  - Saved: a confirmation "Saved to <repo> › <section>" stays for 2 seconds, then the panel hides. A new capture clears it.
+
+## Phases
+
+1. **Preparing**: the microphone and speech recognition are checked (macOS asks once for each), the Portuguese (Portugal) recognition model is installed if needed, and the audio starts. The panel shows "Getting ready…" and Cancel. The shortcut does nothing in this phase.
+2. **Recording**: "Listening…", the live transcript, Stop and Cancel. The transcript is what the recognizer heard; it is not edited before filing.
+3. **Filing**: the transcript is sent to the model (or the fallback is built). The panel shows "Filing…" with no button.
+4. **Preview**: the proposal, which the owner may change. Nothing is written yet.
+5. **Saved**: the confirmation above, then idle.
+
+A stop with no recognized text, or a typed text that is blank, returns to idle and files nothing. A failure in preparing or recording (see [Permissions](#permissions)) shows its message in the panel and moves to Failed.
+
+## Choosing the model
+
+- Each filing checks the hosts in order, devlab first and then the Mac. The check asks each host for its version with a 1-second timeout; the first host that answers is used for that whole filing. devlab is `http://100.114.139.82:11434` over Tailscale; the Mac is `http://localhost:11434`.
+- The model is `gpt-oss:20b` on both hosts, so the answer does not depend on where it ran. It is asked for one structured answer, not a stream, with thinking at the `low` level, a 4096-token context, temperature 0 and a 120-second limit.
+- The Mac is asked to unload the model 30 seconds after the answer (`keep_alive`), so the Mac's memory and GPU are used only for the filing. devlab keeps Ollama's default.
+- Why devlab first: the Mac's memory and GPU are used only when there is no other choice, because a model on the Mac slows the agents and tests the owner runs there.
+- Why `gpt-oss:20b`: chosen on 2026-11-29 from a test of seven tasks on devlab's RTX 5060 (8 GB of VRAM), one run each. It gave the best summary, normalized JSON (ISO date, numeric total) and the closest Portuguese from Portugal at about 45 tokens/s (13 GB, 85% on the GPU). It answered one Portuguese prompt in English and still wrote "Você" and "na ecrã". `qwen3:8b` ran at about 80 tokens/s and was right on classification, but wrote Brazilian forms ("rodar o arquivo na tela") and changed a fact in its summary. `qwen3:14b` ran at about 14 tokens/s (42% on the CPU) and was no better than the 8B. Filing is classification and needs no thinking, but `gpt-oss` cannot turn thinking off, only set it to `low`, which the request does.
+- The app does not choose between hosts again after the check. If devlab answers the check but the filing request fails, the app does not fall back to the Mac: the preview opens with the problem and manual filing. The same holds when devlab lacks the model.
+- The Mac needs `gpt-oss:20b` pulled, or it can answer the check but not the filing; the owner's preview then shows the problem.
+
+## What the model is told
+
+- Only the repositories whose folder exists in the Settings list (see [repos](/docs/behavior/repos.md)) are offered to the model.
+- For each one: its name, a description, and the section headings of its `notes.md` in file order. The description is the first paragraph of its `README.md` that is not a heading, badge, image or blank line, with Markdown links reduced to their text and cut at 300 characters. Else the `description:` of the front matter of its `MAP.md`. Else the repository's name. The description is what makes the filing work: in the 2026-11-29 test on the owner's real notes, the same prompt filed 3 of 7 ideas in the right repository with names and sections only, and 7 of 7 with the descriptions and the two examples the prompt now carries.
+- Headings are the lines that start with one to six `#` and a space, not inside a fenced code block. The model never sees the content of the notes, any other file, or any other repository's notes.
+- The prompt asks for the repository, an existing section where one fits (otherwise a short new one, flagged as new), and the idea as one Markdown line. A to-do is `- [ ] ` and anything else `- `. It asks the model to keep the owner's meaning and details, to add nothing, and to write in the language the owner spoke. For Portuguese it asks for Portugal's forms and not Brazilian ones. The model's answer is checked by the rules below, and the preview is the guard against the rest.
+
+## Proposal rules
+
+- The repository is the one whose name matches the model's answer ignoring case. "inbox", or a name that matches no repository, gives no repository: the preview has no repository chosen and Save is off until the owner picks one.
+- The section is an existing section when the model's name matches one ignoring case, with `#` and surrounding spaces removed; the existing spelling is kept, and the section is not new. Otherwise the model's name is the section, flagged as new. A repository with no sections always gets `To do`, flagged as new, and so does an empty section name.
+- The line is the model's text with newlines turned into spaces and a leading `- ` added when missing. A line with no text after its dash is refused, and the preview falls back as described below.
+- The preview recalculates "new" when the owner changes the repository or the section.
+
+## With no model
+
+- When neither host answers, the model is not asked. The proposal is the inbox, the section `To do` and the transcript as one line `- <transcript>`, and the preview shows why: "No local model answered, so the note is not filed by a model. Start Ollama on this Mac or on devlab, or choose the repo and section yourself."
+- When the host answers but the request fails, the model's answer is unreadable, or the model is missing on that host, the same fallback is used, with a message that names the host where it applies.
+- Either way, nothing spoken or typed is lost while the preview is open: the owner chooses the repository, edits the section and line, and saves. Cancel is the only way to discard it.
+
+## Saving a line
+
+- Save is enabled only when a repository is chosen whose folder exists and the line has text after its dash. It writes that repository's `notes.md` and nothing else.
+- Before writing, any text pending in the notes window's open note is saved. If that cannot be done, the voice note is not filed, the draft stays in the preview and the message says so.
+- The line is appended after the last non-blank line of the section. A section is a heading of the same text (ignoring case) and the lines up to the next heading of the same or a higher level; a heading inside a code fence is not a heading. The rest of the file is kept byte for byte.
+- A section that does not exist is added at the end of the file as `### <section>` with the line under it, after one blank line.
+- A missing `notes.md` is created with the section and the line. The file is read again just before the write, so an edit made meanwhile is kept.
+- A save that fails leaves the draft in the preview with the message, and the owner can try again.
+
+## Permissions
+
+- Each capture checks the microphone and speech recognition; macOS asks the owner once for each. The usage texts are in `Resources/Agentic-Info.plist`. A denial shows the matching message in the panel and does not change any file.
+- Recognition is on-device, in Portuguese (Portugal) only. Its recognition model is downloaded on the first use, and a download failure shows its message.
+- The global shortcuts use Carbon's system-wide hotkey registration, which needs no Accessibility permission.
+- With the default ad-hoc signing, the code signature changes on every build, so macOS asks for the microphone and speech permissions again after a rebuild (as [repos.md](/docs/behavior/repos.md) notes for Automation).
+
+## Known gaps
+
+- The shortcuts are fixed and are not in Settings.
+- Only `notes.md` in the chosen repository is written. The notes files `notes2.md` and so on are never proposed or written.
+- There is no pending queue. A capture open in the preview, or a recording, is kept only in memory: quitting or a crash loses it, and Cancel discards the draft.
+- Only Portuguese (Portugal) recognition is set up. Other languages are not offered.
+- The model sometimes writes Brazilian Portuguese or English; the preview is where the owner catches it. Nothing else checks the line.
+- Escape cancels only while the panel has the keyboard: the typed capture and the preview. While preparing or recording, the panel does not have the keyboard, so use Cancel (or Stop while recording).
+- A capture cannot be cancelled while it is being filed; it finishes in the preview.
+- The Mac needs `gpt-oss:20b` pulled for the fallback, and a Mac that is used for filing keeps the model loaded for 30 seconds.
+- If devlab answers the check and the filing request fails, the app does not try the Mac.
+- No check runs a microphone, real key presses, the speech recognizer, the global shortcut, the panel, or a live Ollama. Those are verified by hand only, see [verification](/docs/technical/verification.md#known-gaps). The checks cover the rules that the filing and the save apply, with a fake transport and temporary folders.

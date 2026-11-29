@@ -3,7 +3,7 @@ import AgenticCore
 
 // Each check prints `PASS <name>` or `FAIL <name>: <why>`; the runner exits 1 if any fails.
 // A group that cannot set up its folder prints one `FAIL` line for the whole group.
-let groups: [(name: String, run: () throws -> [Outcome])] = [
+let groups: [(name: String, run: () async throws -> [Outcome])] = [
     ("app identity", { [Outcome(name: "AgenticCore app name is Agentic",
                                 failure: AgenticInfo.appName == "Agentic" ? nil : "name is \(AgenticInfo.appName)")] }),
     ("list", listChecks),
@@ -37,6 +37,7 @@ let groups: [(name: String, run: () throws -> [Outcome])] = [
     ("folder stamps", stampsChecks),
     ("note sync decision", noteSyncChecks),
     ("note search selection", { noteSearchSelectionChecks() }),
+    ("note append", { noteAppendChecks() }),
     ("repo add", repoAddChecks),
     ("repo list and persistence", repoListChecks),
     ("repo order", repoOrderChecks),
@@ -70,6 +71,11 @@ let groups: [(name: String, run: () throws -> [Outcome])] = [
     ("daily location", { dailyLocationChecks() }),
     ("daily file", dailyFileChecks),
     ("backlog parser", { backlogParserChecks() }),
+    ("voice filing catalog", { voiceFilingCatalogChecks() }),
+    ("voice filing proposal", { voiceFilingProposalChecks() }),
+    ("local model client", localModelClientChecks),
+    ("voice filer", voiceFilerChecks),
+    ("voice note saver", voiceNoteSaverChecks),
     ("backlog reader", backlogReaderChecks),
     ("backlog writer", backlogWriterChecks),
     ("board columns", { boardColumnsChecks() }),
@@ -116,7 +122,7 @@ var failures = 0
 for group in groups {
     let outcomes: [Outcome]
     do {
-        outcomes = try group.run()
+        outcomes = try await group.run()
     } catch {
         failures += 1
         print("FAIL \(group.name): setup threw \(error)")

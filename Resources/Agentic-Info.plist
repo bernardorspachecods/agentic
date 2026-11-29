@@ -16,6 +16,10 @@
 	<string>6.0</string>
 	<key>NSAppleEventsUsageDescription</key>
 	<string>Agentic uses iTerm to show each repo's Claude session.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Agentic uses the microphone to record the speech you dictate.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Agentic turns the speech you dictate into text on this Mac.</string>
 	<key>CFBundleName</key>
 	<string>Agentic</string>
 	<key>CFBundlePackageType</key>
