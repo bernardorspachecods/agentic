@@ -37,7 +37,7 @@ The first time, macOS asks whether Agentic may control iTerm. If the answer is n
 ## Known gaps
 
 - The launch depends on `bkf` being installed and on it finding `tmux` and `claude` on the login PATH. The app does not install `bkf`.
-- A rebuilt, ad-hoc-signed app may be asked for the Automation permission again.
+- A rebuilt app keeps its permissions when it is signed with a stable certificate, which `scripts/build-app.sh` does when the Mac has an "Apple Development" certificate. Signed ad-hoc (no certificate), it may be asked for the Automation permission again after each rebuild.
 - Sessions live on the user's default tmux server; there is no separate socket.
 - The new tab joins the repo's window only if iTerm's preference "tmux windows open as tabs in the existing window" is on; Agentic does not set it.
 - The quarter-second wait after selecting the window is a margin measured by hand (it worked with no wait, also from another app): if iTerm is slow to take the selection, the new tmux window may still open as a separate window.

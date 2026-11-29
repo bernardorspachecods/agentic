@@ -25,9 +25,13 @@ fi
 swift build --configuration "$swift_configuration" --product Agentic
 binary_directory="$(swift build --configuration "$swift_configuration" --show-bin-path)"
 app_bundle="$repo_root/.build/$swift_configuration/$app_name.app"
-# Ad-hoc signing by default. Set AGENTIC_CODESIGN_IDENTITY to a certificate
-# name to sign with a stable identity instead.
-signing_identity="${AGENTIC_CODESIGN_IDENTITY:--}"
+# The signing identity: AGENTIC_CODESIGN_IDENTITY when set; else the Mac's first
+# "Apple Development" certificate, so every build has the same identity and macOS keeps
+# the permissions granted to the app (microphone, speech, Automation) across rebuilds;
+# else ad-hoc ("-"), whose signature changes on every build.
+default_identity="$(security find-identity -v -p codesigning 2>/dev/null \
+    | awk -F '"' '/"Apple Development: / { print $2; exit }')"
+signing_identity="${AGENTIC_CODESIGN_IDENTITY:-${default_identity:--}}"
 
 rm -rf "$app_bundle"
 mkdir -p "$app_bundle/Contents/MacOS" "$app_bundle/Contents/Resources"

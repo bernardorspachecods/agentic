@@ -118,7 +118,7 @@ A stop with no recognized text, or a typed text that is blank, returns to idle a
 - Each capture checks the microphone and speech recognition; macOS asks the owner once for each. The usage texts are in `Resources/Agentic-Info.plist`. A denial shows the matching message in the panel and does not change any file.
 - Recognition is on-device, in Portuguese (Portugal) only. Its recognition model is downloaded on the first use, and a download failure shows its message.
 - The global shortcuts use Carbon's system-wide hotkey registration, which needs no Accessibility permission.
-- With the default ad-hoc signing, the code signature changes on every build, so macOS asks for the microphone and speech permissions again after a rebuild (as [repos.md](/docs/behavior/repos.md) notes for Automation).
+- The microphone and speech permissions last across rebuilds only when the app is signed with a stable certificate (the build uses the Mac's "Apple Development" certificate when there is one). Signed ad-hoc, macOS asks again after each rebuild, as [repos.md](/docs/behavior/repos.md) notes for Automation.
 
 ## Known gaps
 
