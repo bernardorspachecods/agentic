@@ -21,6 +21,9 @@ struct MenuBarPanel: View {
     let usage: UsageModel
     let repos: ReposModel
     let sections: SectionModel
+    let board: BoardModel
+    /// "New Task…" shows the "Add To-do" form in its own floating panel, over any section.
+    let newTask: NewTaskPanelController
     @State private var panelWindow = MenuPanelWindow()
     /// Changes each time the panel hides. The usage rows carry `.id(hideCount)`, so their state (which
     /// rows are expanded, an open popover) is dropped and the panel always opens collapsed: the
@@ -35,6 +38,13 @@ struct MenuBarPanel: View {
             separator
             openClaudeSection
             separator
+            Button(Strings.newTask) {
+                panelWindow.close()
+                newTask.show()
+            }
+            .buttonStyle(MenuRowButtonStyle())
+            // Enabled when a repo folder exists, whatever section is shown; not while the form is open or a start runs.
+            .disabled(!repos.hasAvailableRepo || board.addPresentation.isOpen || board.isStarting)
             Button(Strings.openBoard) {
                 panelWindow.close()
                 sections.select(.board)

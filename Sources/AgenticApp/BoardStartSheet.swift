@@ -8,7 +8,7 @@ import SwiftUI
 /// takes focus or shows a focus ring when the sheet opens.
 struct BoardStartSheet: View {
     @Bindable var model: BoardModel
-    @State private var values = BoardStartMemory.values()
+    @State private var values = BoardStartMemory.values(visibility: UsageVisibility.stored())
     @State private var additionalText = ""
 
     var body: some View {

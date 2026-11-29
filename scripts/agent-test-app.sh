@@ -3,15 +3,17 @@
 # Before each launch it copies the owner's repo list into the copy's own folder, so the copy shows the
 # same repos and never writes the owner's list. It quits only an earlier test copy; the owner's app is
 # never touched.
-# Usage: scripts/agent-test-app.sh
+# Usage: scripts/agent-test-app.sh [--new-task]   any other arguments are passed to the app
 #        scripts/agent-test-app.sh --quit
+# --new-task opens the "New Task..." panel shortly after launch (AgentTestLaunch).
 
 set -euo pipefail
 
 repo_root="$(cd -- "$(dirname -- "$0")/.." && pwd)"
 app_bundle="$repo_root/.build/debug/AgenticAgentTest.app"
 # .build/debug is a link, so the running process shows the resolved path.
-process_pattern="^$repo_root/\.build/.*/AgenticAgentTest\.app/Contents/MacOS/AgenticAgentTest$"
+# The command line may carry launch arguments after the executable, so the pattern ends at its end or a space.
+process_pattern="^$repo_root/\.build/.*/AgenticAgentTest\.app/Contents/MacOS/AgenticAgentTest( |$)"
 bundle_identifier="com.bernardopacheco.agentic.agenttest"
 support="$HOME/Library/Application Support"
 
@@ -35,7 +37,7 @@ mkdir -p "$support/Agentic-agenttest"
 if [[ -f "$support/Agentic/repos.json" ]]; then
     cp "$support/Agentic/repos.json" "$support/Agentic-agenttest/repos.json"
 fi
-open -g -n -a "$app_bundle"
+open -g -n -a "$app_bundle" --args "$@"
 
 for _ in {1..50}; do
     app_pid="$(pgrep -f "$process_pattern" | head -n 1 || true)"

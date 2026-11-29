@@ -36,10 +36,7 @@ final class UsageModel {
     init(throttle: UsageThrottle = UsageThrottle(), defaults: UserDefaults = .standard) {
         self.throttle = throttle
         self.defaults = defaults
-        visibility = UsageVisibility(
-            storedClaude: defaults.object(forKey: SettingsKeys.usageShowsClaude) as? Bool,
-            storedCodex: defaults.object(forKey: SettingsKeys.usageShowsCodex) as? Bool
-        )
+        visibility = UsageVisibility.stored(defaults)
     }
 
     isolated deinit {
@@ -165,5 +162,15 @@ final class UsageModel {
         guard let lastStart else { return 1 }
         let due = lastStart.addingTimeInterval(throttle.minimumInterval)
         return max(1, due.timeIntervalSinceNow + 0.5)
+    }
+}
+
+extension UsageVisibility {
+    /// The agents the owner turned on, read from the saved keys. Both the usage panel and the start options read it.
+    static func stored(_ defaults: UserDefaults = .standard) -> UsageVisibility {
+        UsageVisibility(
+            storedClaude: defaults.object(forKey: SettingsKeys.usageShowsClaude) as? Bool,
+            storedCodex: defaults.object(forKey: SettingsKeys.usageShowsCodex) as? Bool
+        )
     }
 }

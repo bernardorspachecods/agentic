@@ -29,21 +29,27 @@ final class AgenticAppDelegate: NSObject, NSApplicationDelegate {
     }
 }
 
-/// The notes save hooks at app level, so they run with no window open. A window's `onReceive`
+/// The notes and Daily save hooks at app level, so they run with no window open. A window's `onReceive`
 /// stops with the window; these do not. Notification delivery is synchronous, as before.
 @MainActor
 final class AppLifecycle {
     private var subscriptions: Set<AnyCancellable> = []
 
-    init(notes: NotesModel) {
+    init(notes: NotesModel, daily: DailyModel) {
         NotificationCenter.default.publisher(for: NSApplication.willResignActiveNotification)
             .sink { _ in
-                MainActor.assumeIsolated { _ = notes.flushPendingSave() }
+                MainActor.assumeIsolated {
+                    _ = notes.flushPendingSave()
+                    daily.flush()
+                }
             }
             .store(in: &subscriptions)
         NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)
             .sink { _ in
-                MainActor.assumeIsolated { notes.prepareToQuit() }
+                MainActor.assumeIsolated {
+                    notes.prepareToQuit()
+                    daily.flush()
+                }
             }
             .store(in: &subscriptions)
     }

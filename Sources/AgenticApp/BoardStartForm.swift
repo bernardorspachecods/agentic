@@ -9,6 +9,13 @@ import SwiftUI
 struct BoardStartForm: View {
     let model: BoardModel
     @Binding var values: BoardStartValues
+    /// The agents turned on in Settings, saved under the same keys as the usage panel's choice. An open sheet follows a change at once.
+    @AppStorage(SettingsKeys.usageShowsClaude) private var storedClaude: Bool?
+    @AppStorage(SettingsKeys.usageShowsCodex) private var storedCodex: Bool?
+
+    private var visibility: UsageVisibility {
+        UsageVisibility(storedClaude: storedClaude, storedCodex: storedCodex)
+    }
 
     var body: some View {
         Group {
@@ -61,19 +68,25 @@ struct BoardStartForm: View {
         .onChange(of: values.other.agent) { _, agent in
             values.other = model.startSlot(.other, agent: agent)
         }
+        .onChange(of: visibility) { _, shown in
+            values = BoardStartMemory.corrected(values, for: shown)
+        }
     }
 
-    /// The labeled rows of one model: its agent, model and effort.
+    /// The labeled rows of one model: its agent, model and effort. The agent row is offered only when more than
+    /// one agent is on; with one, the model and effort still show.
     @ViewBuilder
     private func slotRows(_ slot: Binding<RoleSlot>) -> some View {
-        Picker(Strings.agentLabel, selection: slot.agent) {
-            ForEach(TaskImplementer.allCases, id: \.self) { agent in
-                Text(Strings.implementerName(agent)).tag(agent)
+        if visibility.implementers.count > 1 {
+            Picker(Strings.agentLabel, selection: slot.agent) {
+                ForEach(visibility.implementers, id: \.self) { agent in
+                    Text(Strings.implementerName(agent)).tag(agent)
+                }
             }
+            .pickerStyle(.segmented)
+            .focusable(false)
+            .focusEffectDisabled()
         }
-        .pickerStyle(.segmented)
-        .focusable(false)
-        .focusEffectDisabled()
         Picker(Strings.modelLabel, selection: slot.model) {
             ForEach(BoardStartMemory.models(for: slot.wrappedValue.agent, keeping: slot.wrappedValue.model), id: \.self) { name in
                 Text(name).tag(name)

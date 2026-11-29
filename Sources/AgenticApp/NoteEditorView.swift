@@ -2,21 +2,32 @@ import AgenticCore
 import MarkdownEngine
 import SwiftUI
 
-/// The editor for one note. The configuration (text insets, image provider and formatting bus) and
-/// the paste hook are set here and nowhere else.
+/// The editor for one Markdown document. Its configuration (text insets, image provider and formatting
+/// bus) is built here and nowhere else. The caller supplies the folder that images are saved in and the
+/// paste hook, so any section can reuse the editor.
 struct NoteEditorView: View {
     @Binding var text: String
     let documentId: String
     @Binding var isFocused: Bool
-    let model: NotesModel
+    /// The folder that embedded images are read from; nil leaves images unresolved.
+    let imageFolder: NotesFolder?
+    /// Called for a paste; returns the Markdown to insert, or nil to let the editor paste the text as usual.
+    let onPasteImage: @MainActor (NSPasteboard) -> String?
     private let configuration: MarkdownEditorConfiguration
 
-    init(model: NotesModel, text: Binding<String>, documentId: String, isFocused: Binding<Bool>) {
-        self.model = model
+    init(
+        text: Binding<String>,
+        documentId: String,
+        isFocused: Binding<Bool>,
+        imageFolder: NotesFolder?,
+        onPasteImage: @escaping @MainActor (NSPasteboard) -> String?
+    ) {
         _text = text
         self.documentId = documentId
         _isFocused = isFocused
-        configuration = Self.makeConfiguration(imageFolder: model.imageFolder)
+        self.imageFolder = imageFolder
+        self.onPasteImage = onPasteImage
+        configuration = Self.makeConfiguration(imageFolder: imageFolder)
     }
 
     var body: some View {
@@ -27,7 +38,7 @@ struct NoteEditorView: View {
             documentId: documentId,
             isFocused: $isFocused,
             onPasteImage: { pasteboard in
-                MainActor.assumeIsolated { model.markdownForPastedImage(pasteboard) }
+                MainActor.assumeIsolated { onPasteImage(pasteboard) }
             }
         )
     }

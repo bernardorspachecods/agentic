@@ -153,8 +153,15 @@ enum DesignSystem {
     static let boardSheetEditorHeight: CGFloat = 160
     /// The description box of the Add To-do sheet when Start is chosen: shorter, so the start options fit on a laptop screen.
     static let boardStartSheetEditorHeight: CGFloat = 80
+    /// Where the first character of a `TextEditor` line starts: its text container's line fragment padding. An
+    /// overlaid prompt is indented by it, so it sits where the typed text will.
+    static let textEditorTextInset: CGFloat = 5
     /// The corners of the Add To-do sheet's description box, close to the title field's.
     static let boardSheetFieldCornerRadius: CGFloat = 6
+    /// The "New Task…" panel has no system frame, so its own background has these corners and the window's
+    /// background color, the same one a sheet uses in both appearances.
+    static let newTaskPanelCornerRadius: CGFloat = 12
+    static let newTaskPanelBackground: Color = Color(nsColor: .windowBackgroundColor)
     /// The background behind a search match in a board card. The system's find highlight, which is light
     /// on light and dark on dark, so the match reads in both appearances.
     static let searchHighlight: Color = Color(nsColor: .findHighlightColor)

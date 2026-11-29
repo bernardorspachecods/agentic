@@ -7,14 +7,18 @@ struct NoteDetailView: View {
     var body: some View {
         if let key = model.selection {
             NoteEditorView(
-                model: model,
                 text: Binding(get: { model.editorText }, set: { model.editorTextChanged($0) }),
                 documentId: key.documentID,
-                isFocused: $model.editorFocused
+                isFocused: $model.editorFocused,
+                imageFolder: model.imageFolder,
+                onPasteImage: model.markdownForPastedImage
             )
             .safeAreaInset(edge: .top) {
                 if model.conflictKey == key {
-                    conflictBanner
+                    ConflictBanner(
+                        onKeep: { model.keepEditorVersion() },
+                        onUseDisk: { model.useDiskVersion() }
+                    )
                 }
             }
             .onChange(of: key) { _, _ in
@@ -24,17 +28,5 @@ struct NoteDetailView: View {
         } else {
             QuietEmptyState(title: Strings.noNoteSelected)
         }
-    }
-
-    private var conflictBanner: some View {
-        HStack {
-            Text(Strings.conflictBanner)
-            Spacer()
-            Button(Strings.keepMyVersion) { model.keepEditorVersion() }
-            Button(Strings.useDiskVersion) { model.useDiskVersion() }
-        }
-        .padding(.horizontal, DesignSystem.Space.md)
-        .padding(.vertical, DesignSystem.Space.sm)
-        .barBackground()
     }
 }

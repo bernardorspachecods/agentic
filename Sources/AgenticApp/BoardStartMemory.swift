@@ -93,19 +93,33 @@ enum BoardStartMemory {
     }
 
     /// The sheet's values as last used: the mode, the session role, the independence, and each slot's agent
-    /// with its remembered model and effort.
-    static func values(_ defaults: UserDefaults = .standard) -> BoardStartValues {
+    /// with its remembered model and effort. A slot whose agent is off starts with the first agent that is on.
+    static func values(visibility: UsageVisibility, _ defaults: UserDefaults = .standard) -> BoardStartValues {
         let mode = defaults.string(forKey: StartTaskKeys.mode).flatMap(TaskMode.init(rawValue:)) ?? .free
         let role = defaults.string(forKey: StartTaskKeys.sessionRole).flatMap(SessionRole.init(rawValue:)) ?? .implementer
-        let sessionAgent = agent(.session, defaults)
-        let otherAgent = agent(.other, defaults)
         return BoardStartValues(
             mode: mode, sessionRole: role,
-            session: slot(.session, agent: sessionAgent, defaults),
+            session: slot(.session, agent: visibility.effective(agent(.session, defaults)), defaults),
             independent: defaults.bool(forKey: StartTaskKeys.independent),
-            other: slot(.other, agent: otherAgent, defaults),
+            other: slot(.other, agent: visibility.effective(agent(.other, defaults)), defaults),
             remoteControl: defaults.object(forKey: StartTaskKeys.remoteControl) as? Bool ?? true
         )
+    }
+
+    /// The open sheet's values after the agents changed in Settings: a slot whose agent is now off moves to the
+    /// first agent that is on, with that agent's remembered model and effort. A slot that is still on is kept as is.
+    static func corrected(_ values: BoardStartValues, for visibility: UsageVisibility,
+                          _ defaults: UserDefaults = .standard) -> BoardStartValues {
+        var corrected = values
+        let sessionAgent = visibility.effective(values.session.agent)
+        if sessionAgent != values.session.agent {
+            corrected.session = slot(.session, agent: sessionAgent, defaults)
+        }
+        let otherAgent = visibility.effective(values.other.agent)
+        if otherAgent != values.other.agent {
+            corrected.other = slot(.other, agent: otherAgent, defaults)
+        }
+        return corrected
     }
 
     /// The agent last chosen for `slot`, Claude when none was.

@@ -24,4 +24,19 @@ enum ImagePaste {
               let data = PasteboardImageReader.imageData(from: pasteboard) else { return nil }
         return .imageData(data)
     }
+
+    /// The Markdown for an image paste, after saving the image into the folder; nil when the paste is
+    /// not an image paste, in which case `folder` is never called. Throws when the image cannot be saved.
+    static func markdown(from pasteboard: NSPasteboard, into folder: () throws -> NotesFolder) throws -> String? {
+        guard let source = source(of: pasteboard) else { return nil }
+        let notesFolder = try folder()
+        let path: String
+        switch source {
+        case .file(let url):
+            path = try notesFolder.importImage(from: url)
+        case .imageData(let data):
+            path = try notesFolder.saveImage(data: data, fileExtension: "png")
+        }
+        return notesFolder.markdownImage(forRelativePath: path)
+    }
 }

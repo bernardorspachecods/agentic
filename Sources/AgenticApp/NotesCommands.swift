@@ -1,7 +1,7 @@
 import AgenticCore
 import SwiftUI
 
-/// The notifications the Formatar menu posts. Defined once here; the editor's bus names them in
+/// The notifications the Format menu posts. Defined once here; the editor's bus names them in
 /// `NoteEditorView`.
 enum FormatRequest {
     static let bold = Notification.Name("agentic.format.bold")
@@ -17,7 +17,8 @@ enum FindRequest {
 }
 
 /// Menu commands for the notes. Each command calls the same intent as its section "+"
-/// or context-menu counterpart. They are disabled while the board section is shown.
+/// or context-menu counterpart. They are disabled while the board section is shown. The Format commands also
+/// act on the Daily document while it is shown; Delete Note and Add Selection to Board do not.
 struct NotesCommands: Commands {
     let model: NotesModel
     /// The one board: "Add Selection to Board" opens its "Add To-do" sheet on the main window.
@@ -44,7 +45,7 @@ struct NotesCommands: Commands {
             Button(Strings.deleteNote) {
                 model.deleteSelected()
             }
-            .disabled(!notesShown)
+            .disabled(!notesShown || model.showsDaily)
 
             Button(Strings.addSelectionToBoard) {
                 model.addSelectionToBoard(board)
@@ -58,7 +59,7 @@ struct NotesCommands: Commands {
                 NotificationCenter.default.post(name: FormatRequest.bold, object: nil)
             }
             .shortcut(.bold, shortcuts)
-            .disabled(!notesShown || model.selection == nil)
+            .disabled(!notesShown || !model.editorIsShown)
 
             ForEach(Array(Strings.headingItems.enumerated()), id: \.offset) { index, title in
                 Button(title) {
@@ -67,7 +68,7 @@ struct NotesCommands: Commands {
                     )
                 }
                 .shortcut(ShortcutAction.headings[index], shortcuts)
-                .disabled(!notesShown || model.selection == nil)
+                .disabled(!notesShown || !model.editorIsShown)
             }
         }
     }

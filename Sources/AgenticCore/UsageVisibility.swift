@@ -27,12 +27,26 @@ public struct UsageVisibility: Equatable, Sendable {
         (showsClaude ? [.claude] : []) + (showsCodex ? [.codex] : [])
     }
 
+    /// The agents that are on, Claude then Codex. The same choice governs the usage panel and the start options.
+    public var implementers: [TaskImplementer] {
+        TaskImplementer.allCases.filter { shows($0) }
+    }
+
     public func shows(_ provider: UsageProvider) -> Bool {
         switch provider {
         case .claude: showsClaude
         case .codex: showsCodex
         case .other: false
         }
+    }
+
+    public func shows(_ implementer: TaskImplementer) -> Bool {
+        shows(implementer.usageProvider)
+    }
+
+    /// The agent a start slot uses: `implementer` when it is on, else the first agent that is on.
+    public func effective(_ implementer: TaskImplementer) -> TaskImplementer {
+        shows(implementer) ? implementer : (implementers.first ?? .claude)
     }
 
     /// False only for the one provider still shown, which cannot be hidden.
@@ -47,6 +61,16 @@ public struct UsageVisibility: Equatable, Sendable {
         case .claude: showsClaude = shown
         case .codex: showsCodex = shown
         case .other: break
+        }
+    }
+}
+
+extension TaskImplementer {
+    /// The usage provider of the same agent, so one toggle per agent drives both the panel and the start options.
+    public var usageProvider: UsageProvider {
+        switch self {
+        case .claude: .claude
+        case .codex: .codex
         }
     }
 }

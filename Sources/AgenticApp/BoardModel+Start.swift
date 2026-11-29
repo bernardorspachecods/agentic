@@ -42,21 +42,14 @@ extension BoardModel {
         startItem = nil
     }
 
-    /// The values the sheet opens with: the last values used, else the defaults.
-    func startValues() -> BoardStartValues {
-        BoardStartMemory.values()
+    /// The values the sheet opens with: the last values used, else the defaults, with the agents that are on.
+    func startValues(visibility: UsageVisibility) -> BoardStartValues {
+        BoardStartMemory.values(visibility: visibility)
     }
 
     /// The slot's values when its agent changes: the model and effort last used with that agent.
     func startSlot(_ slot: StartSlot, agent: TaskImplementer) -> RoleSlot {
         BoardStartMemory.slot(slot, agent: agent)
-    }
-
-    /// The reason the Start choice of the Add To-do sheet cannot start yet: the values' reason, else a description
-    /// that gives no title. Nil when the to-do can be added and started.
-    func addStartProblem(body: String, values: BoardStartValues) -> String? {
-        if let problem = startProblem(values) { return problem }
-        return TaskTitle.fromSelection(body) == nil ? Strings.startNeedsDescription : nil
     }
 
     /// The reason the values cannot start, shown under the sheet's fields; nil when Start may run.

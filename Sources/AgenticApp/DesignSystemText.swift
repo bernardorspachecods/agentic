@@ -39,10 +39,13 @@ enum TextRole {
     case cardBody
     /// Caption font, heavy, white. The DEV label on the orange pill of a development build.
     case devBadge
+    /// Body font, the system placeholder color. The hint inside an empty field, such as "Required", drawn the way a
+    /// text field draws its prompt.
+    case placeholder
 
     var font: Font {
         switch self {
-        case .body, .bodySecondary, .menuRow, .menuRowDisabled, .menuRowHighlighted:
+        case .body, .bodySecondary, .menuRow, .menuRowDisabled, .menuRowHighlighted, .placeholder:
             return .body
         case .caption, .captionSecondary, .cardBody:
             return .caption
@@ -77,6 +80,8 @@ enum TextRole {
             return AnyShapeStyle(Color.secondary)
         case .menuRowHighlighted, .devBadge:
             return AnyShapeStyle(Color.white)
+        case .placeholder:
+            return AnyShapeStyle(Color(nsColor: .placeholderTextColor))
         }
     }
 }

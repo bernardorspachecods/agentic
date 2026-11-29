@@ -22,15 +22,22 @@ final class NotesModel {
     private static let pollInterval: Duration = .seconds(1)
 
     private let reposProvider: @MainActor () -> [Repo]
+    /// The Daily document, shown in the detail column while `showsDaily` is true. Its methods are in `NotesModel+Daily.swift`.
+    let daily: DailyModel
     private var library: RepoNotesLibrary
     private(set) var sections: [RepoSection] = []
     /// The repos whose folder exists now, in list order. Stored so the views that depend on it
     /// update when a repo's folder appears or disappears.
     private(set) var availableRepos: [Repo] = []
+    /// True while the agentic repo is in the list and its folder exists: the Daily row is then in the sidebar.
+    private(set) var hasDailyRepo = false
+    /// True once the owner chose Daily and no note since. `showsDaily` also needs the repo and no search.
+    var dailySelected = false
     /// True while the "New Note" sheet is shown. Set and cleared by `NotesModel+NewNote.swift`.
     var isNewNotePresented = false
     var query = "" {
         didSet {
+            leaveDailyForSearch()
             refresh()
             applySearchSelection()
             postEditorSearch()
@@ -65,9 +72,12 @@ final class NotesModel {
     /// The stamps at the last check.
     private var snapshot: [NoteKey: Date] = [:]
 
-    /// - Parameter repos: the current repository list; read at every check, so a change in Settings
-    ///   shows in the sidebar.
-    init(repos: @escaping @MainActor () -> [Repo]) {
+    /// - Parameters:
+    ///   - repos: the current repository list; read at every check, so a change in Settings
+    ///     shows in the sidebar.
+    ///   - daily: the Daily document, which the sidebar's Daily row shows and the detail column edits.
+    init(repos: @escaping @MainActor () -> [Repo], daily: DailyModel) {
+        self.daily = daily
         reposProvider = repos
         library = RepoNotesLibrary(repos: repos())
         refresh()
@@ -92,17 +102,18 @@ final class NotesModel {
 
     // MARK: - Intents
 
-    /// Saves pending text, then shows the note. A failed save keeps the current selection.
+    /// Saves pending text, then shows the note, leaving Daily first when it is shown. A failed save keeps
+    /// the current selection.
     func select(_ key: NoteKey?) {
-        guard key != selection else { return }
-        guard leaveOpenNote() else { return }
+        guard key != selection || dailySelected else { return }
+        guard leaveDaily(), leaveOpenNote() else { return }
         selection = key
         loadSelected()
     }
 
     /// Creates a note in the repo, selects it and puts the cursor in the editor.
     func newNote(in repoID: String) {
-        guard leaveOpenNote() else { return }
+        guard leaveDaily(), leaveOpenNote() else { return }
         do {
             let key = NoteKey(repoID: repoID, noteID: try library.folder(for: repoID).create())
             refresh()
@@ -126,17 +137,9 @@ final class NotesModel {
     /// The Markdown for a pasted image, after saving it in the open note's repo; nil when the paste is
     /// text (the editor then pastes it as usual) or when saving failed (an error is shown).
     func markdownForPastedImage(_ pasteboard: NSPasteboard) -> String? {
-        guard let key = selection, let source = ImagePaste.source(of: pasteboard) else { return nil }
+        guard let key = selection else { return nil }
         do {
-            let folder = try library.folder(for: key.repoID)
-            let path: String
-            switch source {
-            case .file(let url):
-                path = try folder.importImage(from: url)
-            case .imageData(let data):
-                path = try folder.saveImage(data: data, fileExtension: "png")
-            }
-            return folder.markdownImage(forRelativePath: path)
+            return try ImagePaste.markdown(from: pasteboard, into: { try library.folder(for: key.repoID) })
         } catch {
             errorMessage = Strings.imageSaveFailed
             return nil
@@ -277,7 +280,7 @@ final class NotesModel {
     /// quit. Pending text is saved first. With a conflict pending, the editor text goes to a new
     /// note in the same repo and the disk version stays as the outside program wrote it. Returns
     /// false when the text could not be saved; the note then stays open.
-    private func leaveOpenNote() -> Bool {
+    func leaveOpenNote() -> Bool {
         guard let conflict = conflictKey else { return flushPendingSave() }
         return copyAsNewNote(editorText, in: conflict.repoID) != nil
     }
@@ -376,6 +379,7 @@ final class NotesModel {
     private func refresh() {
         availableRepos = library.availableRepos
         sections = library.sections(matching: query)
+        hasDailyRepo = DailyLocation.agenticRepo(in: library.repos)?.isAvailable == true
     }
 
     /// Reads the selected note into the editor. A note that cannot be read is deselected.

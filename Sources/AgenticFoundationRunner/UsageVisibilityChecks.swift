@@ -23,6 +23,25 @@ func usageVisibilityChecks() -> [Outcome] {
     ]
 }
 
+/// `UsageVisibility` as the start options read it: the agents that are on, and the agent a slot falls back to.
+func usageAgentVisibilityChecks() -> [Outcome] {
+    let claudeOnly = UsageVisibility(storedClaude: true, storedCodex: false)
+    let codexOnly = UsageVisibility(storedClaude: false, storedCodex: true)
+    let both = UsageVisibility(storedClaude: true, storedCodex: true)
+    return [
+        expectEqual("usage agents: nothing stored offers Claude only",
+                    UsageVisibility(storedClaude: nil, storedCodex: nil).implementers, [.claude]),
+        expectEqual("usage agents: both on are offered, Claude then Codex", both.implementers, [.claude, .codex]),
+        expectEqual("usage agents: Codex alone is offered", codexOnly.implementers, [.codex]),
+        expect("usage agents: an agent that is off is not shown", !claudeOnly.shows(TaskImplementer.codex)),
+        expect("usage agents: an agent that is on is shown", codexOnly.shows(TaskImplementer.codex)),
+        expectEqual("usage agents: an on agent stays the one used", both.effective(.codex), TaskImplementer.codex),
+        expectEqual("usage agents: an off agent falls back to the first one on", codexOnly.effective(.claude), TaskImplementer.codex),
+        expectEqual("usage agents: Codex off falls back to Claude", claudeOnly.effective(.codex), TaskImplementer.claude),
+        expectEqual("usage agents: the agent maps to its usage provider", TaskImplementer.codex.usageProvider, .codex),
+    ]
+}
+
 /// Failed providers are read from the `error` entries only, and never cover a provider with usage.
 func usageFailedProviderChecks() throws -> [Outcome] {
     let shell = URL(fileURLWithPath: "/bin/sh")

@@ -12,10 +12,14 @@ struct ContentView: View {
     /// The one board of the app: the board section shows it, and "Add Selection to Board" opens its sheet here.
     @Bindable var board: BoardModel
     @Bindable var sections: SectionModel
+    /// The Daily document, daily.md in the agentic repo, shown from the Notes sidebar.
+    let daily: DailyModel
     /// The repos collapsed in the sidebar, shared by the Notes and Board sidebars.
     let expansion: RepoExpansion
     /// Keep Awake: the toolbar glyph's middle stroke is blue while it holds the Mac.
     let keepAwake: KeepAwakeModel
+    /// The repo list: the Board's "+" is enabled by whether a repo folder exists, whether or not the Board was loaded.
+    let repos: ReposModel
 
     var body: some View {
         NavigationSplitView {
@@ -38,7 +42,7 @@ struct ContentView: View {
             Group {
                 switch sections.selected {
                 case .notes:
-                    NotesView(model: model)
+                    NotesView(model: model, daily: daily)
                 case .board:
                     BoardView(model: board)
                 }
@@ -63,8 +67,12 @@ struct ContentView: View {
                 sectionPicker
             }
         }
+        // Leaving the Notes section saves Daily's pending text, as the app does for a note it leaves.
+        .onChange(of: sections.selected) { old, _ in
+            if old == .notes { daily.flush() }
+        }
         .sheet(isPresented: addIsPresented) {
-            BoardAddSheet(model: board)
+            BoardAddSheet(model: board, presentation: .sheet)
         }
         .alert(Strings.errorTitle, isPresented: messageIsPresented) {
             Button(Strings.okButton) { board.dismissMessage() }
@@ -119,7 +127,7 @@ struct ContentView: View {
         Button(addTitle, systemImage: "plus", action: addAction)
             .labelStyle(.iconOnly)
             .help(addTitle)
-            .disabled(sections.selected == .notes ? model.availableRepos.isEmpty : board.availableRepos.isEmpty)
+            .disabled(sections.selected == .notes ? model.availableRepos.isEmpty : !repos.hasAvailableRepo)
     }
 
     private var addTitle: String {
@@ -145,9 +153,10 @@ struct ContentView: View {
         )
     }
 
+    /// The window's alert shows the board's message, except when the "New Task…" panel shows it.
     private var messageIsPresented: Binding<Bool> {
         Binding(
-            get: { board.message != nil },
+            get: { board.addPresentation.showsMessageInWindow(hasMessage: board.message != nil) },
             set: { if !$0 { board.dismissMessage() } }
         )
     }

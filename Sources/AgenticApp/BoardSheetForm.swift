@@ -44,17 +44,38 @@ struct BoardSheetLayout<Heading: View, Content: View, Footer: View>: View {
 
 /// The free-text section that ends a board sheet: the label as the section header and a multi-line editor as its
 /// row. The editor's height is the caller's, since the Add To-do sheet's description is shorter when Start is chosen.
+/// `prompt` is drawn inside the empty editor, where a text field draws its prompt, so a required field says so the
+/// same way in every sheet. `focus` lets a caller that has no sheet to focus its first field give the editor the keys.
 struct BoardSheetEditorSection: View {
     let label: String
     @Binding var text: String
+    var prompt: String?
     let height: CGFloat
+    var focus: FocusState<Bool>.Binding?
 
     var body: some View {
         Section(label) {
-            TextEditor(text: $text)
-                .textRole(.body)
-                .scrollContentBackground(.hidden)
-                .frame(height: height)
+            if let focus {
+                editor.focused(focus)
+            } else {
+                editor
+            }
         }
+    }
+
+    private var editor: some View {
+        TextEditor(text: $text)
+            .textRole(.body)
+            .scrollContentBackground(.hidden)
+            .frame(height: height)
+            .overlay(alignment: .topLeading) {
+                if let prompt, text.isEmpty {
+                    Text(prompt)
+                        .textRole(.placeholder)
+                        // The editor's text starts after its line fragment padding; the prompt starts there too.
+                        .padding(.leading, DesignSystem.textEditorTextInset)
+                        .allowsHitTesting(false)
+                }
+            }
     }
 }

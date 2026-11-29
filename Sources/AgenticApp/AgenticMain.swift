@@ -18,6 +18,8 @@ struct AgenticMain: App {
     @State private var board: BoardModel
     /// The section the main window shows, shared by the window, the commands and the menu bar panel.
     @State private var sections: SectionModel
+    /// The Daily document, daily.md in the agentic repo: shown in the Notes section's detail column.
+    @State private var daily: DailyModel
     /// The repos collapsed in the sidebar, shared by the Notes and Board sidebars.
     @State private var expansion: RepoExpansion
     /// The owner's shortcuts, read by the menu commands and changed in the Settings window.
@@ -27,30 +29,38 @@ struct AgenticMain: App {
     private let lifecycle: AppLifecycle
     /// Presents launch errors from the menu bar panel as alerts; lives as long as the app.
     private let panelLaunchAlert: PanelLaunchAlert
+    /// The "New Task…" panel, created once with the app; it shows the one board's Add To-do form.
+    private let newTaskPanel: NewTaskPanelController
 
     init() {
         let repos = ReposModel()
-        let notes = NotesModel(repos: { repos.repos })
+        let dailyModel = DailyModel(repos: { repos.repos })
+        let notes = NotesModel(repos: { repos.repos }, daily: dailyModel)
         let usageModel = UsageModel()
         _model = State(initialValue: notes)
         _reposModel = State(initialValue: repos)
         _usage = State(initialValue: usageModel)
-        _board = State(initialValue: BoardModel(repos: { repos.repos }))
+        let boardModel = BoardModel(repos: { repos.repos })
+        _board = State(initialValue: boardModel)
+        newTaskPanel = NewTaskPanelController(board: boardModel)
         _sections = State(initialValue: SectionModel())
+        _daily = State(initialValue: dailyModel)
         _expansion = State(initialValue: RepoExpansion())
         _shortcuts = State(initialValue: ShortcutSettingsModel())
         let keepAwakeModel = KeepAwakeModel()
         _keepAwake = State(initialValue: keepAwakeModel)
-        lifecycle = AppLifecycle(notes: notes)
+        lifecycle = AppLifecycle(notes: notes, daily: dailyModel)
         panelLaunchAlert = PanelLaunchAlert(repos: repos)
         // Polling starts with the app and runs while it runs, with or without a window.
         usageModel.start()
         keepAwakeModel.start()
+        AgentTestLaunch.openNewTaskPanelIfRequested(newTaskPanel)
     }
 
     var body: some Scene {
         Window(AgenticInfo.appName, id: AgenticWindow.main) {
-            ContentView(model: model, board: board, sections: sections, expansion: expansion, keepAwake: keepAwake)
+            ContentView(model: model, board: board, sections: sections, daily: daily,
+                        expansion: expansion, keepAwake: keepAwake, repos: reposModel)
         }
         .commands {
             NotesCommands(model: model, board: board, sections: sections, shortcuts: shortcuts)
@@ -58,7 +68,7 @@ struct AgenticMain: App {
         }
 
         MenuBarExtra {
-            MenuBarPanel(usage: usage, repos: reposModel, sections: sections)
+            MenuBarPanel(usage: usage, repos: reposModel, sections: sections, board: board, newTask: newTaskPanel)
         } label: {
             UsageMenuLabel(keepAwake: keepAwake)
         }

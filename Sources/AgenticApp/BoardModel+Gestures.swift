@@ -16,7 +16,7 @@ extension BoardModel {
 
     /// True while a sheet or an alert is open. The keys and drops do nothing then.
     var isModalOpen: Bool {
-        startItem != nil || detailItem != nil || isAddPresented || pendingDeletion != nil || message != nil
+        startItem != nil || detailItem != nil || addPresentation.isOpen || pendingDeletion != nil || message != nil
     }
 
     // MARK: - Drag

@@ -33,6 +33,12 @@ final class ReposModel {
         !isLaunching && repo.isAvailable
     }
 
+    /// True when at least one repo's folder exists: the rule that enables "New Task…" in the menu bar panel.
+    /// Read from the list itself, so it does not depend on whether the Board was ever loaded.
+    var hasAvailableRepo: Bool {
+        repos.contains(where: \.isAvailable)
+    }
+
     // MARK: - Intents
 
     /// Adds the picked folder.

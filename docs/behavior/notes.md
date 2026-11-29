@@ -6,7 +6,7 @@ tags: [behavior, notes, saving]
 
 # Notes window
 
-The app's main window is titled "Agentic"; the title stays in the Window menu, Mission Control and accessibility, but its toolbar shows the menu bar glyph (the template icon of the menu bar item, not the app icon) at the leading side instead of the title text. It has two sections, switched with the "Notes" and "Board" segmented control at the leading side of its toolbar, after the glyph (and the DEV pill in a development build): Notes, which is this document's subject, a sidebar and an editor, and Board, the board of tasks described in [board.md](/docs/behavior/board.md). The Notes commands (New note, Delete note, Add Selection to Board and the Format menu) are disabled while Board is shown. Repositories are managed in [Settings](/docs/behavior/settings.md) and opened from the menu bar, see [repos](/docs/behavior/repos.md); the window shows the notes of the repositories in that list. The usage panel's "Open Notes" action brings this section forward; see [usage](/docs/behavior/usage.md) for the panel's navigation actions.
+The app's main window is titled "Agentic"; the title stays in the Window menu, Mission Control and accessibility, but its toolbar shows the menu bar glyph (the template icon of the menu bar item, not the app icon) at the leading side instead of the title text. It has two sections, switched with the "Notes" and "Board" segmented control at the leading side of its toolbar, after the glyph (and the DEV pill in a development build): Notes, which is this document's subject, a sidebar and an editor, and Board, the board of tasks described in [board.md](/docs/behavior/board.md). The Notes commands (New note, Delete note, Add Selection to Board and the Format menu) are disabled while Board is shown. The Daily document, one Markdown file at the root of the agentic repository, is a row at the top of the Notes sidebar, described in [daily.md](/docs/behavior/daily.md). Repositories are managed in [Settings](/docs/behavior/settings.md) and opened from the menu bar, see [repos](/docs/behavior/repos.md); the window shows the notes of the repositories in that list. The usage panel's "Open Notes" action brings this section forward; see [usage](/docs/behavior/usage.md) for the panel's navigation actions.
 
 ## Navigation map
 
@@ -37,6 +37,7 @@ The app's main window is titled "Agentic"; the title stays in the Window menu, M
 - While the search is not blank and a note is open, the editor highlights the matches in that note and scrolls to the first one. The highlight is shown only; the note's text and file are not changed. Opening another note while the search is not blank highlights it too. A search of several words highlights only that exact phrase as typed, see the known gaps.
 - A search that matches exactly one note opens that note in the editor, as if it had been selected. Two or more matches select nothing. Clearing the search returns the sidebar and the editor to the note that was open when the search began, or to no note when none was open or that note no longer exists. A note the owner picked by hand during the search (a click on a row, Cmd+N or the New Note sheet) stays selected when the search is cleared.
 - With no repository whose folder exists the sidebar says "No repositories" and where to add them; a search with no match shows "No results".
+- The first section of the sidebar is Daily, headed "Daily", with one row that names the file, `daily.md`. It is shown while the repository named "agentic" is in the list and its folder exists, and it is hidden while a search is not blank, because search covers notes only. Selecting the row shows the Daily document in the detail column, and selecting a note, Cmd+N or the "+" shows the notes again. The Daily document's rules are in [daily.md](/docs/behavior/daily.md).
 
 ## Creating, selecting and deleting
 
@@ -67,7 +68,7 @@ Another program, typically an agent or an editor, can create, change or delete n
 
 ## Formatting
 
-- Format menu: Bold (Cmd+B), Heading 1, Heading 2 and Heading 3. The headings have no default keyboard shortcut, because Cmd+1 and Cmd+2 switch the sections (View menu). They act on the note in the editor and are disabled when no note is selected. The shortcuts of these commands and of New Note and Add Selection to Board are the defaults; the owner can change or remove them in Settings, Shortcuts (see [settings.md](/docs/behavior/settings.md)). No other shortcut is added.
+- Format menu: Bold (Cmd+B), Heading 1, Heading 2 and Heading 3. The headings have no default keyboard shortcut, because Cmd+1 and Cmd+2 switch the sections (View menu). They act on the note in the editor, or on the Daily document while Daily is shown, and are disabled when neither is shown. The shortcuts of these commands and of New Note and Add Selection to Board are the defaults; the owner can change or remove them in Settings, Shortcuts (see [settings.md](/docs/behavior/settings.md)). No other shortcut is added.
 
 ## Adding the selection to the board
 

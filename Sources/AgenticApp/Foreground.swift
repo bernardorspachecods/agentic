@@ -12,6 +12,39 @@ enum Foreground {
         NSApplication.shared.activate()
     }
 
+    /// Shows the app's floating panel where it is, without placing it. The app's own panel floats above the other
+    /// apps' windows and takes the keys without activating the app. The agent test copy keeps it at the normal level,
+    /// behind the owner's windows, and gives it no keys.
+    static func showPanel(_ panel: NSPanel) {
+        if BuildChannel.current.takesForeground {
+            panel.level = .floating
+            panel.makeKeyAndOrderFront(nil)
+        } else {
+            panel.level = .normal
+            panel.orderBack(nil)
+        }
+    }
+
+    /// A panel that loses key status drops to the normal level, so it stops floating over the window that was clicked.
+    static func demotePanel(_ panel: NSPanel) {
+        panel.level = .normal
+    }
+
+    /// A panel that becomes key floats again, as the owner came back to it.
+    static func floatPanel(_ panel: NSPanel) {
+        guard BuildChannel.current.takesForeground else { return }
+        panel.level = .floating
+    }
+
+    /// Centers `panel` on the screen under the pointer, or on the main screen when the pointer is on none.
+    static func placePanel(_ panel: NSPanel) {
+        let pointer = NSEvent.mouseLocation
+        guard let area = (NSScreen.screens.first { $0.frame.contains(pointer) } ?? NSScreen.main)?.visibleFrame else {
+            return
+        }
+        panel.setFrameOrigin(NSPoint(x: area.midX - panel.frame.width / 2, y: area.midY - panel.frame.height / 2))
+    }
+
     /// Called when a window shows the app's content. The agent test copy's window goes behind every
     /// other window and joins every Space: the accessibility API lists only windows on the current
     /// Space, so it stays reachable when the owner switches Space.

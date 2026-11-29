@@ -133,10 +133,10 @@ enum Strings {
     static let resetNow = "Resets now"
     static let providerFailed = "CodexBar could not read it"
 
-    // Usage (Settings tab)
-    static let usageSettingsTab = "Usage"
-    static let usagePanelSection = "Menu bar panel"
-    static let usagePanelCaption = "The providers whose usage the menu bar panel shows. At least one stays on."
+    // Models (Settings tab)
+    static let modelsSettingsTab = "Models"
+    static let agentsSection = "Agents"
+    static let agentsCaption = "An agent turned off is left out of the usage panel and is not offered when starting a task. At least one stays on."
     static let codexSignInSection = "Codex sign-in"
     static let codexSignIn = "Sign In to Codex Again…"
     static let codexSignInCaption = "Runs codex login in a new iTerm window; finish the sign-in in the browser, then choose Refresh in the panel. When CodexBar reads Codex from the web dashboard instead, sign in again in CodexBar's own settings."
@@ -149,6 +149,7 @@ enum Strings {
     // Menu bar item and its panel
     static let menuBarLabel = "Agentic usage and sessions"
     static let menuNoRepos = "No repos yet. Add them in Settings."
+    static let newTask = "New Task…"
     static let openBoard = "Open Board"
     static let openNotes = "Open Notes"
 
@@ -159,6 +160,13 @@ enum Strings {
     static let notesTitle = "Notes"
     static let sectionsLabel = "Section"
     static let boardTitle = "Board"
+    static let dailyTitle = "Daily"
+    static let repositoriesTitle = "Repositories"
+
+    // Daily: one file, daily.md, at the root of the agentic repository, shown from the Notes sidebar
+    static let dailyUnreadable = "daily.md could not be read as text."
+    static let dailySaveFailed = "Could not save daily.md. The text stays in the editor."
+    static let dailyLoadFailed = "Could not open daily.md."
 
     // Board section
     static let repositoryLabel = "Repository"
@@ -176,7 +184,6 @@ enum Strings {
     /// The prompt a Title field shows while it is empty, so the row reads as editable.
     static let requiredField = "Required"
     static let descriptionField = "Description"
-    static let startNeedsDescription = "Write a description to start."
     /// The last section of the Start Task sheet: text added to the prompt the session gets, not stored in the to-do.
     static let additionalTextField = "Additional text"
     static func columnTitle(_ kind: BoardColumnKind) -> String {

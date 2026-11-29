@@ -1,14 +1,16 @@
 import AppKit
 import SwiftUI
 
-/// The notes section's detail column: the editor for the selected note, with the section's folder watch
-/// and alerts. The sidebar is `NotesSidebar`, shown in the window's shared split view. The watch runs
-/// only while this column is shown and the app is active.
+/// The notes section's detail column: the editor for the selected note, or the Daily document while Daily is
+/// selected (`DailyView`), with the section's folder watch and alerts. The sidebar is `NotesSidebar`, shown in
+/// the window's shared split view. The notes watch runs only while this column is shown and the app is active;
+/// the Daily watch runs only while `DailyView` is shown.
 struct NotesView: View {
     @Bindable var model: NotesModel
+    let daily: DailyModel
 
     var body: some View {
-        NoteDetailView(model: model)
+        detail
         // The folder watch belongs to the section; the save-on-quit and save-on-resign hooks are
         // app-level (`AppLifecycle`), so they still run with no window open.
         .onAppear {
@@ -38,6 +40,15 @@ struct NotesView: View {
         }
         .sheet(isPresented: newNoteIsPresented) {
             NewNoteSheet(model: model)
+        }
+    }
+
+    @ViewBuilder
+    private var detail: some View {
+        if model.showsDaily {
+            DailyView(model: daily)
+        } else {
+            NoteDetailView(model: model)
         }
     }
 

@@ -25,16 +25,17 @@ From top to bottom:
    - Clicking a window row (the label line or the bar) expands it in place, and clicking again collapses it. A chevron at the leading edge of the label shows that the row expands, and it turns when the row is open. Several rows may be open at once, and the panel grows and shrinks with its content. The panel does not remember which rows were open: it hides when an action closes it, when the owner clicks elsewhere or presses Escape, and it always opens with every row collapsed.
    - The expanded details of a window, in secondary style, are its reset: "Resets in 3 h 20 min (5:10 AM)" when the window resets on the same day, and "Resets in 4 d 2 h (Sat, Nov 24, 1:15 PM)" when it resets on another day. A reset time that has passed reads "Resets now". The panel shows no wording about the expected pace: the pace only drives the warning color.
 2. A divider, then the header "Open Claude" with one button per repo, labeled with the repo's name. A button is disabled for a repo whose folder is missing and while a launch runs. With no repos the panel shows the text "No repos yet. Add them in Settings."
-3. A divider, then "Open Board" and "Open Notes". Each closes the panel, selects its section, brings the main window forward and reopens it if it was closed. The section is remembered across launches. The panel has no Quit button: the app quits with Cmd+Q or from its Dock menu, and closing the main window does not quit it.
+3. A divider, then "New Task…", "Open Board" and "Open Notes". "New Task…" closes the panel and opens the [Add To-do](/docs/behavior/board.md#actions) form in its own floating panel, centered under the pointer and above other apps. Clicking another window keeps it open with its form, and it floats again when clicked. It does not select the Board section, bring the main window forward or open it, and it takes the keys at once. The form is the one the toolbar "+" opens on Board. The row is disabled while no repo folder exists, and also while a form is already open or a start runs. "Open Board" and "Open Notes" each close the panel, select its section, bring the main window forward and reopen it if it was closed. The section is remembered across launches. The panel has no Quit button: the app quits with Cmd+Q or from its Dock menu, and closing the main window does not quit it.
 
 The panel closes as soon as one of its actions is chosen. A failed launch is then shown as a native alert, which needs no main window. See [repos](/docs/behavior/repos.md).
 
 ## Choosing the providers
 
-The Usage tab of Settings has one toggle per provider under "Menu bar panel". The panel shows a row for each provider that is on.
+The Models tab of Settings has one toggle per agent (Claude, Codex) under "Agents", described in [Settings](/docs/behavior/settings.md#the-models-tab). The panel shows a row for each agent that is on, and the same choice governs starting tasks: an agent that is off is not offered in the start options of the [board](/docs/behavior/board.md).
 
-- Claude is on and Codex is off by default. The choice is saved under the Settings keys `usageShowsClaude` and `usageShowsCodex` and applies to the panel at once.
-- At least one stays on: the toggle of the only provider still on is disabled. A stored pair with both off reads as the default.
+- Claude is on and Codex is off by default. The choice is saved under the Settings keys `usageShowsClaude` and `usageShowsCodex` and applies to the panel and the start options at once.
+- At least one stays on: the toggle of the only agent still on is disabled. A stored pair with both off reads as the default.
+- With one agent on, the start options hide the Agent choice and keep its model and effort. A start slot whose agent is off uses the first agent that is on, with that agent's remembered model and effort.
 - The fetch always reads both, whatever is shown, so a provider that is turned on has its numbers without a new refresh. The rule is `UsageVisibility` in Core.
 
 ## Signing in to Codex again

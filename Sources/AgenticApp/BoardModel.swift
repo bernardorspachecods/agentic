@@ -35,8 +35,12 @@ final class BoardModel {
     private(set) var footer: String?
     /// The message of the last failed action, shown as an alert until it is dismissed.
     private(set) var message: String?
-    /// True while the "Add To-do" sheet is shown.
-    private(set) var isAddPresented = false
+    /// Where the "Add To-do" form is shown: the main window's sheet, the floating panel, or nowhere.
+    private(set) var addPresentation: AddPresentation = .none
+    /// True while the "Add To-do" sheet is shown; the window's sheet binds to it.
+    var isAddPresented: Bool { addPresentation == .sheet }
+    /// Set when a panel's add ends with a launch message: the panel closes once it is dismissed.
+    private(set) var closesPanelOnDismiss = false
     /// What the open sheet starts with; nil for the board's own "+", which starts empty.
     private(set) var addDraft: TaskDraft?
     /// The task the user asked to delete and has not confirmed. Taken when asked, so a reload cannot
@@ -115,37 +119,43 @@ final class BoardModel {
 
     /// Opens the "Add To-do" sheet, starting from `draft` when one is given.
     func beginAddTask(_ draft: TaskDraft? = nil) {
+        refreshAvailableRepos()
         addDraft = draft
-        isAddPresented = true
+        addPresentation = .sheet
     }
 
-    /// Closes the "Add To-do" sheet without adding anything. Not while a start runs.
+    /// Opens the "Add To-do" form, empty, in the floating panel ("New Task…").
+    func beginAddTaskInPanel() {
+        refreshAvailableRepos()
+        addDraft = nil
+        addPresentation = .panel
+    }
+
+    /// Re-reads the available repos from the Settings list, without a reload, so a form opened before the
+    /// Board was ever shown still lists them. `selectedRepoID` is kept.
+    private func refreshAvailableRepos() {
+        let available = reposProvider().filter(\.isAvailable)
+        if available != availableRepos { availableRepos = available }
+    }
+
+    /// Closes the "Add To-do" form, sheet or panel, without adding anything. Not while a start runs.
     func cancelAddTask() {
         guard !isStarting else { return }
+        closeAddForm()
+    }
+
+    /// Closes whichever form is open. A panel's message closes with it, since only the panel showed it.
+    private func closeAddForm() {
+        if addPresentation == .panel { message = nil }
         addDraft = nil
-        isAddPresented = false
-    }
-
-    /// The title of the to-do the sheet adds: the typed title for Add; for Start, the title the description
-    /// gives (`TaskTitle.fromSelection`), since Start has no title field. Nil when there is no title.
-    nonisolated static func addedTitle(typed: String, body: String, start: BoardStartValues?) -> String? {
-        start == nil ? (try? TaskTitle.clean(typed)) : TaskTitle.fromSelection(body)
-    }
-
-    /// Add is enabled when a repo is chosen and the to-do has a title. Start also needs values that can start and
-    /// a description that gives a title (`addStartProblem`).
-    func canAddTask(title: String, body: String, repoID: String?, start: BoardStartValues?) -> Bool {
-        guard repoID != nil, Self.addedTitle(typed: title, body: body, start: start) != nil else { return false }
-        guard let start else { return true }
-        return addStartProblem(body: body, values: start) == nil
+        closesPanelOnDismiss = false
+        addPresentation = .none
     }
 
     /// Creates a to-do in the repo `repoID` through `bkf task new`, with `source` (`manual` by default), titled by
-    /// `addedTitle`. Closes the sheet on success; on failure the sheet stays open and the message is shown. With
-    /// `start`, the created to-do is launched with those values (`runStart`, the Start Task launch, with the
-    /// description as the body and no extra text), and the sheet stays open, its controls disabled, until the
-    /// start ends. Values that cannot start create nothing. A failed launch shows the board's message and leaves
-    /// the to-do in "To-do".
+    /// `addedTitle`. Closes the form on success; on failure it stays open with the message. With `start`, the to-do
+    /// is launched with those values (`runStart`) and the form stays open, its controls disabled, until the start
+    /// ends. Values that cannot start create nothing. A failed launch shows the message; the to-do stays in "To-do".
     func addTask(
         repoID: String, title: String, body: String, source: String = TaskDraft.manualSource, start: BoardStartValues? = nil
     ) {
@@ -173,8 +183,8 @@ final class BoardModel {
                     try client.create(repoPath: folder, title: clean, body: body, source: source, kind: .task)
                 }.value
                 if let options { await runStart(.task(task), options: options) }
-                addDraft = nil
-                isAddPresented = false
+                // A panel whose launch failed stays open with its message until the OK (`dismissMessage`).
+                if addPresentation == .panel && message != nil { closesPanelOnDismiss = true; addDraft = nil } else { closeAddForm() }
             } catch {
                 message = BoardMessages.message(for: error)
             }
@@ -212,9 +222,10 @@ final class BoardModel {
         pendingDeletion = nil
     }
 
-    /// Closes the error alert.
+    /// Closes the error alert. A panel whose add is finished closes too.
     func dismissMessage() {
         message = nil
+        if closesPanelOnDismiss { closeAddForm() }
     }
 
     /// True while the watch runs.

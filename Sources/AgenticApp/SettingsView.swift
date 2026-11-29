@@ -7,7 +7,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     case repositories
     case shortcuts
     case keepAwake
-    case usage
+    case models
     case board
 
     var id: String { rawValue }
@@ -18,7 +18,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .repositories: Strings.repositoriesTab
         case .shortcuts: Strings.shortcutsTab
         case .keepAwake: Strings.keepAwakeTab
-        case .usage: Strings.usageSettingsTab
+        case .models: Strings.modelsSettingsTab
         case .board: Strings.boardSettingsTab
         }
     }
@@ -30,7 +30,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .repositories: "folder"
         case .shortcuts: "keyboard"
         case .keepAwake: "cup.and.saucer"
-        case .usage: "gauge.with.dots.needle.50percent"
+        case .models: "cpu"
         case .board: "rectangle.split.3x1"
         }
     }
@@ -42,7 +42,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .repositories: RepositoriesSettingsTab()
         case .shortcuts: ShortcutSettingsTab()
         case .keepAwake: KeepAwakeSettingsTab()
-        case .usage: UsageSettingsTab()
+        case .models: ModelsSettingsTab()
         case .board: BoardSettingsTab()
         }
     }
