@@ -17,7 +17,6 @@ extension BoardModel {
         let taskID: String
         let title: String
         let body: String
-        let source: String?
         let folder: String
     }
 
@@ -119,12 +118,12 @@ extension BoardModel {
     nonisolated private static func target(for item: BoardItem, client: BkfClient) throws -> StartTarget {
         switch item {
         case .task(let task):
-            return StartTarget(taskID: task.id, title: task.title, body: task.body, source: task.source, folder: task.repo)
+            return StartTarget(taskID: task.id, title: task.title, body: task.body, folder: task.repo)
         case .backlog(let path, let entry):
             let task = try client.create(
                 repoPath: path, title: entry.heading, body: entry.body, source: entry.key, kind: .task
             )
-            return StartTarget(taskID: task.id, title: entry.heading, body: entry.body, source: entry.key, folder: path)
+            return StartTarget(taskID: task.id, title: entry.heading, body: entry.body, folder: path)
         }
     }
 
@@ -134,7 +133,7 @@ extension BoardModel {
     ) throws -> BkfLaunchOutcome {
         let images = Self.promptImagePaths(in: target.body + "\n" + additionalText, folder: target.folder)
         let prompt = TaskPrompt.text(
-            title: target.title, body: target.body, source: target.source,
+            title: target.title, body: target.body,
             sessionRole: options.sessionRole, other: options.other, mode: options.mode,
             extraText: additionalText, images: images
         )

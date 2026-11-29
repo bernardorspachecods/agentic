@@ -4,11 +4,11 @@ import Foundation
 public enum TaskPrompt {
     /// The prompt of a task started through `bkf`: the mode prefix and the title on the first line, the body (when not empty, and without a first line that only repeats the title),
     /// the extra text (when not empty, trimmed, after the body), the image paths (when not empty, one list item each),
-    /// the source (when set) and the description of the other role.
+    /// and the description of the other role.
     /// The extra text is part of this prompt only; the task never stores it. It names no folder and no command: the session
     /// starts in the task's worktree, and the `bkf` task hook gives the agent its signals.
     public static func text(
-        title: String, body: String, source: String?,
+        title: String, body: String,
         sessionRole: SessionRole = .implementer, other: RoleChoice? = nil, mode: TaskMode = .free,
         extraText: String = "", images: [String] = []
     ) -> String {
@@ -23,9 +23,6 @@ public enum TaskPrompt {
         }
         if !images.isEmpty {
             sections.append("Images (open each file to see it):\n" + images.map { "- \($0)" }.joined(separator: "\n"))
-        }
-        if let source, !source.isEmpty {
-            sections.append("Source: \(source)")
         }
         sections.append(roles(sessionRole: sessionRole, other: other))
         return sections.joined(separator: "\n\n") + "\n"
