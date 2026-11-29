@@ -17,6 +17,15 @@ func taskPromptChecks() -> [Outcome] {
     outcomes.append(expectEqual("task prompt: the body is trimmed",
                                 TaskPrompt.text(title: "T", body: "  x  ", source: nil, other: nil),
                                 "Task: T\n\nx\n\nReview: no separate review was requested.\n"))
+    outcomes.append(expectEqual("task prompt: a body that only repeats the title is left out",
+                                TaskPrompt.text(title: "Open a dev session", body: " Open a dev session \n", source: nil, other: nil),
+                                "Task: Open a dev session\n\nReview: no separate review was requested.\n"))
+    outcomes.append(expectEqual("task prompt: a body's first line that repeats the title is left out",
+                                TaskPrompt.text(title: "T", body: "T\n\nMore detail.", source: nil, other: nil),
+                                "Task: T\n\nMore detail.\n\nReview: no separate review was requested.\n"))
+    outcomes.append(expectEqual("task prompt: a body that only starts like the title is kept",
+                                TaskPrompt.text(title: "T", body: "T and more", source: nil, other: nil),
+                                "Task: T\n\nT and more\n\nReview: no separate review was requested.\n"))
     outcomes.append(expectEqual("task prompt: no other model says no separate review",
                                 TaskPrompt.text(title: "T", body: "", source: nil, sessionRole: .reviewer, other: nil),
                                 "Task: T\n\nReview: no separate review was requested.\n"))
