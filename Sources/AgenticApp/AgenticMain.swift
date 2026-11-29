@@ -24,9 +24,15 @@ struct AgenticMain: App {
     @State private var shortcuts: ShortcutSettingsModel
     /// Keep Awake: the mode, the scope and the power assertion, for Settings.
     @State private var keepAwake: KeepAwakeModel
+    /// Voice notes: one capture from start to save, spoken or typed. Its shortcuts are below.
+    @State private var voiceNote: VoiceNoteModel
+    /// The two global shortcuts of voice notes. Held here so they stay registered for the app's life.
+    private let voiceHotKeys: [GlobalHotKey]
     private let lifecycle: AppLifecycle
     /// Presents launch errors from the menu bar panel as alerts; lives as long as the app.
     private let panelLaunchAlert: PanelLaunchAlert
+    /// Shows the voice note panel while a capture is open; lives as long as the app.
+    private let voicePresenter: VoiceNotePresenter
 
     init() {
         let repos = ReposModel()
@@ -41,11 +47,34 @@ struct AgenticMain: App {
         _shortcuts = State(initialValue: ShortcutSettingsModel())
         let keepAwakeModel = KeepAwakeModel()
         _keepAwake = State(initialValue: keepAwakeModel)
+        let voice = VoiceNoteModel(repos: repos, notes: notes, recorder: SpeechRecorder(), filer: VoiceFiler())
+        _voiceNote = State(initialValue: voice)
+        voiceHotKeys = Self.registerVoiceHotKeys(voice)
         lifecycle = AppLifecycle(notes: notes)
         panelLaunchAlert = PanelLaunchAlert(repos: repos)
+        voicePresenter = VoiceNotePresenter(model: voice)
         // Polling starts with the app and runs while it runs, with or without a window.
         usageModel.start()
         keepAwakeModel.start()
+    }
+
+    /// Registers the two voice note shortcuts. A shortcut that cannot be registered is not fatal:
+    /// the model says so, and the other shortcut and the rest of the app still work.
+    @MainActor
+    private static func registerVoiceHotKeys(_ voice: VoiceNoteModel) -> [GlobalHotKey] {
+        let toggle = GlobalHotKey(binding: .voiceNote) { voice.toggle() }
+        let typing = GlobalHotKey(binding: .typeNote) { voice.startTyping() }
+        do {
+            try toggle.register()
+        } catch {
+            voice.hotKeyUnavailable = true
+        }
+        do {
+            try typing.register()
+        } catch {
+            voice.typeHotKeyUnavailable = true
+        }
+        return [toggle, typing]
     }
 
     var body: some Scene {
@@ -58,7 +87,7 @@ struct AgenticMain: App {
         }
 
         MenuBarExtra {
-            MenuBarPanel(usage: usage, repos: reposModel, sections: sections)
+            MenuBarPanel(usage: usage, repos: reposModel, sections: sections, voiceNote: voiceNote)
         } label: {
             UsageMenuLabel(keepAwake: keepAwake)
         }

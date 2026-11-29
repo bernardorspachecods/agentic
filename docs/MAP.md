@@ -15,6 +15,7 @@ description: "Current Agentic documentation: technical architecture (one documen
 | Check what the board section shows, its actions and what it never touches | [Board section](/docs/behavior/board.md) |
 | Check what the usage footer shows, its states and refresh rules | [Usage footer](/docs/behavior/usage.md) |
 | Check what the Settings window offers and when a size applies | [Settings](/docs/behavior/settings.md) |
+| Check how a spoken or typed voice note is filed into a repository's notes, which shortcuts and model it uses, and what is not built | [Voice notes](/docs/behavior/voice-notes.md) |
 | Check how the Mac is kept awake (never, always, or while a task is working) and its scope | [Keep Awake](/docs/behavior/keep-awake.md) |
 
 ## Conventions
@@ -32,6 +33,7 @@ Before writing or revising a document here, follow [documentacao.md](/repo-libra
 | What repositories do: the list kept in Settings, the Open Claude action from the menu bar panel (tmux session, new window or tab in iTerm, Automation permission), with the known gaps. | [repos.md](/docs/behavior/repos.md) |
 | What the Settings window offers: a tabbed window with a Terminal tab (the size of the terminal windows Agentic opens, in columns and rows, and where the new iTerm window appears), a Repositories tab (the list of repos), a Shortcuts tab (every menu shortcut, changeable by recording a key) a Keep Awake tab (when the Mac is kept awake and the scope), a Usage tab (which providers the menu bar panel shows, and the Codex sign-in) and a Board tab (the reset widths of the board's side columns, and buttons to reset them or to use the widths on the board), when a change applies, the defaults and limits, how to add a tab, and the known gaps about iTerm. | [settings.md](/docs/behavior/settings.md) |
 | What the menu bar usage panel shows: the Claude and Codex session and weekly usage from the CodexBar command line, which providers are shown and the Codex sign-in from Settings, the expandable rows with their reset time, each failure state, the refresh rules, and the known gaps. | [usage.md](/docs/behavior/usage.md) |
+| What voice notes do: the spoken and typed captures from two global shortcuts and the menu bar panel, the preview and the save into a repository's notes.md, how the local model is chosen and what it is told, what happens with no model, permissions, and the known gaps. | [voice-notes.md](/docs/behavior/voice-notes.md) |
 | Technical architecture of the Swift code: the boundary between the Core and App targets, who coordinates state, and where notes live. | [architecture.md](/docs/technical/architecture.md) |
 | How the Agentic code is verified: the one command that runs every check on this machine, what each check covers, and the areas with no automated coverage that must be treated as known gaps. | [verification.md](/docs/technical/verification.md) |
 <!-- BKF:GENERATED-MEMBER-INVENTORY:END -->
