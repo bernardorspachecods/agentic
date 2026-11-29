@@ -8,7 +8,7 @@ public enum LocalModelHost: Sendable, Equatable {
 
     public var baseURL: URL {
         switch self {
-        case .devlab: URL(string: "http://100.114.139.82:11434")!
+        case .devlab: URL(string: "http://devlab:11434")!
         case .mac: URL(string: "http://localhost:11434")!
         }
     }

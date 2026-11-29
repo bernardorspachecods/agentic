@@ -35,7 +35,7 @@ final class OllamaFake: LocalModelTransport, @unchecked Sendable {
 func ollamaAnswer(devlabUp: Bool, macUp: Bool, generate: @escaping @Sendable () -> (Int, String))
     -> @Sendable (URLRequest) throws -> (Data, HTTPURLResponse) {
     { request in
-        let up = request.url?.host == "100.114.139.82" ? devlabUp : macUp
+        let up = request.url?.host == "devlab" ? devlabUp : macUp
         guard up else { throw CheckFailure(message: "host is silent") }
         if request.url?.path == "/api/version" {
             return try httpReply(request, 200, #"{"version":"0.0.0"}"#)
