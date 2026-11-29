@@ -1,8 +1,8 @@
 import Foundation
 import AgenticCore
 
-private func append(_ line: String, _ section: String, _ text: String) -> String {
-    NoteAppend.appending(line: line, toSection: section, in: text)
+private func append(_ line: String, _ section: String, _ text: String, newParentAtTop: Bool = false) -> String {
+    NoteAppend.appending(line: line, toSection: section, in: text, newParentAtTop: newParentAtTop)
 }
 
 /// Lines joined with line feeds and a final one; trailing spaces in the owner's shape are kept exactly.
@@ -79,5 +79,75 @@ func noteAppendChecks() -> [Outcome] {
     let crlfResult = append("NEW", "A", crlf)
     outcomes.append(expect("note append: CRLF text does not crash and ends with a newline",
                            crlfResult.hasSuffix("\n") && crlfResult.contains("NEW")))
+    outcomes += twoLevelChecks()
+    return outcomes
+}
+
+/// `Parent > Child` sections: the Daily shape, a child found only in its parent, and the missing cases.
+private func twoLevelChecks() -> [Outcome] {
+    let daily = lines([
+        "## 29 November",
+        "### desmor-hub",
+        "- Focus on getting the app out so we can settle all the bugs sunday",
+        "",
+        "### agentic",
+        "- centralize the launch a session flow, no need for a seperate modal to add a task and to launch it",
+        "",
+        "# !!! Start mom's app !!!",
+    ])
+    var outcomes = [Outcome]()
+    outcomes.append(expectEqual("two-level: a line goes under the child, before the blank line",
+                                append("- x", "29 November > agentic", daily),
+                                lines([
+                                    "## 29 November",
+                                    "### desmor-hub",
+                                    "- Focus on getting the app out so we can settle all the bugs sunday",
+                                    "",
+                                    "### agentic",
+                                    "- centralize the launch a session flow, no need for a seperate modal to add a task and to launch it",
+                                    "- x",
+                                    "",
+                                    "# !!! Start mom's app !!!",
+                                ])))
+    outcomes.append(expectEqual("two-level: a missing child is added after the parent's last line, with one blank line",
+                                append("- x", "29 November > data-science", daily),
+                                lines([
+                                    "## 29 November",
+                                    "### desmor-hub",
+                                    "- Focus on getting the app out so we can settle all the bugs sunday",
+                                    "",
+                                    "### agentic",
+                                    "- centralize the launch a session flow, no need for a seperate modal to add a task and to launch it",
+                                    "",
+                                    "### data-science",
+                                    "- x",
+                                    "",
+                                    "# !!! Start mom's app !!!",
+                                ])))
+    outcomes.append(expectEqual("two-level: a missing parent is added at the top, with its child and the line",
+                                append("- x", "30 November > agentic", daily, newParentAtTop: true),
+                                lines([
+                                    "## 30 November",
+                                    "### agentic",
+                                    "- x",
+                                    "",
+                                ]) + daily))
+    outcomes.append(expectEqual("two-level: a missing parent is added at the end by default",
+                                append("- x", "30 November > agentic", lines(["### A", "- a"])),
+                                lines(["### A", "- a", "", "## 30 November", "### agentic", "- x"])))
+
+    let twoParents = lines(["## A", "### x", "- a", "", "## B", "### x", "- b"])
+    outcomes.append(expectEqual("two-level: the child is found only inside its parent",
+                                append("- new", "B > x", twoParents),
+                                lines(["## A", "### x", "- a", "", "## B", "### x", "- b", "- new"])))
+    outcomes.append(expectEqual("two-level: a same-named child under another parent is not used",
+                                append("- new", "A > x", twoParents),
+                                lines(["## A", "### x", "- a", "- new", "", "## B", "### x", "- b"])))
+    outcomes.append(expectEqual("two-level: a child heading missing under its parent is added there",
+                                append("- x", "P > C", lines(["## P", "- a", "", "## Q", "- q"])),
+                                lines(["## P", "- a", "", "### C", "- x", "", "## Q", "- q"])))
+    outcomes.append(expectEqual("two-level: a child in its parent is not matched when a later section has it",
+                                append("- x", "P > Q", lines(["## Q", "- q", "", "## P", "- p"])),
+                                lines(["## Q", "- q", "", "## P", "- p", "", "### Q", "- x"])))
     return outcomes
 }

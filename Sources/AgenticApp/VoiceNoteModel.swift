@@ -100,7 +100,7 @@ final class VoiceNoteModel {
 
     /// The sections of a repo in the current preview's catalog; empty when there is none.
     func sections(ofRepo repoID: String) -> [String] {
-        catalog.first { $0.id == repoID }?.sections ?? []
+        catalog.first { $0.id == repoID }?.sectionNames(of: .note("notes")) ?? []
     }
 
     // MARK: - Intents
@@ -311,9 +311,11 @@ final class VoiceNoteModel {
     /// Builds the catalog for every repo and asks the filer. A failed filing still yields a proposal:
     /// the transcript as one line in the inbox, so nothing spoken is lost.
     nonisolated static func fileOffMain(transcript: String, repos: [Repo], filer: VoiceFiler) async -> FilingOutcome {
-        let catalog = repos.map { VoiceFilingCatalog.repo(for: $0) }
+        let catalog = repos.map { VoiceFilingCatalog.repo(for: $0, includesDaily: false) }
         do {
-            let (proposal, host) = try await filer.file(transcript: transcript, repos: catalog)
+            let (proposal, host) = try await filer.file(
+                transcript: transcript, repos: catalog, today: VoiceFilingPrompt.dayTitle(for: Date())
+            )
             return FilingOutcome(transcript: transcript, proposal: proposal, catalog: catalog, host: host, problem: nil)
         } catch {
             return FilingOutcome(
@@ -327,6 +329,6 @@ final class VoiceNoteModel {
     }
 
     nonisolated static func saveOffMain(line: String, section: String, root: URL) -> Result<Void, Error> {
-        Result { try VoiceNoteSaver.save(line: line, section: section, toRepoAt: root) }
+        Result { _ = try VoiceNoteSaver.save(line: line, section: section, target: .note("notes"), toRepoAt: root) }
     }
 }

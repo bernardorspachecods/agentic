@@ -1,21 +1,43 @@
 import Foundation
 
-/// The request sent to the local model for a spoken idea, the JSON schema of its answer, and the
-/// reading of that answer into a `VoiceFilingProposal`. Pure: no network, no files.
+/// The requests sent to the local model for a spoken idea or a correction of its proposal, the JSON schema
+/// of the answer, and the reading of that answer into a `VoiceFilingProposal`. Pure: no network, no files.
+/// The texts are in `VoiceFilingTemplate`.
 public enum VoiceFilingPrompt {
-    /// The prompt for `transcript`, with one line per repository in `repos`.
-    public static func text(transcript: String, repos: [VoiceFilingRepo]) -> String {
-        let halves = template().components(separatedBy: "<transcript>")
-        let head = (halves.first ?? "").replacingOccurrences(of: "<repo lines>", with: repoLines(repos))
-        let tail = halves.count > 1 ? halves[1] : ""
-        return head + transcript + tail
+    /// The prompt for `transcript`, with the day title `today` and the catalog of `repos`.
+    public static func text(transcript: String, repos: [VoiceFilingRepo], today: String) -> String {
+        let filled = fill(VoiceFilingTemplate.common + VoiceFilingTemplate.examples, repos: repos, today: today)
+        return filled.replacingOccurrences(of: "{{TRANSCRIPT}}", with: transcript)
     }
 
-    /// The JSON schema of the model's answer: `repo` is one of the repo names or "inbox".
+    /// The prompt that asks the model to apply `instruction` to `proposal` and answer the whole proposal again.
+    public static func revisionText(
+        proposal: VoiceFilingProposal, instruction: String, repos: [VoiceFilingRepo], today: String
+    ) -> String {
+        let filled = fill(VoiceFilingTemplate.common + VoiceFilingTemplate.revisionTail, repos: repos, today: today)
+        return filled
+            .replacingOccurrences(of: "{{DRAFT_JSON}}", with: draftJSON(proposal, repos: repos))
+            .replacingOccurrences(of: "{{INSTRUCTION}}", with: instruction)
+    }
+
+    /// The day title of `date` as `daily.md` writes its days: `d MMMM` in English, e.g. `29 November`.
+    public static func dayTitle(for date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "d MMMM"
+        return formatter.string(from: date)
+    }
+
+    /// The JSON schema of the model's answer: `repo` is one of the repo names or "inbox", `file` one of the
+    /// files' model values or "new".
     public static func schema(for repos: [VoiceFilingRepo]) -> [String: Any] {
         let names: [String] = repos.map(\.name) + ["inbox"]
+        let files = uniqueValues(
+            repos.flatMap { $0.files.map { $0.target.modelValue } } + [VoiceFilingTarget.newNote.modelValue]
+        )
         let properties: [String: Any] = [
             "repo": ["type": "string", "enum": names] as [String: Any],
+            "file": ["type": "string", "enum": files] as [String: Any],
             "section": ["type": "string"] as [String: Any],
             "new_section": ["type": "boolean"] as [String: Any],
             "line": ["type": "string"] as [String: Any],
@@ -23,7 +45,7 @@ public enum VoiceFilingPrompt {
         return [
             "type": "object",
             "properties": properties,
-            "required": ["repo", "section", "new_section", "line"],
+            "required": ["repo", "file", "section", "new_section", "line"],
         ]
     }
 
@@ -34,15 +56,17 @@ public enum VoiceFilingPrompt {
             throw VoiceFilingError.badModelAnswer
         }
         let repoName = answer.repo?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        let target = repoName.lowercased() == "inbox" ? nil : repos.first {
+        let repo = repoName.lowercased() == "inbox" ? nil : repos.first {
             $0.name.caseInsensitiveCompare(repoName) == .orderedSame
         }
-        let section = sectionChoice(answer.section ?? "", in: target)
+        let target = fileTarget(answer.file, in: repo)
+        let section = sectionChoice(answer.section ?? "", in: repo, target: target)
         return VoiceFilingProposal(
-            repoID: target?.id,
+            repoID: repo?.id,
             section: section.name,
             isNewSection: section.isNew,
-            line: try noteLine(answer.line ?? "")
+            line: try noteLine(answer.line ?? ""),
+            target: target
         )
     }
 
@@ -51,57 +75,54 @@ public enum VoiceFilingPrompt {
     /// The answer as the model writes it; every field is optional so a partial answer still reads.
     private struct Answer: Decodable {
         let repo: String?
+        let file: String?
         let section: String?
         let line: String?
     }
 
-    private static func template() -> String {
-        """
-        You file a spoken idea into the owner's notes. Each repository has one notes file with these sections:
-        <repo lines>
-
-        Rules:
-        - repo: the repository the idea is about. Use "inbox" if it fits none.
-        - section: an existing section of that repo when one fits; otherwise a short new section name and new_section=true.
-        - line: the idea condensed into one Markdown line. Use "- [ ] " for something to do, "- " otherwise.
-          Keep the owner's meaning and every detail; drop filler and framing ("olha", "lembrei-me", "tenho de", "era fixe", "remind me to", "hum").
-          Do not add anything they did not say.
-        - Examples:
-          "olha no hub tenho de meter o SLA editável" -> desmor-hub, to do list, "- [ ] meter SLA editável"
-          "remind me to read the Choi 2019 paper again" -> data-science, Papers to look, "- Choi et al. (2019): read again"
-        - Write the line in the language the owner spoke. If Portuguese, write Portuguese from Portugal, never Brazilian Portuguese (ecrã not tela, ficheiro not arquivo, correr not rodar, telemóvel not celular, tu not você).
-
-        Spoken idea (transcribed): "<transcript>"
-        """
+    private static func fill(_ template: String, repos: [VoiceFilingRepo], today: String) -> String {
+        template
+            .replacingOccurrences(of: "{{TODAY}}", with: today)
+            .replacingOccurrences(of: "{{CATALOG}}", with: VoiceFilingTemplate.catalogLines(repos))
     }
 
-    private static func repoLines(_ repos: [VoiceFilingRepo]) -> String {
-        repos.map { repo in
-            "- \(repo.name): \(repo.about) Sections: \(jsonArray(repo.sections))"
-        }.joined(separator: "\n")
-    }
-
-    private static func jsonArray(_ values: [String]) -> String {
-        guard let data = try? JSONSerialization.data(withJSONObject: values, options: [.withoutEscapingSlashes]),
-              let text = String(data: data, encoding: .utf8) else { return "[]" }
+    /// The draft as the revision prompt shows it: the repo's name (`inbox` for none) and the schema's fields.
+    private static func draftJSON(_ proposal: VoiceFilingProposal, repos: [VoiceFilingRepo]) -> String {
+        let repoName = repos.first { $0.id == proposal.repoID }?.name ?? "inbox"
+        let object: [String: Any] = [
+            "repo": repoName,
+            "file": proposal.target.modelValue,
+            "section": proposal.section,
+            "new_section": proposal.isNewSection,
+            "line": proposal.line,
+        ]
+        guard let data = try? JSONSerialization.data(withJSONObject: object, options: [.sortedKeys, .withoutEscapingSlashes]),
+              let text = String(data: data, encoding: .utf8) else { return "{}" }
         return text
     }
 
-    /// The section to use: an existing one matched ignoring case and `#`/spaces, otherwise the model's
-    /// name as new. A repo without sections always gets "To do"; so does an empty name.
-    private static func sectionChoice(_ modelSection: String, in target: VoiceFilingRepo?)
+    /// The file the model named when it is one of the repo's files; `new` for a new notes file; else `notes`.
+    private static func fileTarget(_ value: String?, in repo: VoiceFilingRepo?) -> VoiceFilingTarget {
+        guard let repo else { return .note("notes") }
+        let wanted = (value ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        if wanted == VoiceFilingTarget.newNote.modelValue { return .newNote }
+        return repo.files.map(\.target).first { $0.modelValue == wanted } ?? .note("notes")
+    }
+
+    /// The section to use: an existing one of the file matched ignoring case, spelled as it is; otherwise
+    /// the model's name as new. An empty name is "To do".
+    private static func sectionChoice(_ modelSection: String, in repo: VoiceFilingRepo?, target: VoiceFilingTarget)
         -> (name: String, isNew: Bool) {
-        let wanted = VoiceFilingCatalog.cleanSection(modelSection)
-        let existing = target?.sections ?? []
-        if target != nil && existing.isEmpty || wanted.isEmpty {
-            return ("To do", true)
+        let cleaned = VoiceFilingCatalog.cleanSection(modelSection)
+        let wanted = cleaned.isEmpty ? "To do" : cleaned
+        guard let repo, repo.exists(section: wanted, in: target) else {
+            return (wanted, true)
         }
-        if let match = existing.first(where: {
-            VoiceFilingCatalog.cleanSection($0).caseInsensitiveCompare(wanted) == .orderedSame
-        }) {
-            return (match, false)
+        let key = VoiceFilingRepo.normalizedSection(wanted)
+        let existing = repo.sectionNames(of: target).first {
+            VoiceFilingRepo.normalizedSection($0).caseInsensitiveCompare(key) == .orderedSame
         }
-        return (wanted, true)
+        return (existing ?? wanted, false)
     }
 
     /// One line, starting with "- ". Newlines become spaces; a line with no text after "-" or "- [ ]" throws.
@@ -113,5 +134,10 @@ public enum VoiceFilingPrompt {
         if bare.hasPrefix("[ ]") { bare = String(bare.dropFirst(3)).trimmingCharacters(in: .whitespaces) }
         guard !bare.isEmpty else { throw VoiceFilingError.emptyLine }
         return trimmed.hasPrefix("- ") ? trimmed : "- " + trimmed
+    }
+
+    private static func uniqueValues(_ values: [String]) -> [String] {
+        var seen = Set<String>()
+        return values.filter { seen.insert($0).inserted }
     }
 }

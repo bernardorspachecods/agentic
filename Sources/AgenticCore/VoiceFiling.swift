@@ -1,18 +1,40 @@
 import Foundation
 
-/// One repository as the voice filing model sees it: its id and name, a short description and the
-/// section headings of its `notes.md` in file order.
+/// One repository as the voice filing model sees it: its id and name, a short description and its
+/// notes files in the order the model is shown them (the Daily file last, when it is included).
 public struct VoiceFilingRepo: Equatable, Sendable {
     public let id: String
     public let name: String
     public let about: String
-    public let sections: [String]
+    public let files: [VoiceFilingFile]
 
-    public init(id: String, name: String, about: String, sections: [String]) {
+    public init(id: String, name: String, about: String, files: [VoiceFilingFile]) {
         self.id = id
         self.name = name
         self.about = about
-        self.sections = sections
+        self.files = files
+    }
+}
+
+/// One file a voice note can go into, with the section headings it has in file order.
+public struct VoiceFilingFile: Equatable, Sendable {
+    public let target: VoiceFilingTarget
+    public let headings: [VoiceFilingHeading]
+
+    public init(target: VoiceFilingTarget, headings: [VoiceFilingHeading]) {
+        self.target = target
+        self.headings = headings
+    }
+}
+
+/// A section heading of a file: its level (1 to 6) and its text without `#` and spaces at the ends.
+public struct VoiceFilingHeading: Equatable, Sendable {
+    public let level: Int
+    public let text: String
+
+    public init(level: Int, text: String) {
+        self.level = level
+        self.text = text
     }
 }
 
@@ -30,28 +52,37 @@ public struct VoiceFilingProposal: Equatable, Sendable {
     public let section: String
     public let isNewSection: Bool
     public let line: String
+    /// The file of the repository the line goes into.
+    public let target: VoiceFilingTarget
 
-    public init(repoID: String?, section: String, isNewSection: Bool, line: String) {
+    public init(repoID: String?, section: String, isNewSection: Bool, line: String, target: VoiceFilingTarget) {
         self.repoID = repoID
         self.section = section
         self.isNewSection = isNewSection
         self.line = line
+        self.target = target
     }
 }
 
 /// Reads what the voice filing model needs to know about a repository. Pure apart from reading the
-/// repository's `README.md`, `MAP.md` and `notes.md`; it never writes.
+/// repository's `README.md`, `MAP.md` and notes files; it never writes.
 public enum VoiceFilingCatalog {
-    /// The repository's `VoiceFilingRepo`. A missing file counts as empty: no description from it, no sections.
-    public static func repo(for repo: Repo) -> VoiceFilingRepo {
+    /// The repository's `VoiceFilingRepo`. A missing file counts as empty: no description from it, no headings.
+    /// The notes files come first, from `NotesFolder.list()`; a missing `notes` file is still listed first.
+    /// The Daily file (`DailyLocation.fileName`) comes last, and only when `includesDaily`.
+    public static func repo(for repo: Repo, includesDaily: Bool) -> VoiceFilingRepo {
         let folder = URL(fileURLWithPath: repo.path, isDirectory: true)
         let readme = contents(folder.appendingPathComponent("README.md"))
         let map = contents(folder.appendingPathComponent("MAP.md"))
-        let notes = contents(folder.appendingPathComponent("notes.md")) ?? ""
+        var files = noteFiles(in: folder)
+        if includesDaily {
+            let daily = contents(folder.appendingPathComponent(DailyLocation.fileName)) ?? ""
+            files.append(VoiceFilingFile(target: .daily, headings: headings(in: daily)))
+        }
         return VoiceFilingRepo(
             id: repo.id, name: repo.name,
             about: describe(readme: readme, map: map, name: repo.name),
-            sections: headings(in: notes)
+            files: files
         )
     }
 
@@ -70,16 +101,16 @@ public enum VoiceFilingCatalog {
 
     /// The section headings (`#` to `######`) of a notes file in file order, cleaned by `cleanSection`.
     /// Lines between fence lines (starting with ``` or ~~~, as `NoteAppend` reads them) are never headings. Empty headings are skipped.
-    public static func headings(in notesText: String) -> [String] {
+    public static func headings(in notesText: String) -> [VoiceFilingHeading] {
         var inFence = false
-        var result = [String]()
+        var result = [VoiceFilingHeading]()
         for line in notesText.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline) {
             if line.hasPrefix("```") || line.hasPrefix("~~~") {
                 inFence.toggle()
                 continue
             }
-            guard !inFence, let text = headingText(String(line)), !text.isEmpty else { continue }
-            result.append(text)
+            guard !inFence, let heading = headingLine(String(line)), !heading.text.isEmpty else { continue }
+            result.append(heading)
         }
         return result
     }
@@ -92,16 +123,26 @@ public enum VoiceFilingCatalog {
 
     // MARK: - Private
 
+    /// The notes files of `root` in the order `NotesFolder.list()` gives, with `notes` first when it is missing.
+    private static func noteFiles(in root: URL) -> [VoiceFilingFile] {
+        let folder = NotesFolder(root: root, scheme: .repoNotes)
+        let ids = ((try? folder.list()) ?? []).map(\.id)
+        let ordered = ids.contains("notes") ? ids : ["notes"] + ids
+        return ordered.map { id in
+            VoiceFilingFile(target: .note(id), headings: headings(in: (try? folder.read(id)) ?? ""))
+        }
+    }
+
     private static func contents(_ url: URL) -> String? {
         try? String(contentsOf: url, encoding: .utf8)
     }
 
-    private static func headingText(_ line: String) -> String? {
+    private static func headingLine(_ line: String) -> VoiceFilingHeading? {
         let hashes = line.prefix { $0 == "#" }.count
         guard (1...6).contains(hashes) else { return nil }
         let rest = line.dropFirst(hashes)
         guard rest.isEmpty || rest.first == " " else { return nil }
-        return cleanSection(String(rest))
+        return VoiceFilingHeading(level: hashes, text: cleanSection(String(rest)))
     }
 
     private static func firstParagraph(_ readme: String) -> String? {
