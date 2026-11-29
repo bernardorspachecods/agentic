@@ -90,8 +90,8 @@ func localModelClientChecks() async throws -> [Outcome] {
                                 devlab.json, #"{"ok":true}"#))
     outcomes.append(expect("local model client: the Mac is never contacted while devlab answers",
                            !both.requests.contains { $0.url?.host == "localhost" }))
-    outcomes.append(expectEqual("local model client: the probe waits 1 second",
-                                both.requests.first?.timeoutInterval, 1))
+    outcomes.append(expectEqual("local model client: the probe waits 3 seconds",
+                                both.requests.first?.timeoutInterval, 3))
     outcomes.append(expectEqual("local model client: generation waits 120 seconds",
                                 both.generateRequests.first?.timeoutInterval, 120))
 

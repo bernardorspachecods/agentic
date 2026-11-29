@@ -76,7 +76,7 @@ public struct URLSessionTransport: LocalModelTransport {
 /// Asks a local Ollama model for a structured answer. It tries devlab first and the Mac second, and
 /// uses the first host that answers its version probe.
 public struct LocalModelClient: Sendable {
-    static let probeTimeout: TimeInterval = 1
+    static let probeTimeout: TimeInterval = 3
     static let generateTimeout: TimeInterval = 120
     /// Short on the Mac, so the Mac is not kept busy; devlab keeps its default.
     static let macKeepAlive = "30s"
