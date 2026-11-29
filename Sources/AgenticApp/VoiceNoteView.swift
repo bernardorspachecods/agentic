@@ -20,12 +20,6 @@ struct VoiceNoteView: View {
             if let saved = model.lastSaved {
                 VoiceSavedView(saved: saved)
             }
-        case .preparing:
-            VoiceRecordingPreparingView(model: model)
-        case .recording:
-            VoiceRecordingView(model: model, isCorrection: false)
-        case .correcting:
-            VoiceRecordingView(model: model, isCorrection: true)
         case .typing:
             VoiceTypingView(model: model)
         case .filing:
@@ -34,8 +28,6 @@ struct VoiceNoteView: View {
             VoiceRevisingView(model: model)
         case .preview:
             VoiceNotePreviewForm(model: model)
-        case .failed(let message):
-            VoiceFailedView(message: message, model: model)
         }
     }
 }
@@ -57,61 +49,36 @@ private struct VoiceStatusView: View {
     }
 }
 
-/// The preparing phase: "Getting ready…" with a Cancel, so a stalled model download or permission prompt
-/// can always be left. The shortcut is ignored while preparing, and Escape does not reach a panel that is not key.
-private struct VoiceRecordingPreparingView: View {
-    let model: VoiceNoteModel
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: DesignSystem.Space.md) {
-            VoiceStatusView(title: Strings.voiceNotePreparing, showsProgress: true)
-            Button(Strings.cancelButton) { model.cancel() }
-        }
-    }
-}
-
-/// The recording phase: "Listening…", or "Listening for a correction…" for a spoken correction; the live
-/// transcript, Stop and Cancel, and the stop hint. Cancel ends the capture, or only the correction.
-private struct VoiceRecordingView: View {
-    let model: VoiceNoteModel
-    let isCorrection: Bool
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: DesignSystem.Space.md) {
-            VoiceStatusView(title: isCorrection ? Strings.voiceNoteListeningCorrection : Strings.voiceNoteListening)
-            VoiceTranscriptText(text: model.recorderTranscript)
-            HStack(spacing: DesignSystem.Space.sm) {
-                Button(Strings.voiceNoteStop) { model.toggle() }
-                    .keyboardShortcut(.defaultAction)
-                Button(Strings.cancelButton) { isCorrection ? model.cancelCorrection() : model.cancel() }
-            }
-            Text(Strings.voiceNoteStopHint)
-                .textRole(.captionSecondary)
-        }
-    }
-}
-
-/// The typing phase: a text field that has focus as soon as it appears, with the hint. Return files
-/// the text and Escape cancels. The panel is made key for this phase, so the field gets the keyboard.
+/// The typing phase: the compose field, which has focus as soon as it appears. Return files the text, Escape
+/// cancels, and holding the space bar dictates into it. A dictation failure shows under the field.
 private struct VoiceTypingView: View {
     let model: VoiceNoteModel
-    @FocusState private var isFocused: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
-            TextField(Strings.voiceNoteTypePrompt, text: textBinding)
-                .textFieldStyle(.roundedBorder)
-                .focused($isFocused)
-                .onSubmit { model.submitTyped() }
-                .onExitCommand { model.cancel() }
-                .onAppear { isFocused = true }
+            DictationField(
+                placeholder: Strings.voiceNoteTypePrompt,
+                liveText: model.recorderTranscript,
+                isDictating: model.isDictating,
+                focusOnAppear: true,
+                onHoldBegan: { model.startDictation() },
+                onHoldEnded: { model.endDictation() },
+                onDictationCancelled: { model.cancelDictation() },
+                onFocusChange: { _ in },
+                onSubmit: { model.submitTyped($0) },
+                onEscape: { model.cancel() }
+            )
+            if model.isDictating {
+                Text(Strings.voiceNoteListening)
+                    .textRole(.captionSecondary)
+            }
+            if let problem = model.dictationProblem {
+                Text(problem)
+                    .textRole(.explanation)
+            }
             Text(Strings.voiceNoteTypeHint)
                 .textRole(.captionSecondary)
         }
-    }
-
-    private var textBinding: Binding<String> {
-        Binding(get: { model.typedText }, set: { model.setTypedText($0) })
     }
 }
 
@@ -146,23 +113,6 @@ private struct VoiceSavedView: View {
     var body: some View {
         Text(Strings.voiceNoteSavedTo(repo: saved.repoName, file: saved.fileName, section: saved.section))
             .textRole(.subtitle)
-    }
-}
-
-/// The failed phase: the message and Close, which cancels the capture.
-private struct VoiceFailedView: View {
-    let message: String
-    let model: VoiceNoteModel
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: DesignSystem.Space.md) {
-            Text(message)
-                .textRole(.explanation)
-            HStack {
-                Spacer()
-                Button(Strings.closeButton) { model.cancel() }
-            }
-        }
     }
 }
 

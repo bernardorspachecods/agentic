@@ -60,21 +60,11 @@ struct MenuBarPanel: View {
             .buttonStyle(MenuRowButtonStyle())
             Button {
                 panelWindow.close()
-                voiceNote.toggle()
+                voiceNote.openNote()
             } label: {
                 menuActionLabel(
                     Strings.voiceNoteMenuTitle,
                     shortcut: voiceNote.hotKeyUnavailable ? Strings.shortcutUnavailable : Strings.voiceNoteMenuShortcut
-                )
-            }
-            .buttonStyle(MenuRowButtonStyle())
-            Button {
-                panelWindow.close()
-                voiceNote.startTyping()
-            } label: {
-                menuActionLabel(
-                    Strings.typeNoteMenuTitle,
-                    shortcut: voiceNote.typeHotKeyUnavailable ? Strings.shortcutUnavailable : Strings.typeNoteMenuShortcut
                 )
             }
             .buttonStyle(MenuRowButtonStyle())

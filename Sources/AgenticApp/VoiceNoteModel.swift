@@ -2,19 +2,14 @@ import AgenticCore
 import Foundation
 import Observation
 
-/// Where a voice note is: one phase for a spoken and a typed capture. `idle`, `typing`, `filing`, `preview`,
-/// `correcting` and `revising` are owned here; `preparing` and `recording` mirror `SpeechRecorder`, and `failed`
-/// is its failure. A correction is spoken in `correcting` and revised in `revising`.
+/// Where a voice note is: `idle`, `typing` (the compose field, where a hold dictates), `filing`, `preview` (whose
+/// correction field dictates too) and `revising`, which is a correction being sent to the model. All are owned here.
 enum VoiceNotePhase: Equatable {
     case idle
-    case preparing
-    case recording
     case typing
     case filing
     case preview
-    case correcting
     case revising
-    case failed(String)
 }
 
 /// The draft shown in the preview: what the filing model proposed, and what the owner changed.
@@ -39,14 +34,13 @@ struct VoiceNoteSaved: Equatable {
     let fileName: String
 }
 
-/// Runs one voice note from start to save, spoken or typed. Both kinds end in the same filing, preview
-/// and save. Views send intents here and render what this model publishes; the file reads, the model
-/// call and the save run off the main actor and their results come back here.
+/// Runs one voice note from start to save. The text is typed, or dictated into a capture field while the space bar
+/// is held. Typed and dictated notes end in the same filing, preview and save. Views send intents here and render
+/// what this model publishes; the file reads, the model call and the save run off the main actor and their results
+/// come back here.
 @MainActor
 @Observable
 final class VoiceNoteModel {
-    /// The owner's typed text while a typed capture is open.
-    private(set) var typedText = ""
     /// The draft of the capture in preview; nil otherwise.
     private(set) var draft: VoiceNoteDraft?
     /// The text being filed: the transcript of a spoken note or the typed text. Empty outside filing.
@@ -57,12 +51,14 @@ final class VoiceNoteModel {
     private(set) var saveError: String?
     /// Why the last correction did not apply, nil otherwise. The draft stays in preview, as it was.
     private(set) var correctionProblem: String?
+    /// True from the start of a dictation until the recorder has stopped, so the field shows it is listening.
+    private(set) var isDictating = false
+    /// Why the dictation or its preparation failed, nil otherwise. Shown under the field; the typed text stays.
+    private(set) var dictationProblem: String?
     /// Set when Control-Option-Command-N could not be registered at launch.
     var hotKeyUnavailable = false
-    /// Set when Control-Option-Command-T could not be registered at launch.
-    var typeHotKeyUnavailable = false
 
-    /// The phases this model owns. Recording phases come from the recorder, except while a correction records.
+    /// The phase this model owns.
     private var owned: VoiceNotePhase = .idle
     /// The repos read for the current preview. Empty outside a preview.
     private var catalog: [VoiceFilingRepo] = []
@@ -73,6 +69,10 @@ final class VoiceNoteModel {
     private var captureID = 0
     /// Hides `lastSaved` after its confirmation time; replaced by each save and cancelled by a new capture.
     private var confirmationTask: Task<Void, Never>?
+    /// The dictation in order: its start, then the stop that waits for it. Cancelled by `cancel()`.
+    private var dictationTask: Task<Void, Never>?
+    /// Counts each dictation and each cancel, so a late step of an older dictation changes nothing.
+    private var dictationSession = 0
 
     private let repos: ReposModel
     private let notes: NotesModel
@@ -91,18 +91,10 @@ final class VoiceNoteModel {
         self.filer = filer
     }
 
-    /// The current phase. The recorder's state shows while no phase of this model is open.
-    var phase: VoiceNotePhase {
-        if owned != .idle { return owned }
-        switch recorder.state {
-        case .idle: return .idle
-        case .preparing: return .preparing
-        case .recording: return .recording
-        case .failed(let failure): return .failed(VoiceNoteMessages.recording(failure))
-        }
-    }
+    /// The phase the panel shows.
+    var phase: VoiceNotePhase { owned }
 
-    /// The live text of the spoken capture.
+    /// The live text of the dictation: the recorder's transcript.
     var recorderTranscript: String { recorder.transcript }
 
     /// The repos whose folder exists now, in `Repo.sorted` order.
@@ -124,56 +116,95 @@ final class VoiceNoteModel {
         sectionRepo(for: target, repoID: repoID)?.sectionNames(of: target) ?? []
     }
 
+#if DEBUG
+    /// Render only (`VoiceNoteRender`): sets what the panel shows, with fixture values. The app never calls it.
+    func renderFixture(
+        owned phase: VoiceNotePhase, transcript: String, filingText filing: String,
+        draft fixtureDraft: VoiceNoteDraft?, catalog fixtureCatalog: [VoiceFilingRepo],
+        lastSaved saved: VoiceNoteSaved?, correctionProblem problem: String?,
+        isDictating dictating: Bool, dictationProblem dictation: String?
+    ) {
+        owned = phase
+        recorder.renderFixture(state: .idle, transcript: transcript)
+        filingText = filing
+        draft = fixtureDraft
+        catalog = fixtureCatalog
+        lastSaved = saved
+        correctionProblem = problem
+        isDictating = dictating
+        dictationProblem = dictation
+    }
+#endif
+
     // MARK: - Intents
 
-    /// Starts a spoken capture from idle or failed; stops and files the recording while recording. From the
-    /// preview it starts a spoken correction, and stops and revises it while correcting. A correction still
-    /// preparing ignores it: Cancel ends it. Ignored in the other phases, so a stray press loses nothing.
-    func toggle() {
-        switch phase {
-        case .idle, .failed:
-            beginCapture()
-            Task { await recorder.start() }
-        case .recording:
-            endRecording()
-        case .preview:
-            beginCorrection()
-        case .correcting:
-            if recorder.state == .recording { endCorrectionRecording() }
-        case .preparing, .typing, .filing, .revising:
-            return
+    /// Opens a note from idle: the compose field takes focus, and speech is prepared in the background
+    /// (permissions and the model, no microphone) so a hold can start at once. Ignored in every other phase.
+    func openNote() {
+        guard owned == .idle else { return }
+        beginCapture()
+        owned = .typing
+        dictationProblem = nil
+        let capture = captureID
+        Task {
+            guard let failure = await recorder.prepare(), capture == captureID else { return }
+            dictationProblem = VoiceNoteMessages.recording(failure)
         }
     }
 
-    /// Opens a typed capture from idle or failed. Ignored in every other phase.
-    func startTyping() {
-        switch phase {
-        case .idle, .failed:
-            beginCapture()
-            recorder.cancel()
-            typedText = ""
-            owned = .typing
-        case .preparing, .recording, .typing, .filing, .preview, .correcting, .revising:
-            return
+    /// The space bar was held in a capture field: dictation starts. The last transcript is dropped first, so the
+    /// field shows only this dictation's text. Ignored in other phases and while a dictation runs.
+    func startDictation() {
+        guard !isDictating, owned == .typing || owned == .preview else { return }
+        dictationSession += 1
+        let session = dictationSession
+        isDictating = true
+        dictationProblem = nil
+        recorder.cancel()
+        dictationTask = Task {
+            guard session == dictationSession, !Task.isCancelled else { return }
+            await recorder.start()
+            if case .failed(let failure) = recorder.state, session == dictationSession {
+                dictationProblem = VoiceNoteMessages.recording(failure)
+                isDictating = false
+            }
         }
     }
 
-    func setTypedText(_ text: String) {
-        guard owned == .typing else { return }
-        typedText = text
+    /// The space bar was released, or the field lost focus: the recorder stops and its final text stays in the field.
+    func endDictation() {
+        guard isDictating else { return }
+        let session = dictationSession
+        let starting = dictationTask
+        dictationTask = Task {
+            await starting?.value
+            _ = await recorder.stop()
+            if session == dictationSession {
+                isDictating = false
+            }
+        }
+    }
+
+    /// Escape in a capture field while dictating: the recorder stops and its text is dropped.
+    func cancelDictation() {
+        guard isDictating else { return }
+        dictationSession += 1
+        dictationTask?.cancel()
+        dictationTask = nil
+        recorder.cancel()
+        isDictating = false
     }
 
     /// Files the typed text. Blank text goes back to idle.
-    func submitTyped() {
-        guard owned == .typing else { return }
-        let text = typedText.trimmingCharacters(in: .whitespacesAndNewlines)
-        typedText = ""
-        guard !text.isEmpty else {
+    func submitTyped(_ text: String) {
+        guard owned == .typing, !isDictating else { return }
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else {
             owned = .idle
             return
         }
         owned = .filing
-        file(text, capture: captureID)
+        file(trimmed, capture: captureID)
     }
 
     /// Sends a typed correction of the preview's draft to the model. Blank text does nothing.
@@ -187,11 +218,10 @@ final class VoiceNoteModel {
         revise(instruction, capture: captureID)
     }
 
-    /// Ends a correction from `correcting` or `revising`. The draft stays as it was; a late result is dropped.
+    /// Ends a correction being sent. The draft stays as it was; a late result is dropped.
     func cancelCorrection() {
-        guard owned == .correcting || owned == .revising else { return }
+        guard owned == .revising else { return }
         captureID += 1
-        recorder.cancel()
         correctionProblem = nil
         owned = .preview
     }
@@ -257,14 +287,18 @@ final class VoiceNoteModel {
         }
     }
 
-    /// Ends whatever is open, including a recording, a correction or a filing in flight. Their results are dropped.
+    /// Ends whatever is open, including a dictation, a correction or a filing in flight. Their results are dropped.
     func cancel() {
         captureID += 1
+        dictationSession += 1
+        dictationTask?.cancel()
+        dictationTask = nil
         recorder.cancel()
+        isDictating = false
+        dictationProblem = nil
         owned = .idle
         draft = nil
         catalog = []
-        typedText = ""
         filingText = ""
         saveError = nil
         correctionProblem = nil
@@ -277,26 +311,7 @@ final class VoiceNoteModel {
         lastSaved = nil
     }
 
-    // MARK: - Stop and filing
-
-    private func endRecording() {
-        owned = .filing
-        let capture = captureID
-        Task {
-            let transcript = await recorder.stop()
-            finishRecording(transcript, capture: capture)
-        }
-    }
-
-    private func finishRecording(_ transcript: String, capture: Int) {
-        guard capture == captureID, owned == .filing else { return }
-        let text = transcript.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else {
-            owned = .idle
-            return
-        }
-        file(text, capture: capture)
-    }
+    // MARK: - Filing
 
     /// Reads the catalog and asks the filer, both off the main actor. The result comes back to `receive`.
     private func file(_ transcript: String, capture: Int) {
@@ -335,47 +350,6 @@ final class VoiceNoteModel {
     }
 
     // MARK: - Corrections
-
-    /// From the preview: the recorder starts for a spoken correction, and the phase is `correcting`.
-    private func beginCorrection() {
-        captureID += 1
-        correctionProblem = nil
-        owned = .correcting
-        let capture = captureID
-        Task {
-            await recorder.start()
-            finishCorrectionStart(capture: capture)
-        }
-    }
-
-    /// A correction that could not start (permission, model install) returns to the preview with the reason.
-    private func finishCorrectionStart(capture: Int) {
-        guard capture == captureID, owned == .correcting else { return }
-        guard case .failed(let failure) = recorder.state else { return }
-        recorder.cancel()
-        correctionProblem = VoiceNoteMessages.recording(failure)
-        owned = .preview
-    }
-
-    private func endCorrectionRecording() {
-        owned = .revising
-        let capture = captureID
-        Task {
-            let transcript = await recorder.stop()
-            finishCorrectionRecording(transcript, capture: capture)
-        }
-    }
-
-    /// An empty transcript leaves the draft as it was.
-    private func finishCorrectionRecording(_ transcript: String, capture: Int) {
-        guard capture == captureID, owned == .revising else { return }
-        let text = transcript.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else {
-            owned = .preview
-            return
-        }
-        revise(text, capture: capture)
-    }
 
     /// Asks the filer to revise the draft, off the main actor. The catalog is read again there too.
     private func revise(_ instruction: String, capture: Int) {

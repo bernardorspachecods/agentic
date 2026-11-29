@@ -105,4 +105,6 @@ extension TextRole {
     /// `PasteImageTextEditor`. The same system body font and primary label color as `.body`.
     static var appKitBodyFont: NSFont { NSFont.preferredFont(forTextStyle: .body) }
     static var appKitBodyColor: NSColor { NSColor.labelColor }
+    /// The placeholder color for an AppKit text view, which `.textRole(.placeholder)` cannot style.
+    static var appKitPlaceholderColor: NSColor { NSColor.placeholderTextColor }
 }

@@ -18,12 +18,9 @@ extension Strings {
         "\(host) did not answer the filing request. Choose the repo and section yourself."
     }
 
-    static let voiceNotePreparing = "Getting ready…"
     static let voiceNoteListening = "Listening…"
-    static let voiceNoteStopHint = "Press ⌃⌥⌘N to stop"
-    static let voiceNoteStop = "Stop"
     static let voiceNoteTypePrompt = "Type a note"
-    static let voiceNoteTypeHint = "Return to file, Escape to cancel"
+    static let voiceNoteTypeHint = "Hold Space to dictate, Return to file, Escape to cancel"
     static let voiceNoteFiling = "Filing…"
     static let voiceNoteChooseRepoPlaceholder = "Choose a repository"
     static let voiceNoteSection = "Section"
@@ -33,8 +30,7 @@ extension Strings {
     static let voiceNoteFile = "File"
     static let voiceNoteNewFile = "New file"
     static let voiceNoteCorrectionPlaceholder = "Tell the model what to change…"
-    static let voiceNoteCorrectionHint = "Or press ⌃⌥⌘N and say it"
-    static let voiceNoteListeningCorrection = "Listening for a correction…"
+    static let voiceNoteCorrectionHint = "Hold Space to dictate, Return to send"
     static let voiceNoteUpdating = "Updating…"
 
     static func voiceNoteFiledBy(_ host: String) -> String {
@@ -44,9 +40,7 @@ extension Strings {
     static func voiceNoteSavedTo(repo: String, file: String, section: String) -> String {
         "Saved to \(repo) › \(file) › \(section)"
     }
-    static let voiceNoteMenuTitle = "Voice Note"
+    static let voiceNoteMenuTitle = "Note"
     static let voiceNoteMenuShortcut = "⌃⌥⌘N"
-    static let typeNoteMenuTitle = "Type Note"
-    static let typeNoteMenuShortcut = "⌃⌥⌘T"
     static let shortcutUnavailable = "Shortcut unavailable"
 }

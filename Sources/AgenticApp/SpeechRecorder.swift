@@ -42,12 +42,37 @@ final class SpeechRecorder {
     @ObservationIgnored private var analyzer: SpeechAnalyzer?
     @ObservationIgnored private var analyzerTask: Task<Void, Never>?
     @ObservationIgnored private var resultsTask: Task<Void, Never>?
+    /// The permissions and the model, checked once and kept until a check fails; `start()` awaits it.
+    @ObservationIgnored private var readiness: Task<SpeechRecorderFailure?, Never>?
 
     init(locale: Locale = Locale(identifier: "pt_PT")) {
         self.locale = locale
     }
 
-    /// Starts a recording. Ignored unless idle or failed.
+#if DEBUG
+    /// Render only (`VoiceNoteRender`): sets the state and transcript the panel shows. Never called by the app.
+    func renderFixture(state: SpeechRecorderState, transcript: String) {
+        self.state = state
+        self.transcript = transcript
+    }
+#endif
+
+    /// Asks for the permissions and installs the speech model, without starting audio, so a later `start()` begins
+    /// at once. Returns the reason it cannot run, nil when it can. A failure is not kept: the next call asks again.
+    func prepare() async -> SpeechRecorderFailure? {
+        if readiness == nil {
+            let locale = self.locale
+            readiness = Task { await Self.checkReadiness(locale: locale) }
+        }
+        guard let check = readiness else { return nil }
+        let failure = await check.value
+        if failure != nil {
+            readiness = nil
+        }
+        return failure
+    }
+
+    /// Starts a recording: the microphone runs until `stop()` or `cancel()`. Ignored unless idle or failed.
     func start() async {
         guard canStart else { return }
         state = .preparing
@@ -55,12 +80,14 @@ final class SpeechRecorder {
         volatileText = ""
         transcript = ""
         let failure = await prepare()
-        // A cancel() during preparation already set the state back to idle.
+        // A stop() or cancel() during preparation already set the state back to idle, so nothing starts.
         guard case .preparing = state else {
             tearDown(shutDownAnalyzer: true)
             return
         }
         if let failure {
+            state = .failed(failure)
+        } else if let failure = await startCapture() {
             tearDown(shutDownAnalyzer: true)
             state = .failed(failure)
         } else {
@@ -69,8 +96,12 @@ final class SpeechRecorder {
     }
 
     /// Ends the recording, waits up to `finishTimeout` for the last results, and returns the
-    /// trimmed transcript. Returns "" unless recording.
+    /// trimmed transcript. A release during preparation ends it before any audio starts. Returns "" otherwise.
     func stop() async -> String {
+        if case .preparing = state {
+            state = .idle
+            return ""
+        }
         guard case .recording = state else { return "" }
         engine?.inputNode.removeTap(onBus: 0)
         engine?.stop()
@@ -105,20 +136,32 @@ final class SpeechRecorder {
         }
     }
 
-    /// Returns nil when the recording is running, or the reason it could not start.
-    private func prepare() async -> SpeechRecorderFailure? {
-        guard await Self.requestMicrophoneAccess() else { return .microphoneDenied }
-        guard await Self.requestSpeechAccess() else { return .speechDenied }
+    /// Opens the analyzer and its result reader, then starts the audio. Returns nil when the recording runs.
+    private func startCapture() async -> SpeechRecorderFailure? {
+        let transcriber = Self.makeTranscriber(locale: locale)
+        guard let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber]) else {
+            return .audioEngineFailed
+        }
+        let analyzer = SpeechAnalyzer(modules: [transcriber])
+        let (stream, continuation) = AsyncStream<AnalyzerInput>.makeStream()
+        self.analyzer = analyzer
+        inputContinuation = continuation
+        analyzerTask = Task { try? await analyzer.start(inputSequence: stream) }
+        resultsTask = Task.detached {
+            await Self.readResults(of: transcriber, deliver: Self.updateSink(for: self))
+        }
+        return startAudio(feeding: continuation, format: format)
+    }
 
-        let transcriber = SpeechTranscriber(
-            locale: locale,
-            transcriptionOptions: [],
-            reportingOptions: [.volatileResults],
-            attributeOptions: []
-        )
+    /// Checks the permissions and installs the model for `locale`. Returns nil when a recording can start.
+    private nonisolated static func checkReadiness(locale: Locale) async -> SpeechRecorderFailure? {
+        guard await requestMicrophoneAccess() else { return .microphoneDenied }
+        guard await requestSpeechAccess() else { return .speechDenied }
+
+        let transcriber = makeTranscriber(locale: locale)
         let supported = await SpeechTranscriber.supportedLocales
-        let wanted = Self.normalized(locale.identifier)
-        guard supported.contains(where: { Self.normalized($0.identifier) == wanted }) else {
+        let wanted = normalized(locale.identifier)
+        guard supported.contains(where: { normalized($0.identifier) == wanted }) else {
             return .localeUnsupported
         }
         do {
@@ -128,20 +171,16 @@ final class SpeechRecorder {
         } catch {
             return .modelInstallFailed
         }
+        return nil
+    }
 
-        let analyzer = SpeechAnalyzer(modules: [transcriber])
-        guard let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber]) else {
-            return .audioEngineFailed
-        }
-        let (stream, continuation) = AsyncStream<AnalyzerInput>.makeStream()
-        self.analyzer = analyzer
-        inputContinuation = continuation
-        analyzerTask = Task { try? await analyzer.start(inputSequence: stream) }
-        resultsTask = Task.detached {
-            await Self.readResults(of: transcriber, deliver: Self.updateSink(for: self))
-        }
-
-        return startAudio(feeding: continuation, format: format)
+    private nonisolated static func makeTranscriber(locale: Locale) -> SpeechTranscriber {
+        SpeechTranscriber(
+            locale: locale,
+            transcriptionOptions: [],
+            reportingOptions: [.volatileResults],
+            attributeOptions: []
+        )
     }
 
     /// Starts the engine and its input tap. Returns nil on success.

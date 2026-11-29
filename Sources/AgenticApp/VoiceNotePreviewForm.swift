@@ -3,13 +3,14 @@ import SwiftUI
 
 /// The preview phase: the proposed line with its repo, file and section, all editable, a correction field,
 /// the transcript, where it was filed, and Save or Cancel. Return in the correction field sends it to the
-/// model and never saves; Return elsewhere saves when Save is enabled, and Escape cancels. Every edit is
-/// sent to the model, which keeps the draft; the fields are disabled outside the preview.
+/// model and never saves; Return elsewhere saves when Save is enabled, and Escape cancels. Holding the space
+/// bar dictates into the correction field. Every edit is sent to the model, which keeps the draft; the fields
+/// are disabled outside the preview.
 struct VoiceNotePreviewForm: View {
     let model: VoiceNoteModel
-    @State private var correction = ""
     @FocusState private var isLineFocused: Bool
-    @FocusState private var isCorrectionFocused: Bool
+    /// The correction field has focus: the Save default button does not take its Return.
+    @State private var isCorrectionFocused = false
 
     var body: some View {
         if let draft = model.draft {
@@ -29,7 +30,7 @@ struct VoiceNotePreviewForm: View {
                     Text(error)
                         .textRole(.explanation)
                 }
-                if let problem = model.correctionProblem {
+                if let problem = model.dictationProblem ?? model.correctionProblem {
                     Text(problem)
                         .textRole(.explanation)
                 }
@@ -101,17 +102,21 @@ struct VoiceNotePreviewForm: View {
         }
     }
 
-    /// Return sends the correction and clears the field; the Save default button does not take that Return.
+    /// Return sends the correction and clears the field. Holding the space bar dictates into it.
     private var correctionField: some View {
         VStack(alignment: .leading, spacing: DesignSystem.Space.xs) {
-            TextField(Strings.voiceNoteCorrectionPlaceholder, text: $correction)
-                .textFieldStyle(.roundedBorder)
-                .focused($isCorrectionFocused)
-                .onSubmit {
-                    let instruction = correction
-                    correction = ""
-                    model.submitCorrection(instruction)
-                }
+            DictationField(
+                placeholder: Strings.voiceNoteCorrectionPlaceholder,
+                liveText: model.recorderTranscript,
+                isDictating: model.isDictating,
+                focusOnAppear: false,
+                onHoldBegan: { model.startDictation() },
+                onHoldEnded: { model.endDictation() },
+                onDictationCancelled: { model.cancelDictation() },
+                onFocusChange: { isCorrectionFocused = $0 },
+                onSubmit: { model.submitCorrection($0) },
+                onEscape: { model.cancel() }
+            )
             Text(Strings.voiceNoteCorrectionHint)
                 .textRole(.captionSecondary)
         }

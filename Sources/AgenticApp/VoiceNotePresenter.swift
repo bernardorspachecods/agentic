@@ -26,6 +26,8 @@ final class VoiceNotePresenter {
         withObservationTracking {
             _ = model.phase
             _ = model.recorderTranscript
+            _ = model.isDictating
+            _ = model.dictationProblem
             _ = model.filingText
             _ = model.draft
             _ = model.saveError

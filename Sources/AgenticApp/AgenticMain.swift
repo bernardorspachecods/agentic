@@ -26,10 +26,10 @@ struct AgenticMain: App {
     @State private var shortcuts: ShortcutSettingsModel
     /// Keep Awake: the mode, the scope and the power assertion, for Settings.
     @State private var keepAwake: KeepAwakeModel
-    /// Voice notes: one capture from start to save, spoken or typed. Its shortcuts are below.
+    /// Voice notes: one capture from start to save, typed or dictated. Its shortcut is below.
     @State private var voiceNote: VoiceNoteModel
-    /// The two global shortcuts of voice notes. Held here so they stay registered for the app's life.
-    private let voiceHotKeys: [GlobalHotKey]
+    /// The global shortcut of voice notes. Held here so it stays registered for the app's life.
+    private let voiceHotKey: GlobalHotKey
     private let lifecycle: AppLifecycle
     /// Presents launch errors from the menu bar panel as alerts; lives as long as the app.
     private let panelLaunchAlert: PanelLaunchAlert
@@ -39,6 +39,11 @@ struct AgenticMain: App {
     private let voicePresenter: VoiceNotePresenter
 
     init() {
+        #if DEBUG
+        // `--render-voice-note <out-dir>` draws the voice note panel's states into PNG files and exits here,
+        // before any model, hotkey, poll or window starts.
+        if VoiceNoteRender.isRequested { exit(VoiceNoteRender.run()) }
+        #endif
         let repos = ReposModel()
         let dailyModel = DailyModel(repos: { repos.repos })
         let notes = NotesModel(repos: { repos.repos }, daily: dailyModel)
@@ -57,7 +62,7 @@ struct AgenticMain: App {
         _keepAwake = State(initialValue: keepAwakeModel)
         let voice = VoiceNoteModel(repos: repos, notes: notes, daily: dailyModel, recorder: SpeechRecorder(), filer: VoiceFiler())
         _voiceNote = State(initialValue: voice)
-        voiceHotKeys = Self.registerVoiceHotKeys(voice)
+        voiceHotKey = Self.registerVoiceHotKey(voice)
         lifecycle = AppLifecycle(notes: notes, daily: dailyModel)
         panelLaunchAlert = PanelLaunchAlert(repos: repos)
         voicePresenter = VoiceNotePresenter(model: voice)
@@ -68,23 +73,17 @@ struct AgenticMain: App {
         AgentTestLaunch.pasteIntoPanelOnRequest()
     }
 
-    /// Registers the two voice note shortcuts. A shortcut that cannot be registered is not fatal:
-    /// the model says so, and the other shortcut and the rest of the app still work.
+    /// Registers the voice note shortcut. A shortcut that cannot be registered is not fatal: the model says
+    /// so, and the rest of the app still works.
     @MainActor
-    private static func registerVoiceHotKeys(_ voice: VoiceNoteModel) -> [GlobalHotKey] {
-        let toggle = GlobalHotKey(binding: .voiceNote) { voice.toggle() }
-        let typing = GlobalHotKey(binding: .typeNote) { voice.startTyping() }
+    private static func registerVoiceHotKey(_ voice: VoiceNoteModel) -> GlobalHotKey {
+        let hotKey = GlobalHotKey(binding: .voiceNote) { voice.openNote() }
         do {
-            try toggle.register()
+            try hotKey.register()
         } catch {
             voice.hotKeyUnavailable = true
         }
-        do {
-            try typing.register()
-        } catch {
-            voice.typeHotKeyUnavailable = true
-        }
-        return [toggle, typing]
+        return hotKey
     }
 
     var body: some Scene {
