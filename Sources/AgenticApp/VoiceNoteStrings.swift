@@ -30,13 +30,19 @@ extension Strings {
     static let voiceNoteSectionMenu = "Existing sections"
     static let voiceNoteNewSection = "New"
     static let voiceNoteLine = "Line"
+    static let voiceNoteFile = "File"
+    static let voiceNoteNewFile = "New file"
+    static let voiceNoteCorrectionPlaceholder = "Tell the model what to change…"
+    static let voiceNoteCorrectionHint = "Or press ⌃⌥⌘N and say it"
+    static let voiceNoteListeningCorrection = "Listening for a correction…"
+    static let voiceNoteUpdating = "Updating…"
 
     static func voiceNoteFiledBy(_ host: String) -> String {
         "Filed by \(host)"
     }
 
-    static func voiceNoteSavedTo(repo: String, section: String) -> String {
-        "Saved to \(repo) › \(section)"
+    static func voiceNoteSavedTo(repo: String, file: String, section: String) -> String {
+        "Saved to \(repo) › \(file) › \(section)"
     }
     static let voiceNoteMenuTitle = "Voice Note"
     static let voiceNoteMenuShortcut = "⌃⌥⌘N"

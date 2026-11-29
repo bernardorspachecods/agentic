@@ -1,18 +1,26 @@
+import AgenticCore
 import SwiftUI
 
-/// The preview phase: the proposed line with its repo and section, both editable, the transcript, where
-/// it was filed, and Save or Cancel. Return saves and Escape cancels; Save is disabled when `save()` would
-/// refuse. Every edit is sent to the model, which keeps the draft.
+/// The preview phase: the proposed line with its repo, file and section, all editable, a correction field,
+/// the transcript, where it was filed, and Save or Cancel. Return in the correction field sends it to the
+/// model and never saves; Return elsewhere saves when Save is enabled, and Escape cancels. Every edit is
+/// sent to the model, which keeps the draft; the fields are disabled outside the preview.
 struct VoiceNotePreviewForm: View {
     let model: VoiceNoteModel
+    @State private var correction = ""
     @FocusState private var isLineFocused: Bool
+    @FocusState private var isCorrectionFocused: Bool
 
     var body: some View {
         if let draft = model.draft {
             VStack(alignment: .leading, spacing: DesignSystem.Space.md) {
                 repoPicker
+                if draft.repoID != nil || draft.target == .daily {
+                    filePicker(draft)
+                }
                 sectionField(draft)
                 lineField(draft)
+                correctionField
                 Text(draft.transcript)
                     .textRole(.bodySecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -21,8 +29,13 @@ struct VoiceNotePreviewForm: View {
                     Text(error)
                         .textRole(.explanation)
                 }
+                if let problem = model.correctionProblem {
+                    Text(problem)
+                        .textRole(.explanation)
+                }
                 buttons(draft)
             }
+            .disabled(model.phase != .preview)
             .onAppear { isLineFocused = true }
         }
     }
@@ -32,6 +45,15 @@ struct VoiceNotePreviewForm: View {
             Text(Strings.voiceNoteChooseRepoPlaceholder).tag(String?.none)
             ForEach(model.availableRepos) { repo in
                 Text(repo.name).tag(Optional(repo.id))
+            }
+        }
+    }
+
+    /// The file of the chosen repo a note goes into, or the Daily file, which needs no repo.
+    private func filePicker(_ draft: VoiceNoteDraft) -> some View {
+        Picker(Strings.voiceNoteFile, selection: targetBinding) {
+            ForEach(model.files(ofRepo: draft.repoID ?? ""), id: \.self) { target in
+                Text(Self.fileTitle(target)).tag(target)
             }
         }
     }
@@ -79,6 +101,22 @@ struct VoiceNotePreviewForm: View {
         }
     }
 
+    /// Return sends the correction and clears the field; the Save default button does not take that Return.
+    private var correctionField: some View {
+        VStack(alignment: .leading, spacing: DesignSystem.Space.xs) {
+            TextField(Strings.voiceNoteCorrectionPlaceholder, text: $correction)
+                .textFieldStyle(.roundedBorder)
+                .focused($isCorrectionFocused)
+                .onSubmit {
+                    let instruction = correction
+                    correction = ""
+                    model.submitCorrection(instruction)
+                }
+            Text(Strings.voiceNoteCorrectionHint)
+                .textRole(.captionSecondary)
+        }
+    }
+
     @ViewBuilder
     private func filedBy(_ draft: VoiceNoteDraft) -> some View {
         if let host = draft.host {
@@ -97,14 +135,15 @@ struct VoiceNotePreviewForm: View {
                 .keyboardShortcut(.cancelAction)
             let canSave = canSave(draft)
             Button(Strings.saveButton) { model.save() }
-                .sheetPrimaryButton(isEnabled: canSave)
+                .keyboardShortcut(canSave && !isCorrectionFocused ? .defaultAction : nil)
+                .disabled(!canSave)
         }
     }
 
-    /// Save needs a repo that is available, and a line with text after the leading "- ".
+    /// Save needs a repo that is available, or the Daily file, and a line with text after the leading "- ".
     private func canSave(_ draft: VoiceNoteDraft) -> Bool {
         let repoChosen = model.availableRepos.contains { $0.id == draft.repoID }
-        return repoChosen && Self.hasText(draft.line)
+        return (repoChosen || draft.target == .daily) && Self.hasText(draft.line)
     }
 
     /// True when the line has text once its leading dash is removed.
@@ -116,8 +155,21 @@ struct VoiceNotePreviewForm: View {
         return !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
+    /// The name of a file in the file picker: `notes.md`, `notes2.md`, ..., `Daily` or `New file`.
+    static func fileTitle(_ target: VoiceFilingTarget) -> String {
+        switch target {
+        case .note(let id): "\(id).md"
+        case .newNote: Strings.voiceNoteNewFile
+        case .daily: Strings.dailyTitle
+        }
+    }
+
     private var repoBinding: Binding<String?> {
         Binding(get: { model.draft?.repoID }, set: { model.setRepo($0) })
+    }
+
+    private var targetBinding: Binding<VoiceFilingTarget> {
+        Binding(get: { model.draft?.target ?? .newNote }, set: { model.setTarget($0) })
     }
 
     private var sectionBinding: Binding<String> {

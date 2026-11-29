@@ -29,6 +29,7 @@ final class VoiceNotePresenter {
             _ = model.filingText
             _ = model.draft
             _ = model.saveError
+            _ = model.correctionProblem
             _ = model.lastSaved
         } onChange: { [weak self] in
             Task { @MainActor in

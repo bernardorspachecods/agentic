@@ -22,12 +22,16 @@ struct VoiceNoteView: View {
             }
         case .preparing:
             VoiceRecordingPreparingView(model: model)
-        case .recording, .correcting:
-            VoiceRecordingView(model: model)
+        case .recording:
+            VoiceRecordingView(model: model, isCorrection: false)
+        case .correcting:
+            VoiceRecordingView(model: model, isCorrection: true)
         case .typing:
             VoiceTypingView(model: model)
-        case .filing, .revising:
+        case .filing:
             VoiceFilingView(transcript: model.filingText)
+        case .revising:
+            VoiceRevisingView(model: model)
         case .preview:
             VoiceNotePreviewForm(model: model)
         case .failed(let message):
@@ -66,18 +70,20 @@ private struct VoiceRecordingPreparingView: View {
     }
 }
 
-/// The recording phase: "Listening…", the live transcript, Stop and Cancel, and the stop hint.
+/// The recording phase: "Listening…", or "Listening for a correction…" for a spoken correction; the live
+/// transcript, Stop and Cancel, and the stop hint. Cancel ends the capture, or only the correction.
 private struct VoiceRecordingView: View {
     let model: VoiceNoteModel
+    let isCorrection: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: DesignSystem.Space.md) {
-            VoiceStatusView(title: Strings.voiceNoteListening)
+            VoiceStatusView(title: isCorrection ? Strings.voiceNoteListeningCorrection : Strings.voiceNoteListening)
             VoiceTranscriptText(text: model.recorderTranscript)
             HStack(spacing: DesignSystem.Space.sm) {
                 Button(Strings.voiceNoteStop) { model.toggle() }
                     .keyboardShortcut(.defaultAction)
-                Button(Strings.cancelButton) { model.cancel() }
+                Button(Strings.cancelButton) { isCorrection ? model.cancelCorrection() : model.cancel() }
             }
             Text(Strings.voiceNoteStopHint)
                 .textRole(.captionSecondary)
@@ -121,12 +127,24 @@ private struct VoiceFilingView: View {
     }
 }
 
-/// The confirmation after a save: "Saved to <repo> › <section>", shown until the model clears it.
+/// The revising phase: "Updating…" with a progress indicator, and Cancel, which keeps the draft as it was.
+private struct VoiceRevisingView: View {
+    let model: VoiceNoteModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: DesignSystem.Space.md) {
+            VoiceStatusView(title: Strings.voiceNoteUpdating, showsProgress: true)
+            Button(Strings.cancelButton) { model.cancelCorrection() }
+        }
+    }
+}
+
+/// The confirmation after a save: "Saved to <repo> › <file> › <section>", shown until the model clears it.
 private struct VoiceSavedView: View {
     let saved: VoiceNoteSaved
 
     var body: some View {
-        Text(Strings.voiceNoteSavedTo(repo: saved.repoName, section: saved.section))
+        Text(Strings.voiceNoteSavedTo(repo: saved.repoName, file: saved.fileName, section: saved.section))
             .textRole(.subtitle)
     }
 }
