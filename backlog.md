@@ -23,6 +23,59 @@ entry must stand alone: say what to do and why, without relying on the other ent
 
 ## Not a priority yet
 
+### Capture a note by voice and file it in the right repository's notes
+
+**Result:** From a global shortcut (and a button in the menu bar panel), the owner
+speaks an idea; Agentic transcribes it, a local model (devlab, or the Mac when devlab
+is off) picks the repository and the
+`###` section of its notes file and condenses the idea into one line (usually a
+`- [ ]` to-do), a preview shows "repo › section: line" for the owner to confirm, edit
+or cancel, and on confirm the line is appended to that notes file.
+
+**Reason:** The owner's notes are short to-do lists in each repository's `notes.md`
+(see `~/desmor-hub/notes.md`), and ideas come up away from the keyboard. Choosing a repo
+and a section among a few is classification, which a small local model does well; the
+value is capturing fast without opening a Claude session, at no cost. The preview
+shows where the model ran (devlab or Mac).
+
+Decisions so far (2026-11-29, the owner may change them):
+
+- The model runs on devlab when devlab answers, and on the Mac's own Ollama
+  (`http://localhost:11434`) when it does not, so the Mac's memory and GPU are used
+  only when there is no other choice: a model on the Mac slows the agents and tests the
+  owner runs there. Decide per capture with a short check (`/api/version`, about 1 s
+  timeout) on devlab first. On the Mac, pass a short `keep_alive` so the model unloads
+  soon after the capture instead of staying in memory for Ollama's default 5 minutes.
+- devlab's Ollama is at `http://100.114.139.82:11434` over Tailscale, model `qwen3:8b`
+  (~80 tokens/s, correct on classification and JSON extraction in a test on
+  2026-11-29); the `~/homelab` repository owns devlab and its checks. The Mac's Ollama
+  (Homebrew) has no model pulled yet; use the same model on both so results do not
+  depend on where it ran. Call `/api/generate` with `"think": false`, a JSON schema in
+  `format` (`{repo, section, line}`), and an explicit `num_ctx`.
+- When neither answers (the Mac's Ollama not running), the capture is kept as pending
+  (transcript and time) and filed when a model answers again; nothing spoken is lost.
+- Transcription on the Mac with Apple's on-device speech recognition (Portuguese from
+  Portugal and English), which is light and needs no install. Whisper on devlab's GPU
+  is the fallback if its quality is poor.
+- The model only chooses and condenses; it keeps the language the owner spoke and
+  writes Portuguese from Portugal, not Brazil (the 8B model slips into Brazilian forms,
+  so the prompt must say so and the preview catches the rest).
+- Append only, never rewrite existing lines: `notes.md` is git-ignored, so it has no
+  history. A section that does not exist is created at the end of the file.
+
+Open questions and risks:
+
+- Today's shortcuts are menu shortcuts that work only with the app in front; a global
+  one is new (for example `RegisterEventHotKey`, which needs no Accessibility
+  permission).
+- Microphone and speech recognition need usage descriptions in
+  `Resources/Agentic-Info.plist`, and the permission prompts may behave differently with
+  the default ad-hoc signing; check it in the real app.
+- Repositories with several notes files (`notes2.md`, ...): which file the model may
+  choose.
+- Whether a larger model on devlab (`qwen3:14b`, `gpt-oss:20b`, being downloaded on
+  2026-11-29) files and condenses better is unmeasured; the homelab benchmark answers it.
+
 ### Use Agentic from the iPhone through a native iOS app
 
 **Result:** A native iOS app, for the owner only, that talks to a server on the Mac
