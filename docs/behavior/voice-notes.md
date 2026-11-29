@@ -1,12 +1,12 @@
 ---
 bkf: document
-description: "What voice notes do: the spoken and typed captures from two global shortcuts and the menu bar panel, the preview and the save into a repository's notes.md, how the local model is chosen and what it is told, what happens with no model, permissions, and the known gaps."
+description: "What voice notes do: the spoken and typed captures from two global shortcuts and the menu bar panel, the preview, the owner's corrections, the save into a repository's notes file or the Daily file, how the local model is chosen and what it is told, what happens with no model, permissions, and the known gaps."
 tags: [behavior, notes, voice, model]
 ---
 
 # Voice notes
 
-A voice note turns one spoken or typed idea into one Markdown line in the `notes.md` of the repository it belongs to. A local model proposes the repository, the section and the line; the owner sees the proposal in a floating panel, can change it, and saves it. Nothing is written before Save. Only the repository's `notes.md` is ever changed, and only by appending. The notes files that the notes window shows are described in [notes.md](/docs/behavior/notes.md).
+A voice note turns one spoken or typed idea into one Markdown line in a file of a repository: one of its notes files, a new one, or the Daily file. A local model proposes the repository, the file, the section and the line; the owner sees the proposal in a floating panel, can change it or correct it, and saves it. Nothing is written before Save. A save only adds one line (with the section or file it needs) to the file it names, and never edits the rest of the file. The notes files that the notes window shows are described in [notes.md](/docs/behavior/notes.md), and the Daily file in [daily.md](/docs/behavior/daily.md).
 
 The code that runs this is listed in [technical architecture](/docs/technical/architecture.md#voice-notes).
 
@@ -17,10 +17,12 @@ The code that runs this is listed in [technical architecture](/docs/technical/ar
 | The shortcuts and the buttons of the panel | [Starting a capture](#starting-a-capture) |
 | The phases a capture goes through | [Phases](#phases) |
 | Which model runs, on which host, and when | [Choosing the model](#choosing-the-model) |
-| What the model is told about each repository | [What the model is told](#what-the-model-is-told) |
-| How the proposal's repository, section and line are read | [Proposal rules](#proposal-rules) |
+| What the model is told about each repository and file | [What the model is told](#what-the-model-is-told) |
+| How the proposal's repository, file, section and line are read | [Proposal rules](#proposal-rules) |
+| Which files a note can go into, the Daily, and two-level sections | [Files and sections](#files-and-sections) |
+| Correcting the proposal before Save | [Corrections](#corrections) |
 | What happens when no model answers | [With no model](#with-no-model) |
-| What the save adds to `notes.md` | [Saving a line](#saving-a-line) |
+| What the save adds to a file | [Saving a line](#saving-a-line) |
 | Which permissions it needs | [Permissions](#permissions) |
 | What is not built or not tested | [Known gaps](#known-gaps) |
 
@@ -34,7 +36,9 @@ The code that runs this is listed in [technical architecture](/docs/technical/ar
   - Preparing: "Getting ready…" and Cancel, so a stalled permission prompt or model download can always be left. The shortcut is ignored while preparing.
   - Recording: Stop (the default button, and Return while the panel has the keyboard) files what was said; Cancel discards the recording without filing.
   - Typing: a text field with the focus. Return files the text; Escape cancels. Blank text goes back to idle.
-  - Preview: the repository picker, the section, the line, the transcript and the host that answered; Cancel (Escape) discards the draft; Save (Return, when it is enabled) saves it.
+  - Preview: the repository picker, the file picker, the section, the line, a correction field ("Tell the model what to change…"), the transcript and the host that answered; Cancel (Escape) discards the draft; Save (Return, when it is enabled and the correction field does not have the focus) saves it. Return in the correction field sends the correction and never saves.
+  - Correcting: "Listening for a correction…", with Stop and Cancel. Cancel returns to the preview with the draft as it was.
+  - Revising: "Updating…" with Cancel, which keeps the draft as it was.
   - Failed: Close cancels. The spoken shortcut starts again.
   - Saved: a confirmation "Saved to <repo> › <section>" stays for 2 seconds, then the panel hides. A new capture clears it.
 
@@ -45,6 +49,8 @@ The code that runs this is listed in [technical architecture](/docs/technical/ar
 3. **Filing**: the transcript is sent to the model (or the fallback is built). The panel shows "Filing…" with no button.
 4. **Preview**: the proposal, which the owner may change. Nothing is written yet.
 5. **Saved**: the confirmation above, then idle.
+
+From the preview a correction goes through **Correcting** (a spoken one) or straight to **Revising** (a typed one), and back to the preview; see [Corrections](#corrections).
 
 A stop with no recognized text, or a typed text that is blank, returns to idle and files nothing. A failure in preparing or recording (see [Permissions](#permissions)) shows its message in the panel and moves to Failed.
 
@@ -61,16 +67,35 @@ A stop with no recognized text, or a typed text that is blank, returns to idle a
 ## What the model is told
 
 - Only the repositories whose folder exists in the Settings list (see [repos](/docs/behavior/repos.md)) are offered to the model.
-- For each one: its name, a description, and the section headings of its `notes.md` in file order. The description is the first paragraph of its `README.md` that is not a heading, badge, image or blank line, with Markdown links reduced to their text and cut at 300 characters. Else the `description:` of the front matter of its `MAP.md`. Else the repository's name. The description is what makes the filing work: in the 2026-11-29 test on the owner's real notes, the same prompt filed 3 of 7 ideas in the right repository with names and sections only, and 7 of 7 with the descriptions and the two examples the prompt now carries.
+- For each one: its name, a description, and for each of its notes files the section headings in file order. The agentic repository also lists the Daily file, `daily.md`, with its headings. The model may answer any repository with the file "daily"; the Daily is always written in the agentic repository's `daily.md` (see [files and sections](#files-and-sections)). The description is the first paragraph of its `README.md` that is not a heading, badge, image or blank line, with Markdown links reduced to their text and cut at 300 characters. Else the `description:` of the front matter of its `MAP.md`. Else the repository's name. The description is what makes the filing work: in the 2026-11-29 test on the owner's real notes, the same prompt filed 3 of 7 ideas in the right repository with names and sections only, and 7 of 7 with the descriptions and the two examples the prompt now carries.
 - Headings are the lines that start with one to six `#` and a space, not inside a fenced code block. The model never sees the content of the notes, any other file, or any other repository's notes.
-- The prompt asks for the repository, an existing section where one fits (otherwise a short new one, flagged as new), and the idea as one Markdown line. A to-do is `- [ ] ` and anything else `- `. It asks the model to keep the owner's meaning and details, to add nothing, and to write in the language the owner spoke. For Portuguese it asks for Portugal's forms and not Brazilian ones. The model's answer is checked by the rules below, and the preview is the guard against the rest.
+- The owner's words about the place win: a repository, a file ("num ficheiro novo", "in notes2"), the Daily ("no daily", "dia"), a section ("na secção X") and a new section ("numa secção nova chamada Y"). The model picks the Daily only when the owner mentions it.
+- In the prompt test of 2026-11-29 on devlab, 13 of 13 were right: 10 filings (owner instructions, the Daily, a new file and a new section among them) and 3 corrections. Each took 2 to 6 s.
+- The prompt asks for the repository, the file, an existing section where one fits (otherwise a short new one, flagged as new), and the idea as one Markdown line. A to-do is `- [ ] ` and anything else `- `. It asks the model to keep the owner's meaning and details, to add nothing, and to write in the language the owner spoke. For Portuguese it asks for Portugal's forms and not Brazilian ones. The model's answer is checked by the rules below, and the preview is the guard against the rest.
 
 ## Proposal rules
 
 - The repository is the one whose name matches the model's answer ignoring case. "inbox", or a name that matches no repository, gives no repository: the preview has no repository chosen and Save is off until the owner picks one.
 - The section is an existing section when the model's name matches one ignoring case, with `#` and surrounding spaces removed; the existing spelling is kept, and the section is not new. Otherwise the model's name is the section, flagged as new. A repository with no sections always gets `To do`, flagged as new, and so does an empty section name.
 - The line is the model's text with newlines turned into spaces and a leading `- ` added when missing. A line with no text after its dash is refused, and the preview falls back as described below.
+- The file is the one the model names when it is one of the repository's notes files; "new" is a new notes file; anything else is `notes`. "daily" is the Daily file whatever repository was chosen, and the section is then read from `daily.md`, of the agentic repository.
 - The preview recalculates "new" when the owner changes the repository or the section.
+- The owner changes the repository and the file in the preview's pickers. The file picker lists the repository's notes files, then Daily (when the agentic repository exists), then "New file". Choosing Daily needs no repository.
+
+## Files and sections
+
+- The files offered are each `notes.md`, `notes2.md` and so on that the repository has, a new notes file, and the Daily file `daily.md` at the root of the agentic repository, only there. The Daily is never written in another repository.
+- A section is a heading, and a two-level section is written `Parent > Child`. The child is looked for only inside its parent, so a child of the same name under another parent is a different section. Each part is compared ignoring case, as in the proposal rules.
+- A missing child under an existing parent is added at the end of the parent's body, after one blank line, as a heading one level below the parent.
+- A missing parent is added with its child and the line. In `daily.md` the new day goes at the top, as `## <day>` with `### <repo>` under it, so the newest day stays first. Elsewhere it is added at the end of the file.
+- A new notes file takes the first free name in the order `notes`, `notes2`, `notes3` and gets only the section and the line.
+
+## Corrections
+
+- In the preview, Control-Option-Command-N starts a spoken correction, and stops it while it records. Return in the correction field sends a typed one. A blank typed correction does nothing.
+- The model is sent the current draft (repository, file, section, new section, line) and the correction, and answers the whole proposal again. The prompt asks it to change only what the correction asks. The transcript is kept, and nothing is saved.
+- The answer replaces the draft and the host that answered is shown. A correction can change the repository, the file, the section or the line.
+- A failed correction keeps the draft as it was and shows its message in the preview: "No local model answered, so the correction was not applied. The draft is unchanged." when no model answered, and "The correction could not be applied. The draft is unchanged, so try again or edit it yourself." for any other failure. The owner can try again or edit the draft.
 
 ## With no model
 
@@ -80,8 +105,9 @@ A stop with no recognized text, or a typed text that is blank, returns to idle a
 
 ## Saving a line
 
-- Save is enabled only when a repository is chosen whose folder exists and the line has text after its dash. It writes that repository's `notes.md` and nothing else.
-- Before writing, any text pending in the notes window's open note is saved. If that cannot be done, the voice note is not filed, the draft stays in the preview and the message says so.
+- Save is enabled only when a repository is chosen whose folder exists, or the file is Daily, and the line has text after its dash. It writes the one file of the draft and nothing else. A Daily save writes `daily.md` at the agentic repository's root, whatever repository was chosen.
+- Before writing, any text pending in the notes window's open note and in Daily is saved. If that cannot be done, the voice note is not filed, the draft stays in the preview and the message says so.
+- A new notes file is created with the first free name, and gets only the section and the line.
 - The line is appended after the last non-blank line of the section. A section is a heading of the same text (ignoring case) and the lines up to the next heading of the same or a higher level; a heading inside a code fence is not a heading. The rest of the file is kept byte for byte.
 - A section that does not exist is added at the end of the file as `### <section>` with the line under it, after one blank line.
 - A missing `notes.md` is created with the section and the line. The file is read again just before the write, so an edit made meanwhile is kept.
@@ -97,7 +123,8 @@ A stop with no recognized text, or a typed text that is blank, returns to idle a
 ## Known gaps
 
 - The shortcuts are fixed and are not in Settings.
-- Only `notes.md` in the chosen repository is written. The notes files `notes2.md` and so on are never proposed or written.
+- The model may file a note into the Daily or a new notes file when the owner did not ask for it; the preview is where the owner catches it. Nothing else checks the file.
+- A correction is applied by the model and is not checked against the owner's words; the owner sees the result in the preview and corrects it again or saves it.
 - There is no pending queue. A capture open in the preview, or a recording, is kept only in memory: quitting or a crash loses it, and Cancel discards the draft.
 - Only Portuguese (Portugal) recognition is set up. Other languages are not offered.
 - The model sometimes writes Brazilian Portuguese or English; the preview is where the owner catches it. Nothing else checks the line.
