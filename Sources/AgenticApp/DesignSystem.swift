@@ -182,8 +182,25 @@ enum DesignSystem {
     static let repoRowSpacing: CGFloat = Space.sm
     static let sidebarChildIndent: CGFloat = repoChevronWidth + repoRowSpacing + repoSymbolWidth + repoRowSpacing
 
-    /// The voice note panel: its fixed width. Its height follows its content.
+    /// The voice note panel: its fixed width while it edits, its glass surface's corners, and the width of the
+    /// leading mark of a field. Its height follows its content; after a save it is as wide as its line.
     static let voiceNotePanelWidth: CGFloat = 340
+    static let voiceNoteCornerRadius: CGFloat = Space.xl
+    static let voiceNoteSymbolWidth: CGFloat = Space.lg
+    /// The label column of the preview's label-value rows: wide enough for "Repository" in the caption font.
+    static let voiceNoteLabelWidth: CGFloat = 76
+    /// The symbols of the panel: the leading mark of the compose field, the mark while dictating, the saved
+    /// confirmation and a problem.
+    static let voiceNoteTypeSymbol = "square.and.pencil"
+    static let voiceNoteDictationSymbol = "waveform"
+    static let voiceNoteSavedSymbol = "checkmark.circle.fill"
+    static let voiceNoteProblemSymbol = "exclamationmark.triangle.fill"
+    /// The capsule behind a key cap of the hint row and the "New" tag: its inset and the fill's opacity, a
+    /// shade of the primary color so it reads in both appearances.
+    static let tagHorizontalInset: CGFloat = Space.sm
+    static let tagVerticalInset: CGFloat = Space.hairline
+    static let tagOpacity: Double = 0.1
+    static let tagFill: Color = Color.primary.opacity(tagOpacity)
 
     /// The height of the Repositories tab in the Settings window: about five rows, so the window does
     /// not collapse when the list is empty and does not grow with a long list, which scrolls.

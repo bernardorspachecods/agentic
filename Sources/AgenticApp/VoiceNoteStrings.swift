@@ -19,8 +19,14 @@ extension Strings {
     }
 
     static let voiceNoteListening = "Listening…"
-    static let voiceNoteTypePrompt = "Type a note"
-    static let voiceNoteTypeHint = "Hold Space to dictate, Return to file, Escape to cancel"
+    static let voiceNoteTypePrompt = "Type or hold space to talk"
+    static let voiceNoteKeySpace = "space"
+    static let voiceNoteKeyReturn = "return"
+    static let voiceNoteKeyEscape = "esc"
+    static let voiceNoteActionDictate = "to dictate"
+    static let voiceNoteActionFile = "to file"
+    static let voiceNoteActionSend = "to send"
+    static let voiceNoteActionCancel = "to cancel"
     static let voiceNoteFiling = "Filing…"
     static let voiceNoteChooseRepoPlaceholder = "Choose a repository"
     static let voiceNoteSection = "Section"
@@ -30,7 +36,6 @@ extension Strings {
     static let voiceNoteFile = "File"
     static let voiceNoteNewFile = "New file"
     static let voiceNoteCorrectionPlaceholder = "Tell the model what to change…"
-    static let voiceNoteCorrectionHint = "Hold Space to dictate, Return to send"
     static let voiceNoteUpdating = "Updating…"
 
     static func voiceNoteFiledBy(_ host: String) -> String {

@@ -1,11 +1,11 @@
 import AgenticCore
 import SwiftUI
 
-/// The preview phase: the proposed line with its repo, file and section, all editable, a correction field,
-/// the transcript, where it was filed, and Save or Cancel. Return in the correction field sends it to the
-/// model and never saves; Return elsewhere saves when Save is enabled, and Escape cancels. Holding the space
-/// bar dictates into the correction field. Every edit is sent to the model, which keeps the draft; the fields
-/// are disabled outside the preview.
+/// The preview phase: the proposed line first and largest, editable, then the repo, file and section as label-value
+/// rows, a correction field, the transcript with where it was filed, and Save or Cancel. Return in the correction
+/// field sends it to the model and never saves; Return elsewhere saves when Save is enabled, and Escape cancels.
+/// Holding the space bar dictates into the correction field. Every edit is sent to the model, which keeps the draft;
+/// the fields are disabled outside the preview.
 struct VoiceNotePreviewForm: View {
     let model: VoiceNoteModel
     @FocusState private var isLineFocused: Bool
@@ -15,30 +15,42 @@ struct VoiceNotePreviewForm: View {
     var body: some View {
         if let draft = model.draft {
             VStack(alignment: .leading, spacing: DesignSystem.Space.md) {
-                repoPicker
-                if draft.repoID != nil || draft.target == .daily {
-                    filePicker(draft)
-                }
-                sectionField(draft)
-                lineField(draft)
+                lineField
+                fields(draft)
                 correctionField
-                Text(draft.transcript)
-                    .textRole(.bodySecondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                filedBy(draft)
-                if let error = model.saveError {
-                    Text(error)
-                        .textRole(.explanation)
-                }
-                if let problem = model.dictationProblem ?? model.correctionProblem {
-                    Text(problem)
-                        .textRole(.explanation)
-                }
+                transcriptLine(draft)
+                problems(draft)
                 buttons(draft)
             }
             .disabled(model.phase != .preview)
             .onAppear { isLineFocused = true }
         }
+    }
+
+    /// The repo, the file (when one applies) and the section, as label-value rows: the labels share one column and
+    /// the controls start at the same edge.
+    private func fields(_ draft: VoiceNoteDraft) -> some View {
+        VStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
+            fieldRow(Strings.repositoryLabel) { repoPicker }
+            if draft.repoID != nil || draft.target == .daily {
+                fieldRow(Strings.voiceNoteFile) { filePicker(draft) }
+            }
+            fieldRow(Strings.voiceNoteSection) { sectionControls(draft) }
+        }
+    }
+
+    /// One label-value row: the label in the label column, then the control.
+    private func fieldRow<Control: View>(_ title: String, @ViewBuilder control: () -> Control) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: DesignSystem.Space.md) {
+            fieldLabel(title)
+                .frame(width: DesignSystem.voiceNoteLabelWidth, alignment: .leading)
+            control()
+        }
+    }
+
+    private func fieldLabel(_ title: String) -> some View {
+        Text(title)
+            .textRole(.captionSecondary)
     }
 
     private var repoPicker: some View {
@@ -48,6 +60,7 @@ struct VoiceNotePreviewForm: View {
                 Text(repo.name).tag(Optional(repo.id))
             }
         }
+        .labelsHidden()
     }
 
     /// The file of the chosen repo a note goes into, or the Daily file, which needs no repo.
@@ -57,22 +70,21 @@ struct VoiceNotePreviewForm: View {
                 Text(Self.fileTitle(target)).tag(target)
             }
         }
+        .labelsHidden()
     }
 
-    private func sectionField(_ draft: VoiceNoteDraft) -> some View {
-        VStack(alignment: .leading, spacing: DesignSystem.Space.xs) {
-            HStack(spacing: DesignSystem.Space.sm) {
-                Text(Strings.voiceNoteSection)
+    /// The section name, typed or picked from the chosen repo's existing sections, and the "New" tag when it is new.
+    private func sectionControls(_ draft: VoiceNoteDraft) -> some View {
+        HStack(spacing: DesignSystem.Space.sm) {
+            TextField(Strings.voiceNoteSection, text: sectionBinding)
+                .textFieldStyle(.roundedBorder)
+            sectionMenu(draft)
+            if draft.isNewSection {
+                Text(Strings.voiceNoteNewSection)
                     .textRole(.captionSecondary)
-                if draft.isNewSection {
-                    Text(Strings.voiceNoteNewSection)
-                        .textRole(.captionSecondary)
-                }
-            }
-            HStack(spacing: DesignSystem.Space.sm) {
-                TextField(Strings.voiceNoteSection, text: sectionBinding)
-                    .textFieldStyle(.roundedBorder)
-                sectionMenu(draft)
+                    .padding(.horizontal, DesignSystem.tagHorizontalInset)
+                    .padding(.vertical, DesignSystem.tagVerticalInset)
+                    .tagBackground()
             }
         }
     }
@@ -87,59 +99,86 @@ struct VoiceNotePreviewForm: View {
         } label: {
             Image(systemName: "chevron.down")
         }
+        .menuIndicator(.hidden)
         .accessibilityLabel(Strings.voiceNoteSectionMenu)
         .disabled(sections.isEmpty)
         .fixedSize()
     }
 
-    private func lineField(_ draft: VoiceNoteDraft) -> some View {
-        VStack(alignment: .leading, spacing: DesignSystem.Space.xs) {
-            Text(Strings.voiceNoteLine)
-                .textRole(.captionSecondary)
-            TextField(Strings.voiceNoteLine, text: lineBinding)
-                .textFieldStyle(.roundedBorder)
-                .focused($isLineFocused)
-        }
+    /// The line of the note: the largest text of the panel, with no box, so it reads as the note itself.
+    private var lineField: some View {
+        TextField(Strings.voiceNoteLine, text: lineBinding)
+            .textFieldStyle(.plain)
+            .textRole(.noteTitle)
+            .focused($isLineFocused)
     }
 
-    /// Return sends the correction and clears the field. Holding the space bar dictates into it.
+    /// Return sends the correction and clears the field. Holding the space bar dictates into it, and the listening
+    /// mark shows beside the field while it does.
     private var correctionField: some View {
         VStack(alignment: .leading, spacing: DesignSystem.Space.xs) {
-            DictationField(
-                placeholder: Strings.voiceNoteCorrectionPlaceholder,
-                liveText: model.recorderTranscript,
-                isDictating: model.isDictating,
-                focusOnAppear: false,
-                onHoldBegan: { model.startDictation() },
-                onHoldEnded: { model.endDictation() },
-                onDictationCancelled: { model.cancelDictation() },
-                onFocusChange: { isCorrectionFocused = $0 },
-                onSubmit: { model.submitCorrection($0) },
-                onEscape: { model.cancel() }
-            )
-            Text(Strings.voiceNoteCorrectionHint)
-                .textRole(.captionSecondary)
+            HStack(spacing: DesignSystem.Space.sm) {
+                DictationField(
+                    placeholder: Strings.voiceNoteCorrectionPlaceholder,
+                    liveText: model.recorderTranscript,
+                    isDictating: model.isDictating,
+                    focusOnAppear: false,
+                    onHoldBegan: { model.startDictation() },
+                    onHoldEnded: { model.endDictation() },
+                    onDictationCancelled: { model.cancelDictation() },
+                    onFocusChange: { isCorrectionFocused = $0 },
+                    onSubmit: { model.submitCorrection($0) },
+                    onEscape: { model.cancel() }
+                )
+                if model.isDictating {
+                    VoiceListeningSymbol()
+                }
+            }
+            VoiceKeyHints(hints: [
+                VoiceKeyHint(key: Strings.voiceNoteKeySpace, action: Strings.voiceNoteActionDictate),
+                VoiceKeyHint(key: Strings.voiceNoteKeyReturn, action: Strings.voiceNoteActionSend),
+            ])
         }
     }
 
+    /// The transcript and "Filed by" on one secondary line, each only when it has text.
     @ViewBuilder
-    private func filedBy(_ draft: VoiceNoteDraft) -> some View {
-        if let host = draft.host {
-            Text(Strings.voiceNoteFiledBy(host.label))
+    private func transcriptLine(_ draft: VoiceNoteDraft) -> some View {
+        let parts = [draft.transcript, draft.host.map { Strings.voiceNoteFiledBy($0.label) }]
+            .compactMap { $0 }
+            .filter { !$0.isEmpty }
+        if !parts.isEmpty {
+            Text(parts.joined(separator: " · "))
                 .textRole(.captionSecondary)
-        } else if let problem = draft.filingProblem {
-            Text(problem)
-                .textRole(.explanation)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
+    /// The problems of the draft, each with its warning symbol: a failed save, a dictation or correction that
+    /// failed, and a filing problem when no model filed the note.
+    @ViewBuilder
+    private func problems(_ draft: VoiceNoteDraft) -> some View {
+        if let error = model.saveError {
+            VoiceProblemText(text: error)
+        }
+        if let problem = model.dictationProblem ?? model.correctionProblem {
+            VoiceProblemText(text: problem)
+        }
+        if draft.host == nil, let problem = draft.filingProblem {
+            VoiceProblemText(text: problem)
+        }
+    }
+
+    /// Cancel and Save, at the bottom right; Save is the prominent default button while it can save.
     private func buttons(_ draft: VoiceNoteDraft) -> some View {
         HStack {
             Spacer()
             Button(Strings.cancelButton, role: .cancel) { model.cancel() }
+                .buttonStyle(.bordered)
                 .keyboardShortcut(.cancelAction)
             let canSave = canSave(draft)
             Button(Strings.saveButton) { model.save() }
+                .buttonStyle(.borderedProminent)
                 .keyboardShortcut(canSave && !isCorrectionFocused ? .defaultAction : nil)
                 .disabled(!canSave)
         }

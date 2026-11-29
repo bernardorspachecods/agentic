@@ -43,11 +43,16 @@ enum TextRole {
     /// Body font, the system placeholder color. The hint inside an empty field, such as "Required", drawn the way a
     /// text field draws its prompt.
     case placeholder
+    /// Title3 font, primary color. The line of a voice note: the largest text of the voice note panel, in the
+    /// compose field and the preview's line.
+    case noteTitle
 
     var font: Font {
         switch self {
         case .body, .bodySecondary, .menuRow, .menuRowDisabled, .menuRowHighlighted, .placeholder:
             return .body
+        case .noteTitle:
+            return .title3
         case .caption, .captionSecondary, .cardBody:
             return .caption
         case .cardTitle:
@@ -69,7 +74,7 @@ enum TextRole {
 
     var style: AnyShapeStyle {
         switch self {
-        case .body, .caption, .subtitle, .sheetTitle, .cardTitle:
+        case .body, .caption, .subtitle, .sheetTitle, .cardTitle, .noteTitle:
             return AnyShapeStyle(HierarchicalShapeStyle.primary)
         case .cardBody:
             return AnyShapeStyle(HierarchicalShapeStyle.tertiary)
@@ -105,6 +110,14 @@ extension TextRole {
     /// `PasteImageTextEditor`. The same system body font and primary label color as `.body`.
     static var appKitBodyFont: NSFont { NSFont.preferredFont(forTextStyle: .body) }
     static var appKitBodyColor: NSColor { NSColor.labelColor }
+    /// The AppKit font of a text role, for a text view that draws its own text: the body font, or the title3
+    /// font of `noteTitle`, the same font SwiftUI's `.textRole` gives the role.
+    var appKitFont: NSFont {
+        switch self {
+        case .noteTitle: NSFont.preferredFont(forTextStyle: .title3)
+        default: TextRole.appKitBodyFont
+        }
+    }
     /// The placeholder color for an AppKit text view, which `.textRole(.placeholder)` cannot style.
     static var appKitPlaceholderColor: NSColor { NSColor.placeholderTextColor }
 }

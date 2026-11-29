@@ -12,6 +12,8 @@ import SwiftUI
 /// it. The text itself stays in the field, not in the owner, so a typed text is never lost to a re-render.
 struct DictationField: NSViewRepresentable {
     let placeholder: String
+    /// The text role of the typed text, which sets its font: the body font unless the owner asks for another.
+    var role: TextRole = .body
     let liveText: String
     let isDictating: Bool
     let focusOnAppear: Bool
@@ -27,7 +29,7 @@ struct DictationField: NSViewRepresentable {
         view.isRichText = false
         view.isAutomaticQuoteSubstitutionEnabled = false
         view.isAutomaticDashSubstitutionEnabled = false
-        view.font = TextRole.appKitBodyFont
+        view.font = role.appKitFont
         view.textColor = TextRole.appKitBodyColor
         view.drawsBackground = false
         view.focusRingType = .none
@@ -53,6 +55,7 @@ struct DictationField: NSViewRepresentable {
 
     private func apply(to view: DictationTextView) {
         view.placeholder = placeholder
+        view.lineFont = role.appKitFont
         view.onHoldBegan = onHoldBegan
         view.onHoldEnded = onHoldEnded
         view.onDictationCancelled = onDictationCancelled
@@ -70,6 +73,8 @@ final class DictationTextView: NSTextView {
     static let holdSeconds: Double = 0.3
 
     var placeholder = ""
+    /// The font of the text, which sizes the line and the placeholder.
+    var lineFont = TextRole.appKitBodyFont
     var focusOnAppear = false
     var onHoldBegan: () -> Void = {}
     var onHoldEnded: () -> Void = {}
@@ -300,7 +305,7 @@ final class DictationTextView: NSTextView {
         }
         layoutManager.ensureLayout(for: textContainer)
         let used = layoutManager.usedRect(for: textContainer).height
-        let line = layoutManager.defaultLineHeight(for: TextRole.appKitBodyFont)
+        let line = layoutManager.defaultLineHeight(for: lineFont)
         return NSSize(width: NSView.noIntrinsicMetric, height: max(used, line))
     }
 
@@ -319,7 +324,7 @@ final class DictationTextView: NSTextView {
         guard string.isEmpty, !placeholder.isEmpty else { return }
         (placeholder as NSString).draw(
             at: textContainerOrigin,
-            withAttributes: [.font: TextRole.appKitBodyFont, .foregroundColor: TextRole.appKitPlaceholderColor]
+            withAttributes: [.font: lineFont, .foregroundColor: TextRole.appKitPlaceholderColor]
         )
     }
 }

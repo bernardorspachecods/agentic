@@ -150,4 +150,19 @@ extension View {
     func barBackground() -> some View {
         background(.bar)
     }
+
+    /// The surface of the voice note panel: Liquid Glass in a rounded rectangle, with the panel's corners.
+    func voiceNoteSurface() -> some View {
+        glassEffect(.regular, in: RoundedRectangle(cornerRadius: DesignSystem.voiceNoteCornerRadius, style: .continuous))
+    }
+
+    /// The accent color of a symbol that is active (dictating, saved), the secondary color otherwise.
+    func voiceNoteSymbolColor(isActive: Bool) -> some View {
+        foregroundStyle(isActive ? Color.accentColor : Color.secondary)
+    }
+
+    /// The capsule behind a key cap or a tag: a faint shade of the primary color.
+    func tagBackground() -> some View {
+        background(Capsule().fill(DesignSystem.tagFill))
+    }
 }

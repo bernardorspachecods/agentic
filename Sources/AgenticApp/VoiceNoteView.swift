@@ -1,16 +1,21 @@
 import SwiftUI
 
-/// The voice note panel's content. It renders the model's phase and sends intents to it; it reads no
-/// files and calls no model. The preview is `VoiceNotePreviewForm`; after a save, the idle phase shows the
-/// confirmation for `VoiceNoteModel.confirmationSeconds`.
+/// The voice note panel's content, on a Liquid Glass surface. It renders the model's phase and sends intents to
+/// it; it reads no files and calls no model. The preview is `VoiceNotePreviewForm`; after a save, the idle phase
+/// shows the confirmation for `VoiceNoteModel.confirmationSeconds`, as wide as its line.
 struct VoiceNoteView: View {
     let model: VoiceNoteModel
 
     var body: some View {
         content
             .padding(DesignSystem.Space.lg)
-            .frame(width: DesignSystem.voiceNotePanelWidth, alignment: .leading)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .frame(width: panelWidth, alignment: .leading)
+            .voiceNoteSurface()
+    }
+
+    /// The editing phases have the panel's fixed width; the confirmation takes only the width of its line.
+    private var panelWidth: CGFloat? {
+        model.phase == .idle ? nil : DesignSystem.voiceNotePanelWidth
     }
 
     @ViewBuilder
@@ -49,35 +54,105 @@ private struct VoiceStatusView: View {
     }
 }
 
-/// The typing phase: the compose field, which has focus as soon as it appears. Return files the text, Escape
-/// cancels, and holding the space bar dictates into it. A dictation failure shows under the field.
+/// The typing phase: the compose field, large, with a leading mark, which has focus as soon as it appears. Return
+/// files the text, Escape cancels, and holding the space bar dictates into it. A dictation failure shows under it.
 private struct VoiceTypingView: View {
     let model: VoiceNoteModel
 
     var body: some View {
-        VStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
-            DictationField(
-                placeholder: Strings.voiceNoteTypePrompt,
-                liveText: model.recorderTranscript,
-                isDictating: model.isDictating,
-                focusOnAppear: true,
-                onHoldBegan: { model.startDictation() },
-                onHoldEnded: { model.endDictation() },
-                onDictationCancelled: { model.cancelDictation() },
-                onFocusChange: { _ in },
-                onSubmit: { model.submitTyped($0) },
-                onEscape: { model.cancel() }
-            )
-            if model.isDictating {
-                Text(Strings.voiceNoteListening)
-                    .textRole(.captionSecondary)
+        VStack(alignment: .leading, spacing: DesignSystem.Space.md) {
+            HStack(spacing: DesignSystem.Space.sm) {
+                leadingMark
+                DictationField(
+                    placeholder: Strings.voiceNoteTypePrompt,
+                    role: .noteTitle,
+                    liveText: model.recorderTranscript,
+                    isDictating: model.isDictating,
+                    focusOnAppear: true,
+                    onHoldBegan: { model.startDictation() },
+                    onHoldEnded: { model.endDictation() },
+                    onDictationCancelled: { model.cancelDictation() },
+                    onFocusChange: { _ in },
+                    onSubmit: { model.submitTyped($0) },
+                    onEscape: { model.cancel() }
+                )
             }
             if let problem = model.dictationProblem {
-                Text(problem)
-                    .textRole(.explanation)
+                VoiceProblemText(text: problem)
             }
-            Text(Strings.voiceNoteTypeHint)
-                .textRole(.captionSecondary)
+            VoiceKeyHints(hints: [
+                VoiceKeyHint(key: Strings.voiceNoteKeySpace, action: Strings.voiceNoteActionDictate),
+                VoiceKeyHint(key: Strings.voiceNoteKeyReturn, action: Strings.voiceNoteActionFile),
+                VoiceKeyHint(key: Strings.voiceNoteKeyEscape, action: Strings.voiceNoteActionCancel),
+            ])
+        }
+    }
+
+    /// A pencil at rest; the listening waveform while a dictation runs.
+    @ViewBuilder
+    private var leadingMark: some View {
+        if model.isDictating {
+            VoiceListeningSymbol()
+        } else {
+            Image(systemName: DesignSystem.voiceNoteTypeSymbol)
+                .voiceNoteSymbolColor(isActive: false)
+                .frame(width: DesignSystem.voiceNoteSymbolWidth)
+        }
+    }
+}
+
+/// The listening mark: a waveform with a symbol effect, in the accent color. It shows while a dictation runs,
+/// next to the field it fills.
+struct VoiceListeningSymbol: View {
+    var body: some View {
+        Image(systemName: DesignSystem.voiceNoteDictationSymbol)
+            .symbolEffect(.variableColor.iterative)
+            .voiceNoteSymbolColor(isActive: true)
+            .frame(width: DesignSystem.voiceNoteSymbolWidth)
+            .accessibilityLabel(Strings.voiceNoteListening)
+    }
+}
+
+/// One key and what it does, such as `space` to dictate.
+struct VoiceKeyHint: Identifiable {
+    let key: String
+    let action: String
+
+    var id: String { key }
+}
+
+/// The quiet hint row under a field: each key in a capsule, then what it does.
+struct VoiceKeyHints: View {
+    let hints: [VoiceKeyHint]
+
+    var body: some View {
+        HStack(spacing: DesignSystem.Space.md) {
+            ForEach(hints) { hint in
+                HStack(spacing: DesignSystem.Space.xs) {
+                    Text(hint.key)
+                        .textRole(.captionSecondary)
+                        .padding(.horizontal, DesignSystem.tagHorizontalInset)
+                        .padding(.vertical, DesignSystem.tagVerticalInset)
+                        .tagBackground()
+                    Text(hint.action)
+                        .textRole(.captionSecondary)
+                }
+            }
+        }
+    }
+}
+
+/// A problem: a warning symbol, then the message. It sits under the field it concerns.
+struct VoiceProblemText: View {
+    let text: String
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: DesignSystem.Space.xs) {
+            Image(systemName: DesignSystem.voiceNoteProblemSymbol)
+                .foregroundStyle(DesignSystem.usageWarning)
+            Text(text)
+                .textRole(.explanation)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 }
@@ -102,17 +177,23 @@ private struct VoiceRevisingView: View {
         VStack(alignment: .leading, spacing: DesignSystem.Space.md) {
             VoiceStatusView(title: Strings.voiceNoteUpdating, showsProgress: true)
             Button(Strings.cancelButton) { model.cancelCorrection() }
+                .buttonStyle(.bordered)
         }
     }
 }
 
-/// The confirmation after a save: "Saved to <repo> › <file> › <section>", shown until the model clears it.
+/// The confirmation after a save: a check mark and "Saved to <repo> › <file> › <section>", shown until the model
+/// clears it.
 private struct VoiceSavedView: View {
     let saved: VoiceNoteSaved
 
     var body: some View {
-        Text(Strings.voiceNoteSavedTo(repo: saved.repoName, file: saved.fileName, section: saved.section))
-            .textRole(.subtitle)
+        HStack(spacing: DesignSystem.Space.sm) {
+            Image(systemName: DesignSystem.voiceNoteSavedSymbol)
+                .voiceNoteSymbolColor(isActive: true)
+            Text(Strings.voiceNoteSavedTo(repo: saved.repoName, file: saved.fileName, section: saved.section))
+                .textRole(.subtitle)
+        }
     }
 }
 
