@@ -314,10 +314,10 @@ final class BoardModel {
         }
     }
 
-    /// Moves a card into To be merged: `bkf merge enter`, then the owner's message is typed into the task's window
-    /// (`BkfClient.enterMergeAndTell`). When the typing fails, the task is already queued and the alert shows that failure.
+    /// Asks the task's session to merge its work (`BkfClient.askToMerge`). The card stays where it is until the
+    /// session runs `bkf merge enter` and the next listing shows it in To be merged.
     func enterMerge(_ task: BkfTask) {
-        perform { client in try client.enterMergeAndTell(id: task.id) }
+        perform { client in try client.askToMerge(id: task.id) }
     }
 
     /// Takes a task out of To be merged: `bkf merge leave`, then the owner's message is typed into its window

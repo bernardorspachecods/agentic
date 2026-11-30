@@ -124,12 +124,12 @@ Action errors are shown in an alert, except while the Add To-do form, the Start 
 
 A gesture runs the same action as the card's menu. A dragged copy follows the pointer, and the source card fades. The gesture stays inside the app and puts nothing on the pasteboard. The target under the pointer highlights only when it accepts the card. Releasing over a refused target, outside the board, or pressing Escape during the drag leaves the task alone.
 
-Only cards that have a useful drop action can start a drag. A To-do card can be dropped on Working, which opens Start Task, or on the trash zone, which asks to delete it. A Working card whose menu offers Add to To be merged (one with a window) can be dropped on To be merged, and the drop enters the queue exactly as the menu item does. A dragged card stays selectable and keeps its buttons and menu. Working cards without a window, failed cards, and cards in To be merged never drag, so taking a card out of the queue stays in its menu.
+Only cards that have a useful drop action can start a drag. A To-do card can be dropped on Working, which opens Start Task, or on the trash zone, which asks to delete it. A Working card whose menu offers Add to To be merged (one with a window) can be dropped on To be merged, and the drop asks the card's session to merge, exactly as the menu item does; the card moves only when the session enters the queue. A dragged card stays selectable and keeps its buttons and menu. Working cards without a window, failed cards, and cards in To be merged never drag, so taking a card out of the queue stays in its menu.
 
 | Drop target | Result |
 | --- | --- |
 | Working | Opens Start Task for a To-do task or backlog entry. |
-| To be merged | Accepts a Working card whose menu can send it to the queue: `bkf merge enter`, then the owner's message, as the menu item does. Refuses every other card. |
+| To be merged | Accepts a Working card whose menu can ask for the merge: the owner's message is typed into its window, as the menu item does; the card moves when its session enters the queue. Refuses every other card. |
 | To-do | Refuses every drop. |
 | Drop here to delete | Appears during a drag without moving the columns. Accepts a To-do task and asks for confirmation. |
 
@@ -144,7 +144,7 @@ The To be merged column shows the tasks that have joined the merge queue `bkf` k
 
 A task the queue does not list shows no standing line. The board never merges. The task's agent does the merge, following the git-merge-queue skill.
 
-**Add to To be merged** runs `bkf merge enter --task ID` and then types the owner's message into the task's window with `bkf task send`. Dragging a card whose menu offers it onto the column does the same thing; this includes every Working card whose menu offers it. The message names the steps: `bkf merge wait`, merge the target branch into the task's branch, run the repo checks, then `bkf merge verify` and `bkf merge land`, or `bkf merge fail --reason` when a step fails. If `bkf merge enter` fails, its message is shown and nothing is typed. If the typing fails after the task has joined the queue, the alert shows that failure and the task stays in the queue, so the owner must tell the agent another way.
+**Add to To be merged** does not enter the queue. It types the owner's request into the task's window with `bkf task send`, and the session enters the queue itself. Dragging a card whose menu offers it onto the column does the same thing; this includes every Working card whose menu offers it. The card stays in its column until the session runs `bkf merge enter` from its own worktree and the next listing shows it in To be merged. The request names the steps: commit, `bkf merge enter` from the worktree, `bkf merge wait`, merge the target branch into the task's branch, run the repo checks, then `bkf merge verify` and `bkf merge land`, or `bkf merge fail --reason` when a step fails. If the typing fails, the alert shows its message and nothing is queued. Nothing is shown when a session does not act on the request; the owner must check its window.
 
 **Take out of To be merged** runs `bkf merge leave --task ID`, then types the owner's message into the task's window with `bkf task send`. The message tells the agent that the owner took the task out of the queue: it stops the merge flow, does not run `bkf merge land` or re-enter the queue, and goes on with its work or waits for instructions. If `bkf merge leave` fails, nothing is typed and the alert shows its message, so the task stays where it was. If the typing fails after the task has left the queue, the alert shows that failure and the task stays out of the queue; the agent then has to be told another way.
 
@@ -175,6 +175,7 @@ The board used to poll Claude Code's `claude agents --json --all` on every tick,
 - Cards keep their derived order. Dragging cannot reorder them or export them to another app or folder. The system decides whether a drag that begins on a card button works or whether a drag over a scrolling column also scrolls it.
 - Show Window depends on an iTerm tab displaying the task's tmux window. A failed pane query is reported as a closed window. After a tmux server restart, an old window ID can point to a different window.
 - The drag areas are checked by hand only: the live width, the cursor and that a card drag is not taken by them. The widths and their rules are checked by the runner.
+- A drop or menu choice of Add to To be merged leaves the card in Working until its session enters the queue. Nothing else on the board changes, so a session that never runs `bkf merge enter` looks the same as before the request.
 - Taking a card out of To be merged is by its menu only. Dragging it back to Working would be a second route into the same action, and it is not offered.
 - The terminal preview has no colors, no ANSI styling, and no scrollback. It shows only the visible screen of the pane, not the history. It has no refresh button and no larger view, and it sends no input to the session.
 - The merge queue is read with a listing, which runs when the task store's generation changes. A queue change that `bkf` does not record in that generation shows only at the next store change. The standing lines are not checked against a live `bkf` here.

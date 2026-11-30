@@ -93,7 +93,7 @@ func bkfClientErrorChecks() throws -> [Outcome] {
             },
             expectError("bkf client errors: an id that starts with a dash is a usage error, not run",
                         BkfError.usage("task id is empty or starts with a dash")) {
-                try refuseID.mergeEnter(id: "--all")
+                try refuseID.askToMerge(id: "--all")
             },
             expectError("bkf client errors: an empty id is a usage error, not run",
                         BkfError.usage("task id is empty or starts with a dash")) {

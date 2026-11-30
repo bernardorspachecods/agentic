@@ -55,10 +55,13 @@ func bkfMergeChecks() throws -> [Outcome] {
         expectEqual("bkf merge line: several tasks ahead", MergeStanding.waiting(ahead: 3).line, "3 tasks ahead in the merge queue"),
     ]
 
-    let text = MergeQueueText.entered
+    let text = MergeQueueText.asked
     outcomes += [
-        expect("bkf merge message: names the git-merge-queue steps",
-               ["bkf merge wait", "bkf merge verify", "bkf merge land", "bkf merge fail --reason"].allSatisfy { text.contains($0) }),
+        expect("bkf merge message: names the git-merge-queue steps, starting with the enter",
+               ["bkf merge enter", "bkf merge wait", "bkf merge verify", "bkf merge land", "bkf merge fail --reason"]
+                   .allSatisfy { text.contains($0) }),
+        expect("bkf merge message: enters from the worktree after the commit",
+               text.contains("commit, run `bkf merge enter` from your worktree")),
         expect("bkf merge message: is one line, so it is typed with a single Enter", !text.contains("\n")),
         expect("bkf merge message: does not start with a dash", !text.hasPrefix("-")),
     ]
@@ -70,14 +73,15 @@ func bkfMergeChecks() throws -> [Outcome] {
     })
     outcomes.append(expectError("bkf merge calls: an empty task id is refused for enter",
                                 BkfError.usage("task id is empty or starts with a dash")) {
-        try bkfTestClient(refusedRecorder).mergeEnter(id: "")
+        try bkfTestClient(refusedRecorder).askToMerge(id: "")
     })
     outcomes.append(expect("bkf merge calls: refused calls start no process", refusedRecorder.calls.isEmpty))
     return outcomes + mergeTellChecks()
 }
 
-/// `enterMergeAndTell` and `leaveMergeAndTell`: the merge command first, then the owner's message to the task's
-/// window; no message when the command fails; and a failed message after the command leaves the queue change in place.
+/// `askToMerge` and `leaveMergeAndTell`. Asking types the merge message only: no `bkf merge` command runs, the
+/// session enters the queue itself. Leaving runs the merge command first, then the owner's message; no message when
+/// the command fails; and a failed message after the command leaves the queue change in place.
 private func mergeTellChecks() -> [Outcome] {
     // Fails the `bkf merge <subcommand>` call and answers every other call with success.
     let failing: @Sendable (String) -> BkfRecorder = { subcommand in
@@ -94,31 +98,33 @@ private func mergeTellChecks() -> [Outcome] {
             : ProcessResult(status: 0, stdout: "", stderr: "")
     }
     let leaveOK = BkfRecorder()
-    let enterOK = BkfRecorder()
+    let askOK = BkfRecorder()
     try? bkfTestClient(leaveOK).leaveMergeAndTell(id: "t-1")
-    try? bkfTestClient(enterOK).enterMergeAndTell(id: "t-1")
+    try? bkfTestClient(askOK).askToMerge(id: "t-1")
     let leaveRefused = failing("leave")
-    let enterRefused = failing("enter")
+    let askFailing = BkfRecorder { arguments in
+        arguments.first == "task"
+            ? ProcessResult(status: 1, stdout: "", stderr: "no window")
+            : ProcessResult(status: 0, stdout: "", stderr: "")
+    }
     let text = MergeQueueText.left
     return [
         expectEqual("merge tell: leave runs first, then the leave message goes to the task's window",
                     leaveOK.calls.map(\.arguments),
                     [["merge", "leave", "--task", "t-1"], ["task", "send", "--text", text, "t-1"]]),
-        expectEqual("merge tell: enter runs first, then the enter message goes to the task's window",
-                    enterOK.calls.map(\.arguments),
-                    [["merge", "enter", "--task", "t-1"], ["task", "send", "--text", MergeQueueText.entered, "t-1"]]),
+        expectEqual("merge tell: asking types the merge message only, no bkf merge command runs",
+                    askOK.calls.map(\.arguments),
+                    [["task", "send", "--text", MergeQueueText.asked, "t-1"]]),
         expectError("merge tell: a failed leave is surfaced",
                     BkfError.refused("no such task")) {
             try bkfTestClient(leaveRefused).leaveMergeAndTell(id: "t-1")
         },
         expectEqual("merge tell: a failed leave sends no message",
                     leaveRefused.calls.map(\.arguments), [["merge", "leave", "--task", "t-1"]]),
-        expectError("merge tell: a failed enter is surfaced",
-                    BkfError.refused("no such task")) {
-            try bkfTestClient(enterRefused).enterMergeAndTell(id: "t-1")
+        expectError("merge tell: a failed ask is surfaced",
+                    BkfError.refused("no window")) {
+            try bkfTestClient(askFailing).askToMerge(id: "t-1")
         },
-        expectEqual("merge tell: a failed enter sends no message",
-                    enterRefused.calls.map(\.arguments), [["merge", "enter", "--task", "t-1"]]),
         expectError("merge tell: a failed message after leave is surfaced",
                     BkfError.refused("no window")) {
             try bkfTestClient(sendFailing).leaveMergeAndTell(id: "t-1")
@@ -130,7 +136,7 @@ private func mergeTellChecks() -> [Outcome] {
         expect("merge tell: the leave message tells the agent to stop and not land or re-enter",
                text.contains("stop the merge flow") && text.contains("do not run bkf merge land")
                    && text.contains("re-enter the queue")),
-        expect("merge tell: the leave message differs from the enter message", text != MergeQueueText.entered),
+        expect("merge tell: the leave message differs from the ask message", text != MergeQueueText.asked),
     ]
 }
 
