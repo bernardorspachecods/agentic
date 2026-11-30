@@ -5,7 +5,7 @@ public enum BoardAction: Hashable, Sendable {
     case start
     case showWindow
     case delete
-    /// Moves a working task into To be merged: `bkf merge enter`, then the owner's message is typed into its window.
+    /// Asks a working task's session to merge its work: the owner's message is typed into its window, and the session enters the queue.
     case enterMerge
     /// Takes a task out of To be merged: `bkf merge leave`.
     case leaveMerge
@@ -62,7 +62,7 @@ public enum BoardActions {
     }
 
     /// The action a drop of `item` on `column` runs; nil when the drop is refused. A to-do or backlog entry dropped
-    /// on "Working" starts. A card dropped on "To be merged" enters the queue, exactly as its menu item does. No
+    /// on "Working" starts. A card dropped on "To be merged" asks its session to merge, exactly as its menu item does. No
     /// other drop is taken, and the action must be one `all(for:)` offers, so a drop never does what the menu would not.
     public static func dropAction(for item: BoardItem, onColumn column: BoardColumnKind) -> BoardAction? {
         let action: BoardAction

@@ -83,26 +83,19 @@ public struct BkfClient: Sendable {
         return try parse(text, BkfMergeStatus.decode)
     }
 
-    /// `bkf merge enter --task ID`: the task joins the merge queue.
-    public func mergeEnter(id: String) throws {
-        _ = try run(["merge", "enter", "--task", try Self.checkedID(id)])
-    }
-
     /// `bkf merge leave --task ID`: the task leaves the merge queue.
     public func mergeLeave(id: String) throws {
         _ = try run(["merge", "leave", "--task", try Self.checkedID(id)])
     }
 
-    /// Moves a task into the merge queue, then types `MergeQueueText.entered` into its window. The message is sent
-    /// only after `bkf merge enter` succeeded; a failed enter throws before any message, and a failed message throws
-    /// after the task has joined the queue, which stays.
-    public func enterMergeAndTell(id: String) throws {
-        try mergeEnter(id: id)
-        try send(id: id, text: MergeQueueText.entered)
+    /// Asks the task's session to merge its work: types `MergeQueueText.asked` into its window. The app does not
+    /// enter the queue; the session does, and the card moves to To be merged only then.
+    public func askToMerge(id: String) throws {
+        try send(id: id, text: MergeQueueText.asked)
     }
 
-    /// Takes a task out of the merge queue, then types `MergeQueueText.left` into its window. The same order and
-    /// failure rules as `enterMergeAndTell`: a failed leave sends nothing, and a failed message does not undo the leave.
+    /// Takes a task out of the merge queue, then types `MergeQueueText.left` into its window. A failed leave sends
+    /// nothing, and a failed message does not undo the leave.
     public func leaveMergeAndTell(id: String) throws {
         try mergeLeave(id: id)
         try send(id: id, text: MergeQueueText.left)

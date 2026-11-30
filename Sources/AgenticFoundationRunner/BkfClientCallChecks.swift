@@ -27,8 +27,8 @@ func bkfClientCallChecks() throws -> [Outcome] {
     _ = try bkfTestClient(bareRecorder).create(repoPath: "/Volumes/Sample/repo", title: "Bare")
     let bareArguments = bareRecorder.calls.first?.arguments ?? []
 
-    let enterRecorder = BkfRecorder()
-    try bkfTestClient(enterRecorder).mergeEnter(id: "t-001")
+    let askRecorder = BkfRecorder()
+    try bkfTestClient(askRecorder).askToMerge(id: "t-001")
     let leaveRecorder = BkfRecorder()
     try bkfTestClient(leaveRecorder).mergeLeave(id: "t-001")
     let sendRecorder = BkfRecorder()
@@ -81,8 +81,8 @@ func bkfClientCallChecks() throws -> [Outcome] {
         expectEqual("bkf client: create without options passes no source or kind",
                     bareArguments.contains("--source") || bareArguments.contains("--kind"), false),
         expectEqual("bkf client: create without options has ten arguments", bareArguments.count, 10),
-        expectEqual("bkf client: mergeEnter runs merge enter --task with the id", enterRecorder.calls.first?.arguments,
-                    ["merge", "enter", "--task", "t-001"]),
+        expectEqual("bkf client: askToMerge types the merge message with task send, the id last", askRecorder.calls.first?.arguments,
+                    ["task", "send", "--text", MergeQueueText.asked, "t-001"]),
         expectEqual("bkf client: mergeLeave runs merge leave --task with the id", leaveRecorder.calls.first?.arguments,
                     ["merge", "leave", "--task", "t-001"]),
         expectEqual("bkf client: send types the text with task send, the id last",
