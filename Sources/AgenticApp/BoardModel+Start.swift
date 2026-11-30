@@ -169,8 +169,8 @@ extension BoardModel {
         }
     }
 
-    /// Throws `folderMissing` when `path` is not an existing folder.
-    nonisolated private static func requireFolder(_ path: String) throws {
+    /// Throws `folderMissing` when `path` is not an existing folder. Shared by the Start Task sheet and the Add To-do form.
+    nonisolated static func requireFolder(_ path: String) throws {
         var isDirectory: ObjCBool = false
         guard FileManager.default.fileExists(atPath: path, isDirectory: &isDirectory), isDirectory.boolValue else {
             throw StartRefusal.folderMissing(path)

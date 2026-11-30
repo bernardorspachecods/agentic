@@ -2,8 +2,10 @@ import AppKit
 
 /// The floating panel behind "New Task…". It is non-activating, so it takes the keys while the owner's windows
 /// stay where they are. It reports Escape (`onCancel`) to its controller and nothing else closes it: losing key
-/// status only drops it to the normal level, and clicking it floats it again, with its form kept. Its content is
-/// replaced on each opening, so the form starts empty. Placement and level come from `Foreground`.
+/// status only drops it to the normal level, and clicking it floats it again, with its form kept. The one exception
+/// is its own attached sheet, the form's folder picker, which takes the keys while it shows, so the panel keeps its
+/// level until the sheet closes. Its content is replaced on each opening, so the form starts empty. Placement and
+/// level come from `Foreground`.
 @MainActor
 final class NewTaskPanel: NSPanel {
     var onCancel: (() -> Void)?
@@ -53,6 +55,8 @@ final class NewTaskPanel: NSPanel {
 
     override func resignKey() {
         super.resignKey()
+        // The folder picker of the form is a sheet of this panel and takes the keys; the panel keeps its level while it shows.
+        guard attachedSheet == nil else { return }
         Foreground.demotePanel(self)
     }
 

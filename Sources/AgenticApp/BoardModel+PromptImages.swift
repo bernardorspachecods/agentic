@@ -17,6 +17,16 @@ extension BoardModel {
         return reposProvider().first(where: { $0.id == id })?.path
     }
 
+    /// The folder a target's to-do is created in and its images are found in: a listed repo's path, or the folder
+    /// outside the list. Nil when the listed repo is no longer in the list.
+    func folderPath(for target: AddRepoTarget?) -> String? {
+        switch target {
+        case .listed(let id): repoPath(id: id)
+        case .folder(let path): path
+        case nil: nil
+        }
+    }
+
     /// The folder the Start Task sheet's to-do belongs to: its repo, or the backlog entry's path.
     var startFolder: String? {
         switch startItem {
@@ -42,9 +52,9 @@ extension BoardModel {
         }
     }
 
-    /// The images of the Add To-do sheet's description, resolved against the repo chosen in the sheet.
-    func addImagePaths(details: String, repoID: String?) -> [String] {
-        guard let folder = repoPath(id: repoID) else { return [] }
+    /// The images of the Add To-do sheet's description, resolved against the folder of the target the sheet chose.
+    func addImagePaths(details: String, target: AddRepoTarget?) -> [String] {
+        guard let folder = folderPath(for: target) else { return [] }
         return Self.promptImagePaths(in: details, folder: folder)
     }
 

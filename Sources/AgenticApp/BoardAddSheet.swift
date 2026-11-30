@@ -1,18 +1,22 @@
 import AgenticCore
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// The "Add To-do" form, which the toolbar "+" opens and the "New Task…" panel shows. Its choice is Note, Add or Start
 /// (`AddPresentation.offeredChoices`: the panel offers no Note). Note makes a note from the description in the chosen
 /// repo (`BoardModel.createNote`). Add has a title; Start shows the start options (`BoardStartForm`) and launches the
-/// to-do once it is created, titled by the description's first line. The repo (`AddRepoChoice` picks it) and the
-/// description are kept when the choice changes. The model owns what is added, started and made. The choice opens by
+/// to-do once it is created, titled by the description's first line. The repo (`AddRepoChoice` picks it, `AddRepoSelection`
+/// keeps it, and Start may use a folder outside the list picked through Other…) and the description are kept when the
+/// choice changes. The model owns what is added, started and made. The choice opens by
 /// `AddPresentation.openingChoice`. The form is shown as the main window's sheet (`.sheet`) or in the panel (`.panel`).
 /// Whichever it is, it shows the board's message with its OK, since the window's alert cannot present over the sheet;
 /// the panel also takes the keys at once.
 struct BoardAddSheet: View {
     @Bindable var model: BoardModel
     let presentation: AddPresentation
-    @State private var repoID: String?
+    @State private var repoSelection = AddRepoSelection(repoID: nil)
+    /// True while the folder picker of Other… is shown; it is a sheet of this form.
+    @State private var isChoosingFolder = false
     @State private var title = ""
     @State private var details = ""
     @State private var choice: AddTaskChoice
@@ -48,10 +52,8 @@ struct BoardAddSheet: View {
                 .labelsHidden()
                 .focusable(false)
                 .focusEffectDisabled()
-                Picker(Strings.repositoryLabel, selection: $repoID) {
-                    ForEach(model.availableRepos) { repo in
-                        Text(repo.name).tag(Optional(repo.id))
-                    }
+                BoardAddRepoMenu(repos: model.availableRepos, choice: choice, selection: $repoSelection) {
+                    isChoosingFolder = true
                 }
                 if choice == .add {
                     TextField(Strings.titleField, text: $title, prompt: Text(Strings.requiredField))
@@ -67,8 +69,8 @@ struct BoardAddSheet: View {
                     prompt: choice == .start ? Strings.requiredField : nil,
                     height: choice == .start ? DesignSystem.boardStartSheetEditorHeight : DesignSystem.boardSheetEditorHeight,
                     focus: detailsFocusRequested,
-                    imagePaths: model.addImagePaths(details: details, repoID: repoID),
-                    onPasteImage: { model.pastedImageMarkdown($0, folder: model.repoPath(id: repoID)) }
+                    imagePaths: model.addImagePaths(details: details, target: target),
+                    onPasteImage: { model.pastedImageMarkdown($0, folder: model.folderPath(for: target)) }
                 )
             }
         } footer: {
@@ -95,8 +97,18 @@ struct BoardAddSheet: View {
             }
         }
         .disabled(model.isStarting)
+        .fileImporter(
+            isPresented: $isChoosingFolder, allowedContentTypes: [.folder], allowsMultipleSelection: false
+        ) { result in
+            switch result {
+            case .success(let urls):
+                if let url = urls.first { repoSelection.pick(folder: url.path, available: model.availableRepos) }
+            case .failure(let error):
+                model.folderPickFailed(error)
+            }
+        }
         .onAppear {
-            repoID = model.openingAddRepoID(for: model.addDraft)
+            repoSelection = AddRepoSelection(repoID: model.openingAddRepoID(for: model.addDraft))
             title = model.addDraft?.title ?? ""
             details = model.addDraft?.body ?? ""
             keepsDescription = choice == .note && !NoteRules.isBlank(details)
@@ -129,21 +141,26 @@ struct BoardAddSheet: View {
         choice == .start ? startValues : nil
     }
 
+    /// Where the choice creates its to-do: the form's repo, or under Start the folder outside the list in use.
+    private var target: AddRepoTarget? {
+        repoSelection.target(for: choice)
+    }
+
     /// Note needs a repo; Add and Start need what `canAddTask` asks.
     private var isSubmittable: Bool {
-        if choice == .note { return repoID != nil }
-        return model.canAddTask(title: title, body: details, repoID: repoID, start: startOrNil)
+        if choice == .note { return target != nil }
+        return model.canAddTask(title: title, body: details, target: target, start: startOrNil)
     }
 
     private func submit() {
-        guard let repoID else { return }
+        guard let chosen = target else { return }
         BoardStartMemory.rememberAddChoice(choice)
         if choice == .note {
-            model.createNote(repoID: repoID, text: details)
+            if let repoID = chosen.listedRepoID { model.createNote(repoID: repoID, text: details) }
             return
         }
         model.addTask(
-            repoID: repoID, title: title, body: details,
+            target: chosen, title: title, body: details,
             source: model.addDraft?.source ?? TaskDraft.manualSource,
             start: startOrNil
         )

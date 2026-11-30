@@ -170,20 +170,27 @@ final class BoardModel {
         addPresentation = .none
     }
 
-    /// Creates a to-do in the repo `repoID` through `bkf task new`, with `source` (`manual` by default), titled by
-    /// `addedTitle`. Closes the form on success; on failure it stays open with the message. With `start`, the to-do
-    /// is launched with those values (`runStart`) and the form stays open, its controls disabled, until the start
-    /// ends. Values that cannot start create nothing. A failed launch shows the message; the to-do stays in "To-do".
+    /// Creates a to-do in `target` (a listed repo, or a folder outside the list for Start only) through `bkf task new`,
+    /// with `source` (`manual` by default), titled by `addedTitle`. Closes the form on success; on failure it stays open
+    /// with the message. With `start`, the folder must still exist (else nothing is created), and the to-do is launched
+    /// with those values (`runStart`) and the form stays open, its controls disabled, until the start ends. Values that
+    /// cannot start create nothing. A failed launch shows the message; the to-do stays in "To-do".
     func addTask(
-        repoID: String, title: String, body: String, source: String = TaskDraft.manualSource, start: BoardStartValues? = nil
+        target: AddRepoTarget, title: String, body: String, source: String = TaskDraft.manualSource, start: BoardStartValues? = nil
     ) {
-        guard !isStarting else { return }
+        guard !isStarting, target.isAllowed(forStart: start != nil) else { return }
         guard let clean = Self.addedTitle(typed: title, body: body, start: start) else {
             message = Strings.blankTaskTitle
             return
         }
-        guard let folder = reposProvider().first(where: { $0.id == repoID })?.path else {
+        guard let folder = folderPath(for: target) else {
             message = Strings.unknownRepo
+            return
+        }
+        do {
+            if start != nil { try Self.requireFolder(folder) }
+        } catch {
+            message = BoardMessages.message(for: error)
             return
         }
         let options: TaskLaunchOptions?
@@ -202,7 +209,8 @@ final class BoardModel {
                 let task = try await Task.detached {
                     try client.create(repoPath: folder, title: clean, body: body, source: source, kind: .task)
                 }.value
-                BoardStartMemory.rememberAddRepo(repoID)
+                // Only a listed repo is remembered; a start in a folder outside the list leaves it as it was.
+                if let listed = target.listedRepoID { BoardStartMemory.rememberAddRepo(listed) }
                 if let options, await runStart(.task(task), options: options), let removal { removeStartedSelection(removal) }
                 // A panel whose launch failed stays open with its message until the OK (`dismissMessage`).
                 if addPresentation == .panel && message != nil { closesPanelOnDismiss = true; addDraft = nil } else { closeAddForm() }

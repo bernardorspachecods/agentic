@@ -175,6 +175,7 @@ enum Strings {
 
     // Board section
     static let repositoryLabel = "Repository"
+    static let otherFolderItem = "Other…"
     static let addTask = "Add To-do"
     static let addTaskButton = "Add"
     static let addOrStartLabel = "Note, Add or Start"

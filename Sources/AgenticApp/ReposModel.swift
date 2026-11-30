@@ -53,7 +53,7 @@ final class ReposModel {
 
     /// The folder picker failed. A cancelled picker is not an error.
     func importFailed(_ error: Error) {
-        if (error as? CocoaError)?.code == .userCancelled { return }
+        if FolderPicker.isCancel(error) { return }
         listActionError = Strings.importFailed
     }
 

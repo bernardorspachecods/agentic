@@ -50,11 +50,17 @@ extension BoardModel {
         closeAddForm()
     }
 
-    /// Add is enabled when a repo is chosen and the to-do has a title: the typed one for Add, the description's for
-    /// Start. Start also needs values that can start (`startProblem`).
-    func canAddTask(title: String, body: String, repoID: String?, start: BoardStartValues?) -> Bool {
-        guard repoID != nil, Self.addedTitle(typed: title, body: body, start: start) != nil else { return false }
+    /// Add is enabled when a repo or folder is chosen and the to-do has a title: the typed one for Add, the description's
+    /// for Start. Start also needs values that can start (`startProblem`).
+    func canAddTask(title: String, body: String, target: AddRepoTarget?, start: BoardStartValues?) -> Bool {
+        guard target != nil, Self.addedTitle(typed: title, body: body, start: start) != nil else { return false }
         guard let start else { return true }
         return startProblem(start) == nil
+    }
+
+    /// The folder picker of the form failed. A cancel changes nothing; any other failure is the form's message.
+    func folderPickFailed(_ error: Error) {
+        guard !FolderPicker.isCancel(error) else { return }
+        report(Strings.importFailed)
     }
 }

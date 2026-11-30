@@ -100,6 +100,7 @@ let groups: [(name: String, run: () async throws -> [Outcome])] = [
     ("add presentation", { addPresentationChecks() }),
     ("add task choice", { addTaskChoiceChecks() }),
     ("add repo choice", { addRepoChoiceChecks() }),
+    ("add repo selection", { try addRepoSelectionChecks() }),
     ("selection removal", { selectionRemovalChecks() }),
     ("board card details", { boardDetailsChecks() }),
     ("tmux live windows", { tmuxLiveWindowChecks() }),
