@@ -10,12 +10,18 @@ extension Strings {
     static let voiceNoteSaveFailed = "The voice note could not be saved. The draft is still here, so try again."
     static let voiceNoteNotesNameUnexpected = "The repo's notes file could not be created under its name. Check the repo folder and try again."
 
-    static func voiceNoteModelMissing(_ host: String) -> String {
-        "\(host) does not have the model that files voice notes. Choose the repo and section yourself."
+    static let voiceNoteNotInstalled = "The homelab command is not installed on this Mac, so no local model was asked. Install it, or choose the repo and section yourself."
+    static let voiceNoteModelMissing = "The local model that files voice notes is not installed on the machine that answered. Choose the repo and section yourself."
+    static let voiceNoteRequestFailed = "The local model was asked, but gave no usable answer. Choose the repo and section yourself."
+    static let voiceNoteCorrectionNotInstalled = "The homelab command is not installed on this Mac, so the correction was not applied. The draft is unchanged."
+    static let voiceNoteCorrectionModelMissing = "The local model is not installed on the machine that answered, so the correction was not applied. The draft is unchanged."
+
+    static func voiceNoteRefused(_ reason: String) -> String {
+        "The homelab command refused the request, which is a problem in Agentic (\(reason)). Choose the repo and section yourself."
     }
 
-    static func voiceNoteRequestFailed(_ host: String) -> String {
-        "\(host) did not answer the filing request. Choose the repo and section yourself."
+    static func voiceNoteCorrectionRefused(_ reason: String) -> String {
+        "The homelab command refused the correction, which is a problem in Agentic (\(reason)). The draft is unchanged."
     }
 
     static let voiceNoteListening = "Listening…"
@@ -38,8 +44,8 @@ extension Strings {
     static let voiceNoteCorrectionPlaceholder = "Tell the model what to change…"
     static let voiceNoteUpdating = "Updating…"
 
-    static func voiceNoteFiledBy(_ host: String) -> String {
-        "Filed by \(host)"
+    static func voiceNoteFiledBy(_ source: String) -> String {
+        "Filed by \(source)"
     }
 
     static func voiceNoteSavedTo(repo: String, file: String, section: String) -> String {

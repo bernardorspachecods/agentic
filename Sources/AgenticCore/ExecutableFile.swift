@@ -11,6 +11,12 @@ public enum ExecutableFile {
             && FileManager.default.isExecutableFile(atPath: url.path)
     }
 
+    /// Where a command of the user's is installed, the user's own folder first. A GUI app does not inherit the
+    /// shell's PATH, so the locations are listed explicitly.
+    static func installCandidates(_ name: String, home: String) -> [String] {
+        ["\(home)/.local/bin/\(name)", "/opt/homebrew/bin/\(name)", "/usr/local/bin/\(name)"]
+    }
+
     /// The first candidate path that is runnable, or nil when none is.
     public static func first(in candidates: [String]) -> URL? {
         candidates

@@ -57,6 +57,7 @@ case "$configuration" in
 esac
 /usr/libexec/PlistBuddy -c "Add :AgenticBuildChannel string $build_channel" "$app_bundle/Contents/Info.plist"
 cp "$repo_root/Resources/$app_icon" "$app_bundle/Contents/Resources/AppIcon.icns"
+cp "$repo_root/homelab.toml" "$app_bundle/Contents/Resources/homelab.toml"
 cp "$repo_root/Resources/Icons/MenuBarIcon.svg" "$app_bundle/Contents/Resources/MenuBarIcon.svg"
 
 codesign --force --sign "$signing_identity" \

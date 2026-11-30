@@ -144,7 +144,7 @@ struct VoiceNotePreviewForm: View {
     /// The transcript and "Filed by" on one secondary line, each only when it has text.
     @ViewBuilder
     private func transcriptLine(_ draft: VoiceNoteDraft) -> some View {
-        let parts = [draft.transcript, draft.host.map { Strings.voiceNoteFiledBy($0.label) }]
+        let parts = [draft.transcript, draft.source.map { Strings.voiceNoteFiledBy($0.label) }]
             .compactMap { $0 }
             .filter { !$0.isEmpty }
         if !parts.isEmpty {
@@ -164,7 +164,7 @@ struct VoiceNotePreviewForm: View {
         if let problem = model.dictationProblem ?? model.correctionProblem {
             VoiceProblemText(text: problem)
         }
-        if draft.host == nil, let problem = draft.filingProblem {
+        if draft.source == nil, let problem = draft.filingProblem {
             VoiceProblemText(text: problem)
         }
     }

@@ -74,6 +74,8 @@ let groups: [(name: String, run: () async throws -> [Outcome])] = [
     ("voice filing catalog", { voiceFilingCatalogChecks() }),
     ("voice filing proposal", { voiceFilingProposalChecks() }),
     ("local model client", localModelClientChecks),
+    ("homelab file and locator", { homelabFileChecks() }),
+    ("process input", processInputChecks),
     ("voice filer", voiceFilerChecks),
     ("voice note saver", voiceNoteSaverChecks),
     ("backlog reader", backlogReaderChecks),

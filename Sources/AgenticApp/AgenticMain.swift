@@ -72,10 +72,10 @@ struct AgenticMain: App {
         _shortcuts = State(initialValue: ShortcutSettingsModel())
         let keepAwakeModel = KeepAwakeModel()
         _keepAwake = State(initialValue: keepAwakeModel)
-        let voice = VoiceNoteModel(repos: repos, notes: notes, daily: dailyModel, recorder: SpeechRecorder(), filer: VoiceFiler())
+        let voice = VoiceNoteModel(repos: repos, notes: notes, daily: dailyModel, recorder: SpeechRecorder(), filer: .app)
         _voiceNote = State(initialValue: voice)
         voiceHotKey = Self.registerVoiceHotKey(voice)
-        lifecycle = AppLifecycle(notes: notes, daily: dailyModel)
+        lifecycle = AppLifecycle(notes: notes, daily: dailyModel, voice: voice)
         panelLaunchAlert = PanelLaunchAlert(repos: repos)
         voicePresenter = VoiceNotePresenter(model: voice)
         // Polling starts with the app and runs while it runs, with or without a window.

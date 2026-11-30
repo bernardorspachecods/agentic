@@ -20,8 +20,8 @@ struct VoiceNoteDraft: Equatable {
     var section: String
     var isNewSection: Bool
     var line: String
-    /// The host that answered, nil when no model answered.
-    let host: LocalModelHost?
+    /// The machine and model that answered, nil when no model answered.
+    let source: LocalModelSource?
     /// Why the note was not filed by a model, nil when it was.
     let filingProblem: String?
 }
@@ -73,6 +73,9 @@ final class VoiceNoteModel {
     private var dictationTask: Task<Void, Never>?
     /// Counts each dictation and each cancel, so a late step of an older dictation changes nothing.
     private var dictationSession = 0
+
+    /// The filing or the correction being sent to the model. Cancelling it stops the command that asks.
+    private var requestTask: Task<Void, Never>?
 
     private let repos: ReposModel
     private let notes: NotesModel
@@ -222,6 +225,7 @@ final class VoiceNoteModel {
     func cancelCorrection() {
         guard owned == .revising else { return }
         captureID += 1
+        requestTask?.cancel()
         correctionProblem = nil
         owned = .preview
     }
@@ -290,6 +294,7 @@ final class VoiceNoteModel {
     /// Ends whatever is open, including a dictation, a correction or a filing in flight. Their results are dropped.
     func cancel() {
         captureID += 1
+        requestTask?.cancel()
         dictationSession += 1
         dictationTask?.cancel()
         dictationTask = nil
@@ -321,12 +326,10 @@ final class VoiceNoteModel {
         let dailyRepoID = DailyLocation.agenticRepo(in: repos.repos)?.id
         let day = filingDay
         let filer = self.filer
-        Task {
-            let outcome = await Task.detached {
-                await VoiceNoteModel.fileOffMain(
-                    transcript: transcript, repos: available, dailyRepoID: dailyRepoID, today: day, filer: filer
-                )
-            }.value
+        requestTask = Task {
+            let outcome = await VoiceNoteModel.fileOffMain(
+                transcript: transcript, repos: available, dailyRepoID: dailyRepoID, today: day, filer: filer
+            )
             receive(outcome, capture: capture)
         }
     }
@@ -342,7 +345,7 @@ final class VoiceNoteModel {
             section: proposal.section,
             isNewSection: proposal.isNewSection,
             line: proposal.line,
-            host: outcome.host,
+            source: outcome.source,
             filingProblem: outcome.problem
         )
         filingText = ""
@@ -362,18 +365,16 @@ final class VoiceNoteModel {
         let dailyRepoID = DailyLocation.agenticRepo(in: repos.repos)?.id
         let day = filingDay
         let filer = self.filer
-        Task {
-            let result = await Task.detached {
-                await VoiceNoteModel.reviseOffMain(
-                    proposal, instruction: instruction, repos: available, dailyRepoID: dailyRepoID,
-                    today: day, filer: filer
-                )
-            }.value
+        requestTask = Task {
+            let result = await VoiceNoteModel.reviseOffMain(
+                proposal, instruction: instruction, repos: available, dailyRepoID: dailyRepoID,
+                today: day, filer: filer
+            )
             finishRevision(result, capture: capture)
         }
     }
 
-    /// The revised fields and host replace the draft; the transcript stays. A failure keeps the draft.
+    /// The revised fields and what answered replace the draft; the transcript stays. A failure keeps the draft.
     private func finishRevision(_ result: Result<RevisionOutcome, Error>, capture: Int) {
         guard capture == captureID, owned == .revising, let current = draft else { return }
         owned = .preview
@@ -388,7 +389,7 @@ final class VoiceNoteModel {
                 section: revised.section,
                 isNewSection: revised.isNewSection,
                 line: revised.line,
-                host: outcome.host,
+                source: outcome.source,
                 filingProblem: nil
             )
         case .failure(let error):

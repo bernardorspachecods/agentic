@@ -37,14 +37,20 @@ enum VoiceNoteRenderFixtures {
         let agentic = repoID("agentic", in: repos)
         let catalog = fixtureCatalog(homelab: homelab, agentic: agentic)
         let transcript = "Check the devlab backup job on Friday"
+        let source = LocalModelSource(host: "devlab", model: "gpt-oss:20b", isFallback: false)
         let proposal = VoiceNoteDraft(
             transcript: transcript, repoID: homelab, target: .note("notes"), section: "Devlab",
-            isNewSection: false, line: "- Check the devlab backup job on Friday", host: .devlab, filingProblem: nil
+            isNewSection: false, line: "- Check the devlab backup job on Friday", source: source, filingProblem: nil
         )
         let fallback = VoiceNoteDraft(
             transcript: transcript, repoID: nil, target: .newNote, section: "", isNewSection: true,
-            line: "- Check the devlab backup job on Friday", host: nil,
+            line: "- Check the devlab backup job on Friday", source: nil,
             filingProblem: VoiceNoteMessages.filingProblem(for: LocalModelError.noModelAvailable)
+        )
+        let byFallback = VoiceNoteDraft(
+            transcript: transcript, repoID: homelab, target: .note("notes"), section: "Devlab", isNewSection: false,
+            line: "- Check the devlab backup job on Friday",
+            source: LocalModelSource(host: "mac", model: "qwen3:8b", isFallback: true), filingProblem: nil
         )
         var daily = proposal
         daily.repoID = agentic
@@ -68,6 +74,7 @@ enum VoiceNoteRenderFixtures {
             VoiceNoteRenderCase(name: "filing", model: model(repos, owned: .filing, filing: transcript)),
             VoiceNoteRenderCase(name: "preview", model: model(repos, owned: .preview, draft: proposal)),
             VoiceNoteRenderCase(name: "preview-fallback", model: model(repos, owned: .preview, draft: fallback)),
+            VoiceNoteRenderCase(name: "preview-fallback-model", model: model(repos, owned: .preview, draft: byFallback)),
             VoiceNoteRenderCase(name: "preview-daily", model: model(repos, owned: .preview, draft: daily)),
             VoiceNoteRenderCase(name: "preview-dictating", model: model(
                 repos, owned: .preview, transcript: "Make it Friday", draft: proposal, dictating: true
@@ -113,7 +120,7 @@ enum VoiceNoteRenderFixtures {
         let daily = DailyModel(repos: { repos.repos })
         let notes = NotesModel(repos: { repos.repos }, daily: daily)
         let model = VoiceNoteModel(
-            repos: repos, notes: notes, daily: daily, recorder: SpeechRecorder(), filer: VoiceFiler()
+            repos: repos, notes: notes, daily: daily, recorder: SpeechRecorder(), filer: .app
         )
         model.renderFixture(
             owned: owned, transcript: transcript, filingText: filing, draft: draft,

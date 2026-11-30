@@ -1,0 +1,9 @@
+# The local model that files voice notes, asked as `homelab llm filing`. scripts/build-app.sh copies this file
+# into the app. Why these models: docs/behavior/voice-notes.md.
+homelab_version = "1"
+
+[llm.filing]
+host = "devlab"
+model = "gpt-oss:20b"
+timeout = 120
+fallback = { host = "mac", model = "qwen3:8b" }
