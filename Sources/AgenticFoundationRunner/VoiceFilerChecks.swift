@@ -12,27 +12,30 @@ private let voiceFilerRepos = [
     ]),
 ]
 
-private let voiceAnswer = #"{"response":"{\"repo\":\"desmor-hub\",\"file\":\"notes\",\"section\":\"To do\",\"new_section\":false,\"line\":\"- [ ] Buy milk\"}","done":true}"#
+private let voiceAnswer = #"{"response":"{\"repo\":\"desmor-hub\",\"file\":\"notes\",\"section\":\"To do\",\"new_section\":false,\"line\":\"- [ ] Buy milk\"}","homelab":{"host":"devlab","model":"gpt-oss:20b","fallback":false}}"#
 
-/// `VoiceFiler` with a fake transport: the request it builds, a good answer, a bad answer and the
+/// `VoiceFiler` with a fake command: the request it builds, a good answer, a bad answer and the
 /// client's errors passing through.
 func voiceFilerChecks() async throws -> [Outcome] {
     var outcomes = [Outcome]()
     let transcript = "lembra-me de comprar leite"
 
-    let fake = OllamaFake(answer: ollamaAnswer(devlabUp: true, macUp: true) { (200, voiceAnswer) })
-    let (proposal, host) = try await VoiceFiler(client: LocalModelClient(transport: fake))
+    let fake = HomelabFake(stdout: voiceAnswer)
+    let (proposal, source) = try await VoiceFiler(client: homelabClient(fake))
         .file(transcript: transcript, repos: voiceFilerRepos, today: "29 November")
-    outcomes.append(expectEqual("voice filer: the answer's host is returned", host, .devlab))
+    outcomes.append(expectEqual("voice filer: what answered is returned", source,
+                                LocalModelSource(host: "devlab", model: "gpt-oss:20b", isFallback: false)))
     outcomes.append(expectEqual("voice filer: a good answer names the repository", proposal.repoID, "r1"))
     outcomes.append(expectEqual("voice filer: a good answer names the section", proposal.section, "To do"))
     outcomes.append(expectEqual("voice filer: an existing section is not new", proposal.isNewSection, false))
     outcomes.append(expect("voice filer: the line keeps the idea", proposal.line.contains("Buy milk")))
     outcomes.append(expectEqual("voice filer: the file is the one the model named", proposal.target, .note("notes")))
 
-    let sent = sentObject(fake.generateRequests.first)
-    outcomes.append(expectEqual("voice filer: the request names the voice note model",
-                                sent["model"] as? String, "gpt-oss:20b"))
+    let sent = sentObject(fake.calls.first)
+    outcomes.append(expectEqual("voice filer: the request asks the filing entry",
+                                Array(fake.calls.first?.arguments.prefix(2) ?? []), ["llm", "filing"]))
+    outcomes.append(expect("voice filer: the prompt is never in the arguments",
+                           fake.calls.first?.arguments.contains { $0.contains(transcript) } == false))
     outcomes.append(expectEqual("voice filer: the request asks for low thinking",
                                 sent["think"] as? String, "low"))
     outcomes.append(expect("voice filer: the prompt carries the transcript and today",
@@ -54,19 +57,17 @@ func voiceFilerChecks() async throws -> [Outcome] {
     outcomes.append(expectEqual("voice filer: the context length is 4096", options?["num_ctx"] as? Int, 4096))
     outcomes.append(expectEqual("voice filer: the temperature is 0", options?["temperature"] as? Double, 0))
 
-    let bad = OllamaFake(answer: ollamaAnswer(devlabUp: true, macUp: true) {
-        (200, #"{"response":"not json","done":true}"#)
-    })
+    let bad = HomelabFake(stdout: #"{"response":"not json","homelab":{"host":"devlab","model":"m","fallback":false}}"#)
     let badError = await thrownError {
-        try await VoiceFiler(client: LocalModelClient(transport: bad))
+        try await VoiceFiler(client: homelabClient(bad))
             .file(transcript: transcript, repos: voiceFilerRepos, today: "29 November")
     }
     outcomes.append(expectEqual("voice filer: a bad answer is badModelAnswer",
                                 badError as? VoiceFilingError, .badModelAnswer))
 
-    let none = OllamaFake(answer: ollamaAnswer(devlabUp: false, macUp: false) { (200, voiceAnswer) })
+    let none = HomelabFake(status: 3)
     let noneError = await thrownError {
-        try await VoiceFiler(client: LocalModelClient(transport: none))
+        try await VoiceFiler(client: homelabClient(none))
             .file(transcript: transcript, repos: voiceFilerRepos, today: "29 November")
     }
     outcomes.append(expectEqual("voice filer: a client error passes through unchanged",
@@ -78,22 +79,21 @@ func voiceFilerChecks() async throws -> [Outcome] {
 /// `VoiceFiler.revise`: the revision prompt goes to the model, and its answer is the proposal.
 private func voiceFilerReviseChecks() async throws -> [Outcome] {
     var outcomes = [Outcome]()
-    let revised = #"{"response":"{\"repo\":\"desmor-hub\",\"file\":\"notes\",\"section\":\"Ideas\",\"new_section\":false,\"line\":\"- [ ] Buy milk\"}","done":true}"#
-    let fake = OllamaFake(answer: ollamaAnswer(devlabUp: true, macUp: true) { (200, revised) })
+    let revised = #"{"response":"{\"repo\":\"desmor-hub\",\"file\":\"notes\",\"section\":\"Ideas\",\"new_section\":false,\"line\":\"- [ ] Buy milk\"}","homelab":{"host":"devlab","model":"gpt-oss:20b","fallback":false}}"#
+    let fake = HomelabFake(stdout: revised)
     let original = VoiceFilingProposal(repoID: "r1", section: "To do", isNewSection: false,
                                        line: "- [ ] Buy milk", target: .note("notes"))
-    let (proposal, host) = try await VoiceFiler(client: LocalModelClient(transport: fake))
+    let (proposal, source) = try await VoiceFiler(client: homelabClient(fake))
         .revise(original, instruction: "põe nas Ideias", repos: voiceFilerRepos, today: "29 November")
-    outcomes.append(expectEqual("voice filer: a revision returns the host", host, .devlab))
+    outcomes.append(expectEqual("voice filer: a revision returns what answered", source.host, "devlab"))
     outcomes.append(expectEqual("voice filer: a revision returns the corrected section", proposal.section, "Ideas"))
     outcomes.append(expectEqual("voice filer: a revision keeps the file", proposal.target, .note("notes")))
-    let sent = sentObject(fake.generateRequests.first)
+    let sent = sentObject(fake.calls.first)
     let prompt = sent["prompt"] as? String ?? ""
     outcomes.append(expect(
         "voice filer: a revision sends the correction and the draft",
         prompt.contains("The owner's correction (spoken or typed): \"põe nas Ideias\"")
             && prompt.contains(#""repo":"desmor-hub""#) && prompt.contains("Return the whole proposal again")
     ))
-    outcomes.append(expectEqual("voice filer: a revision uses the same model", sent["model"] as? String, "gpt-oss:20b"))
     return outcomes
 }

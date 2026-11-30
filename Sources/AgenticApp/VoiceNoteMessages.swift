@@ -9,9 +9,11 @@ enum VoiceNoteMessages {
     static func filingProblem(for error: Error) -> String {
         if let local = error as? LocalModelError {
             switch local {
+            case .notInstalled: return Strings.voiceNoteNotInstalled
+            case .refused(let reason): return Strings.voiceNoteRefused(reason)
             case .noModelAvailable: return Strings.voiceNoteNoModel
-            case .modelMissing(let host, _): return Strings.voiceNoteModelMissing(host.label)
-            case .requestFailed(let host, _): return Strings.voiceNoteRequestFailed(host.label)
+            case .modelMissing: return Strings.voiceNoteModelMissing
+            case .requestFailed: return Strings.voiceNoteRequestFailed
             }
         }
         if error is VoiceFilingError {
@@ -22,8 +24,11 @@ enum VoiceNoteMessages {
 
     static func correctionProblem(for error: Error) -> String {
         switch error as? LocalModelError {
+        case .notInstalled: Strings.voiceNoteCorrectionNotInstalled
+        case .refused(let reason): Strings.voiceNoteCorrectionRefused(reason)
         case .noModelAvailable: Strings.voiceNoteCorrectionNoModel
-        default: Strings.voiceNoteCorrectionFailed
+        case .modelMissing: Strings.voiceNoteCorrectionModelMissing
+        case .requestFailed, nil: Strings.voiceNoteCorrectionFailed
         }
     }
 

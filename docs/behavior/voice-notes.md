@@ -16,7 +16,7 @@ The code that runs this is listed in [technical architecture](/docs/technical/ar
 | --- | --- |
 | The shortcut, the menu row and the buttons of the panel | [Starting a capture](#starting-a-capture) |
 | The phases a capture goes through | [Phases](#phases) |
-| Which model runs, on which host, and when | [Choosing the model](#choosing-the-model) |
+| Which model runs, on which machine, and when | [Choosing the model](#choosing-the-model) |
 | What the model is told about each repository and file | [What the model is told](#what-the-model-is-told) |
 | How the proposal's repository, file, section and line are read | [Proposal rules](#proposal-rules) |
 | Which files a note can go into, the Daily, and two-level sections | [Files and sections](#files-and-sections) |
@@ -35,7 +35,7 @@ The code that runs this is listed in [technical architecture](/docs/technical/ar
 - Tab and Shift+Tab move the focus to the next or previous control, in the capture field and the correction field alike; Option+Tab inserts a tab. While dictating, Tab does nothing, as the other keys do.
 - Holding the space bar dictates into the field, in the field and in the preview's correction field alike. A short press types a space as usual. A press held for 0.3 seconds or more starts dictation at the cursor: the live transcript shows there while the key is held, and the release ends it, leaving the final text in the field. While dictating, Return and typed keys do nothing. Escape while dictating stops it and removes its text. A dictated text is then edited or filed like a typed one.
 - The panel's buttons, by phase:
-  - Preview: the repository picker, the file picker, the section, the line, a correction field ("Tell the model what to change…"), the transcript and the host that answered; Cancel (Escape) discards the draft; Save (Return, when it is enabled and the correction field does not have the focus) saves it. Return in the correction field sends the correction and never saves.
+  - Preview: the repository picker, the file picker, the section, the line, a correction field ("Tell the model what to change…"), the transcript and what answered; Cancel (Escape) discards the draft; Save (Return, when it is enabled and the correction field does not have the focus) saves it. Return in the correction field sends the correction and never saves.
   - Revising: "Updating…" with Cancel, which keeps the draft as it was.
   - Filing: "Filing…" with no button.
   - Saved: a confirmation "Saved to <repo> › <file> › <section>" stays for 2 seconds, then the panel hides. A new capture clears it.
@@ -52,13 +52,14 @@ The transcript is what the recognizer heard; it is not edited before filing. A b
 
 ## Choosing the model
 
-- Each filing checks the hosts in order, devlab first and then the Mac. The check asks each host for its version with a 3-second timeout; the first host that answers is used for that whole filing. The limit was 1 second at first, but on 2026-11-29 devlab's answers over Tailscale took 0.8 to 1.9 seconds while its Wi-Fi power saving was on, and the app reported no model. devlab is `http://devlab:11434`, its Tailscale MagicDNS name; the Mac is `http://localhost:11434`. The name is used, not devlab's Tailscale IP, because App Transport Security refuses plain HTTP to an IP address even with `NSAllowsLocalNetworking`, and lets an unqualified name through (tested on 2026-11-29). So the filing needs Tailscale's MagicDNS on the Mac to resolve `devlab`.
-- The model is `gpt-oss:20b` on both hosts, so the answer does not depend on where it ran. It is asked for one structured answer, not a stream, with thinking at the `low` level, a 4096-token context, temperature 0 and a 120-second limit.
-- The Mac is asked to unload the model 30 seconds after the answer (`keep_alive`), so the Mac's memory and GPU are used only for the filing. devlab keeps Ollama's default.
+- The app asks through the `homelab` command, the owner's common command for local models: it owns the machines' addresses, the probes and the timeouts of both, so they change without a change here. What the app may rely on is its contract, `cli/contract.md` in the homelab repository, and nothing else of it.
+- The machines, the models and the limit of the answer are in `homelab.toml` at the root of this repository, and the build copies it into the app. The app names the entry, never a machine or a model. It is at the root so `homelab check --live`, run in the repository, checks what the app ships.
+- The request asks for one structured answer, with thinking at the `low` level, a 4096-token context and temperature 0. It goes on standard input, never in the arguments, where any process of the Mac could read what the owner said.
 - Why devlab first: the Mac's memory and GPU are used only when there is no other choice, because a model on the Mac slows the agents and tests the owner runs there.
+- The fallback is asked when devlab does not answer or lacks the model, and it is a different, weaker model: the Mac has only `qwen3:8b`. The owner decided this, over the same model on both machines, and accepts that the answer depends on where it ran, because the preview is always shown before anything is saved. The preview therefore names the machine that answered, and the model too when the fallback answered.
 - Why `gpt-oss:20b`: chosen on 2026-11-29 from a test of seven tasks on devlab's RTX 5060 (8 GB of VRAM), one run each. It gave the best summary, normalized JSON (ISO date, numeric total) and the closest Portuguese from Portugal at about 45 tokens/s (13 GB, 85% on the GPU). It answered one Portuguese prompt in English and still wrote "Você" and "na ecrã". `qwen3:8b` ran at about 80 tokens/s and was right on classification, but wrote Brazilian forms ("rodar o arquivo na tela") and changed a fact in its summary. `qwen3:14b` ran at about 14 tokens/s (42% on the CPU) and was no better than the 8B. Filing is classification and needs no thinking, but `gpt-oss` cannot turn thinking off, only set it to `low`, which the request does.
-- The app does not choose between hosts again after the check. If devlab answers the check but the filing request fails, the app does not fall back to the Mac: the preview opens with the problem and manual filing. The same holds when devlab lacks the model.
-- The Mac needs `gpt-oss:20b` pulled, or it can answer the check but not the filing; the owner's preview then shows the problem.
+- A request that was sent and failed is not sent again, neither to the same machine nor to the fallback: the model may have run, and the owner can file by hand at once.
+- Cancelling a capture or a correction, or quitting the app, interrupts the command, so no request outlives the panel.
 
 ## What the model is told
 
@@ -90,13 +91,13 @@ The transcript is what the recognizer heard; it is not edited before filing. A b
 
 - A correction is written or spoken into the preview's correction field: holding the space bar dictates into it, as in the capture field, and Return sends the text. A spoken correction is sent only when the owner presses Return after the release. A blank correction does nothing.
 - The model is sent the current draft (repository, file, section, new section, line) and the correction, and answers the whole proposal again. The prompt asks it to change only what the correction asks. The transcript is kept, and nothing is saved.
-- The answer replaces the draft and the host that answered is shown. A correction can change the repository, the file, the section or the line.
-- A failed correction keeps the draft as it was and shows its message in the preview: "No local model answered, so the correction was not applied. The draft is unchanged." when no model answered, and "The correction could not be applied. The draft is unchanged, so try again or edit it yourself." for any other failure. The owner can try again or edit the draft.
+- The answer replaces the draft and what answered is shown. A correction can change the repository, the file, the section or the line.
+- A failed correction keeps the draft as it was and shows why in the preview, with a message for each cause in [With no model](#with-no-model). The owner can try again or edit the draft.
 
 ## With no model
 
-- When neither host answers, the model is not asked. The proposal is the inbox, the section `To do` and the transcript as one line `- <transcript>`, and the preview shows why: "No local model answered, so the note is not filed by a model. Start Ollama on this Mac or on devlab, or choose the repo and section yourself."
-- When the host answers but the request fails, the model's answer is unreadable, or the model is missing on that host, the same fallback is used, with a message that names the host where it applies.
+- When no model files the note, the proposal is the inbox, the section `To do` and the transcript as one line `- <transcript>`, and the preview shows why. The causes are told apart because the owner does something different about each: the `homelab` command is not installed, it refused the request (a bug in the app or in `homelab.toml`, shown with the command's own reason), no machine answered, the machine asked last lacks its model, the request was sent and gave no usable answer, or the model's answer could not be read as a filing.
+- A message names no machine: the command's exit code does not say which one failed, and the wording of its errors is not part of its contract.
 - Either way, nothing spoken or typed is lost while the preview is open: the owner chooses the repository, edits the section and line, and saves. Cancel is the only way to discard it.
 
 ## Saving a line
@@ -127,6 +128,5 @@ The transcript is what the recognizer heard; it is not edited before filing. A b
 - Escape cancels only while the panel has the keyboard: the capture field and the preview. While the owner dictates, Escape stops the dictation and drops its text, and does not cancel the capture.
 - Losing the panel's key status or the field's focus ends a dictation, and its text stays in the field; the release may then never reach the field.
 - A capture cannot be cancelled while it is being filed; it finishes in the preview.
-- The Mac needs `gpt-oss:20b` pulled for the fallback, and a Mac that is used for filing keeps the model loaded for 30 seconds.
-- If devlab answers the check and the filing request fails, the app does not try the Mac.
-- No check runs a microphone, real key presses, the hold and release of the space bar, the speech recognizer, the global shortcut, the panel, or a live Ollama. Those are verified by hand only, see [verification](/docs/technical/verification.md#known-gaps); the look of the panel is checked by eye on the renders named there. The checks cover the rules that the filing and the save apply, with a fake transport and temporary folders.
+- The fallback model is weaker in Portuguese and at following the filing rules, as [Choosing the model](#choosing-the-model) says; the preview is the only guard.
+- No check runs a microphone, real key presses, the hold and release of the space bar, the speech recognizer, the global shortcut, the panel, or a live model. Those are verified by hand only, see [verification](/docs/technical/verification.md#known-gaps); the look of the panel is checked by eye on the renders named there. The checks cover the rules that the filing and the save apply, with a fake command and temporary folders.

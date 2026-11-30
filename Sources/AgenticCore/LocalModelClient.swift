@@ -1,29 +1,8 @@
 import Foundation
 
-/// The local model hosts Agentic asks, in the order they are tried. The two addresses are constants
-/// here and nowhere else.
-public enum LocalModelHost: Sendable, Equatable {
-    case devlab
-    case mac
-
-    public var baseURL: URL {
-        switch self {
-        case .devlab: URL(string: "http://devlab:11434")!
-        case .mac: URL(string: "http://localhost:11434")!
-        }
-    }
-
-    public var label: String {
-        switch self {
-        case .devlab: "devlab"
-        case .mac: "Mac"
-        }
-    }
-}
-
-/// One structured request to a local model. The client knows nothing about what the prompt asks for.
+/// One structured request to a local model. The client knows nothing about what the prompt asks for, and the
+/// request names no model: the entry of `homelab.toml` does.
 public struct LocalModelRequest: Sendable {
-    public let model: String
     public let prompt: String
     /// The JSON schema of the answer, as JSON data; sent as Ollama's `format`.
     public let schema: Data
@@ -32,8 +11,7 @@ public struct LocalModelRequest: Sendable {
     public let contextLength: Int
     public let temperature: Double
 
-    public init(model: String, prompt: String, schema: Data, think: String?, contextLength: Int, temperature: Double) {
-        self.model = model
+    public init(prompt: String, schema: Data, think: String?, contextLength: Int, temperature: Double) {
         self.prompt = prompt
         self.schema = schema
         self.think = think
@@ -42,131 +20,130 @@ public struct LocalModelRequest: Sendable {
     }
 }
 
-/// A failure of a local model request. `requestFailed` carries a short detail, never the prompt.
+/// The machine and the model that answered, as `homelab` named them.
+public struct LocalModelSource: Sendable, Equatable, Decodable {
+    public let host: String
+    public let model: String
+    /// The declared fallback answered, not the machine asked first.
+    public let isFallback: Bool
+
+    public init(host: String, model: String, isFallback: Bool) {
+        self.host = host
+        self.model = model
+        self.isFallback = isFallback
+    }
+
+    /// How the source is shown: the machine, and the model too when the fallback answered, since it is a
+    /// weaker one.
+    public var label: String {
+        let machine = host == "mac" ? "Mac" : host
+        return isFallback ? "\(machine) (\(model))" : machine
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case host, model
+        case isFallback = "fallback"
+    }
+}
+
+/// A failure of a local model request. No case carries the prompt or the answer.
 public enum LocalModelError: Error, Equatable {
-    /// Neither host answered.
+    /// The `homelab` command is not installed, or could not be started.
+    case notInstalled
+    /// `homelab` refused the call or the file, with its own line on why. A bug in the app or in `homelab.toml`.
+    case refused(String)
+    /// The machine asked last does not answer. Nothing ran.
     case noModelAvailable
-    /// The host answered, but does not have the model.
-    case modelMissing(host: LocalModelHost, model: String)
-    /// The host answered with an error, or no usable reply.
-    case requestFailed(host: LocalModelHost, detail: String)
+    /// The machine asked last answers without the model. Nothing ran.
+    case modelMissing
+    /// The request was sent and failed, or its reply is not usable. The model may have run.
+    case requestFailed
 }
 
-/// Sends one HTTP request and returns its body and response. The client depends on this seam only,
-/// so checks can answer with a fake and never open a connection.
-public protocol LocalModelTransport: Sendable {
-    func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse)
-}
-
-/// The transport backed by `URLSession`.
-public struct URLSessionTransport: LocalModelTransport {
-    let session: URLSession
-
-    public init(session: URLSession = .shared) {
-        self.session = session
-    }
-
-    public func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
-        let (data, response) = try await session.data(for: request)
-        guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
-        return (data, http)
-    }
-}
-
-/// Asks a local Ollama model for a structured answer. It tries devlab first and the Mac second, and
-/// uses the first host that answers its version probe.
+/// Asks a local model for a structured answer through `homelab llm`, which owns the machines, the probes and
+/// the fallback. What it relies on is the contract of the `homelab` command, `cli/contract.md` in that repository.
 public struct LocalModelClient: Sendable {
-    static let probeTimeout: TimeInterval = 3
-    static let generateTimeout: TimeInterval = 120
-    /// Short on the Mac, so the Mac is not kept busy; devlab keeps its default.
-    static let macKeepAlive = "30s"
+    /// The limit of the whole call. Longer than the entry's own `timeout`, which starts after `homelab` has
+    /// found a machine: this one only ends a command that hangs.
+    public static let callTimeout: TimeInterval = 180
 
-    let transport: any LocalModelTransport
+    /// The `[llm.NAME]` entry of `homelab.toml`.
+    let entry: String
+    /// Where `homelab` starts looking for `homelab.toml`.
+    let folder: URL
+    let locate: @Sendable () -> URL?
+    let runner: any InputProcessRunning
+    let environment: @Sendable () -> [String: String]
 
-    public init(transport: any LocalModelTransport = URLSessionTransport()) {
-        self.transport = transport
+    public init(
+        entry: String,
+        folder: URL,
+        locate: @escaping @Sendable () -> URL? = { HomelabLocator.find() },
+        runner: any InputProcessRunning = FoundationProcessRunner(),
+        environment: @escaping @Sendable () -> [String: String] = { ProcessInfo.processInfo.environment }
+    ) {
+        self.entry = entry
+        self.folder = folder
+        self.locate = locate
+        self.runner = runner
+        self.environment = environment
     }
 
-    /// The model's JSON text and the host it ran on.
-    public func generate(_ request: LocalModelRequest) async throws -> (json: String, host: LocalModelHost) {
-        let host = try await chooseHost()
-        var urlRequest = URLRequest(url: host.baseURL.appendingPathComponent("api/generate"))
-        urlRequest.httpMethod = "POST"
-        urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        urlRequest.httpBody = Self.requestBody(request, host: host)
-        urlRequest.timeoutInterval = Self.generateTimeout
-        let (data, response) = try await send(urlRequest, to: host)
-        if response.statusCode == 404, isMissingModelAnswer(data) {
-            throw LocalModelError.modelMissing(host: host, model: request.model)
+    /// The model's JSON text and what answered. The request is sent once and never repeated. Cancelling the
+    /// task stops the command and throws `CancellationError`.
+    public func generate(_ request: LocalModelRequest) async throws -> (json: String, source: LocalModelSource) {
+        guard let executable = locate(), ExecutableFile.isRunnable(executable) else { throw LocalModelError.notInstalled }
+        let result: ProcessResult
+        do {
+            result = try await runner.run(
+                executable, arguments: ["llm", entry, "--repo", folder.path], environment: environment(),
+                input: Self.body(request), timeout: Self.callTimeout
+            )
+        } catch let error as CancellationError {
+            throw error
+        } catch is ProcessTimedOut {
+            throw LocalModelError.requestFailed
+        } catch {
+            throw LocalModelError.notInstalled
         }
-        guard response.statusCode == 200 else {
-            throw LocalModelError.requestFailed(host: host, detail: "HTTP \(response.statusCode)")
+        switch result.status {
+        case 0: break
+        case 2: throw LocalModelError.refused(Self.reason(result.stderr))
+        case 3: throw LocalModelError.noModelAvailable
+        case 4: throw LocalModelError.modelMissing
+        default: throw LocalModelError.requestFailed
         }
-        guard let reply = try? JSONDecoder().decode(Reply.self, from: data) else {
-            throw LocalModelError.requestFailed(host: host, detail: "unreadable reply")
+        guard let reply = try? JSONDecoder().decode(Reply.self, from: Data(result.stdout.utf8)) else {
+            throw LocalModelError.requestFailed
         }
-        return (reply.response, host)
-    }
-
-    /// The body of one `/api/generate` call. Pure: the host decides only `keep_alive`.
-    static func requestBody(_ request: LocalModelRequest, host: LocalModelHost) -> Data {
-        let format = (try? JSONSerialization.jsonObject(with: request.schema)) ?? [String: Any]()
-        let options: [String: Any] = ["num_ctx": request.contextLength, "temperature": request.temperature]
-        var body: [String: Any] = [
-            "model": request.model,
-            "prompt": request.prompt,
-            "stream": false,
-            "format": format,
-            "options": options,
-        ]
-        if let think = request.think {
-            body["think"] = think
-        }
-        if host == .mac {
-            body["keep_alive"] = macKeepAlive
-        }
-        return (try? JSONSerialization.data(withJSONObject: body, options: [.sortedKeys])) ?? Data()
+        return (reply.response, reply.homelab)
     }
 
     // MARK: - Private
 
-    /// The reply of `/api/generate` with `stream` false: the model's text is in `response`.
+    /// The part of the reply the app reads; Ollama's other keys differ between models.
     private struct Reply: Decodable {
         let response: String
+        let homelab: LocalModelSource
     }
 
-    private static func isMissingModel(_ text: String) -> Bool {
-        let lowered = text.lowercased()
-        return lowered.contains("model") && lowered.contains("not found")
-    }
-
-    private func isMissingModelAnswer(_ data: Data) -> Bool {
-        Self.isMissingModel(String(decoding: data, as: UTF8.self))
-    }
-
-    private func chooseHost() async throws -> LocalModelHost {
-        for host in [LocalModelHost.devlab, .mac] {
-            if await answers(host) { return host }
+    private static func body(_ request: LocalModelRequest) throws -> Data {
+        var body: [String: Any] = [
+            "prompt": request.prompt,
+            "format": try JSONSerialization.jsonObject(with: request.schema),
+            "options": ["num_ctx": request.contextLength, "temperature": request.temperature],
+        ]
+        if let think = request.think {
+            body["think"] = think
         }
-        throw LocalModelError.noModelAvailable
+        return try JSONSerialization.data(withJSONObject: body, options: [.sortedKeys])
     }
 
-    private func answers(_ host: LocalModelHost) async -> Bool {
-        var probe = URLRequest(url: host.baseURL.appendingPathComponent("api/version"))
-        probe.timeoutInterval = Self.probeTimeout
-        do {
-            let (_, response) = try await transport.send(probe)
-            return response.statusCode == 200
-        } catch {
-            return false
-        }
-    }
-
-    private func send(_ urlRequest: URLRequest, to host: LocalModelHost) async throws -> (Data, HTTPURLResponse) {
-        do {
-            return try await transport.send(urlRequest)
-        } catch {
-            throw LocalModelError.requestFailed(host: host, detail: "no answer")
-        }
+    /// The last line of standard error, the one of the machine asked last, without the `homelab: ` prefix.
+    private static func reason(_ stderr: String) -> String {
+        let line = stderr.components(separatedBy: "\n")
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .last { !$0.isEmpty } ?? ""
+        return line.hasPrefix("homelab: ") ? String(line.dropFirst("homelab: ".count)) : line
     }
 }

@@ -36,7 +36,7 @@ final class AgenticAppDelegate: NSObject, NSApplicationDelegate {
 final class AppLifecycle {
     private var subscriptions: Set<AnyCancellable> = []
 
-    init(notes: NotesModel, daily: DailyModel) {
+    init(notes: NotesModel, daily: DailyModel, voice: VoiceNoteModel) {
         NotificationCenter.default.publisher(for: NSApplication.willResignActiveNotification)
             .sink { _ in
                 MainActor.assumeIsolated {
@@ -50,6 +50,8 @@ final class AppLifecycle {
                 MainActor.assumeIsolated {
                     notes.prepareToQuit()
                     daily.flush()
+                    // Without it, a request being sent leaves its command running after the app.
+                    voice.cancel()
                 }
             }
             .store(in: &subscriptions)
