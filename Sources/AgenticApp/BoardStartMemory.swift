@@ -27,6 +27,8 @@ struct BoardStartValues: Equatable {
     var independent: Bool
     var other: RoleSlot
     var remoteControl = true
+    /// The Add To-do sheet's "Remove selected text from note" toggle. Only that sheet shows it, for a Start with a selection.
+    var removesSelection = true
 
     /// The launch options these values make; throws the refusal of `RoleChoice`.
     func launchOptions() throws -> TaskLaunchOptions {
@@ -52,6 +54,11 @@ enum BoardStartMemory {
     static func rememberAddChoice(_ choice: AddTaskChoice, _ defaults: UserDefaults = .standard) {
         guard choice.isRemembered else { return }
         defaults.set(choice.rawValue, forKey: StartTaskKeys.addChoice)
+    }
+
+    /// Remembers the "Remove selected text from note" value of a started to-do. Called only when the toggle was shown.
+    static func rememberRemoveSelection(_ removes: Bool, _ defaults: UserDefaults = .standard) {
+        defaults.set(removes, forKey: StartTaskKeys.removeSelection)
     }
 
     /// The repo the last to-do added or started through the Add To-do sheet was created in; nil when none was.
@@ -107,7 +114,8 @@ enum BoardStartMemory {
             session: slot(.session, agent: visibility.effective(agent(.session, defaults)), defaults),
             independent: defaults.bool(forKey: StartTaskKeys.independent),
             other: slot(.other, agent: visibility.effective(agent(.other, defaults)), defaults),
-            remoteControl: defaults.object(forKey: StartTaskKeys.remoteControl) as? Bool ?? true
+            remoteControl: defaults.object(forKey: StartTaskKeys.remoteControl) as? Bool ?? true,
+            removesSelection: defaults.object(forKey: StartTaskKeys.removeSelection) as? Bool ?? true
         )
     }
 

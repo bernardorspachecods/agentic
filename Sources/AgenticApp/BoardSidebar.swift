@@ -33,12 +33,20 @@ struct BoardSidebar: View {
         }
         .focused($isListFocused)
         .onAppear { isListFocused = true }
+        .sidebarKeyboard(rows: rows, selectedRepo: model.selectedRepoID, expansion: expansion, onEscape: clearFilter)
         .background(DoubleClickCatcher { model.select(repo: nil) })
         .searchable(text: $model.query, prompt: Strings.searchPrompt)
     }
 
     private var rows: [SidebarRow] {
-        SidebarRows.board(repos: model.availableRepos, counts: model.repoCounts, collapsed: expansion.collapsed)
+        model.sidebarRows(collapsed: expansion.collapsed)
+    }
+
+    /// Escape clears the repo filter, as the double-click does, but not in the middle of a card drag.
+    private func clearFilter() -> Bool {
+        guard model.draggingID == nil, model.selectedRepoID != nil else { return false }
+        model.select(repo: nil)
+        return true
     }
 
     private var selectionBinding: Binding<String?> {

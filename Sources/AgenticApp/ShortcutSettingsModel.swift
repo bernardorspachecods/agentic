@@ -54,6 +54,14 @@ extension ShortcutAction {
         case .heading1: Strings.headingItems[0]
         case .heading2: Strings.headingItems[1]
         case .heading3: Strings.headingItems[2]
+        case .cardOpenDetails: Strings.openDetails
+        case .cardStart: BoardAction.start.title
+        case .cardShowWindow: BoardAction.showWindow.title
+        case .cardEnterMerge: BoardAction.enterMerge.title
+        case .cardLeaveMerge: BoardAction.leaveMerge.title
+        case .cardDelete: BoardAction.delete.title
+        case .expandAllRepositories: Strings.expandAllRepositories
+        case .collapseAllRepositories: Strings.collapseAllRepositories
         }
     }
 }

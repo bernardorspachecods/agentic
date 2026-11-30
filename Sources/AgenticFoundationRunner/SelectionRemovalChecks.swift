@@ -56,5 +56,17 @@ func selectionRemovalChecks() -> [Outcome] {
                SelectionRemoval.description("caf\u{e9}", contains: "cafe\u{301}") == false),
         expect("selection removal: an empty draft description is contained",
                SelectionRemoval.description("anything", contains: "")),
+        expect("selection removal: the toggle on and the description kept removes the selection",
+               SelectionRemoval.outcome(removes: true, description: "fix the beta part", draftBody: "fix the beta part")
+                   == .remove),
+        expect("selection removal: the toggle on and the description edited keeps the selection",
+               SelectionRemoval.outcome(removes: true, description: "fix the gamma part", draftBody: "fix the beta part")
+                   == .keptDescriptionChanged),
+        expect("selection removal: the toggle off keeps the selection even when the description holds it",
+               SelectionRemoval.outcome(removes: false, description: "fix the beta part", draftBody: "fix the beta part")
+                   == .keptByChoice),
+        expect("selection removal: the toggle off with an edited description is kept by choice",
+               SelectionRemoval.outcome(removes: false, description: "fix the gamma part", draftBody: "fix the beta part")
+                   == .keptByChoice),
     ]
 }

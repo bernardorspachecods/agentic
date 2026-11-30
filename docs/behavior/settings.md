@@ -25,14 +25,14 @@ It manages the list of repos that the menu bar panel opens Claude in; the list f
 
 ## The Shortcuts tab
 
-It lists every menu shortcut that the app has, as a grouped form: Notes (New Note, Add Selection to Board), Format (Bold, Heading 1, Heading 2, Heading 3) and View (Notes, Board). Each row shows the action and its binding, in the system's order of modifiers and key, such as "⇧⌘T", or "None".
+It lists every menu shortcut that the app has, as a grouped form: Notes (New Note, Add Selection to Board), Format (Bold, Heading 1, Heading 2, Heading 3), Card (Open Details, Start, Show Window, Add to To be merged, Take out of To be merged, Delete) and View (Notes, Board, Expand All Repositories, Collapse All Repositories). Each row is named as its menu item is titled, and shows the action and its binding, in the system's order of modifiers and key, such as "⇧⌘T", or "None".
 
 - **Recording**: clicking a binding shows "Type shortcut…". The next key press with its modifiers becomes the binding. Escape cancels and keeps the binding that was there. Delete or Backspace removes the shortcut, which then shows "None". While a row records, its key presses go to the recorder and not to the window or a field.
 - **Rules**: a binding must hold Command or Control, so a plain key is never taken from typing in the editor. A binding macOS or the text editing commands keep is refused: Command Q, W, H, M, comma, C, V, X, A, Z and Shift Command Z. A binding another action already uses is refused too. A refused binding shows its reason under its row ("needs Command or Control", "reserved by macOS", or "already used by" the other action) and the row keeps recording, so the owner can type another binding or press Escape. A key with no character to type, such as an arrow key, is refused as unsupported.
 - **When it applies**: a change applies to the menus at once, without a restart. Only the changed shortcuts are saved, in the user's defaults. An action with no binding has no shortcut in its menu item.
 - **Restore Defaults** removes every change and gives back the defaults.
-- **Defaults**: New Note Cmd+N, Add Selection to Board Shift+Cmd+T, Bold Cmd+B, Notes Cmd+1, Board Cmd+2. The three headings have none. The buttons of the sheets (Return and Escape) are not in this tab, and they stay as they are.
-- The tab's width is the window's, like the other tabs, and its height follows the form.
+- **Defaults**: New Note Cmd+N, Add Selection to Board Shift+Cmd+T, Bold Cmd+B, Notes Cmd+1, Board Cmd+2. The three headings, the six Card actions and the two View sidebar actions have none. The Card actions and the sidebar actions are the menu commands of [Board](/docs/behavior/board.md#actions) and [Board](/docs/behavior/board.md#sidebar-and-search). The buttons of the sheets (Return and Escape) and the keys of the board (Return, Space and Delete) are not in this tab, and they stay as they are.
+- The tab is a grouped form with a fixed height and scrolls when it is longer than the window, as the Repositories tab does, so it fits a small laptop screen. Restore Defaults and the caption stay reachable at the end of the list.
 
 ## What the Terminal tab offers
 

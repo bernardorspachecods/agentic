@@ -25,6 +25,8 @@ enum Strings {
         "\"\(note)\" in \(repo) will be moved to the Trash."
     }
     static let formatMenu = "Format"
+    static let cardMenu = "Card"
+    static let openDetails = "Open Details"
     static let bold = "Bold"
     /// Titles of levels 1, 2 and 3, in order.
     static let headingItems = ["Heading 1", "Heading 2", "Heading 3"]
@@ -234,6 +236,7 @@ enum Strings {
     static let effortLabel = "Effort"
     static let modeLabel = "Mode"
     static let remoteControlLabel = "Remote Control"
+    static let removeSelectionLabel = "Remove selected text from note"
     static func modeName(_ mode: TaskMode) -> String {
         switch mode {
         case .free: "Free"
@@ -380,6 +383,8 @@ enum Strings {
     static let typeShortcut = "Type shortcut…"
     static let noShortcut = "None"
     static let viewMenu = "View"
+    static let expandAllRepositories = "Expand All Repositories"
+    static let collapseAllRepositories = "Collapse All Repositories"
     static let shortcutNeedsModifier = "A shortcut needs Command (⌘) or Control (⌃)."
     static let shortcutUnsupportedKey = "This key cannot be used in a shortcut."
     static let shortcutReserved = "macOS reserves this shortcut."

@@ -4,8 +4,9 @@ import SwiftUI
 /// The layout of a board sheet, shared by Add To-do and Start Task: the heading, one grouped Form, and the
 /// problem line and buttons. The Form spans the sheet's width, so its section boxes sit at the Form's own inset;
 /// the heading and the footer are indented by the same inset, so every left and right edge lines up. The Form's
-/// own top and bottom insets are the gaps, so the stack adds no spacing between its parts. No control shows a
-/// focus ring, and the Form takes its full height with no inner scrolling.
+/// own top and bottom insets are the gaps, so the stack adds no spacing between its parts. The controls take keyboard
+/// focus, with the system's focus ring, when Keyboard Navigation is on in macOS, and the Form takes its full height
+/// with no inner scrolling.
 struct BoardSheetLayout<Heading: View, Content: View, Footer: View>: View {
     let heading: Heading
     let content: Content
@@ -29,7 +30,6 @@ struct BoardSheetLayout<Heading: View, Content: View, Footer: View>: View {
                 content
             }
             .formStyle(.grouped)
-            .focusEffectDisabled()
             // The sheet sizes to the whole form: no inner scrolling, so every row is shown at full height.
             .scrollDisabled(true)
             .fixedSize(horizontal: false, vertical: true)

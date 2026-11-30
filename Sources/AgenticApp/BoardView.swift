@@ -50,6 +50,8 @@ struct BoardView: View {
                 Text(Strings.deleteTaskMessage(title: pending.title))
             }
         }
+        // The Card menu acts on this board only while the main window is the focused scene.
+        .focusedSceneValue(\.boardModel, model)
     }
 
     /// The copy of the dragged card that follows the pointer. It sits above the board and takes no clicks.
@@ -113,7 +115,6 @@ struct BoardView: View {
             .overlay { dragGhost }
             .onPreferenceChange(BoardDropFramesKey.self) { model.dropFrames = $0 }
             .focusable()
-            .focusEffectDisabled()
             .focused($boardFocused)
             .onKeyPress { press in boardKey(press) }
             // Attached to the board content, not to the window, so it does not share a view with the add sheet.

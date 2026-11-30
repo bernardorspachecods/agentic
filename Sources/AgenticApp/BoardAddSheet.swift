@@ -50,8 +50,6 @@ struct BoardAddSheet: View {
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
-                .focusable(false)
-                .focusEffectDisabled()
                 BoardAddRepoMenu(repos: model.availableRepos, choice: choice, selection: $repoSelection) {
                     isChoosingFolder = true
                 }
@@ -62,6 +60,11 @@ struct BoardAddSheet: View {
             }
             if choice == .start {
                 BoardStartForm(model: model, values: $startValues)
+                if model.offersSelectionToggle {
+                    Section {
+                        Toggle(Strings.removeSelectionLabel, isOn: $startValues.removesSelection)
+                    }
+                }
             }
             if choice != .note || keepsDescription {
                 BoardSheetEditorSection(
@@ -81,7 +84,7 @@ struct BoardAddSheet: View {
                 Text(problem)
                     .textRole(.captionSecondary)
             }
-            if choice == .start, model.keepsSelectionText(description: details) {
+            if choice == .start, model.keepsSelectionText(description: details, removes: startValues.removesSelection) {
                 Text(Strings.selectionStaysInNote)
                     .textRole(.captionSecondary)
             }

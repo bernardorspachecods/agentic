@@ -200,8 +200,10 @@ final class BoardModel {
         } else {
             options = nil
         }
-        // Read before the Task, from the draft the form was opened with, never after the await.
-        let removal = start == nil ? nil : selectionToRemove(description: body)
+        // Read before the Task, from the draft the form was opened with, never after the await: the selection that leaves
+        // the note, and the toggle's value when the toggle was shown (nil otherwise, so nothing is remembered).
+        let removal = start.flatMap { selectionToRemove(description: body, removes: $0.removesSelection) }
+        let shownRemoval: Bool? = start.flatMap { offersSelectionToggle ? $0.removesSelection : nil }
         let client = self.client
         isStarting = options != nil
         Task {
@@ -211,6 +213,7 @@ final class BoardModel {
                 }.value
                 // Only a listed repo is remembered; a start in a folder outside the list leaves it as it was.
                 if let listed = target.listedRepoID { BoardStartMemory.rememberAddRepo(listed) }
+                if let shownRemoval { BoardStartMemory.rememberRemoveSelection(shownRemoval) }
                 if let options, await runStart(.task(task), options: options), let removal { removeStartedSelection(removal) }
                 // A panel whose launch failed stays open with its message until the OK (`dismissMessage`).
                 if addPresentation == .panel && message != nil { closesPanelOnDismiss = true; addDraft = nil } else { closeAddForm() }

@@ -41,6 +41,8 @@ enum StartTaskKeys {
     static let sessionRole = "startTaskSessionRole"
     static let independent = "startTaskIndependent"
     static let remoteControl = "startTaskRemoteControl"
+    /// The "Remove selected text from note" toggle of the Add To-do sheet's Start choice; missing means on.
+    static let removeSelection = "startTaskRemoveSelection"
     static func agent(_ slot: StartSlot) -> String {
         "startTaskAgent.\(slot.rawValue)"
     }

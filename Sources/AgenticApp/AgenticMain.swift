@@ -108,7 +108,8 @@ struct AgenticMain: App {
         }
         .commands {
             NotesCommands(model: model, board: board, sections: sections, shortcuts: shortcuts)
-            SectionCommands(sections: sections, shortcuts: shortcuts)
+            SectionCommands(sections: sections, notes: model, board: board, expansion: expansion, shortcuts: shortcuts)
+            BoardCommands(sections: sections, shortcuts: shortcuts)
         }
 
         MenuBarExtra {

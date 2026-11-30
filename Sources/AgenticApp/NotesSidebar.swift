@@ -50,11 +50,17 @@ struct NotesSidebar: View {
         .focused($isListFocused)
         .onAppear { isListFocused = true }
         .overlay { emptyState }
+        .sidebarKeyboard(rows: rows, selectedRepo: selectedRepo, expansion: expansion)
         .searchable(text: $model.query, prompt: Strings.searchPrompt)
     }
 
     private var rows: [SidebarRow] {
-        SidebarRows.notes(sections: model.sections, collapsed: expansion.collapsed, searching: isSearching)
+        model.sidebarRows(collapsed: expansion.collapsed)
+    }
+
+    /// The repo of the open note; none while Daily is shown, so the keys change no repo then.
+    private var selectedRepo: String? {
+        model.showsDaily ? nil : model.selection?.repoID
     }
 
     /// The one selection of the list: Daily while it is shown, otherwise the open note.
@@ -69,11 +75,6 @@ struct NotesSidebar: View {
                 }
             }
         )
-    }
-
-    /// True while the search is not blank: every repo then shows expanded, and the expansion is not changed.
-    private var isSearching: Bool {
-        !NoteRules.isBlank(model.query)
     }
 
     @ViewBuilder

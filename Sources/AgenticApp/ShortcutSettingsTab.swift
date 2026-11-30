@@ -15,7 +15,10 @@ struct ShortcutSettingsTab: View {
     private static let groups: [(title: String, actions: [ShortcutAction])] = [
         (Strings.notesTitle, [.newNote, .addSelectionToBoard]),
         (Strings.formatMenu, [.bold] + ShortcutAction.headings),
-        (Strings.viewMenu, [.showNotes, .showBoard]),
+        (Strings.cardMenu, [
+            .cardOpenDetails, .cardStart, .cardShowWindow, .cardEnterMerge, .cardLeaveMerge, .cardDelete,
+        ]),
+        (Strings.viewMenu, [.showNotes, .showBoard, .expandAllRepositories, .collapseAllRepositories]),
     ]
 
     var body: some View {
@@ -40,8 +43,7 @@ struct ShortcutSettingsTab: View {
             }
         }
         .formStyle(.grouped)
-        .scrollDisabled(true)
-        .fixedSize(horizontal: false, vertical: true)
+        .frame(height: DesignSystem.settingsShortcutListHeight)
         .navigationTitle(SettingsTab.shortcuts.title)
     }
 

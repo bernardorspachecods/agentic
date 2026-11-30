@@ -4,11 +4,12 @@ import SwiftUI
 /// A multi-line text editor for the board sheets, built on AppKit because SwiftUI's `TextEditor` cannot
 /// intercept a paste. Its text is plain and bound to `text`, updated on every edit. A paste first goes to
 /// `onPaste`, which returns the Markdown to insert at the selection (undoable), or nil to paste as usual.
-/// `focus` makes the text view the first responder once it is in a window, and only once.
+/// `focus` makes the text view the first responder once it is in a window, and only once. With no `onPaste`, every
+/// paste is AppKit's, and Paste is validated as in any text view. Tab and Shift+Tab move the focus (`FieldTabNavigation`).
 struct PasteImageTextEditor: NSViewRepresentable {
     @Binding var text: String
-    var focus: Bool
-    var onPaste: (NSPasteboard) -> String?
+    var focus = false
+    var onPaste: ((NSPasteboard) -> String?)? = nil
 
     func makeCoordinator() -> Coordinator {
         Coordinator(text: $text)
@@ -29,7 +30,8 @@ struct PasteImageTextEditor: NSViewRepresentable {
         textView.font = TextRole.appKitBodyFont
         textView.textColor = TextRole.appKitBodyColor
         textView.drawsBackground = false
-        textView.focusRingType = .none
+        // A view made in code has no undo, so Cmd+Z would do nothing in a field that replaced a TextEditor.
+        textView.allowsUndo = true
         textView.delegate = context.coordinator
         textView.onPaste = onPaste
         textView.string = text
@@ -74,6 +76,18 @@ struct PasteImageTextEditor: NSViewRepresentable {
 /// The text view of `PasteImageTextEditor`: an image paste goes to `onPaste`; every other paste is AppKit's.
 final class PasteImageTextView: NSTextView {
     var onPaste: ((NSPasteboard) -> String?)?
+
+    override func insertTab(_ sender: Any?) {
+        if !FieldTabNavigation.moveFocus(from: self, backward: false) {
+            super.insertTab(sender)
+        }
+    }
+
+    override func insertBacktab(_ sender: Any?) {
+        if !FieldTabNavigation.moveFocus(from: self, backward: true) {
+            super.insertBacktab(sender)
+        }
+    }
 
     override func paste(_ sender: Any?) {
         guard let onPaste, let markdown = onPaste(.general) else {

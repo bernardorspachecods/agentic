@@ -19,18 +19,27 @@ extension BoardModel {
         start == nil ? (try? TaskTitle.clean(typed)) : TaskTitle.fromSelection(body)
     }
 
-    /// The selection a started to-do takes out of its note, when the description still holds the draft's text. Nil for
-    /// Add, for a draft with no removable selection, and when the description no longer holds the draft's text.
-    func selectionToRemove(description: String) -> TaskSelection? {
+    /// True when the draft has a selection, so the Add To-do sheet shows the "Remove selected text from note" toggle
+    /// under its Start choice.
+    var offersSelectionToggle: Bool {
+        addDraft?.selection != nil
+    }
+
+    /// The selection a started to-do takes out of its note: only when the outcome is `remove`, that is the toggle is on
+    /// and the description still holds the draft's text. Nil for a draft with no selection, and when the toggle is off.
+    func selectionToRemove(description: String, removes: Bool) -> TaskSelection? {
         guard let draft = addDraft, let selection = draft.selection,
-              SelectionRemoval.description(description, contains: draft.body) else { return nil }
+              SelectionRemoval.outcome(removes: removes, description: description, draftBody: draft.body) == .remove
+        else { return nil }
         return selection
     }
 
-    /// True while the draft's selection stays in its note whatever Start does, because the description no longer holds
-    /// all of it. The form says so before the start.
-    func keepsSelectionText(description: String) -> Bool {
-        addDraft?.selection != nil && selectionToRemove(description: description) == nil
+    /// True while the draft's selection stays in its note because the description no longer holds all of it, with the
+    /// toggle on. The form says so before the start; with the toggle off it says nothing.
+    func keepsSelectionText(description: String, removes: Bool) -> Bool {
+        guard let draft = addDraft, draft.selection != nil else { return false }
+        return SelectionRemoval.outcome(removes: removes, description: description, draftBody: draft.body)
+            == .keptDescriptionChanged
     }
 
     /// Takes the selection out of its note once its task started. A refusal is added to the board's message, with

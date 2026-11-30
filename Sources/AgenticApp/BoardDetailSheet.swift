@@ -41,9 +41,7 @@ struct BoardDetailSheet: View {
                 TextField(Strings.titleField, text: $title)
                 Text(Strings.descriptionField)
                     .textRole(.captionSecondary)
-                TextEditor(text: $bodyText)
-                    .textRole(.body)
-                    .scrollContentBackground(.hidden)
+                PasteImageTextEditor(text: $bodyText)
                     .padding(DesignSystem.Space.sm)
                     .frame(height: DesignSystem.boardSheetEditorHeight)
                     .sheetFieldBox()
@@ -94,7 +92,6 @@ struct BoardDetailSheet: View {
         }
         .padding(DesignSystem.Space.lg)
         .frame(width: DesignSystem.detailSheetWidth)
-        .focusEffectDisabled()
     }
 
     /// Cancel and Escape leave the edit: the typed text is dropped, and a failed save's message goes with it.

@@ -4,6 +4,23 @@ import Foundation
 /// Matching is literal and counts UTF-16 code units (`NSString`, `.literal`), never canonical equivalence, so a
 /// composed "é" does not match a decomposed one.
 public enum SelectionRemoval {
+    /// What a started to-do does with the selection its draft holds in the note.
+    public enum Outcome: Equatable {
+        /// The selection leaves the note, where it still is or where it occurs once.
+        case remove
+        /// The owner turned the "Remove selected text from note" toggle off.
+        case keptByChoice
+        /// The toggle is on, but the description no longer holds the draft's text, so the text stays.
+        case keptDescriptionChanged
+    }
+
+    /// The outcome of a start: the toggle's value decides first, and with it on the description must still hold the
+    /// draft's text. With the toggle off the outcome is always `keptByChoice`.
+    public static func outcome(removes: Bool, description: String, draftBody: String) -> Outcome {
+        guard removes else { return .keptByChoice }
+        return self.description(description, contains: draftBody) ? .remove : .keptDescriptionChanged
+    }
+
     /// The text with the selection taken out, or nil when the selection cannot be found safely. The selection is
     /// removed where `range` still holds it; else where it occurs exactly once (overlapping occurrences count as
     /// several). Nothing else in the text changes. Nil for an empty selection, no occurrence or several.

@@ -205,4 +205,8 @@ enum DesignSystem {
     /// The height of the Repositories tab in the Settings window: about five rows, so the window does
     /// not collapse when the list is empty and does not grow with a long list, which scrolls.
     static let settingsRepoListHeight: CGFloat = 360
+
+    /// The height of the Shortcuts tab: about twelve rows of the grouped form, so the window fits a small laptop
+    /// screen at full height. The tab scrolls beyond it, and Restore Defaults and the caption stay reachable.
+    static let settingsShortcutListHeight: CGFloat = 460
 }

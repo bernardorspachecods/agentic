@@ -131,8 +131,8 @@ extension BoardModel {
         }
     }
 
-    /// The selected card, when no sheet or alert is open and it is still shown.
-    private var selectedCard: BoardCardFacts? {
+    /// The selected card, when no sheet or alert is open and it is still shown. The Card menu reads it too.
+    var selectedCard: BoardCardFacts? {
         guard !isModalOpen, let id = selectedCardID else { return nil }
         return card(id: id)
     }

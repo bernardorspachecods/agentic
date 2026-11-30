@@ -32,7 +32,6 @@ struct DictationField: NSViewRepresentable {
         view.font = role.appKitFont
         view.textColor = TextRole.appKitBodyColor
         view.drawsBackground = false
-        view.focusRingType = .none
         view.isVerticallyResizable = false
         view.isHorizontallyResizable = false
         view.autoresizingMask = [.width]
@@ -175,6 +174,21 @@ final class DictationTextView: NSTextView {
             }
         } else {
             insertText(" ", replacementRange: selectedRange())
+        }
+    }
+
+    /// Tab and Shift+Tab move the focus, except while dictation runs: then they do nothing, as the other keys do.
+    override func insertTab(_ sender: Any?) {
+        guard !isDictating else { return }
+        if !FieldTabNavigation.moveFocus(from: self, backward: false) {
+            super.insertTab(sender)
+        }
+    }
+
+    override func insertBacktab(_ sender: Any?) {
+        guard !isDictating else { return }
+        if !FieldTabNavigation.moveFocus(from: self, backward: true) {
+            super.insertBacktab(sender)
         }
     }
 

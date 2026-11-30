@@ -172,3 +172,28 @@ func shortcutStoredChecks() -> [Outcome] {
 
     return outcomes
 }
+
+/// The Card and sidebar actions: none has a default, a stored override is read back for each, and the raw
+/// ids of the actions that existed before keep their text.
+func shortcutCommandActionChecks() -> [Outcome] {
+    let added: [ShortcutAction] = [
+        .cardOpenDetails, .cardStart, .cardShowWindow, .cardEnterMerge, .cardLeaveMerge, .cardDelete,
+        .expandAllRepositories, .collapseAllRepositories,
+    ]
+    let command = ShortcutBinding(key: "j", modifiers: .command)
+    var outcomes: [Outcome] = [
+        expectEqual("shortcut command: the eight actions have no default",
+                    added.compactMap(\.defaultBinding).count, 0),
+        expectEqual("shortcut id: the existing ids keep their text",
+                    [ShortcutAction.newNote, .addSelectionToBoard, .bold, .showNotes, .showBoard, .heading1]
+                        .map(\.rawValue),
+                    ["newNote", "addSelectionToBoard", "bold", "showNotes", "showBoard", "heading1"]),
+    ]
+    for action in added {
+        outcomes.append(expectEqual(
+            "shortcut override: \(action.rawValue) reads back a stored binding",
+            ShortcutSettings(stored: [action.rawValue: command.display]).binding(for: action), command
+        ))
+    }
+    return outcomes
+}
