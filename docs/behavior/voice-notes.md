@@ -29,7 +29,7 @@ The code that runs this is listed in [technical architecture](/docs/technical/ar
 ## Starting a capture
 
 - Control-Option-Command-N opens a capture, and only from idle: while a capture is open (typing, filing, the preview, a correction) the press does nothing, so it never loses a capture or a draft. It is system-wide, works while another app is in front, is fixed and cannot be changed in Settings. If it cannot be registered at launch, the menu bar panel shows "Shortcut unavailable" beside its row, and the rest of the app still works.
-- The menu bar panel has one row, "Note", with the same shortcut. Choosing it closes the panel and does the same as the shortcut.
+- The menu bar panel has one row, "Quick Note", with the same shortcut. Choosing it closes the panel and does the same as the shortcut.
 - The panel does not take the focus of the app in front. It takes the keyboard only when it needs it: the capture field and the preview.
 - The capture field (phase typing) has the focus as soon as it opens. Return files the text; Escape cancels; blank text goes back to idle. There are no buttons in this phase.
 - Tab and Shift+Tab move the focus to the next or previous control, in the capture field and the correction field alike; Option+Tab inserts a tab. While dictating, Tab does nothing, as the other keys do.

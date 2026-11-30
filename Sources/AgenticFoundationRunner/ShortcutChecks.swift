@@ -59,7 +59,7 @@ func shortcutChecks() -> [Outcome] {
     // Defaults equal the shortcuts the menus had before this change; headings have none.
     outcomes += [
         expectEqual("shortcut default: New Note", ShortcutAction.newNote.defaultBinding, command),
-        expectEqual("shortcut default: Add Selection to Board",
+        expectEqual("shortcut default: New To-do from Selection",
                     ShortcutAction.addSelectionToBoard.defaultBinding, shiftCommandT),
         expectEqual("shortcut default: Bold", ShortcutAction.bold.defaultBinding,
                     ShortcutBinding(key: "b", modifiers: .command)),

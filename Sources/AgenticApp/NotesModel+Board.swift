@@ -2,12 +2,12 @@ import AgenticCore
 import Foundation
 
 extension NotesModel {
-    /// Opens the "Add To-do" sheet on `board`, prefilled from the selected text: its title (the first line with
+    /// Opens the "New To-do" sheet on `board`, prefilled from the selected text: its title (the first line with
     /// text), the selection as the description with its images made absolute, the repo and the source. The open
     /// note gives its repo and `notes:<id>.md`; Daily gives no repo, so the sheet picks one as usual, and `daily`
     /// (its images are still made absolute against the agentic repo). `selection` is the text and range from a
     /// context menu; nil reads the editor's selection (the File menu command). `choice` opens the sheet on
-    /// Add or Start, else on the owner's last choice. Blank text shows the "select text" alert instead. The draft
+    /// To-do or Task, else on the owner's last choice. Blank text shows the "select text" alert instead. The draft
     /// keeps the selection only when the editor holds it at that range (`removableSelection`).
     func addSelectionToBoard(_ board: BoardModel, selection picked: (text: String, range: NSRange)? = nil, choice: AddTaskChoice? = nil) {
         guard let origin = selectionOrigin() else { return }

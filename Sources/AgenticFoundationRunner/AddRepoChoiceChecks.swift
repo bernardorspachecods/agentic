@@ -1,7 +1,7 @@
 import Foundation
 import AgenticCore
 
-/// `AddRepoChoice`: the repo the "Add To-do" form opens on, in the order draft, board filter, remembered repo,
+/// `AddRepoChoice`: the repo the "New To-do" form opens on, in the order draft, board filter, remembered repo,
 /// first available; a candidate that is not available is skipped.
 func addRepoChoiceChecks() -> [Outcome] {
     let available = ["a", "b", "c"]

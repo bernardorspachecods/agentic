@@ -35,18 +35,26 @@ final class BoardModel {
     private(set) var footer: String?
     /// The message of the last failed action, shown until it is dismissed: as the window's alert, or inside an open form.
     private(set) var message: String?
-    /// Where the "Add To-do" form is shown: the main window's sheet, the floating panel, or nowhere.
+    /// Where the "New To-do" form is shown: the main window's sheet, the floating panel, or nowhere.
     private(set) var addPresentation: AddPresentation = .none
-    /// True while the "Add To-do" sheet is shown; the window's sheet binds to it.
+    /// True while the "New To-do" sheet is shown; the window's sheet binds to it.
     var isAddPresented: Bool { addPresentation == .sheet }
-    /// Shows the "New Task…" panel, or brings the open one forward. The app wires it to `NewTaskPanelController`.
+    /// Shows the New To-do panel, or brings the open one forward. The app wires it to `NewTaskPanelController`.
     var showNewTaskPanel: @MainActor () -> Void = {}
     /// Set when a panel's add ends with a launch message: the panel closes once it is dismissed.
     private(set) var closesPanelOnDismiss = false
     /// What the open sheet starts with; nil for the board's own "+", which starts empty.
     private(set) var addDraft: TaskDraft?
+    /// The last panel request that changes the form's choice or repo, pending for the form that shows it; nil when none.
+    /// The form applies it when it opens and when it changes, and `closeAddForm` clears it.
+    private(set) var addFormRequest: AddFormRequest?
+    /// Counts the requests made, so each one has its own serial.
+    private var addFormRequestCount = 0
     /// What the board asks the notes side for (removing a started selection, making a note); the app sets it.
     var noteLinks = BoardNoteLinks()
+    /// Opens `SessionLaunch` in a folder, as the menu bar panel's Open Claude does; the app sets it to `ReposModel`.
+    /// Nil when a launch already runs. The board does not know the repos list.
+    var openSessionInFolder: @MainActor (SessionLaunch, String) -> Task<OpenSessionResult, Never>? = { _, _ in nil }
     /// The task the user asked to delete and has not confirmed. Taken when asked, so a reload cannot
     /// change it before the alert is answered.
     private(set) var pendingDeletion: BkfTask?
@@ -116,7 +124,7 @@ final class BoardModel {
         Task { await reload() }
     }
 
-    /// Opens the "Add To-do" sheet, starting from `draft` when one is given. An open panel is brought forward instead, with
+    /// Opens the "New To-do" sheet, starting from `draft` when one is given. An open panel is brought forward instead, with
     /// its form and text as they are, and the draft is dropped. Nothing happens while the sheet is open or a start runs.
     func beginAddTask(_ draft: TaskDraft? = nil) {
         switch addPresentation.outcome(for: .sheet, isStarting: isStarting) {
@@ -131,20 +139,30 @@ final class BoardModel {
         }
     }
 
-    /// Opens the "Add To-do" form, empty, in the floating panel ("New Task…"). An open panel is brought forward as
-    /// `beginAddTask` does; nothing happens while the sheet is open or a start runs.
-    func beginAddTaskInPanel() {
+    /// Opens the "New To-do" form in the floating panel on `choice` and, with `repoID`, on that listed repo (an
+    /// `AddFormRequest`), or brings the open one forward: an open form switches to them and keeps its typed text, as
+    /// `beginAddTask` brings its form forward. Nothing happens while the sheet is open or a start runs.
+    func beginAddTaskInPanel(choice: AddTaskChoice, repoID: String? = nil) {
         switch addPresentation.outcome(for: .panel, isStarting: isStarting) {
         case .openPanel:
             refreshAvailableRepos()
             addDraft = nil
+            addFormRequest = nextAddFormRequest(choice: choice, repoID: repoID)
             addPresentation = .panel
             showNewTaskPanel()
         case .showPanel:
+            refreshAvailableRepos()
+            addFormRequest = nextAddFormRequest(choice: choice, repoID: repoID)
             showNewTaskPanel()
         case .openSheet, .ignore:
             break
         }
+    }
+
+    /// A request with its own serial, so a request that repeats is still new to the form that shows it.
+    private func nextAddFormRequest(choice: AddTaskChoice, repoID: String?) -> AddFormRequest {
+        addFormRequestCount += 1
+        return AddFormRequest(choice: choice, repoID: repoID, serial: addFormRequestCount)
     }
 
     /// Re-reads the available repos from the Settings list, without a reload, so a form opened before the
@@ -154,7 +172,7 @@ final class BoardModel {
         if available != availableRepos { availableRepos = available }
     }
 
-    /// Closes the "Add To-do" form, sheet or panel, without adding anything. Not while a start runs.
+    /// Closes the "New To-do" form, sheet or panel, without adding anything. Not while a start runs.
     func cancelAddTask() {
         guard !isStarting else { return }
         // A message the form was showing goes with it, so it does not come back as the window's alert.
@@ -166,11 +184,23 @@ final class BoardModel {
     func closeAddForm() {
         if addPresentation == .panel { message = nil }
         addDraft = nil
+        addFormRequest = nil
         closesPanelOnDismiss = false
         addPresentation = .none
     }
 
-    /// Creates a to-do in `target` (a listed repo, or a folder outside the list for Start only) through `bkf task new`,
+    /// Ends the form after a launch that left a message: a panel keeps it until its OK (`dismissMessage`), which closes
+    /// the panel; any other form closes now, and its message is then the window's alert.
+    func closeAddFormAfterLaunch() {
+        if addPresentation == .panel && message != nil {
+            closesPanelOnDismiss = true
+            addDraft = nil
+        } else {
+            closeAddForm()
+        }
+    }
+
+    /// Creates a to-do in `target` (a listed repo, or a folder outside the list for Task only) through `bkf task new`,
     /// with `source` (`manual` by default), titled by `addedTitle`. Closes the form on success; on failure it stays open
     /// with the message. With `start`, the folder must still exist (else nothing is created), and the to-do is launched
     /// with those values (`runStart`) and the form stays open, its controls disabled, until the start ends. Values that
@@ -178,7 +208,7 @@ final class BoardModel {
     func addTask(
         target: AddRepoTarget, title: String, body: String, source: String = TaskDraft.manualSource, start: BoardStartValues? = nil
     ) {
-        guard !isStarting, target.isAllowed(forStart: start != nil) else { return }
+        guard !isStarting, target.isAllowed(for: start == nil ? .add : .start) else { return }
         guard let clean = Self.addedTitle(typed: title, body: body, start: start) else {
             message = Strings.blankTaskTitle
             return
@@ -216,7 +246,7 @@ final class BoardModel {
                 if let shownRemoval { BoardStartMemory.rememberRemoveSelection(shownRemoval) }
                 if let options, await runStart(.task(task), options: options), let removal { removeStartedSelection(removal) }
                 // A panel whose launch failed stays open with its message until the OK (`dismissMessage`).
-                if addPresentation == .panel && message != nil { closesPanelOnDismiss = true; addDraft = nil } else { closeAddForm() }
+                closeAddFormAfterLaunch()
             } catch {
                 message = BoardMessages.message(for: error)
             }

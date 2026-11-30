@@ -2,8 +2,8 @@ import AgenticCore
 import Foundation
 
 /// The Start Task flow of the board: the sheet's intents and the start of a to-do through `bkf`. A backlog
-/// entry first becomes a stored task through `bkf task new`, so a failed launch never loses it. The Add To-do
-/// sheet's Start choice creates its to-do in `BoardModel.addTask` and then runs `runStart` too. The launch
+/// entry first becomes a stored task through `bkf task new`, so a failed launch never loses it. The New To-do
+/// sheet's Task choice creates its to-do in `BoardModel.addTask` and then runs `runStart` too. The launch
 /// steps shared with Open Claude are in `RepoSessionFlow`. Views only render `startItem` and send the
 /// sheets' intents here.
 extension BoardModel {
@@ -77,8 +77,8 @@ extension BoardModel {
         }
     }
 
-    /// Runs the launch of `item` with `options`: the Start Task sheet's Start and the Add To-do sheet's Start
-    /// both run it. `additionalText` goes into the prompt only; the Add To-do sheet passes none. The screen under
+    /// Runs the launch of `item` with `options`: the Start Task sheet's Start and the New To-do sheet's Start
+    /// both run it. `additionalText` goes into the prompt only; the New To-do sheet passes none. The screen under
     /// the pointer and the owner's placement and size are read here. Every failure becomes the board's message;
     /// nothing is thrown. Returns whether the launch succeeded: a window that then fails to attach still counts as started.
     @discardableResult
@@ -154,22 +154,14 @@ extension BoardModel {
         try Data(prompt.utf8).write(to: promptFile)
         defer { try? FileManager.default.removeItem(at: promptFile) }
         return try client.launch(BkfLaunchRequest(
-            agent: agent(for: options.session.agent), dir: target.folder, task: target.taskID,
+            agent: BkfAgent.agent(for: options.session.agent), dir: target.folder, task: target.taskID,
             promptFile: promptFile.path, model: options.session.model, effort: options.session.effort,
             reviewer: options.reviewerLine, size: size,
             remoteControl: options.launchesWithRemoteControl
         ))
     }
 
-    /// The `bkf` agent name of an implementer.
-    nonisolated static func agent(for implementer: TaskImplementer) -> BkfAgent {
-        switch implementer {
-        case .claude: .claude
-        case .codex: .codex
-        }
-    }
-
-    /// Throws `folderMissing` when `path` is not an existing folder. Shared by the Start Task sheet and the Add To-do form.
+    /// Throws `folderMissing` when `path` is not an existing folder. Shared by the Start Task sheet and the New To-do form.
     nonisolated static func requireFolder(_ path: String) throws {
         var isDirectory: ObjCBool = false
         guard FileManager.default.fileExists(atPath: path, isDirectory: &isDirectory), isDirectory.boolValue else {

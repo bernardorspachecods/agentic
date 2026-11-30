@@ -140,7 +140,7 @@ enum DesignSystem {
     static let boardGhostOpacity: Double = 0.85
     static let boardGhostScale: CGFloat = 1.04
     static let boardDraggedOpacity: Double = 0.4
-    /// The width of the sheets: Add To-do (with Note, Add or Start) and Start Task.
+    /// The width of the sheets: New To-do (with Note, To-do or Task) and Start Task.
     static let sheetWidth: CGFloat = 380
     /// The leading and trailing inset of a grouped Form's section boxes, measured in the running app. The sheet's
     /// heading and footer are indented by it, so their edges line up with the boxes.
@@ -157,14 +157,14 @@ enum DesignSystem {
     static let promptImageSpacing: CGFloat = Space.sm
     static let promptImageCornerRadius: CGFloat = 6
     static let promptImagePopoverWidth: CGFloat = 480
-    /// The description box of the Add To-do sheet when Start is chosen: shorter, so the start options fit on a laptop screen.
+    /// The description box of the New To-do sheet when Task is chosen: shorter, so the start options fit on a laptop screen.
     static let boardStartSheetEditorHeight: CGFloat = 80
     /// Where the first character of a `TextEditor` line starts: its text container's line fragment padding. An
     /// overlaid prompt is indented by it, so it sits where the typed text will.
     static let textEditorTextInset: CGFloat = 5
-    /// The corners of the Add To-do sheet's description box, close to the title field's.
+    /// The corners of the New To-do sheet's description box, close to the title field's.
     static let boardSheetFieldCornerRadius: CGFloat = 6
-    /// The "New Task…" panel has no system frame, so its own background has these corners and the window's
+    /// The New To-do panel has no system frame, so its own background has these corners and the window's
     /// background color, the same one a sheet uses in both appearances.
     static let newTaskPanelCornerRadius: CGFloat = 12
     static let newTaskPanelBackground: Color = Color(nsColor: .windowBackgroundColor)
@@ -202,9 +202,10 @@ enum DesignSystem {
     static let tagOpacity: Double = 0.1
     static let tagFill: Color = Color.primary.opacity(tagOpacity)
 
-    /// The height of the Repositories tab in the Settings window: about five rows, so the window does
-    /// not collapse when the list is empty and does not grow with a long list, which scrolls.
-    static let settingsRepoListHeight: CGFloat = 360
+    /// The height of the Repositories tab in the Settings window: the menu bar action section and about
+    /// five rows, so the window does not collapse when the list is empty and does not grow with a long
+    /// list, which scrolls.
+    static let settingsRepoListHeight: CGFloat = 450
 
     /// The height of the Shortcuts tab: about twelve rows of the grouped form, so the window fits a small laptop
     /// screen at full height. The tab scrolls beyond it, and Restore Defaults and the caption stay reachable.

@@ -3,15 +3,14 @@ import AgenticCore
 /// Every user-visible string of the app, in American English, defined once.
 enum Strings {
     static let searchPrompt = "Search"
-    static let newNote = "New note"
-    static let newNoteTitle = "New Note"
+    static let newNote = "New Note"
     static let createNoteButton = "Create"
     static let deleteNote = "Delete note"
     static let expandRepo = "Expand"
     static let collapseRepo = "Collapse"
-    static let addSelectionToBoard = "Add Selection to Board"
-    /// The selection's context menu items, which open the Add To-do sheet with Add or Start chosen.
-    static let addToBoardMenuItem = "Add to Board…"
+    static let addSelectionToBoard = "New To-do from Selection"
+    /// The selection's context menu items, which open the New To-do sheet with To-do or Task chosen.
+    static let addToBoardMenuItem = "New To-do…"
     static let startTaskMenuItem = "Start Task…"
     static let selectTextFirst = "Select text in the note first."
     static let selectionStaysInNote = "The selected text stays in the note because the description no longer contains all of it."
@@ -44,14 +43,32 @@ enum Strings {
     static let errorTitle = "Error"
     static let okButton = "OK"
 
-    // Repositories (Settings tab) and the Open Claude flow
+    // Repositories (Settings tab) and the Open flow
     static let noRepos = "No repositories"
     static let noReposHint = "Use Add Repository to choose a folder."
-    static let repositoriesCaption = "Repositories in this list appear in the menu bar under Open Claude. Removing one only removes it from this list; its folder is never touched."
+    static let repositoriesCaption = "Repositories in this list appear in the menu bar. Removing one only removes it from this list; its folder is never touched."
+    static let menuBarActionLabel = "Menu bar action"
+    /// The footer of the picker: the action a repo runs in the menu bar; the other two are buttons under the list.
+    static let menuBarActionCaption = "The action a repository in the menu bar runs. The other two are buttons under the list."
     static let addRepo = "Add Repository…"
     static let removeRepo = "Remove from list"
     static let folderNotFound = "Folder not found"
-    static let openClaude = "Open Claude"
+    /// The Claude label: "Open" and the agent's name, as the Open Claude action and its Settings choice show it.
+    static func openSession(_ agent: TaskImplementer) -> String {
+        "Open \(implementerName(agent))"
+    }
+    /// The title of a menu bar action: the header over the repos, the Settings picker's choice.
+    static func menuBarActionTitle(_ action: MenuBarAction) -> String {
+        switch action {
+        case .session: openSession(SessionLaunch.standard.agent)
+        case .start: startTaskTitle
+        case .note: newNote
+        }
+    }
+    /// The label of a menu bar button: the action's title with "…", since the button asks for the form's panel.
+    static func menuBarButtonTitle(_ action: MenuBarAction) -> String {
+        menuBarActionTitle(action) + "…"
+    }
     static let importFailed = "Could not open the chosen folder."
     static let repoListSaveFailed = "Could not save the repository list."
     static let tmuxNotFoundPrefix = "tmux not found. Searched in: "
@@ -156,7 +173,6 @@ enum Strings {
     // Menu bar item and its panel
     static let menuBarLabel = "Agentic usage and sessions"
     static let menuNoRepos = "No repos yet. Add them in Settings."
-    static let newTask = "New Task…"
     static let openBoard = "Open Board"
     static let openNotes = "Open Notes"
 
@@ -178,22 +194,40 @@ enum Strings {
     // Board section
     static let repositoryLabel = "Repository"
     static let otherFolderItem = "Other…"
-    static let addTask = "Add To-do"
+    static let addTask = "New To-do"
     static let addTaskButton = "Add"
-    static let addOrStartLabel = "Note, Add or Start"
-    /// The segment of the Add To-do sheet's choice.
+    /// The picker's accessibility label. The Claude choice's segment names the agent of `SessionLaunch.standard`, so the label does too.
+    static var addOrStartLabel: String {
+        "Note, To-do, Task or \(implementerName(SessionLaunch.standard.agent))"
+    }
+    /// The segment of the New To-do sheet's choice. Claude's segment is the agent's name, as the menu bar's Open Claude row is.
     static func addChoiceSegment(_ choice: AddTaskChoice) -> String {
         switch choice {
         case .note: noteChoice
-        case .add: addTaskButton
-        case .start: startButton
+        case .add: todoChoice
+        case .start: taskChoice
+        case .session: implementerName(SessionLaunch.standard.agent)
         }
     }
-    /// The primary button of the Add To-do sheet: Create for Note, else the choice's own name.
+    /// The caption under the description of a New To-do form that opens a session: the session takes no description.
+    static func sessionIgnoresDescription() -> String {
+        "\(openSession(SessionLaunch.standard.agent)) does not use the description."
+    }
+    /// The message of a Claude choice that opens while another session is already opening.
+    static let sessionAlreadyOpening = "A session is already opening."
+
+    /// The primary button of the New To-do sheet: Create for Note, else the button of the choice (Add, Start or Open).
     static func addChoiceButton(_ choice: AddTaskChoice) -> String {
-        choice == .note ? createNoteButton : addChoiceSegment(choice)
+        switch choice {
+        case .note: createNoteButton
+        case .add: addTaskButton
+        case .start: startButton
+        case .session: openButton
+        }
     }
     static let noteChoice = "Note"
+    static let todoChoice = "To-do"
+    static let taskChoice = "Task"
     static let titleField = "Title"
     /// The prompt a Title field shows while it is empty, so the row reads as editable.
     static let requiredField = "Required"
@@ -231,6 +265,7 @@ enum Strings {
     static let startTask = "Start"
     static let startTaskTitle = "Start Task"
     static let startButton = "Start"
+    static let openButton = "Open"
     static let agentLabel = "Agent"
     static let modelLabel = "Model"
     static let effortLabel = "Effort"

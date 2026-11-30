@@ -18,10 +18,10 @@ enum FindRequest {
 
 /// Menu commands for the notes. Each command calls the same intent as its section "+"
 /// or context-menu counterpart. They are disabled while the board section is shown. The Format commands and
-/// Add Selection to Board also act on the Daily document while it is shown; Delete Note does not.
+/// New To-do from Selection also act on the Daily document while it is shown; Delete Note does not.
 struct NotesCommands: Commands {
     let model: NotesModel
-    /// The one board: "Add Selection to Board" opens its "Add To-do" sheet on the main window.
+    /// The one board: "New To-do from Selection" opens its "New To-do" sheet on the main window.
     let board: BoardModel
     let sections: SectionModel
     /// The owner's shortcuts: each command takes its key from here, so a change applies at once.
@@ -34,7 +34,7 @@ struct NotesCommands: Commands {
 
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
-            // Never while the Add To-do sheet is open: its Create is the one that makes a note then.
+            // Never while the New To-do sheet is open: its Create is the one that makes a note then.
             Button(Strings.newNote) {
                 model.newNoteInCurrentRepo(board)
             }

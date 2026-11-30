@@ -1,12 +1,29 @@
 ---
 bkf: document
-description: "What the Settings window offers: a tabbed window with a Terminal tab (the size of the terminal windows Agentic opens, in columns and rows, and where the new iTerm window appears), a Repositories tab (the list of repos), a Shortcuts tab (every menu shortcut, changeable by recording a key) a Keep Awake tab (when the Mac is kept awake and the scope), a Models tab (which agents the app uses, in the menu bar usage panel and in starting tasks, and the Codex sign-in) and a Board tab (the reset widths of the board's side columns, and buttons to reset them or to use the widths on the board), when a change applies, the defaults and limits, how to add a tab, and the known gaps about iTerm."
+description: "What the Settings window offers: a tabbed window with a Terminal tab (the size of the terminal windows Agentic opens, in columns and rows, and where the new iTerm window appears), a Repositories tab (the menu bar action and the list of repos), a Shortcuts tab (every menu shortcut, changeable by recording a key) a Keep Awake tab (when the Mac is kept awake and the scope), a Models tab (which agents the app uses, in the menu bar usage panel and in starting tasks, and the Codex sign-in) and a Board tab (the reset widths of the board's side columns, and buttons to reset them or to use the widths on the board), when a change applies, the defaults and limits, how to add a tab, and the known gaps about iTerm."
 tags: [behavior, settings, tmux, iterm, shortcuts]
 ---
 
 # Settings
 
-The app's Settings window (Cmd+,) is a tabbed window in the system's style, with a row of icon-and-title tabs. "Terminal" holds the sections "Size" (the size of the tmux session that Agentic creates for a repo, and so of the terminal the owner sees when they open Claude from a repo) and "iTerm window" (where the new iTerm window appears). "Repositories" holds the list of repos. "Shortcuts" holds the menu shortcuts, which the owner can change. "Keep Awake" holds the choice of when the Mac is kept awake (never, always, or while a task is working) and the scope of the hold; its behavior is in [Keep Awake](/docs/behavior/keep-awake.md). "Models" holds which agents (Claude, Codex) the app uses, for the menu bar usage panel and for starting tasks, and the Codex sign-in; its rule is in [Usage panel](/docs/behavior/usage.md#choosing-the-providers). "Board" holds the reset widths of the To-do and To be merged columns of the board, with the buttons Reset Column Widths and Use Current Widths.
+The app's Settings window (Cmd+,) is a tabbed window in the system's style, with a row of icon-and-title tabs. "Terminal" holds the sections "Size" (the size of the tmux session that Agentic creates for a repo, and so of the terminal the owner sees when they open Claude from a repo) and "iTerm window" (where the new iTerm window appears). "Repositories" holds the menu bar action and the list of repos. "Shortcuts" holds the menu shortcuts, which the owner can change. "Keep Awake" holds the choice of when the Mac is kept awake (never, always, or while a task is working) and the scope of the hold; its behavior is in [Keep Awake](/docs/behavior/keep-awake.md). "Models" holds which agents (Claude, Codex) the app uses, for the menu bar usage panel and for starting tasks, and the Codex sign-in; its rule is in [Usage panel](/docs/behavior/usage.md#choosing-the-providers). "Board" holds the reset widths of the To-do and To be merged columns of the board, with the buttons Reset Column Widths and Use Current Widths.
+
+## Navigation map
+
+| What you are looking for | Section |
+| --- | --- |
+| Which tabs the Settings window has | [The tabs](#the-tabs) |
+| The menu bar action and the list of repositories | [The Repositories tab](#the-repositories-tab) |
+| The keyboard shortcuts and how to change one | [The Shortcuts tab](#the-shortcuts-tab) |
+| The terminal size and what it is used for | [What the Terminal tab offers](#what-the-terminal-tab-offers) |
+| When a change of the terminal size applies | [When the size applies](#when-the-size-applies) |
+| Where the new iTerm window appears | [Where the iTerm window appears](#where-the-iterm-window-appears) |
+| When the Mac is kept awake and its scope | [The Keep Awake tab](#the-keep-awake-tab) |
+| Which agents the app uses and the Codex sign-in | [The Models tab](#the-models-tab) |
+| The reset widths of the board's side columns | [The Board tab](#the-board-tab) |
+| How to add a tab | [Adding a tab](#adding-a-tab) |
+| The defaults and limits of the settings | [Default and limits](#default-and-limits) |
+| What is not checked for iTerm | [Known gaps: iTerm](#known-gaps-iterm) |
 
 ## The tabs
 
@@ -16,7 +33,9 @@ The app's Settings window (Cmd+,) is a tabbed window in the system's style, with
 
 ## The Repositories tab
 
-It manages the list of repos that the menu bar panel opens Claude in; the list file and its rules are described in [repos](/docs/behavior/repos.md#the-list). It shows each repo's name and folder, and a repo whose folder is gone is dimmed with "Folder not found".
+Its first section is the picker **Menu bar action**, with three choices in this order: "Open Claude", "Start Task" and "New Note". The choice is the action a repo in the menu bar runs; the other two are buttons under the list. It is saved in the user's defaults under `menuBarAction` as `session`, `start` or `note`, and it defaults to "Start Task" (`start`). A missing or unknown stored value also reads as "Start Task". A change applies to the menu bar panel at once, without a restart. The action's meaning is defined once in the core, `MenuBarAction`.
+
+Its second section manages the list of repos that the menu bar panel shows; the list file and its rules are described in [repos](/docs/behavior/repos.md#the-list). It shows each repo's name and folder, and a repo whose folder is gone is dimmed with "Folder not found".
 
 - **Add Repository…** (at the top, so it stays visible when the list scrolls) adds a folder chosen with the system folder picker. A duplicate, a path that is not a folder or a path that does not exist is refused with an alert in this window.
 - The minus button at the end of a row (or "Remove from list" in the row's context menu) removes that repo from the list only, with no confirmation, and never touches its folder.
@@ -25,13 +44,13 @@ It manages the list of repos that the menu bar panel opens Claude in; the list f
 
 ## The Shortcuts tab
 
-It lists every menu shortcut that the app has, as a grouped form: Notes (New Note, Add Selection to Board), Format (Bold, Heading 1, Heading 2, Heading 3), Card (Open Details, Start, Show Window, Add to To be merged, Take out of To be merged, Delete) and View (Notes, Board, Expand All Repositories, Collapse All Repositories). Each row is named as its menu item is titled, and shows the action and its binding, in the system's order of modifiers and key, such as "⇧⌘T", or "None".
+It lists every menu shortcut that the app has, as a grouped form: Notes (New Note, New To-do from Selection), Format (Bold, Heading 1, Heading 2, Heading 3), Card (Open Details, Start, Show Window, Add to To be merged, Take out of To be merged, Delete) and View (Notes, Board, Expand All Repositories, Collapse All Repositories). Each row is named as its menu item is titled, and shows the action and its binding, in the system's order of modifiers and key, such as "⇧⌘T", or "None".
 
 - **Recording**: clicking a binding shows "Type shortcut…". The next key press with its modifiers becomes the binding. Escape cancels and keeps the binding that was there. Delete or Backspace removes the shortcut, which then shows "None". While a row records, its key presses go to the recorder and not to the window or a field.
 - **Rules**: a binding must hold Command or Control, so a plain key is never taken from typing in the editor. A binding macOS or the text editing commands keep is refused: Command Q, W, H, M, comma, C, V, X, A, Z and Shift Command Z. A binding another action already uses is refused too. A refused binding shows its reason under its row ("needs Command or Control", "reserved by macOS", or "already used by" the other action) and the row keeps recording, so the owner can type another binding or press Escape. A key with no character to type, such as an arrow key, is refused as unsupported.
 - **When it applies**: a change applies to the menus at once, without a restart. Only the changed shortcuts are saved, in the user's defaults. An action with no binding has no shortcut in its menu item.
 - **Restore Defaults** removes every change and gives back the defaults.
-- **Defaults**: New Note Cmd+N, Add Selection to Board Shift+Cmd+T, Bold Cmd+B, Notes Cmd+1, Board Cmd+2. The three headings, the six Card actions and the two View sidebar actions have none. The Card actions and the sidebar actions are the menu commands of [Board](/docs/behavior/board.md#actions) and [Board](/docs/behavior/board.md#sidebar-and-search). The buttons of the sheets (Return and Escape) and the keys of the board (Return, Space and Delete) are not in this tab, and they stay as they are.
+- **Defaults**: New Note Cmd+N, New To-do from Selection Shift+Cmd+T, Bold Cmd+B, Notes Cmd+1, Board Cmd+2. The three headings, the six Card actions and the two View sidebar actions have none. The Card actions and the sidebar actions are the menu commands of [Board](/docs/behavior/board.md#actions) and [Board](/docs/behavior/board.md#sidebar-and-search). The buttons of the sheets (Return and Escape) and the keys of the board (Return, Space and Delete) are not in this tab, and they stay as they are.
 - The tab is a grouped form with a fixed height and scrolls when it is longer than the window, as the Repositories tab does, so it fits a small laptop screen. Restore Defaults and the caption stay reachable at the end of the list.
 
 ## What the Terminal tab offers

@@ -27,7 +27,7 @@ struct BoardStartValues: Equatable {
     var independent: Bool
     var other: RoleSlot
     var remoteControl = true
-    /// The Add To-do sheet's "Remove selected text from note" toggle. Only that sheet shows it, for a Start with a selection.
+    /// The New To-do sheet's "Remove selected text from note" toggle. Only that sheet shows it, for a Start with a selection.
     var removesSelection = true
 
     /// The launch options these values make; throws the refusal of `RoleChoice`.
@@ -45,7 +45,7 @@ struct BoardStartValues: Equatable {
 enum BoardStartMemory {
     static let defaultEffort = "high"
 
-    /// The choice the Add To-do sheet opens on: the one used last, Start the first time.
+    /// The choice the New To-do sheet opens on: the one used last, Task the first time.
     static func addChoice(_ defaults: UserDefaults = .standard) -> AddTaskChoice {
         defaults.string(forKey: StartTaskKeys.addChoice).flatMap(AddTaskChoice.init(rawValue:)) ?? .start
     }
@@ -61,12 +61,12 @@ enum BoardStartMemory {
         defaults.set(removes, forKey: StartTaskKeys.removeSelection)
     }
 
-    /// The repo the last to-do added or started through the Add To-do sheet was created in; nil when none was.
+    /// The repo the last to-do added or started through the New To-do sheet was created in; nil when none was.
     static func addRepoID(_ defaults: UserDefaults = .standard) -> String? {
         defaults.string(forKey: StartTaskKeys.addRepo)
     }
 
-    /// Remembers the repo a to-do was created in through the Add To-do sheet. Called only after the creation succeeded.
+    /// Remembers the repo a to-do was created in through the New To-do sheet. Called only after the creation succeeded.
     static func rememberAddRepo(_ repoID: String, _ defaults: UserDefaults = .standard) {
         defaults.set(repoID, forKey: StartTaskKeys.addRepo)
     }

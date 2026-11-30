@@ -17,6 +17,8 @@ enum SettingsKeys {
     static let keepAwakeMode = "keepAwakeMode"
     /// The Keep Awake scope: the raw value of `KeepAwakeScope`.
     static let keepAwakeScope = "keepAwakeScope"
+    /// What a repo in the menu bar does: the raw value of `MenuBarAction` (a missing value means start).
+    static let menuBarAction = "menuBarAction"
     /// The width of the board's To-do column, in points (see `BoardColumnWidths`); missing means the default.
     static let boardToDoWidth = "boardToDoColumnWidth"
     /// The width of the board's To be merged column, in points; missing means the default.
@@ -33,15 +35,15 @@ enum SettingsKeys {
 /// The user defaults keys of the Start Task sheet, defined once next to `SettingsKeys`. The keys of a slot
 /// (session or other) and of an agent are built from their names, so each keeps its own last values.
 enum StartTaskKeys {
-    /// The Add or Start choice the Add To-do sheet opened on last.
+    /// The To-do or Task choice the New To-do sheet opened on last.
     static let addChoice = "addTaskChoice"
-    /// The repo of the last to-do added or started through the Add To-do sheet.
+    /// The repo of the last to-do added or started through the New To-do sheet.
     static let addRepo = "addTaskRepo"
     static let mode = "startTaskMode"
     static let sessionRole = "startTaskSessionRole"
     static let independent = "startTaskIndependent"
     static let remoteControl = "startTaskRemoteControl"
-    /// The "Remove selected text from note" toggle of the Add To-do sheet's Start choice; missing means on.
+    /// The "Remove selected text from note" toggle of the New To-do sheet's Task choice; missing means on.
     static let removeSelection = "startTaskRemoveSelection"
     static func agent(_ slot: StartSlot) -> String {
         "startTaskAgent.\(slot.rawValue)"

@@ -1,4 +1,4 @@
-/// Which repo the "Add To-do" form opens on. The one rule for the sheet and the panel: the first of the draft's repo,
+/// Which repo the "New To-do" form opens on. The one rule for the sheet and the panel: the first of the draft's repo,
 /// the board's filter and the repo last used to add or start a to-do that is available; else the first available repo.
 public enum AddRepoChoice {
     /// The repo ID the form opens on, nil when no repo is available. `available` lists the available repo IDs in

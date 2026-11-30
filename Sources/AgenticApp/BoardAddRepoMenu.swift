@@ -1,11 +1,11 @@
 import AgenticCore
 import SwiftUI
 
-/// The repository row of the "Add To-do" form: a menu that shows where the choice creates its to-do. The one decision
-/// is `AddRepoSelection.target(for:)`: the listed repo it names is the one checked and shown, and under Start with a
+/// The repository row of the "New To-do" form: a menu that shows where the choice creates its to-do. The one decision
+/// is `AddRepoSelection.target(for:)`: the listed repo it names is the one checked and shown, and under Task or Claude with a
 /// folder outside the list in use the folder is shown and no repo is checked. Each repo is a toggle whose setter always
-/// chooses that repo, so choosing the repo already checked still discards the folder. For Start the menu also offers
-/// Other…, which opens the folder picker (`onOther`). The row is the same for every choice, so it does not change shape.
+/// chooses that repo, so choosing the repo already checked still discards the folder. For Task and Claude the menu also
+/// offers Other…, which opens the folder picker (`onOther`). The row is the same for every choice, so it does not change shape.
 struct BoardAddRepoMenu: View {
     let repos: [Repo]
     let choice: AddTaskChoice
@@ -23,7 +23,7 @@ struct BoardAddRepoMenu: View {
                 ForEach(repos) { repo in
                     Toggle(repo.name, isOn: checkBinding(for: repo.id))
                 }
-                if choice == .start {
+                if choice.allowsFolderOutsideList {
                     Divider()
                     Button(Strings.otherFolderItem, action: onOther)
                 }

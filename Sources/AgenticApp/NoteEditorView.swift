@@ -13,7 +13,7 @@ struct NoteEditorView: View {
     let imageFolder: NotesFolder?
     /// Called for a paste; returns the Markdown to insert, or nil to let the editor paste the text as usual.
     let onPasteImage: @MainActor (NSPasteboard) -> String?
-    /// Called from the right-click menu of a selection, with "Add to Board…" or "Start Task…", the selected text and its
+    /// Called from the right-click menu of a selection, with "New To-do…" or "Start Task…", the selected text and its
     /// range. Nil leaves the menu as it is.
     let onSelectionAction: ((AddTaskChoice, String, NSRange) -> Void)?
     private let configuration: MarkdownEditorConfiguration

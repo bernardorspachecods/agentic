@@ -52,7 +52,7 @@ extension BoardModel {
         }
     }
 
-    /// The images of the Add To-do sheet's description, resolved against the folder of the target the sheet chose.
+    /// The images of the New To-do sheet's description, resolved against the folder of the target the sheet chose.
     func addImagePaths(details: String, target: AddRepoTarget?) -> [String] {
         guard let folder = folderPath(for: target) else { return [] }
         return Self.promptImagePaths(in: details, folder: folder)

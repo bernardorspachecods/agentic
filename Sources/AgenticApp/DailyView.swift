@@ -9,7 +9,7 @@ import SwiftUI
 /// (`AppLifecycle`).
 struct DailyView: View {
     @Bindable var model: DailyModel
-    /// The right-click "Add to Board…" and "Start Task…" of a selection; see `NoteEditorView`.
+    /// The right-click "New To-do…" and "Start Task…" of a selection; see `NoteEditorView`.
     let onSelectionAction: (AddTaskChoice, String, NSRange) -> Void
     @State private var isEditorFocused = false
 

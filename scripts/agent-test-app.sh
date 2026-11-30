@@ -5,7 +5,7 @@
 # never touched.
 # Usage: scripts/agent-test-app.sh [--new-task]   any other arguments are passed to the app
 #        scripts/agent-test-app.sh --quit
-# --new-task opens the "New Task..." panel shortly after launch (AgentTestLaunch).
+# --new-task opens the New To-do panel on its Task choice shortly after launch (AgentTestLaunch).
 
 set -euo pipefail
 

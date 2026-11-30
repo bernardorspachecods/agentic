@@ -1,5 +1,6 @@
-/// Where the "Add To-do" form is shown: nowhere, the main window's sheet (the toolbar "+"), or the floating
-/// panel that the menu bar's "New Task…" opens. One value says it, so the form is never open in two places.
+/// Where the "New To-do" form is shown: nowhere, the main window's sheet (the toolbar "+"), or the floating
+/// panel that the menu bar's Start Task and New Note rows and buttons open. One value says it, so the form is
+/// never open in two places.
 public enum AddPresentation: Equatable, Sendable {
     case none
     case sheet
@@ -44,19 +45,37 @@ public enum AddPresentation: Equatable, Sendable {
         hasMessage && self == .none && !boardSheetOpen
     }
 
-    /// The choices the form offers here, in the order its control shows them. The sheet offers Note, Add and Start;
-    /// the panel, which must not bring the main window forward, offers Add and Start.
+    /// The choices the form offers here, in the order its control shows them: Note, To-do, Task and Claude in both places.
     public var offeredChoices: [AddTaskChoice] {
         switch self {
         case .none: []
-        case .sheet: [.note, .add, .start]
-        case .panel: [.add, .start]
+        case .sheet, .panel: [.note, .add, .start, .session]
         }
     }
 
-    /// The choice the form opens on: the requested one (a selection's Add or Start, or the Note of a "+" in Notes),
-    /// else the remembered one, else Start. A choice this place does not offer is skipped, so the panel never opens on
-    /// Note. The first offered choice is the last resort.
+    /// Whether Note can be created here: the place is open and the form has a repository. The panel's Note also needs
+    /// text, so its Create stays disabled while the description is blank; the sheet's may be blank.
+    public func canSubmitNote(hasRepository: Bool, text: String) -> Bool {
+        switch self {
+        case .none: false
+        case .sheet: hasRepository
+        case .panel: hasRepository && !NoteRules.isBlank(text)
+        }
+    }
+
+    /// Whether the description shows under Note. The panel always shows it; the sheet shows it once `kept`, that is once
+    /// it held text when Note was chosen.
+    public func showsNoteDescription(kept: Bool) -> Bool {
+        switch self {
+        case .none: false
+        case .sheet: kept
+        case .panel: true
+        }
+    }
+
+    /// The choice the form opens on: the requested one (a selection's To-do or Task, or the Note of a "+" in Notes),
+    /// else the remembered one, else Task. A choice this place does not offer is skipped. The first offered choice is
+    /// the last resort.
     public func openingChoice(requested: AddTaskChoice?, remembered: AddTaskChoice?) -> AddTaskChoice {
         let offered = offeredChoices
         for candidate in [requested, remembered, .start] {

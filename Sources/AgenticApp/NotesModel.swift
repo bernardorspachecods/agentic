@@ -21,7 +21,7 @@ final class NotesModel {
     private static let saveDelay: Duration = .milliseconds(500)
     private static let pollInterval: Duration = .seconds(1)
 
-    private let reposProvider: @MainActor () -> [Repo]
+    let reposProvider: @MainActor () -> [Repo]
     /// The Daily document, shown in the detail column while `showsDaily` is true. Its methods are in `NotesModel+Daily.swift`.
     let daily: DailyModel
     private(set) var library: RepoNotesLibrary
@@ -63,7 +63,7 @@ final class NotesModel {
     private(set) var conflictKey: NoteKey?
 
     /// The note whose text is in the editor, and the text last read from or written to it.
-    private var loadedKey: NoteKey?
+    private(set) var loadedKey: NoteKey?
     private var loadedText: String?
     private var debounce: Task<Void, Never>?
     private var pollTask: Task<Void, Never>?
@@ -86,7 +86,7 @@ final class NotesModel {
         pollTask?.cancel()
     }
 
-    /// The repo "New note" uses when none is named, or nil when the choice is not clear. It reads
+    /// The repo "New Note" uses when none is named, or nil when the choice is not clear. It reads
     /// `availableRepos` so the views that show it update when availability changes.
     var newNoteRepoID: String? {
         _ = availableRepos
@@ -401,10 +401,13 @@ final class NotesModel {
         }
     }
 
-    private func refresh() {
-        availableRepos = library.availableRepos
-        sections = library.sections(matching: query)
-        hasDailyRepo = DailyLocation.agenticRepo(in: library.repos)?.isAvailable == true
+    /// Re-reads the list from `source`, or from `library` when none is given. It touches no editor state, so it is
+    /// safe while a note is open.
+    func refresh(_ source: RepoNotesLibrary? = nil) {
+        let current = source ?? library
+        availableRepos = current.availableRepos
+        sections = current.sections(matching: query)
+        hasDailyRepo = DailyLocation.agenticRepo(in: current.repos)?.isAvailable == true
     }
 
     /// Reads the selected note into the editor. A note that cannot be read is deselected.

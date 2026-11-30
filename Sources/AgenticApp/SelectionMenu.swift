@@ -1,7 +1,7 @@
 import AgenticCore
 import AppKit
 
-/// The two items a note's or Daily's selection gets at the top of its right-click menu: "Add to Board…" and
+/// The two items a note's or Daily's selection gets at the top of its right-click menu: "New To-do…" and
 /// "Start Task…", then a separator. Each runs `choose` with its choice; the editor passes the selected text.
 @MainActor
 enum SelectionMenu {

@@ -32,6 +32,7 @@ let groups: [(name: String, run: () async throws -> [Outcome])] = [
     ("repo notes keys", repoNotesKeyChecks),
     ("repo notes unreadable", repoNotesUnreadableChecks),
     ("repo notes new note target", repoNotesNewNoteChecks),
+    ("note excluded id", excludedIDChecks),
     ("repo notes images", repoNotesImageChecks),
     ("repo notes image safety", repoNotesImageSafetyChecks),
     ("folder stamps", stampsChecks),
@@ -93,6 +94,7 @@ let groups: [(name: String, run: () async throws -> [Outcome])] = [
     ("Claude session status", claudeSessionChecks),
     ("bkf late install", { bkfLateInstallChecks() }),
     ("bkf launch reviewer", bkfLaunchReviewerChecks),
+    ("session launch", { sessionLaunchChecks() }),
     ("board rules", { boardRulesChecks() }),
     ("board actions", { boardActionChecks() }),
     ("board gestures", { boardGestureChecks() }),
@@ -100,8 +102,10 @@ let groups: [(name: String, run: () async throws -> [Outcome])] = [
     ("board drop target", { boardDropTargetChecks() }),
     ("add presentation", { addPresentationChecks() }),
     ("add task choice", { addTaskChoiceChecks() }),
+    ("add panel note", { addPanelNoteChecks() }),
     ("add repo choice", { addRepoChoiceChecks() }),
     ("add repo selection", { try addRepoSelectionChecks() }),
+    ("add form request", { addFormRequestChecks() }),
     ("selection removal", { selectionRemovalChecks() }),
     ("board card details", { boardDetailsChecks() }),
     ("tmux live windows", { tmuxLiveWindowChecks() }),
@@ -123,6 +127,7 @@ let groups: [(name: String, run: () async throws -> [Outcome])] = [
     ("keep awake mode", { keepAwakeModeChecks() }),
     ("keep awake scope", { keepAwakeScopeChecks() }),
     ("keep awake working count", { keepAwakeWorkingCountChecks() }),
+    ("menu bar action", { menuBarActionChecks() }),
 ]
 
 var failures = 0

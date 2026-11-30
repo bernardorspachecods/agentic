@@ -4,7 +4,7 @@ import SwiftUI
 /// The detail column: the editor for the selected note, or an empty state.
 struct NoteDetailView: View {
     @Bindable var model: NotesModel
-    /// The right-click "Add to Board…" and "Start Task…" of a selection; see `NoteEditorView`.
+    /// The right-click "New To-do…" and "Start Task…" of a selection; see `NoteEditorView`.
     let onSelectionAction: (AddTaskChoice, String, NSRange) -> Void
 
     var body: some View {

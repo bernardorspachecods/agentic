@@ -9,7 +9,7 @@ import SwiftUI
 struct NotesView: View {
     @Bindable var model: NotesModel
     let daily: DailyModel
-    /// The one board: a selection's "Add to Board…" and "Start Task…" open its "Add To-do" sheet.
+    /// The one board: a selection's "New To-do…" and "Start Task…" open its "New To-do" sheet.
     let board: BoardModel
 
     var body: some View {

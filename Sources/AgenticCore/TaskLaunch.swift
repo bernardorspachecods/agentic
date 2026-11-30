@@ -40,11 +40,17 @@ public struct RoleChoice: Equatable, Sendable {
     public let model: String
     public let effort: String
 
+    /// The shape a model or an effort must have to reach a command line: 1 to 40 letters, digits, dots,
+    /// underscores or hyphens. The one rule; every model and effort the app passes to `bkf` is checked with it.
+    public static func isSafeShape(_ value: String) -> Bool {
+        value.wholeMatch(of: /[A-Za-z0-9._-]{1,40}/) != nil
+    }
+
     public init(agent: TaskImplementer, model: String, effort: String) throws {
-        guard model.wholeMatch(of: /[A-Za-z0-9._-]{1,40}/) != nil else {
+        guard Self.isSafeShape(model) else {
             throw TaskLaunchError.invalidModel(model)
         }
-        guard effort.wholeMatch(of: /[A-Za-z0-9._-]{1,40}/) != nil else {
+        guard Self.isSafeShape(effort) else {
             throw TaskLaunchError.invalidEffort(effort)
         }
         self.agent = agent

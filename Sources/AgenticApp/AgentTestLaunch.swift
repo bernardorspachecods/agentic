@@ -1,11 +1,12 @@
 import AgenticCore
 import AppKit
 
-/// The launch argument of the agent test copy. `scripts/agent-test-app.sh --new-task` opens the "New Task…"
-/// panel shortly after launch, through the same `show()` the menu bar row calls, so an agent can check the
-/// panel in the background. The test copy also pastes into the panel's focused field when it receives the
-/// distributed notification `pasteNotification`, through the field's own `paste(_:)`, since a background app gets no
-/// Cmd+V and its menu's Paste goes to no window. Only the agent test copy does either; the real app ignores both.
+/// The launch argument of the agent test copy. `scripts/agent-test-app.sh --new-task` opens the New To-do
+/// panel on its Task choice shortly after launch, through the same `show(choice:repoID:)` the menu bar's Start Task
+/// button calls, so an agent can check the panel in the background. The test copy also pastes into the panel's
+/// focused field when it receives the distributed notification `pasteNotification`, through the field's own
+/// `paste(_:)`, since a background app gets no Cmd+V and its menu's Paste goes to no window. Only the agent test
+/// copy does either; the real app ignores both.
 @MainActor
 enum AgentTestLaunch {
     static let newTaskArgument = "--new-task"
@@ -15,11 +16,11 @@ enum AgentTestLaunch {
         guard !BuildChannel.current.takesForeground, CommandLine.arguments.contains(newTaskArgument) else { return }
         Task {
             try? await Task.sleep(for: .seconds(1))
-            panel.show()
+            panel.show(choice: .start)
         }
     }
 
-    /// In the test copy, a `pasteNotification` sends Paste to the first responder of the "New Task…" panel.
+    /// In the test copy, a `pasteNotification` sends Paste to the first responder of the New To-do panel.
     static func pasteIntoPanelOnRequest() {
         guard !BuildChannel.current.takesForeground else { return }
         DistributedNotificationCenter.default().addObserver(forName: pasteNotification, object: nil, queue: .main) { _ in

@@ -14,18 +14,21 @@ struct UsageMenuLabel: View {
     }
 }
 
-/// The panel behind the menu bar item: usage rows, one "Open Claude" per repo, then actions for the
-/// main window. Renders the models and sends intents; it runs no process itself. Actions close the
-/// panel first, as a native menu does; a launch error then shows as an alert.
+/// The panel behind the menu bar item: usage rows, then the chosen menu bar action with one row per repo, the
+/// other two actions as buttons, then actions for the main window. Renders the models and sends intents; it runs
+/// no process itself. Actions close the panel first, as a native menu does; a launch error then shows as an alert.
 struct MenuBarPanel: View {
     let usage: UsageModel
     let repos: ReposModel
     let sections: SectionModel
     let board: BoardModel
-    /// "New Task…" shows the "Add To-do" form in its own floating panel, over any section.
+    /// Shows the "New To-do" form in its own floating panel, over any section, on the choice a row or button asks for.
     let newTask: NewTaskPanelController
     let voiceNote: VoiceNoteModel
     @State private var panelWindow = MenuPanelWindow()
+    /// The menu bar action the owner chose in Settings. Read at each render, so a change shows at once, even though
+    /// the content of this panel is kept alive between openings.
+    @AppStorage(SettingsKeys.menuBarAction) private var storedAction = MenuBarAction.default.storageValue
     /// Changes each time the panel hides. The usage rows carry `.id(hideCount)`, so their state (which
     /// rows are expanded, an open popover) is dropped and the panel always opens collapsed: the
     /// content of a menu bar item is kept alive between openings, so without this it would remember.
@@ -37,16 +40,16 @@ struct MenuBarPanel: View {
             UsageSection(model: usage)
                 .id(hideCount)
             separator
-            openClaudeSection
+            actionSection
             separator
-            Button(Strings.newTask) {
-                panelWindow.close()
-                newTask.show()
+            ForEach(action.otherActions, id: \.self) { other in
+                Button(Strings.menuBarButtonTitle(other)) {
+                    panelWindow.close()
+                    newTask.show(choice: other.choice)
+                }
+                .buttonStyle(MenuRowButtonStyle())
+                .disabled(!isEnabled(other, .button, folderAvailable: repos.hasAvailableRepo))
             }
-            .buttonStyle(MenuRowButtonStyle())
-            // Enabled when a repo folder exists, whatever section is shown; not while the sheet is open or a start runs.
-            // An open panel is brought forward with its text (`BoardModel.beginAddTaskInPanel`).
-            .disabled(!repos.hasAvailableRepo || board.addPresentation == .sheet || board.isStarting)
             Button(Strings.openBoard) {
                 panelWindow.close()
                 sections.select(.board)
@@ -108,9 +111,10 @@ struct MenuBarPanel: View {
             .padding(.vertical, DesignSystem.menuSeparatorInset)
     }
 
-    private var openClaudeSection: some View {
+    /// The chosen action's header, over one row per repo. Each row is disabled as `isEnabled` decides for its repo.
+    private var actionSection: some View {
         VStack(alignment: .leading, spacing: DesignSystem.menuRowSpacing) {
-            Text(Strings.openClaude)
+            Text(Strings.menuBarActionTitle(action))
                 .textRole(.groupTitle)
                 .padding(.vertical, DesignSystem.menuRowVerticalInset)
             if repos.repos.isEmpty {
@@ -121,13 +125,38 @@ struct MenuBarPanel: View {
                 ForEach(repos.repos) { repo in
                     Button(repo.name) {
                         panelWindow.close()
-                        repos.openClaude(repo)
+                        run(action, in: repo)
                     }
                     .buttonStyle(MenuRowButtonStyle())
-                    .disabled(!repos.canOpen(repo))
+                    .disabled(!isEnabled(action, .repoRow, folderAvailable: repo.isAvailable))
                 }
             }
         }
+    }
+
+    /// The action the owner chose in Settings.
+    private var action: MenuBarAction {
+        MenuBarAction(stored: storedAction)
+    }
+
+    /// Open Claude opens the repo's session at once; Start Task and New Note ask the New To-do panel for their choice
+    /// and this repo.
+    private func run(_ action: MenuBarAction, in repo: Repo) {
+        switch action {
+        case .session: repos.openSession(.standard, in: repo)
+        case .start, .note: newTask.show(choice: action.choice, repoID: repo.id)
+        }
+    }
+
+    /// Whether the control for `action` can be pressed now: `MenuBarAction.isEnabled`, with this panel's state.
+    private func isEnabled(_ action: MenuBarAction, _ control: MenuBarControl, folderAvailable: Bool) -> Bool {
+        action.isEnabled(
+            at: control,
+            repoFolderAvailable: folderAvailable,
+            launching: repos.isLaunching,
+            sheetOpen: board.addPresentation == .sheet,
+            startRunning: board.isStarting
+        )
     }
 
     /// A menu action's title, with its shortcut (or the note that it is unavailable) at the trailing side.

@@ -48,11 +48,14 @@ public struct NotesFolder: Sendable {
     }
 
     /// Creates a note named by the scheme (`YYYY-MM-DD-HHmm`, or the first free `notes`, `notes2`, ...)
-    /// as an empty file. A name in use is never overwritten. Returns the new id. Only
+    /// as an empty file. A name in use is never overwritten, and neither is `excluded`, an id the caller
+    /// still holds for a note it has open, even when that note's file is gone. Returns the new id. Only
     /// the default scheme creates a missing root; for the others a missing root throws `missingRoot`.
-    public func create() throws -> String {
+    public func create(excluding excluded: String? = nil) throws -> String {
         try prepareRoot()
-        let id = scheme.newID(now: now()) { FileManager.default.fileExists(atPath: fileURL(for: $0).path) }
+        let id = scheme.newID(now: now()) {
+            $0 == excluded || FileManager.default.fileExists(atPath: fileURL(for: $0).path)
+        }
         try Data().write(to: fileURL(for: id), options: .withoutOverwriting)
         return id
     }

@@ -1,6 +1,6 @@
 ---
 bkf: document
-description: "What repositories do: the list kept in Settings, the Open Claude action from the menu bar panel (tmux session, new window or tab in iTerm, Automation permission), with the known gaps."
+description: "What repositories do: the list kept in Settings, the menu bar panel's repo rows, with Open Claude's session (tmux session, new window or tab in iTerm, Automation permission), with the known gaps."
 tags: [behavior, repos, tmux, iterm]
 ---
 
@@ -12,14 +12,16 @@ Repositories are opened only from the menu bar panel and managed only in the Set
 
 - The list is a file the user keeps in Application Support (`Agentic/repos.json`). It holds the name and the folder of each repo, and it is never stored with the notes.
 - It is managed in the **Repositories** tab of [Settings](/docs/behavior/settings.md#the-repositories-tab). "Add Repository…" opens the system folder picker for one folder and adds it. A folder already in the list, a path that is not a folder, or a path that does not exist is refused with a message, and the list is not changed.
-- The order is alphabetical, by name, and the same everywhere repos appear: the Settings list, the "Open Claude" rows of the menu bar panel and the notes sidebar. Case and accents are ignored and digits count as numbers ("repo2" before "repo10"); two repos with the same name go by path. The file keeps no order of its own: a new or renamed repo takes its place by name, and a hand-edited file is read sorted. `Repo.sorted` is the one rule and `RepoStore.list()` applies it, so no view sorts.
+- The order is alphabetical, by name, and the same everywhere repos appear: the Settings list, the repo rows of the menu bar panel and the notes sidebar. Case and accents are ignored and digits count as numbers ("repo2" before "repo10"); two repos with the same name go by path. The file keeps no order of its own: a new or renamed repo takes its place by name, and a hand-edited file is read sorted. `Repo.sorted` is the one rule and `RepoStore.list()` applies it, so no view sorts.
 - Removing a repo (the minus button of its row or "Remove from list" in the row's context menu) removes it from the list only. Its folder and its files are never touched, and there is no confirmation because nothing is lost.
 - A repo whose folder no longer exists stays in the list, dimmed, with "Folder not found". It cannot be opened until the folder is back.
 - A list file that cannot be read is never replaced. The tab shows the file's path and says it was not changed; the user repairs or removes it by hand.
 
 ## Open Claude
 
-Each repo in the list has one row in the menu bar panel, under the "Open Claude" header, labeled with the repo's name. With no repos the panel says to add them in Settings. A row is disabled while the repo's folder is missing and while any launch runs, so a second launch cannot start.
+While the menu bar action is Open Claude (chosen in [Settings](/docs/behavior/settings.md#the-repositories-tab)), each repo in the list has one row in the menu bar panel, under the "Open Claude" header, labeled with the repo's name, and the row opens the repo's session. The other two actions use the same rows under their own headers, as [usage](/docs/behavior/usage.md) describes. With no repos the panel says to add them in Settings. The Open Claude row is disabled while the repo's folder is missing and while any launch runs, so a second launch cannot start.
+
+The New To-do form's Claude choice, whose button is **Open**, opens the same session, with no task, in the folder its repository names: a repo of the list, or a folder picked through Other…. It uses the launch and the steps below, and a launch from either place refuses a second one while it runs. The rules of the form are in [board.md](/docs/behavior/board.md).
 
 1. `bkf` names the repo's tmux session (`bkf launch --session-name --dir <folder>`). If `bkf` is not installed, an alert says how to install it; any other `bkf` failure shows its message in the same alert.
 2. If that session already exists and a tmux client displays it, Agentic first brings that session's iTerm window forward: it activates iTerm and selects that window (finding it by the tmux panes it shows), then waits a quarter of a second. This is what makes the new window below join the repo's own window as a tab: iTerm adds a new tmux window to the selected window, and only while iTerm is the active app. When the window cannot be found or selected, or iTerm is not running, this step is skipped silently and the launch goes on.

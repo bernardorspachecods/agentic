@@ -1,7 +1,7 @@
 import AgenticCore
 import Foundation
 
-/// The rules of the "Add To-do" form: the title a to-do is added with, and when Add is enabled. The form's
+/// The rules of the "New To-do" form: the title a to-do is added with, and when Add is enabled. The form's
 /// intents (open, close, add) stay in `BoardModel.swift`, where they own the presentation state.
 extension BoardModel {
     /// The repo the form opens on, by `AddRepoChoice`: the draft's, the board's filter, the repo last used to add or
@@ -13,14 +13,14 @@ extension BoardModel {
         )
     }
 
-    /// The title of the to-do the sheet adds: the typed title for Add; for Start, the title the description
+    /// The title of the to-do the sheet adds: the typed title for To-do; for Task, the title the description
     /// gives (`TaskTitle.fromSelection`), since Start has no title field. Nil when there is no title.
     nonisolated static func addedTitle(typed: String, body: String, start: BoardStartValues?) -> String? {
         start == nil ? (try? TaskTitle.clean(typed)) : TaskTitle.fromSelection(body)
     }
 
-    /// True when the draft has a selection, so the Add To-do sheet shows the "Remove selected text from note" toggle
-    /// under its Start choice.
+    /// True when the draft has a selection, so the New To-do sheet shows the "Remove selected text from note" toggle
+    /// under its Task choice.
     var offersSelectionToggle: Bool {
         addDraft?.selection != nil
     }
@@ -48,19 +48,23 @@ extension BoardModel {
         if !noteLinks.removeSelectedText(selection) { reportBelow(Strings.selectionNotRemoved) }
     }
 
-    /// The Note choice's Create: makes the note in `repoID` with the description's text, then closes the form. A failure
-    /// stays on the form as the board's message, with everything typed kept.
+    /// The Note choice's Create: makes the note in `repoID` with the description's text, then closes the form. The
+    /// place picks the link: the sheet's also shows the Notes section, the panel's does not. A failure stays on the form
+    /// as the board's message, with everything typed kept.
     func createNote(repoID: String, text: String) {
         guard !isStarting else { return }
-        if let failure = noteLinks.createNote(repoID, text) {
+        let failure = addPresentation == .panel
+            ? noteLinks.createNoteFromPanel(repoID, text)
+            : noteLinks.createNote(repoID, text)
+        if let failure {
             report(failure)
             return
         }
         closeAddForm()
     }
 
-    /// Add is enabled when a repo or folder is chosen and the to-do has a title: the typed one for Add, the description's
-    /// for Start. Start also needs values that can start (`startProblem`).
+    /// Add is enabled when a repo or folder is chosen and the to-do has a title: the typed one for To-do, the description's
+    /// for Task. Task also needs values that can start (`startProblem`).
     func canAddTask(title: String, body: String, target: AddRepoTarget?, start: BoardStartValues?) -> Bool {
         guard target != nil, Self.addedTitle(typed: title, body: body, start: start) != nil else { return false }
         guard let start else { return true }

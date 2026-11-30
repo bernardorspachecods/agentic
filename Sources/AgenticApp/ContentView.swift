@@ -5,11 +5,11 @@ import SwiftUI
 /// segmented control in the toolbar: the notes or the board. The sidebar column shows the section's
 /// sidebar and the detail column its content; the split view itself is never rebuilt on a switch, so
 /// the sidebar keeps its width and the control keeps its place. The "+" after the section control adds a note
-/// or a to-do, whichever section is shown. The "Add To-do" sheet belongs to the window, so it shows whichever section is
+/// or a to-do, whichever section is shown. The "New To-do" sheet belongs to the window, so it shows whichever section is
 /// selected. The board's error alert belongs to the window too, and shows only when no form or board sheet is open: each shows its own message.
 struct ContentView: View {
     @Bindable var model: NotesModel
-    /// The one board of the app: the board section shows it, and "Add Selection to Board" opens its sheet here.
+    /// The one board of the app: the board section shows it, and "New To-do from Selection" opens its sheet here.
     @Bindable var board: BoardModel
     @Bindable var sections: SectionModel
     /// The Daily document, daily.md in the agentic repo, shown from the Notes sidebar.
@@ -121,7 +121,7 @@ struct ContentView: View {
         .labelsHidden()
     }
 
-    /// The "+" after the section control: "New note" on Notes, "Add To-do" on Board.
+    /// The "+" after the section control: "New Note" on Notes, "New To-do" on Board.
     /// Disabled while the section has no repo whose folder exists to put the new item in.
     private var addButton: some View {
         Button(addTitle, systemImage: "plus", action: addAction)
@@ -145,7 +145,7 @@ struct ContentView: View {
         Binding(get: { sections.selected }, set: { sections.select($0) })
     }
 
-    /// True while the "Add To-do" sheet is shown. Closing it by any other way cancels.
+    /// True while the "New To-do" sheet is shown. Closing it by any other way cancels.
     private var addIsPresented: Binding<Bool> {
         Binding(
             get: { board.isAddPresented },

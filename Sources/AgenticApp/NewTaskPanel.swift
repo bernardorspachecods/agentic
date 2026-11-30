@@ -1,7 +1,8 @@
 import AppKit
 
-/// The floating panel behind "New Task…". It is non-activating, so it takes the keys while the owner's windows
-/// stay where they are. It reports Escape (`onCancel`) to its controller and nothing else closes it: losing key
+/// The floating panel behind the New To-do form, which the menu bar rows and buttons show. It is non-activating,
+/// so it takes the keys while the owner's windows stay where they are. It reports Escape (`onCancel`) to its
+/// controller and nothing else closes it: losing key
 /// status only drops it to the normal level, and clicking it floats it again, with its form kept. The one exception
 /// is its own attached sheet, the form's folder picker, which takes the keys while it shows, so the panel keeps its
 /// level until the sheet closes. Its content is replaced on each opening, so the form starts empty. Placement and
@@ -29,7 +30,7 @@ final class NewTaskPanel: NSPanel {
         becomesKeyOnlyIfNeeded = false
         isReleasedWhenClosed = false
         collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
-        // The panel re-centers each time its content changes size, as Add and Start change the form.
+        // The panel re-centers each time its content changes size, as To-do and Task change the form.
         NotificationCenter.default.addObserver(
             self, selector: #selector(contentResized), name: NSWindow.didResizeNotification, object: self
         )

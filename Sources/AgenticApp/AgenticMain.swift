@@ -33,7 +33,7 @@ struct AgenticMain: App {
     private let lifecycle: AppLifecycle
     /// Presents launch errors from the menu bar panel as alerts; lives as long as the app.
     private let panelLaunchAlert: PanelLaunchAlert
-    /// The "New Task…" panel, created once with the app; it shows the one board's Add To-do form.
+    /// The New To-do panel, created once with the app; it shows the one board's New To-do form.
     private let newTaskPanel: NewTaskPanelController
     /// Shows the voice note panel while a capture is open; lives as long as the app.
     private let voicePresenter: VoiceNotePresenter
@@ -59,8 +59,10 @@ struct AgenticMain: App {
                 let failure = notes.createNoteFromBoard(in: repoID, text: text)
                 if failure == nil { sectionModel.select(.notes) }
                 return failure
-            }
+            },
+            createNoteFromPanel: { [notes] repoID, text in notes.createNoteFromPanel(in: repoID, text: text) }
         )
+        boardModel.openSessionInFolder = { [repos] launch, folder in repos.openSession(launch, folder: folder) }
         _board = State(initialValue: boardModel)
         let taskPanel = NewTaskPanelController(board: boardModel)
         // The board shows the panel, or brings it forward, through this closure; the board decides when.

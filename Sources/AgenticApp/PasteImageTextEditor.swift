@@ -4,11 +4,12 @@ import SwiftUI
 /// A multi-line text editor for the board sheets, built on AppKit because SwiftUI's `TextEditor` cannot
 /// intercept a paste. Its text is plain and bound to `text`, updated on every edit. A paste first goes to
 /// `onPaste`, which returns the Markdown to insert at the selection (undoable), or nil to paste as usual.
-/// `focus` makes the text view the first responder once it is in a window, and only once. With no `onPaste`, every
+/// `focusRequest` makes the text view the first responder once it is in a window: each new value asks again, so a
+/// request that repeats takes the keys too. With no `onPaste`, every
 /// paste is AppKit's, and Paste is validated as in any text view. Tab and Shift+Tab move the focus (`FieldTabNavigation`).
 struct PasteImageTextEditor: NSViewRepresentable {
     @Binding var text: String
-    var focus = false
+    var focusRequest = 0
     var onPaste: ((NSPasteboard) -> String?)? = nil
 
     func makeCoordinator() -> Coordinator {
@@ -50,8 +51,8 @@ struct PasteImageTextEditor: NSViewRepresentable {
         if textView.string != text {
             textView.string = text
         }
-        if focus, !context.coordinator.didRequestFocus {
-            context.coordinator.didRequestFocus = true
+        if focusRequest != context.coordinator.lastFocusRequest {
+            context.coordinator.lastFocusRequest = focusRequest
             DispatchQueue.main.async {
                 textView.window?.makeFirstResponder(textView)
             }
@@ -60,7 +61,8 @@ struct PasteImageTextEditor: NSViewRepresentable {
 
     final class Coordinator: NSObject, NSTextViewDelegate {
         var text: Binding<String>
-        var didRequestFocus = false
+        /// The focus request the view last answered; 0 until one is made.
+        var lastFocusRequest = 0
 
         init(text: Binding<String>) {
             self.text = text

@@ -1,7 +1,7 @@
 import Foundation
 
-/// Where a to-do of the "Add To-do" form is created: in a repo of the Settings list, or in a folder picked through
-/// Other… for Start, which is not in the list.
+/// Where a to-do of the "New To-do" form is created: in a repo of the Settings list, or in a folder picked through
+/// Other… for Task, which is not in the list.
 public enum AddRepoTarget: Equatable, Sendable {
     /// A repo of the Settings list, by its id.
     case listed(String)
@@ -15,17 +15,17 @@ public enum AddRepoTarget: Equatable, Sendable {
         return nil
     }
 
-    /// Whether a creation may use this target. A folder outside the list is used by Start only.
-    public func isAllowed(forStart: Bool) -> Bool {
+    /// Whether a choice may create in this target. A folder outside the list is used by Task and Claude only.
+    public func isAllowed(for choice: AddTaskChoice) -> Bool {
         switch self {
         case .listed: true
-        case .folder: forStart
+        case .folder: choice.allowsFolderOutsideList
         }
     }
 }
 
-/// The repository of the "Add To-do" form. It keeps the listed repo the owner chose last, and the folder picked through
-/// Other…, which only Start uses: Add and Note keep using the listed repo. Choosing a listed repo, under any choice,
+/// The repository of the "New To-do" form. It keeps the listed repo the owner chose last, and the folder picked through
+/// Other…, which only Task and Claude use: Add and Note keep using the listed repo. Choosing a listed repo, under any choice,
 /// discards the folder, and picking a folder replaces it.
 public struct AddRepoSelection: Equatable, Sendable {
     /// The listed repo the owner chose last. It is kept while a folder outside the list is in use.
@@ -60,10 +60,10 @@ public struct AddRepoSelection: Equatable, Sendable {
         }
     }
 
-    /// The target a choice creates its to-do in: the folder outside the list under Start while one is in use, else
+    /// The target a choice creates in: the folder outside the list under Task and Claude while one is in use, else
     /// the listed repo. Nil when no repo is chosen.
     public func target(for choice: AddTaskChoice) -> AddRepoTarget? {
-        if choice == .start, let otherFolder { return .folder(otherFolder) }
+        if choice.allowsFolderOutsideList, let otherFolder { return .folder(otherFolder) }
         return repoID.map { .listed($0) }
     }
 }

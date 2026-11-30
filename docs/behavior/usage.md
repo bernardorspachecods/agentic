@@ -8,6 +8,20 @@ tags: [behavior, usage, codexbar]
 
 The menu bar item shows how much of the Claude and Codex usage is spent. Clicking it opens a panel with that usage, the session shortcuts described in [repos](/docs/behavior/repos.md), and actions for the main window. Usage is not shown in the main window. The numbers are CodexBar's, read through its command line; Agentic computes nothing from the provider itself.
 
+## Navigation map
+
+| What you are looking for | Section |
+| --- | --- |
+| What the menu bar item and its glyph do | [The menu bar item](#the-menu-bar-item) |
+| The rows of usage, the menu bar action and the actions of the panel | [What the panel shows](#what-the-panel-shows) |
+| Which providers are shown | [Choosing the providers](#choosing-the-providers) |
+| How to sign in to Codex again | [Signing in to Codex again](#signing-in-to-codex-again) |
+| What a window's expanded details say | [Details](#details) |
+| What each failure state shows | [States](#states) |
+| How often the numbers refresh | [When it refreshes](#when-it-refreshes) |
+| Where the numbers come from and what they are not | [Where the numbers come from and what they are](#where-the-numbers-come-from-and-what-they-are) |
+| What is not covered, and why | [Known gaps](#known-gaps) |
+
 ## The menu bar item
 
 - Shown whenever the app runs. The label is the app's glyph (`MenuBarIcon.svg`): no number appears in the menu bar, and the glyph does not change with usage. Its middle stroke is blue while Keep Awake holds the Mac; see [Keep Awake](/docs/behavior/keep-awake.md).
@@ -24,8 +38,8 @@ From top to bottom:
    - Colors are system colors only.
    - Clicking a window row (the label line or the bar) expands it in place, and clicking again collapses it. A chevron at the leading edge of the label shows that the row expands, and it turns when the row is open. Several rows may be open at once, and the panel grows and shrinks with its content. The panel does not remember which rows were open: it hides when an action closes it, when the owner clicks elsewhere or presses Escape, and it always opens with every row collapsed.
    - The expanded details of a window, in secondary style, are its reset: "Resets in 3 h 20 min (5:10 AM)" when the window resets on the same day, and "Resets in 4 d 2 h (Sat, Nov 24, 1:15 PM)" when it resets on another day. A reset time that has passed reads "Resets now". The panel shows no wording about the expected pace: the pace only drives the warning color.
-2. A divider, then the header "Open Claude" with one button per repo, labeled with the repo's name. A button is disabled for a repo whose folder is missing and while a launch runs. With no repos the panel shows the text "No repos yet. Add them in Settings."
-3. A divider, then "New Task…", "Open Board" and "Open Notes". "New Task…" closes the panel and opens the [Add To-do](/docs/behavior/board.md#actions) form in its own floating panel, centered under the pointer and above other apps. Clicking another window keeps it open with its form, and it floats again when clicked. It does not select the Board section, bring the main window forward or open it, and it takes the keys at once. The form is the one the toolbar "+" opens on Board. The row is disabled while no repo folder exists, and also while a form is already open or a start runs. "Open Board" and "Open Notes" each close the panel, select its section, bring the main window forward and reopen it if it was closed. The section is remembered across launches. The panel has no Quit button: the app quits with Cmd+Q or from its Dock menu, and closing the main window does not quit it.
+2. A divider, then a header named for the menu bar action the owner chose in [Settings](/docs/behavior/settings.md): "Open Claude", "Start Task" or "New Note" (Start Task by default), with one button per repo, labeled with the repo's name. The action changes the panel at once. "Open Claude" opens the repo's session at once, as described in [repos](/docs/behavior/repos.md#open-claude). "Start Task" and "New Note" close the panel and open the New To-do form in its floating panel (item 3) on the Task or Note choice, with that repo chosen. A button is disabled for a repo whose folder is missing; Open Claude's also while a launch runs, and the other two also while the form's sheet is open or a start runs. With no repos the panel shows the text "No repos yet. Add them in Settings."
+3. A divider, then the other two actions as buttons, "Start Task…", "New Note…" and "Open Claude…" without the one that is the header, in that order. Each closes the panel and opens the [New To-do](/docs/behavior/board.md#actions) form in its own floating panel on its choice. It names no repository: a closed panel opens on the default one, and an open panel keeps the one it has. The rule is in [New To-do](/docs/behavior/board.md#actions). The panel is centered under the pointer and above other apps. Clicking another window keeps it open with its form, and it floats again when clicked. It does not select the Board section, bring the main window forward or open it, and it takes the keys at once. The form is the one the toolbar "+" opens on Board, with the same four choices, Note and Claude included; the panel's Note is described under [New To-do](/docs/behavior/board.md#actions). Each button is disabled while no repo folder exists, and also while a form's sheet is open or a start runs. Then "Open Board" and "Open Notes", each closing the panel, selecting its section, bringing the main window forward and reopening it if it was closed. Last, "Quick Note", which closes the panel and does what the voice note shortcut does, with that shortcut shown at its trailing side; see [voice notes](/docs/behavior/voice-notes.md). The section is remembered across launches. The panel has no Quit button: the app quits with Cmd+Q or from its Dock menu, and closing the main window does not quit it.
 
 The panel closes as soon as one of its actions is chosen. A failed launch is then shown as a native alert, which needs no main window. See [repos](/docs/behavior/repos.md).
 
@@ -92,4 +106,4 @@ The fetch runs off the main thread. The refresh rules are `UsageThrottle` in Cor
 - The reset line's relative part is written by the app ("3 h 20 min"), but its absolute time and weekday follow the system locale.
 - A failed provider's row does not say why it failed, because CodexBar's error text may hold account details. An expired sign-in is the usual reason, but the app cannot tell it apart from others.
 - Whether `codex login` fixes a failed Codex depends on where CodexBar reads Codex from (the Codex command line or the web dashboard); the app cannot tell which.
-- The menu bar item and the panel have no automated test. See [verification](/docs/technical/verification.md). Behavior of the menu bar item (its glyph, the panel opening and closing) is verified by hand only.
+- The menu bar item and the panel have no automated test. See [verification](/docs/technical/verification.md). Behavior of the menu bar item (its glyph, the panel opening and closing, the header and buttons of each menu bar action) is verified by hand only. Which rows and buttons are enabled is one Core rule (`MenuBarAction.isEnabled`), checked by the runner.

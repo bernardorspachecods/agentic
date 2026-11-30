@@ -4,6 +4,14 @@ import Foundation
 public enum BkfAgent: String, Equatable, Sendable {
     case claude
     case codex
+
+    /// The `bkf` agent that runs an implementer. The one mapping: the board's Start and `SessionLaunch` both use it.
+    public static func agent(for implementer: TaskImplementer) -> BkfAgent {
+        switch implementer {
+        case .claude: .claude
+        case .codex: .codex
+        }
+    }
 }
 
 /// One `bkf launch`. A nil `task` launches with `--no-task`. Optional values are passed only when set.

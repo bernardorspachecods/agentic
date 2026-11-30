@@ -2,16 +2,32 @@ import AgenticCore
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// The Repositories tab of the Settings window: the list of repos that the menu bar panel opens
-/// Claude in, as a grouped form. "Add Repository…" adds a folder with the system folder picker; each
+/// The Repositories tab of the Settings window: the list of repos that the menu bar panel acts on, and the
+/// action it runs for each, as a grouped form. "Add Repository…" adds a folder with the system folder picker; each
 /// row's minus button and the context menu remove that repo from the list only, never touching its
 /// folder. Errors show as an alert in this window.
 struct RepositoriesSettingsTab: View {
     @Environment(ReposModel.self) private var model
+    @AppStorage(SettingsKeys.menuBarAction) private var storedAction = MenuBarAction.default.storageValue
     @State private var isImporting = false
+
+    /// The picker's choice, read from the stored value. An unknown stored value reads as the default, so the picker
+    /// never shows an empty selection.
+    private var menuBarChoice: Binding<MenuBarAction> {
+        Binding(get: { MenuBarAction(stored: storedAction) }, set: { storedAction = $0.storageValue })
+    }
 
     var body: some View {
         Form {
+            Section {
+                Picker(Strings.menuBarActionLabel, selection: menuBarChoice) {
+                    ForEach(MenuBarAction.allCases, id: \.self) { action in
+                        Text(Strings.menuBarActionTitle(action)).tag(action)
+                    }
+                }
+            } footer: {
+                Text(Strings.menuBarActionCaption)
+            }
             Section {
                 Button(Strings.addRepo, systemImage: "plus") {
                     isImporting = true

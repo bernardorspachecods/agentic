@@ -1,7 +1,7 @@
 import AgenticCore
 import SwiftUI
 
-/// The start options of a to-do, shared by the Start Task sheet and the Start choice of the Add To-do sheet:
+/// The start options of a to-do, shared by the Start Task sheet and the Task choice of the New To-do sheet:
 /// the session (agent, model, effort and role), the other model (Independent or None, then its own agent,
 /// model and effort) and the mode, with the Remote Control toggle for Claude. It yields sections for the
 /// sheet's `BoardSheetForm`. The rules and the memory are in `BoardStartMemory` and the model; this view only

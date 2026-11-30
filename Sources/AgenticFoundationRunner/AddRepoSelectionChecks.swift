@@ -1,7 +1,7 @@
 import Foundation
 import AgenticCore
 
-/// `AddRepoSelection`: which listed repo or folder outside the list the "Add To-do" form creates its to-do in.
+/// `AddRepoSelection`: which listed repo or folder outside the list the "New To-do" form creates its to-do in.
 func addRepoSelectionChecks() throws -> [Outcome] {
     try withSandbox { base in
         let real = base.appendingPathComponent("Real", isDirectory: true)
@@ -35,13 +35,24 @@ func addRepoSelectionChecks() throws -> [Outcome] {
         var noRepo = AddRepoSelection(repoID: nil)
         noRepo.pick(folder: outside.path, available: available)
 
+        let everyChoice = AddTaskChoice.allCases.allSatisfy { choice in
+            picked.target(for: choice) == (choice.allowsFolderOutsideList ? .folder(outsideCanonical) : .listed("b"))
+                && discarded.target(for: choice) == .listed("b")
+                && AddRepoSelection(repoID: "b").target(for: choice) == .listed("b")
+                && AddRepoSelection(repoID: nil).target(for: choice) == nil
+        }
+
         return [
+            expect("add repo selection: every choice targets the folder outside the list only under Task and Claude",
+                   everyChoice),
             expectEqual("add repo selection: a folder outside the list is stored as its canonical path",
                         picked.otherFolder, outsideCanonical),
             expectEqual("add repo selection: picking a folder outside the list keeps the listed repo",
                         picked.repoID, "b"),
             expectEqual("add repo selection: a start uses the folder outside the list",
                         picked.target(for: .start), .folder(outsideCanonical)),
+            expectEqual("add repo selection: Claude uses the folder outside the list",
+                        picked.target(for: .session), .folder(outsideCanonical)),
             expectEqual("add repo selection: add uses the listed repo chosen before",
                         picked.target(for: .add), .listed("b")),
             expectEqual("add repo selection: note uses the listed repo chosen before",
@@ -84,12 +95,13 @@ func addRepoSelectionChecks() throws -> [Outcome] {
                         AddRepoSelection(repoID: nil).target(for: .add), nil),
             expectEqual("add repo selection: no repo chosen still starts in the folder outside the list",
                         noRepo.target(for: .start), .folder(outsideCanonical)),
-            expect("add repo selection: the folder outside the list is for a start only",
-                   AddRepoTarget.folder(outsideCanonical).isAllowed(forStart: true)
-                       && !AddRepoTarget.folder(outsideCanonical).isAllowed(forStart: false)),
-            expect("add repo selection: a listed repo is allowed for add and start",
-                   AddRepoTarget.listed("a").isAllowed(forStart: false)
-                       && AddRepoTarget.listed("a").isAllowed(forStart: true)),
+            expect("add repo selection: the folder outside the list is for Task and Claude only",
+                   AddRepoTarget.folder(outsideCanonical).isAllowed(for: .start)
+                       && AddRepoTarget.folder(outsideCanonical).isAllowed(for: .session)
+                       && !AddRepoTarget.folder(outsideCanonical).isAllowed(for: .add)
+                       && !AddRepoTarget.folder(outsideCanonical).isAllowed(for: .note)),
+            expect("add repo selection: a listed repo is allowed for every choice",
+                   AddTaskChoice.allCases.allSatisfy { AddRepoTarget.listed("a").isAllowed(for: $0) }),
         ]
     }
 }

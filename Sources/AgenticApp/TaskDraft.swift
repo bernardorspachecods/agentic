@@ -1,8 +1,8 @@
 import AgenticCore
 import Foundation
 
-/// What the "Add To-do" sheet starts with when it is opened from somewhere other than the board's "+",
-/// such as the notes window's "Add Selection to Board" or a selection's context menu.
+/// What the "New To-do" sheet starts with when it is opened from somewhere other than the board's "+",
+/// such as the notes window's "New To-do from Selection" or a selection's context menu.
 struct TaskDraft: Equatable {
     /// The source of a to-do the user adds by hand.
     static let manualSource = "manual"
@@ -13,7 +13,7 @@ struct TaskDraft: Equatable {
     let title: String
     let body: String
     let source: String
-    /// The choice the sheet opens on: Note (the "+" in Notes), Add or Start. Nil keeps the one the owner used last.
+    /// The choice the sheet opens on: Note (the "+" in Notes), To-do or Task. Nil keeps the one the owner used last.
     var choice: AddTaskChoice? = nil
     /// Where the selected text is, when a started to-do may take it out of its note. Nil when it cannot be removed.
     var selection: TaskSelection? = nil

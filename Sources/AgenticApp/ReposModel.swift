@@ -2,7 +2,7 @@ import AgenticCore
 import Foundation
 import Observation
 
-/// Coordinates the repository list and the "Open Claude" flow: the list the Settings window edits,
+/// Coordinates the repository list and the "Open" flow: the list the Settings window edits,
 /// the launch from the menu bar panel and the messages to show. Views send intents here and render
 /// what it publishes; views never touch the list file, processes or AppleScript. The list file is
 /// changed only through `RepoStore`, and the session is opened only through the `bkf` client.
@@ -10,7 +10,7 @@ import Observation
 @Observable
 final class ReposModel {
     let store: RepoStore
-    /// The `bkf` client that opens the Claude sessions.
+    /// The `bkf` client that opens the agent sessions.
     let client: BkfClient
     private(set) var repos: [Repo] = []
     /// Set when the list file cannot be read; the Repositories tab shows it instead of the empty state.
@@ -33,7 +33,7 @@ final class ReposModel {
         !isLaunching && repo.isAvailable
     }
 
-    /// True when at least one repo's folder exists: the rule that enables "New Task…" in the menu bar panel.
+    /// True when at least one repo's folder exists: the folder rule of the menu bar panel's buttons under the list.
     /// Read from the list itself, so it does not depend on whether the Board was ever loaded.
     var hasAvailableRepo: Bool {
         repos.contains(where: \.isAvailable)
@@ -68,34 +68,35 @@ final class ReposModel {
         reload()
     }
 
-    /// "Open Claude" for one repo, from the menu bar panel. `bkf` names the repo's session and opens
-    /// it without a task. When a client already displays the session, the iTerm window that shows it is
-    /// brought forward first (best effort, never a failure), so the new window joins it as a tab.
-    /// Attaches an iTerm window to the session when no client displays it. Every failure ends in `launchError`.
-    func openClaude(_ repo: Repo) {
-        guard canOpen(repo) else { return }
+    /// Opens `launch` in `folder` (a repo's folder, for the menu bar panel's "Open" rows). Returns nil, and does
+    /// nothing, when a launch already runs. Otherwise it reads the terminal size, the placement and the screen
+    /// area under the pointer, sets `isLaunching`, and returns the task that runs the launch: it clears
+    /// `isLaunching` and reports the result. The task sets no `launchError`; the caller decides what to show.
+    func openSession(_ launch: SessionLaunch, folder: String) -> Task<OpenSessionResult, Never>? {
+        guard !isLaunching else { return nil }
         isLaunching = true
         let size = TerminalSettings.current()
         let placement = TerminalSettings.placement()
         // Read before anything is awaited: the screen is the one under the pointer at the click.
         let area = placement == .system ? nil : ITermPlacement.currentScreenArea()
         let client = self.client
-        Task {
-            do {
-                let session = try await Task.detached { try client.sessionName(forRepoAt: repo.path) }.value
-                await RepoSessionFlow.bringDisplayedWindowForward(session: session)
-                let launched = try await Task.detached {
-                    try client.launch(BkfLaunchRequest(agent: .claude, dir: repo.path, size: size))
-                }.value
-                if let problem = try await RepoSessionFlow.attachWindow(
-                    session: launched.session, needsAttach: launched.needsAttach, placement: placement, area: area
-                ) {
-                    launchError = problem
-                }
-            } catch {
-                launchError = RepoMessages.message(for: error)
-            }
+        let request = launch.request(folder: folder, size: size)
+        return Task {
+            let result = await Self.runOpen(request, client: client, placement: placement, area: area)
             isLaunching = false
+            return result
+        }
+    }
+
+    /// "Open" for one repo from the menu bar panel: `openSession(_:folder:)` for the repo's folder. A message
+    /// of the result (a placement problem, a failed attach, or a failed launch) goes to `launchError`, which
+    /// `PanelLaunchAlert` shows. Does nothing when the repo cannot be opened now (`canOpen`).
+    func openSession(_ launch: SessionLaunch, in repo: Repo) {
+        guard canOpen(repo), let task = openSession(launch, folder: repo.path) else { return }
+        Task {
+            if let message = await task.value.message {
+                launchError = message
+            }
         }
     }
 
@@ -108,6 +109,32 @@ final class ReposModel {
 
     // MARK: - Private
 
+    /// The launch of one session: names the session, brings the iTerm window that displays it forward, runs
+    /// `bkf launch`, then attaches a window when no client displays the session. Failing before `bkf launch`
+    /// returned means nothing was launched; a problem after that is reported with the session already open.
+    private static func runOpen(
+        _ request: BkfLaunchRequest, client: BkfClient, placement: WindowPlacement, area: ScreenArea?
+    ) async -> OpenSessionResult {
+        let launched: BkfLaunchOutcome
+        do {
+            let session = try await Task.detached { try client.sessionName(forRepoAt: request.dir) }.value
+            await RepoSessionFlow.bringDisplayedWindowForward(session: session)
+            launched = try await Task.detached { try client.launch(request) }.value
+        } catch {
+            return .failed(RepoMessages.message(for: error))
+        }
+        do {
+            if let problem = try await RepoSessionFlow.attachWindow(
+                session: launched.session, needsAttach: launched.needsAttach, placement: placement, area: area
+            ) {
+                return .openedWithMessage(problem)
+            }
+            return .opened
+        } catch {
+            return .openedWithMessage(RepoMessages.message(for: error))
+        }
+    }
+
     private func reload() {
         do {
             repos = try store.list()
@@ -115,6 +142,24 @@ final class ReposModel {
         } catch {
             repos = []
             listError = RepoMessages.message(for: error)
+        }
+    }
+}
+
+/// How a session open ended. The message of the two failure cases is shown to the owner.
+enum OpenSessionResult: Equatable {
+    /// The session is open and its window (if one was needed) is attached.
+    case opened
+    /// The session is open, and something after the launch needs the owner to know: a placement problem or an attach error.
+    case openedWithMessage(String)
+    /// Nothing was launched.
+    case failed(String)
+
+    /// The message to show, or nil when the open went through quietly.
+    var message: String? {
+        switch self {
+        case .opened: nil
+        case .openedWithMessage(let message), .failed(let message): message
         }
     }
 }
