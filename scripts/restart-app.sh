@@ -3,12 +3,12 @@
 set -euo pipefail
 
 repo_root="$(cd -- "$(dirname -- "$0")/.." && pwd)"
+source "$repo_root/scripts/app-common.sh"
 app_bundle="$repo_root/.build/debug/Agentic.app"
-bundle_identifier="com.bernardopacheco.agentic"
 
 stop_running_app() {
     osascript \
-        -e "tell application id \"$bundle_identifier\" to quit" \
+        -e "tell application id \"$AGENTIC_BUNDLE_ID\" to quit" \
         >/dev/null 2>&1 || true
 
     local -a app_pids
@@ -39,4 +39,4 @@ print "[agentic] starting a new instance"
 # The app must not inherit the pane it was restarted from: `bkf` would place windows beside it.
 # `-g` opens it in the background, so a restart never takes the owner's focus from the app in front.
 # `--behind` keeps its main window behind other apps' windows until the owner first activates it (`StayBehind`).
-env -u TMUX -u TMUX_PANE open -g -na "$app_bundle" --args --behind
+agentic_open_background "$app_bundle"
