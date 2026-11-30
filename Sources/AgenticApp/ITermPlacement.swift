@@ -51,8 +51,10 @@ enum ITermPlacement {
 
     /// Places every window that is not in `before` as soon as it is seen, and keeps looking until
     /// none has appeared for `settleTime` (or `pollTimeout` has passed). The window that shows a tmux
-    /// session is created after the attach script returns and is then resized to the session's size,
-    /// so once the search ends each placed window is placed again with its final size. Returns the
+    /// session is usually created after the attach script returns and is then resized to the session's
+    /// size; with iTerm's "tabs in the attaching window" preference it is the attach window itself, and
+    /// no window appears later. Either way, once the search ends each placed window is placed again with
+    /// its final size. Returns the
     /// first problem as a message, or nil. Nothing is shown when no window appeared in time.
     private static func placeNewWindows(
         excluding before: Set<Int>, placement: WindowPlacement, area: ScreenArea

@@ -10,9 +10,15 @@ func itermAttachChecks() throws -> [Outcome] {
     let expectedNormal = """
     tell application "iTerm"
         set attachWindow to (create window with default profile command "'/opt/homebrew/bin/tmux' -CC attach -t '=agentic-meu-3f2a9c'")
-        tell current session of attachWindow
-            set foreground color to background color
-        end tell
+        try
+            set attachID to id of current session of attachWindow
+            tell (first session of current tab of attachWindow whose id is attachID)
+                set tmuxRole to (get variable named "tmuxRole")
+                if tmuxRole is not "client" then
+                    set foreground color to background color
+                end if
+            end tell
+        end try
     end tell
     """
     let hardPath = URL(fileURLWithPath: "/opt/my tool/it's \"x\"\\tmux")
@@ -20,9 +26,15 @@ func itermAttachChecks() throws -> [Outcome] {
     let expectedHard = #"""
     tell application "iTerm"
         set attachWindow to (create window with default profile command "'/opt/my tool/it'\\''s \"x\"\\tmux' -CC attach -t '=agentic-x-000001'")
-        tell current session of attachWindow
-            set foreground color to background color
-        end tell
+        try
+            set attachID to id of current session of attachWindow
+            tell (first session of current tab of attachWindow whose id is attachID)
+                set tmuxRole to (get variable named "tmuxRole")
+                if tmuxRole is not "client" then
+                    set foreground color to background color
+                end if
+            end tell
+        end try
     end tell
     """#
     var outcomes = [
@@ -43,6 +55,19 @@ func itermAttachChecks() throws -> [Outcome] {
                            normal.contains("set foreground color to background color")
                                && !normal.contains("set background color"),
                            "color change missing or too broad"))
+    // The color change must sit inside the client guard, on the session the script read, never on
+    // `current session`: with "tabs in the attaching window" that is the tmux tab.
+    let colorAt = normal.range(of: "set foreground color to background color")?.lowerBound
+    let guardAt = normal.range(of: "if tmuxRole is not \"client\" then")?.lowerBound
+    let guardEnd = normal.range(of: "end if")?.lowerBound
+    let colorInsideGuard: Bool = {
+        guard let guardAt, let colorAt, let guardEnd else { return false }
+        return guardAt < colorAt && colorAt < guardEnd
+    }()
+    outcomes.append(expect("iterm script: colors only the session it read, and only outside tmux clients",
+                           colorInsideGuard && !normal.contains("tell current session")
+                               && normal.contains("tell (first session of current tab of attachWindow whose id is attachID)"),
+                           "color change addressed to current session or outside the client guard"))
     outcomes.append(expect("iterm script: never detaches, kills, closes or selects, and never names tmux main",
                            !normal.contains("-D") && !normal.contains("kill") && !normal.contains("close")
                                && !normal.contains("select") && !normal.contains("tmux main"),
