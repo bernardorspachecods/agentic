@@ -33,16 +33,20 @@ final class BoardModel {
     private(set) var columns: [BoardColumnFacts] = []
     /// The line under the columns: a failed listing, the unreadable task files. Nil when there is nothing to say.
     private(set) var footer: String?
-    /// The message of the last failed action, shown as an alert until it is dismissed.
+    /// The message of the last failed action, shown until it is dismissed: as the window's alert, or inside an open form.
     private(set) var message: String?
     /// Where the "Add To-do" form is shown: the main window's sheet, the floating panel, or nowhere.
     private(set) var addPresentation: AddPresentation = .none
     /// True while the "Add To-do" sheet is shown; the window's sheet binds to it.
     var isAddPresented: Bool { addPresentation == .sheet }
+    /// Shows the "New Task…" panel, or brings the open one forward. The app wires it to `NewTaskPanelController`.
+    var showNewTaskPanel: @MainActor () -> Void = {}
     /// Set when a panel's add ends with a launch message: the panel closes once it is dismissed.
     private(set) var closesPanelOnDismiss = false
     /// What the open sheet starts with; nil for the board's own "+", which starts empty.
     private(set) var addDraft: TaskDraft?
+    /// What the board asks the notes side for (removing a started selection, making a note); the app sets it.
+    var noteLinks = BoardNoteLinks()
     /// The task the user asked to delete and has not confirmed. Taken when asked, so a reload cannot
     /// change it before the alert is answered.
     private(set) var pendingDeletion: BkfTask?
@@ -103,11 +107,6 @@ final class BoardModel {
         self.client = client
     }
 
-    /// The repo a new to-do goes to when the sheet opens: the selected repo, else the first one whose folder exists.
-    var defaultRepoIDForNewTask: String? {
-        selectedRepoID ?? availableRepos.first?.id
-    }
-
     // MARK: - Intents
 
     /// Shows the cards of one repo, or of every repo when nil. Reloads at once, from the listing already read.
@@ -117,18 +116,35 @@ final class BoardModel {
         Task { await reload() }
     }
 
-    /// Opens the "Add To-do" sheet, starting from `draft` when one is given.
+    /// Opens the "Add To-do" sheet, starting from `draft` when one is given. An open panel is brought forward instead, with
+    /// its form and text as they are, and the draft is dropped. Nothing happens while the sheet is open or a start runs.
     func beginAddTask(_ draft: TaskDraft? = nil) {
-        refreshAvailableRepos()
-        addDraft = draft
-        addPresentation = .sheet
+        switch addPresentation.outcome(for: .sheet, isStarting: isStarting) {
+        case .openSheet:
+            refreshAvailableRepos()
+            addDraft = draft
+            addPresentation = .sheet
+        case .showPanel:
+            showNewTaskPanel()
+        case .openPanel, .ignore:
+            break
+        }
     }
 
-    /// Opens the "Add To-do" form, empty, in the floating panel ("New Task…").
+    /// Opens the "Add To-do" form, empty, in the floating panel ("New Task…"). An open panel is brought forward as
+    /// `beginAddTask` does; nothing happens while the sheet is open or a start runs.
     func beginAddTaskInPanel() {
-        refreshAvailableRepos()
-        addDraft = nil
-        addPresentation = .panel
+        switch addPresentation.outcome(for: .panel, isStarting: isStarting) {
+        case .openPanel:
+            refreshAvailableRepos()
+            addDraft = nil
+            addPresentation = .panel
+            showNewTaskPanel()
+        case .showPanel:
+            showNewTaskPanel()
+        case .openSheet, .ignore:
+            break
+        }
     }
 
     /// Re-reads the available repos from the Settings list, without a reload, so a form opened before the
@@ -141,11 +157,13 @@ final class BoardModel {
     /// Closes the "Add To-do" form, sheet or panel, without adding anything. Not while a start runs.
     func cancelAddTask() {
         guard !isStarting else { return }
+        // A message the form was showing goes with it, so it does not come back as the window's alert.
+        if addPresentation.isOpen { message = nil }
         closeAddForm()
     }
 
     /// Closes whichever form is open. A panel's message closes with it, since only the panel showed it.
-    private func closeAddForm() {
+    func closeAddForm() {
         if addPresentation == .panel { message = nil }
         addDraft = nil
         closesPanelOnDismiss = false
@@ -175,6 +193,8 @@ final class BoardModel {
         } else {
             options = nil
         }
+        // Read before the Task, from the draft the form was opened with, never after the await.
+        let removal = start == nil ? nil : selectionToRemove(description: body)
         let client = self.client
         isStarting = options != nil
         Task {
@@ -182,7 +202,8 @@ final class BoardModel {
                 let task = try await Task.detached {
                     try client.create(repoPath: folder, title: clean, body: body, source: source, kind: .task)
                 }.value
-                if let options { await runStart(.task(task), options: options) }
+                BoardStartMemory.rememberAddRepo(repoID)
+                if let options, await runStart(.task(task), options: options), let removal { removeStartedSelection(removal) }
                 // A panel whose launch failed stays open with its message until the OK (`dismissMessage`).
                 if addPresentation == .panel && message != nil { closesPanelOnDismiss = true; addDraft = nil } else { closeAddForm() }
             } catch {
@@ -255,9 +276,19 @@ final class BoardModel {
         panePreviews.pause()
     }
 
-    /// Shows a message in the board's alert.
+    /// Shows a message: the window's alert, or the open form's own message when a form is open.
     func report(_ text: String) {
         message = text
+    }
+
+    /// Adds a line below the message already shown, so a start's problem and the selection's are both seen.
+    func reportBelow(_ text: String) {
+        message = message.map { "\($0)\n\(text)" } ?? text
+    }
+
+    /// Clears the message a sheet was showing when it closes without its OK (Cancel, Escape, Close).
+    func clearMessage() {
+        message = nil
     }
 
     // MARK: - Actions
@@ -406,59 +437,6 @@ final class BoardModel {
         if available != availableRepos { availableRepos = available }
     }
 
-    /// Reads what the tick needs, off the main actor, and touches no state of the model. The listing, and the merge
-    /// queue when a to-merge task is listed, are read only when `listNow` says so. The tmux windows are read on
-    /// every tick, because a closed window changes no file of the store; the read is skipped when no listed task
-    /// records a window. The backlogs of the available repos are read each tick.
-    nonisolated private static func read(
-        client: BkfClient, watch: BkfStoreWatch,
-        listNow: Bool, repos: [Repo], known: [BkfTask]
-    ) -> BoardReading {
-        let listing: ReadOutcome<BkfTaskListing> = listNow ? fetchListing(client: client, watch: watch) : .skipped
-        var tasks = known
-        if case .read(let fresh) = listing { tasks = fresh.tasks }
-        var merge: ReadOutcome<BkfMergeStatus> = .skipped
-        if listNow, tasks.contains(where: { $0.status == .toMerge }) {
-            merge = fetchMergeStatus(client: client)
-        }
-        var backlog: [String: [BacklogEntry]] = [:]
-        for repo in repos {
-            backlog[Repo.canonicalPath(repo.path)] = BacklogReader.entries(repoRoot: URL(fileURLWithPath: repo.path, isDirectory: true))
-        }
-        return BoardReading(
-            listing: listing, merge: merge, windows: readWindows(tasks), backlog: backlog
-        )
-    }
-
-    /// One `bkf task list`. A success moves the store watch to the listing's generation.
-    nonisolated private static func fetchListing(client: BkfClient, watch: BkfStoreWatch) -> ReadOutcome<BkfTaskListing> {
-        do {
-            let fresh = try client.list()
-            watch.observe(fresh)
-            return .read(fresh)
-        } catch {
-            return .failed(BoardMessages.message(for: error))
-        }
-    }
-
-    /// One `bkf merge status`, read only.
-    nonisolated private static func fetchMergeStatus(client: BkfClient) -> ReadOutcome<BkfMergeStatus> {
-        do {
-            return .read(try client.mergeStatus())
-        } catch {
-            return .failed(BoardMessages.message(for: error))
-        }
-    }
-
-    /// The tmux windows the window rule needs now (`BoardLiveTasks.currentWindows`).
-    nonisolated private static func readWindows(_ tasks: [BkfTask]) -> ReadOutcome<[LiveTmuxWindow]> {
-        do {
-            return .read(try BoardLiveTasks.currentWindows(for: tasks, tmux: TmuxLocator.find()))
-        } catch {
-            return .failed(BoardMessages.message(for: error))
-        }
-    }
-
     /// The pane numbers of the task's window, nil when it is closed. Runs off the main actor.
     nonisolated private static func panes(inWindow window: String) throws -> [Int]? {
         guard let tmux = TmuxLocator.find() else { throw LaunchFailure.tmuxNotFound }
@@ -471,20 +449,4 @@ final class BoardModel {
         return Strings.unreadableTasks(count: unreadable.count, folder: folder)
     }
 
-}
-
-/// What one reload read off the main actor, before it is turned into the facts the window shows.
-private struct BoardReading: Sendable {
-    let listing: ReadOutcome<BkfTaskListing>
-    let merge: ReadOutcome<BkfMergeStatus>
-    let windows: ReadOutcome<[LiveTmuxWindow]>
-    /// The backlog entries of each available repo, keyed by `Repo.canonicalPath` of its folder.
-    let backlog: [String: [BacklogEntry]]
-}
-
-/// The outcome of one read a reload asked for: `skipped` when it was not asked, or `failed` with the message to show.
-private enum ReadOutcome<Value: Sendable>: Sendable {
-    case skipped
-    case read(Value)
-    case failed(String)
 }

@@ -16,11 +16,15 @@ final class NewTaskPanelController {
         watch()
     }
 
-    /// Opens the panel with an empty form, or brings the open one forward with its form and text as they are, without
-    /// re-centering it. Nothing opens while the sheet is open.
+    /// The "New Task…" entry. The board decides (`BoardModel.beginAddTaskInPanel`): it opens the form empty, or brings
+    /// the open one forward, and calls `present()` for either. Nothing opens while the sheet is open or a start runs.
     func show() {
-        guard board.addPresentation != .sheet else { return }
-        if board.addPresentation != .panel { board.beginAddTaskInPanel() }
+        board.beginAddTaskInPanel()
+    }
+
+    /// Shows the panel with the form the board has: opens it, or brings the open one forward with its form and text as
+    /// they are, without re-centering it. The board calls it through the closure `AgenticMain` wires.
+    func present() {
         let panel = panel ?? makePanel()
         self.panel = panel
         if panel.isVisible {
@@ -65,6 +69,7 @@ final class NewTaskPanelController {
     }
 
     private func placeChanged() {
-        if board.addPresentation != .panel { panel?.orderOut(nil) }
+        guard board.addPresentation != .panel, let panel else { return }
+        Foreground.hide(panel)
     }
 }

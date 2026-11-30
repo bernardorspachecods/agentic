@@ -34,11 +34,12 @@ struct NotesCommands: Commands {
 
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
+            // Never while the Add To-do sheet is open: its Create is the one that makes a note then.
             Button(Strings.newNote) {
-                model.newNoteInCurrentRepo()
+                model.newNoteInCurrentRepo(board)
             }
             .shortcut(.newNote, shortcuts)
-            .disabled(!notesShown || model.availableRepos.isEmpty)
+            .disabled(!notesShown || model.availableRepos.isEmpty || board.isAddPresented)
 
             // No shortcut on purpose: in a text editor Cmd+Delete means "delete to line start",
             // and a menu key equivalent would win over the editor and trash the whole note.

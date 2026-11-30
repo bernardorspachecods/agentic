@@ -5,7 +5,7 @@ import SwiftUI
 struct NoteDetailView: View {
     @Bindable var model: NotesModel
     /// The right-click "Add to Board…" and "Start Task…" of a selection; see `NoteEditorView`.
-    let onSelectionAction: (AddTaskChoice, String) -> Void
+    let onSelectionAction: (AddTaskChoice, String, NSRange) -> Void
 
     var body: some View {
         if let key = model.selection {

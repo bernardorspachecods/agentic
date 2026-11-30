@@ -14,6 +14,8 @@ enum Strings {
     static let addToBoardMenuItem = "Add to Board…"
     static let startTaskMenuItem = "Start Task…"
     static let selectTextFirst = "Select text in the note first."
+    static let selectionStaysInNote = "The selected text stays in the note because the description no longer contains all of it."
+    static let selectionNotRemoved = "The task started, but the selected text could not be removed from the note."
     static let deleteNoteTitle = "Delete note?"
     static let deleteButton = "Delete"
     static let cancelButton = "Cancel"
@@ -175,14 +177,20 @@ enum Strings {
     static let repositoryLabel = "Repository"
     static let addTask = "Add To-do"
     static let addTaskButton = "Add"
-    static let addOrStartLabel = "Add or Start"
-    /// The segment and the primary button of the Add To-do sheet's choice.
-    static func addChoiceName(_ choice: AddTaskChoice) -> String {
+    static let addOrStartLabel = "Note, Add or Start"
+    /// The segment of the Add To-do sheet's choice.
+    static func addChoiceSegment(_ choice: AddTaskChoice) -> String {
         switch choice {
+        case .note: noteChoice
         case .add: addTaskButton
         case .start: startButton
         }
     }
+    /// The primary button of the Add To-do sheet: Create for Note, else the choice's own name.
+    static func addChoiceButton(_ choice: AddTaskChoice) -> String {
+        choice == .note ? createNoteButton : addChoiceSegment(choice)
+    }
+    static let noteChoice = "Note"
     static let titleField = "Title"
     /// The prompt a Title field shows while it is empty, so the row reads as editable.
     static let requiredField = "Required"

@@ -10,8 +10,9 @@ extension BoardModel {
         detailItem = item
     }
 
-    /// Closes the detail view.
+    /// Closes the detail view. A message it was showing goes with it, so it does not come back as the window's alert.
     func closeDetail() {
+        if detailItem != nil { clearMessage() }
         detailItem = nil
     }
 

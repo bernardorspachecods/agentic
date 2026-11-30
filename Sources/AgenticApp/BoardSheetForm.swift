@@ -43,6 +43,25 @@ struct BoardSheetLayout<Heading: View, Content: View, Footer: View>: View {
     }
 }
 
+/// The board's message inside an open sheet, with its OK: the one definition the Add To-do, Start Task and card detail
+/// sheets share, since the window's alert cannot present over a sheet. The OK is the sheet's default button.
+struct BoardSheetMessage: View {
+    let text: String
+    let onOK: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: DesignSystem.Space.md) {
+            Text(text)
+                .textRole(.body)
+            HStack {
+                Spacer()
+                Button(Strings.okButton, action: onOK)
+                    .keyboardShortcut(.defaultAction)
+            }
+        }
+    }
+}
+
 /// The free-text section that ends a board sheet: the label as the section header and a multi-line editor as its
 /// row, with the thumbnails of the images in `imagePaths` under it (`PromptImageStrip`, nothing when there are none).
 /// The editor's height is the caller's, since the Add To-do sheet's description is shorter when Start is chosen.

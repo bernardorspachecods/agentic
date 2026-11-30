@@ -236,6 +236,25 @@ final class DailyModel {
         }
     }
 
+    /// Takes a started to-do's selected text out of the Daily file at `url`. An outside change is applied first. Refused
+    /// unless the editor shows that file, it is not in conflict and it exists. The editor text (it may hold unsaved
+    /// edits) is changed and written, then becomes the loaded text, as `keepEditorVersion` does.
+    func removeSelection(_ selection: TaskSelection, in url: URL) -> Bool {
+        check()
+        guard status == .ready, !conflict, let file, file.url == url, file.stamp() != nil,
+              let kept = SelectionRemoval.removing(selection.text, range: selection.range, from: editorText) else { return false }
+        do {
+            try file.write(kept)
+        } catch {
+            return false
+        }
+        loadedText = kept
+        editorText = kept
+        edited = false
+        cancelSave()
+        return true
+    }
+
     // MARK: - Private
 
     private func scheduleSave() {

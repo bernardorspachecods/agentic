@@ -14,9 +14,14 @@ extension BoardModel {
         return nil
     }
 
+    /// True while the Start Task or the card detail sheet is shown. Each shows the board's message inside itself.
+    var isBoardSheetOpen: Bool {
+        startItem != nil || detailItem != nil
+    }
+
     /// True while a sheet or an alert is open. The keys and drops do nothing then.
     var isModalOpen: Bool {
-        startItem != nil || detailItem != nil || addPresentation.isOpen || pendingDeletion != nil || message != nil
+        isBoardSheetOpen || addPresentation.isOpen || pendingDeletion != nil || message != nil
     }
 
     // MARK: - Drag

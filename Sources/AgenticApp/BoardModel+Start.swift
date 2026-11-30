@@ -35,9 +35,11 @@ extension BoardModel {
         startItem = item
     }
 
-    /// Closes the sheet without starting anything. A start that runs cannot be cancelled.
+    /// Closes the sheet without starting anything. A start that runs cannot be cancelled. A message the sheet was
+    /// showing goes with it, so it does not come back as the window's alert.
     func cancelStart() {
         guard !isStarting else { return }
+        if startItem != nil { clearMessage() }
         startItem = nil
     }
 
@@ -78,31 +80,40 @@ extension BoardModel {
     /// Runs the launch of `item` with `options`: the Start Task sheet's Start and the Add To-do sheet's Start
     /// both run it. `additionalText` goes into the prompt only; the Add To-do sheet passes none. The screen under
     /// the pointer and the owner's placement and size are read here. Every failure becomes the board's message;
-    /// nothing is thrown.
-    func runStart(_ item: BoardItem, options: TaskLaunchOptions, additionalText: String = "") async {
+    /// nothing is thrown. Returns whether the launch succeeded: a window that then fails to attach still counts as started.
+    @discardableResult
+    func runStart(_ item: BoardItem, options: TaskLaunchOptions, additionalText: String = "") async -> Bool {
         let placement = TerminalSettings.placement()
         let area = placement == .system ? nil : ITermPlacement.currentScreenArea()
         let size = TerminalSettings.current()
-        await launch(
+        return await launch(
             item, options: options, additionalText: additionalText, client: client,
             size: size, placement: placement, area: area
         )
     }
 
-    /// Refuses or runs the start. Every failure becomes the board's message; nothing is thrown.
+    /// Refuses or runs the start. Every failure becomes the board's message; nothing is thrown. Returns false when the
+    /// launch did not run, true once `bkf launch` returned.
     private func launch(
         _ item: BoardItem, options: TaskLaunchOptions, additionalText: String, client: BkfClient,
         size: TerminalSize, placement: WindowPlacement, area: ScreenArea?
-    ) async {
+    ) async -> Bool {
+        let outcome: BkfLaunchOutcome
         do {
             try Self.requireFolder(item.repoPath)
             BoardStartMemory.remember(options)
             let target = try await Task.detached { try Self.target(for: item, client: client) }.value
             let session = try await Task.detached { try client.sessionName(forRepoAt: target.folder) }.value
             await RepoSessionFlow.bringDisplayedWindowForward(session: session)
-            let outcome = try await Task.detached {
+            outcome = try await Task.detached {
                 try Self.launchTask(target, options: options, additionalText: additionalText, client: client, size: size)
             }.value
+        } catch {
+            report(BoardMessages.message(for: error))
+            return false
+        }
+        // The session is running, so a window that cannot be attached is reported without undoing the start.
+        do {
             if let problem = try await RepoSessionFlow.attachWindow(
                 session: outcome.session, needsAttach: outcome.needsAttach, placement: placement, area: area
             ) {
@@ -111,6 +122,7 @@ extension BoardModel {
         } catch {
             report(BoardMessages.message(for: error))
         }
+        return true
     }
 
     /// The stored task the start runs on: a to-do is used as it is; a backlog entry becomes a new task

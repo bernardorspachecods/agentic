@@ -5,8 +5,8 @@ import SwiftUI
 /// segmented control in the toolbar: the notes or the board. The sidebar column shows the section's
 /// sidebar and the detail column its content; the split view itself is never rebuilt on a switch, so
 /// the sidebar keeps its width and the control keeps its place. The "+" after the section control adds a note
-/// or a to-do, whichever section is shown. The "Add To-do" sheet and the board's error alert belong to
-/// the window, so they show whichever section is selected.
+/// or a to-do, whichever section is shown. The "Add To-do" sheet belongs to the window, so it shows whichever section is
+/// selected. The board's error alert belongs to the window too, and shows only when no form or board sheet is open: each shows its own message.
 struct ContentView: View {
     @Bindable var model: NotesModel
     /// The one board of the app: the board section shows it, and "Add Selection to Board" opens its sheet here.
@@ -136,7 +136,7 @@ struct ContentView: View {
 
     private func addAction() {
         switch sections.selected {
-        case .notes: model.beginNewNote()
+        case .notes: board.beginAddTask(model.newNoteDraft)
         case .board: board.beginAddTask()
         }
     }
@@ -153,10 +153,16 @@ struct ContentView: View {
         )
     }
 
-    /// The window's alert shows the board's message, except when the "New Task…" panel shows it.
+    /// The window's alert shows the board's message only when no form or board sheet is open; each of those shows it itself.
     private var messageIsPresented: Binding<Bool> {
         Binding(
-            get: { board.addPresentation.showsMessageInWindow(hasMessage: board.message != nil) },
+            get: {
+                board.addPresentation.showsMessageInWindow(
+                    hasMessage: board.message != nil,
+                    // The board's sheets exist only in the Board section, so in Notes the alert shows the message.
+                    boardSheetOpen: board.isBoardSheetOpen && sections.selected == .board
+                )
+            },
             set: { if !$0 { board.dismissMessage() } }
         )
     }

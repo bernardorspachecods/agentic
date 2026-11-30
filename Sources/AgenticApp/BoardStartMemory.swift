@@ -7,12 +7,6 @@ enum StartSlot: String, CaseIterable {
     case other
 }
 
-/// What the Add To-do sheet does with the to-do: only add it, or add it and start it.
-enum AddTaskChoice: String, CaseIterable {
-    case add
-    case start
-}
-
 /// One model as the sheet shows it: its agent, model and effort. `choice()` checks the safe shape.
 struct RoleSlot: Equatable {
     var agent: TaskImplementer
@@ -54,9 +48,20 @@ enum BoardStartMemory {
         defaults.string(forKey: StartTaskKeys.addChoice).flatMap(AddTaskChoice.init(rawValue:)) ?? .start
     }
 
-    /// Remembers the choice with which the owner added or started a to-do.
+    /// Remembers the choice with which the owner added or started a to-do. Note is not remembered (`isRemembered`).
     static func rememberAddChoice(_ choice: AddTaskChoice, _ defaults: UserDefaults = .standard) {
+        guard choice.isRemembered else { return }
         defaults.set(choice.rawValue, forKey: StartTaskKeys.addChoice)
+    }
+
+    /// The repo the last to-do added or started through the Add To-do sheet was created in; nil when none was.
+    static func addRepoID(_ defaults: UserDefaults = .standard) -> String? {
+        defaults.string(forKey: StartTaskKeys.addRepo)
+    }
+
+    /// Remembers the repo a to-do was created in through the Add To-do sheet. Called only after the creation succeeded.
+    static func rememberAddRepo(_ repoID: String, _ defaults: UserDefaults = .standard) {
+        defaults.set(repoID, forKey: StartTaskKeys.addRepo)
     }
 
     static func efforts(for agent: TaskImplementer) -> [String] {

@@ -28,8 +28,8 @@ struct AgenticMain: App {
     @State private var keepAwake: KeepAwakeModel
     /// Voice notes: one capture from start to save, typed or dictated. Its shortcut is below.
     @State private var voiceNote: VoiceNoteModel
-    /// The global shortcut of voice notes. Held here so it stays registered for the app's life.
-    private let voiceHotKey: GlobalHotKey
+    /// The global shortcut of voice notes. Held here so it stays registered for the app's life; nil in the agent test copy.
+    private let voiceHotKey: GlobalHotKey?
     private let lifecycle: AppLifecycle
     /// Presents launch errors from the menu bar panel as alerts; lives as long as the app.
     private let panelLaunchAlert: PanelLaunchAlert
@@ -52,9 +52,21 @@ struct AgenticMain: App {
         _reposModel = State(initialValue: repos)
         _usage = State(initialValue: usageModel)
         let boardModel = BoardModel(repos: { repos.repos })
+        let sectionModel = SectionModel()
+        boardModel.noteLinks = BoardNoteLinks(
+            removeSelectedText: { [notes] in notes.removeStartedSelection($0) },
+            createNote: { [notes, sectionModel] repoID, text in
+                let failure = notes.createNoteFromBoard(in: repoID, text: text)
+                if failure == nil { sectionModel.select(.notes) }
+                return failure
+            }
+        )
         _board = State(initialValue: boardModel)
-        newTaskPanel = NewTaskPanelController(board: boardModel)
-        _sections = State(initialValue: SectionModel())
+        let taskPanel = NewTaskPanelController(board: boardModel)
+        // The board shows the panel, or brings it forward, through this closure; the board decides when.
+        boardModel.showNewTaskPanel = { [weak taskPanel] in taskPanel?.present() }
+        newTaskPanel = taskPanel
+        _sections = State(initialValue: sectionModel)
         _daily = State(initialValue: dailyModel)
         _expansion = State(initialValue: RepoExpansion())
         _shortcuts = State(initialValue: ShortcutSettingsModel())
@@ -69,14 +81,17 @@ struct AgenticMain: App {
         // Polling starts with the app and runs while it runs, with or without a window.
         usageModel.start()
         keepAwakeModel.start()
+        Foreground.armAtLaunch()
         AgentTestLaunch.openNewTaskPanelIfRequested(newTaskPanel)
         AgentTestLaunch.pasteIntoPanelOnRequest()
     }
 
     /// Registers the voice note shortcut. A shortcut that cannot be registered is not fatal: the model says
-    /// so, and the rest of the app still works.
+    /// so, and the rest of the app still works. The agent test copy registers none: the shortcut is the owner's, and a
+    /// key press would open the test copy's panel as well.
     @MainActor
-    private static func registerVoiceHotKey(_ voice: VoiceNoteModel) -> GlobalHotKey {
+    private static func registerVoiceHotKey(_ voice: VoiceNoteModel) -> GlobalHotKey? {
+        guard BuildChannel.current.takesForeground else { return nil }
         let hotKey = GlobalHotKey(binding: .voiceNote) { voice.openNote() }
         do {
             try hotKey.register()

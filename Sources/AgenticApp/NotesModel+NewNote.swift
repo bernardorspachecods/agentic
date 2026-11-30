@@ -1,28 +1,63 @@
 import AgenticCore
 
+/// Note creation. The toolbar "+" and Cmd+N of the notes section open the Add To-do form on its Note choice
+/// (`newNoteDraft`), and the form's Note makes its note through `createNoteFromBoard`, which the app wires to the board.
+/// The file is made by `createNoteFile`, and the new note is shown by `selectCreated` in `NotesModel.swift`.
 extension NotesModel {
-    /// The repo the "New Note" sheet starts with: the open note's repo while it is available, else the
-    /// first available repo, else nil.
-    var defaultRepoIDForNewNote: String? {
-        if let selection, availableRepos.contains(where: { $0.id == selection.repoID }) {
-            return selection.repoID
+    /// The draft the toolbar "+" and Cmd+N give the Add To-do form on Note: the open note's repo (nil with no note open
+    /// or with Daily shown), and empty texts.
+    var newNoteDraft: TaskDraft {
+        TaskDraft(
+            repoID: showsDaily ? nil : selection?.repoID, title: "", body: "", source: TaskDraft.manualSource,
+            choice: .note
+        )
+    }
+
+    /// Cmd+N: creates a note in `newNoteRepoID` when that repo is clear; otherwise opens the form on Note.
+    func newNoteInCurrentRepo(_ board: BoardModel) {
+        guard let repoID = newNoteRepoID else {
+            board.beginAddTask(newNoteDraft)
+            return
         }
-        return availableRepos.first?.id
-    }
-
-    /// Opens the "New Note" sheet.
-    func beginNewNote() {
-        isNewNotePresented = true
-    }
-
-    /// Closes the "New Note" sheet without creating anything.
-    func cancelNewNote() {
-        isNewNotePresented = false
-    }
-
-    /// The sheet's "Create": closes the sheet, then creates and selects the note in the repo.
-    func createNote(in repoID: String) {
-        isNewNotePresented = false
         newNote(in: repoID)
+    }
+
+    /// The Note choice's Create. The repos and their stamps are read first, as a poll does, since the form may be open
+    /// over Board. It then leaves Daily and the open note as any move does, makes a note in `repoID` holding `text`
+    /// (blank makes an empty note) and selects it. Returns nil once the note exists. Otherwise returns the message the
+    /// form shows, with nothing left on disk, and Daily is shown again when it was left; the notes' own alerts are
+    /// cleared, so the failure shows once.
+    func createNoteFromBoard(in repoID: String, text: String) -> String? {
+        checkFolder()
+        errorMessage = nil
+        daily.errorMessage = nil
+        let wasDaily = dailySelected
+        var made: NoteKey?
+        if leaveDaily(), leaveOpenNote() {
+            made = try? createNoteFile(in: repoID, text: NoteRules.isBlank(text) ? "" : text)
+        }
+        let failure = errorMessage ?? daily.errorMessage
+        errorMessage = nil
+        daily.errorMessage = nil
+        guard let made else {
+            dailySelected = wasDaily
+            return failure ?? Strings.createFailed
+        }
+        selectCreated(made)
+        return nil
+    }
+
+    /// Creates a note in the repo holding `text` and returns its key. A write that fails removes the note again, so a
+    /// failure leaves nothing on disk. Throws the failure.
+    func createNoteFile(in repoID: String, text: String) throws -> NoteKey {
+        let folder = try library.folder(for: repoID)
+        let key = NoteKey(repoID: repoID, noteID: try folder.create())
+        do {
+            try folder.write(key.noteID, text: text)
+        } catch {
+            _ = try? folder.discardIfBlank(key.noteID)
+            throw error
+        }
+        return key
     }
 }

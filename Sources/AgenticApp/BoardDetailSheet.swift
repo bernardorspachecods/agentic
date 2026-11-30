@@ -56,6 +56,10 @@ struct BoardDetailSheet: View {
                 }
                 .frame(maxHeight: DesignSystem.detailBodyHeight)
             }
+            // A failed save shows here with its OK; the edits stay, and Save waits for the OK.
+            if let message = model.message {
+                BoardSheetMessage(text: message) { model.dismissMessage() }
+            }
             HStack {
                 Spacer()
                 if isEditing {
@@ -72,7 +76,7 @@ struct BoardDetailSheet: View {
                         }
                     }
                     .keyboardShortcut(.return, modifiers: .command)
-                    .disabled(isSaving || title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .disabled(isSaving || model.message != nil || title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 } else {
                     if case .backlog = item {
                         Button(Strings.editButton) { beginEdit() }
@@ -93,10 +97,12 @@ struct BoardDetailSheet: View {
         .focusEffectDisabled()
     }
 
+    /// Cancel and Escape leave the edit: the typed text is dropped, and a failed save's message goes with it.
     private func cancelEdit() {
         title = item.title
         bodyText = item.body
         isEditing = false
+        model.clearMessage()
     }
 
     private func beginEdit() {

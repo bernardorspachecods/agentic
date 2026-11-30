@@ -3,8 +3,8 @@ import SwiftUI
 
 /// The "Start Task" sheet: the task being started, then the start options (`BoardStartForm`) and a last
 /// "Additional text" section, which is added to the prompt the session gets and is not stored in the task.
-/// The reason they cannot start is shown above the buttons. Start is disabled while the values are refused or a
-/// start runs. The model owns the rules and the memory; the sheet only holds what the owner chose. No control
+/// The reason they cannot start is shown above the buttons, and a board message (a failed image paste) with its OK.
+/// Start is disabled while the values are refused, a message waits for its OK, or a start runs. The model owns the rules and the memory; the sheet only holds what the owner chose. No control
 /// takes focus or shows a focus ring when the sheet opens.
 struct BoardStartSheet: View {
     @Bindable var model: BoardModel
@@ -31,6 +31,10 @@ struct BoardStartSheet: View {
                 onPasteImage: { model.pastedImageMarkdown($0, folder: model.startFolder) }
             )
         } footer: {
+            // While the start runs the sheet is closing: its failure then shows as the window's alert.
+            if !model.isStarting, let message = model.message {
+                BoardSheetMessage(text: message) { model.dismissMessage() }
+            }
             if let problem = model.startProblem(values) {
                 Text(problem)
                     .textRole(.captionSecondary)
@@ -45,7 +49,7 @@ struct BoardStartSheet: View {
                 Button(Strings.startButton) {
                     model.start(values, additionalText: additionalText)
                 }
-                .sheetPrimaryButton(isEnabled: !model.isStarting && model.startProblem(values) == nil)
+                .sheetPrimaryButton(isEnabled: !model.isStarting && model.message == nil && model.startProblem(values) == nil)
             }
         }
     }

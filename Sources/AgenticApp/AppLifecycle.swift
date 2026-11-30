@@ -19,6 +19,7 @@ final class AgenticAppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidBecomeActive(_ notification: Notification) {
         applyDockBadge()
+        Foreground.appBecameActive()
     }
 
     private func applyDockBadge() {

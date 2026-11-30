@@ -1,3 +1,4 @@
+import AgenticCore
 import AppKit
 import Observation
 
@@ -28,13 +29,18 @@ final class PanelLaunchAlert {
 
     private func presentLaunchError() {
         guard let message = repos.launchError else { return }
+        // The agent test copy runs no modal alert: it would wait on the owner's screen. It prints the message instead.
+        guard BuildChannel.current.takesForeground else {
+            print("agent-test launch error: \(message)")
+            repos.acknowledgeLaunchError()
+            return
+        }
         let alert = NSAlert()
         alert.alertStyle = .informational
         alert.messageText = Strings.errorTitle
         alert.informativeText = message
         alert.addButton(withTitle: Strings.okButton)
-        Foreground.activateApp()
-        alert.runModal()
+        Foreground.runAlert(alert)
         repos.acknowledgeLaunchError()
     }
 }

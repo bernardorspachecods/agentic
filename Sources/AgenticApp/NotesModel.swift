@@ -33,8 +33,6 @@ final class NotesModel {
     private(set) var hasDailyRepo = false
     /// True once the owner chose Daily and no note since. `showsDaily` also needs the repo and no search.
     var dailySelected = false
-    /// True while the "New Note" sheet is shown. Set and cleared by `NotesModel+NewNote.swift`.
-    var isNewNotePresented = false
     var query = "" {
         didSet {
             leaveDailyForSearch()
@@ -111,27 +109,23 @@ final class NotesModel {
         loadSelected()
     }
 
-    /// Creates a note in the repo, selects it and puts the cursor in the editor.
+    /// Creates an empty note in the repo, selects it and puts the cursor in the editor. Cmd+N's creation, after leaving
+    /// Daily and the open note as any move does. A failure shows the alert.
     func newNote(in repoID: String) {
         guard leaveDaily(), leaveOpenNote() else { return }
         do {
-            let key = NoteKey(repoID: repoID, noteID: try library.folder(for: repoID).create())
-            refresh()
-            selection = key
-            loadSelected()
-            editorFocused = true
+            selectCreated(try createNoteFile(in: repoID, text: ""))
         } catch {
             errorMessage = Strings.createFailed
         }
     }
 
-    /// Creates a note in `newNoteRepoID`; with no target, opens the "New Note" sheet to choose one.
-    func newNoteInCurrentRepo() {
-        guard let repoID = newNoteRepoID else {
-            beginNewNote()
-            return
-        }
-        newNote(in: repoID)
+    /// Selects a note that was just created: its text is loaded into the editor, which takes the cursor.
+    func selectCreated(_ key: NoteKey) {
+        refresh()
+        selection = key
+        loadSelected()
+        editorFocused = true
     }
 
     /// The Markdown for a pasted image, after saving it in the open note's repo; nil when the paste is
@@ -289,14 +283,7 @@ final class NotesModel {
     /// is removed. On failure an error is shown and nil is returned.
     private func copyAsNewNote(_ text: String, in repoID: String) -> NoteKey? {
         do {
-            let folder = try library.folder(for: repoID)
-            let key = NoteKey(repoID: repoID, noteID: try folder.create())
-            do {
-                try folder.write(key.noteID, text: text)
-            } catch {
-                _ = try? folder.discardIfBlank(key.noteID)
-                throw error
-            }
+            let key = try createNoteFile(in: repoID, text: text)
             refresh()
             return key
         } catch {
@@ -317,8 +304,8 @@ final class NotesModel {
     }
 
     /// One poll. It reads only the stamps; the sections refresh when they changed or the repo list
-    /// did, and the open note is read only when its own stamp changed.
-    private func checkFolder() {
+    /// did, and the open note is read only when its own stamp changed. The board's Create runs it too, so its repo list is current.
+    func checkFolder() {
         let repos = reposProvider()
         let reposChanged = repos != library.repos
         if reposChanged {
@@ -365,6 +352,44 @@ final class NotesModel {
             selection = newKey
             loadSelected()
         }
+    }
+
+    // MARK: - Started selections
+
+    /// Takes a started to-do's selected text out of the note `key`. An outside change is applied first, as a poll
+    /// does. A note that is not open is read, changed and written; the open note is changed in the editor (see
+    /// `removeFromOpenNote`). A note that is missing is never created. Returns false when nothing was removed.
+    func removeFromNote(_ key: NoteKey, _ selection: TaskSelection) -> Bool {
+        checkFolder()
+        if key == loadedKey { return removeFromOpenNote(key, selection) }
+        do {
+            let folder = try library.folder(for: key.repoID)
+            let text = try folder.read(key.noteID)
+            guard let kept = SelectionRemoval.removing(selection.text, range: selection.range, from: text) else { return false }
+            try folder.write(key.noteID, text: kept)
+        } catch {
+            return false
+        }
+        refresh()
+        return true
+    }
+
+    /// The open note: refused while it is in conflict. The editor text (it may hold unsaved edits) is changed, written,
+    /// and then becomes the loaded text, with the pending save canceled. A failed write changes nothing in the editor.
+    private func removeFromOpenNote(_ key: NoteKey, _ selection: TaskSelection) -> Bool {
+        guard conflictKey == nil,
+              let kept = SelectionRemoval.removing(selection.text, range: selection.range, from: editorText) else { return false }
+        do {
+            try library.folder(for: key.repoID).write(key.noteID, text: kept)
+        } catch {
+            return false
+        }
+        loadedText = kept
+        editorText = kept
+        debounce?.cancel()
+        debounce = nil
+        refresh()
+        return true
     }
 
     // MARK: - Private

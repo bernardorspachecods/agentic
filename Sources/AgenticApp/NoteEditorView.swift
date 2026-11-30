@@ -13,9 +13,9 @@ struct NoteEditorView: View {
     let imageFolder: NotesFolder?
     /// Called for a paste; returns the Markdown to insert, or nil to let the editor paste the text as usual.
     let onPasteImage: @MainActor (NSPasteboard) -> String?
-    /// Called from the right-click menu of a selection, with "Add to Board…" or "Start Task…" and the selected text.
-    /// Nil leaves the menu as it is.
-    let onSelectionAction: ((AddTaskChoice, String) -> Void)?
+    /// Called from the right-click menu of a selection, with "Add to Board…" or "Start Task…", the selected text and its
+    /// range. Nil leaves the menu as it is.
+    let onSelectionAction: ((AddTaskChoice, String, NSRange) -> Void)?
     private let configuration: MarkdownEditorConfiguration
 
     init(
@@ -24,7 +24,7 @@ struct NoteEditorView: View {
         isFocused: Binding<Bool>,
         imageFolder: NotesFolder?,
         onPasteImage: @escaping @MainActor (NSPasteboard) -> String?,
-        onSelectionAction: ((AddTaskChoice, String) -> Void)? = nil
+        onSelectionAction: ((AddTaskChoice, String, NSRange) -> Void)? = nil
     ) {
         _text = text
         self.documentId = documentId
@@ -59,7 +59,7 @@ struct NoteEditorView: View {
             // The range is the text view's; a binding that lags behind it must not be read past its end.
             guard range.length > 0, NSMaxRange(range) <= text.length else { return menu }
             let selected = text.substring(with: range)
-            return SelectionMenu.adding(to: menu) { choice in onSelectionAction(choice, selected) }
+            return SelectionMenu.adding(to: menu) { choice in onSelectionAction(choice, selected, range) }
         }
     }
 

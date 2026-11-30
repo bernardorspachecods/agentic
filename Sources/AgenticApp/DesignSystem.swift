@@ -140,7 +140,7 @@ enum DesignSystem {
     static let boardGhostOpacity: Double = 0.85
     static let boardGhostScale: CGFloat = 1.04
     static let boardDraggedOpacity: Double = 0.4
-    /// The width of the sheets: Add To-do, Start Task and New Note.
+    /// The width of the sheets: Add To-do (with Note, Add or Start) and Start Task.
     static let sheetWidth: CGFloat = 380
     /// The leading and trailing inset of a grouped Form's section boxes, measured in the running app. The sheet's
     /// heading and footer are indented by it, so their edges line up with the boxes.

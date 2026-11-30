@@ -31,8 +31,8 @@ Daily is one Markdown file, `daily.md`, at the root of the agentic repository. I
 
 - The Daily section is the first section of the Notes sidebar, above the repositories. It is shown only while the repository named "agentic" is in the list and its folder exists. It is hidden while a search is not blank, because search covers notes only.
 - Selecting the row first saves the open note, as selecting a note does, then clears the note selection and shows the file in the detail column. The editor is the same as the note editor, with the same conflict banner.
-- Selecting a note, creating a note (the "+", Cmd+N or the New Note sheet) or starting a search leaves Daily: its pending text is saved first. When that save fails, the switch does not happen, an alert shows and the text stays in the editor. A search that starts hides the row, and the notes are shown.
-- The Notes commands act on Daily as follows. Format (Bold, Heading 1-3) acts on the Daily editor while Daily is shown. Delete Note and Add Selection to Board are disabled while Daily is shown.
+- Selecting a note, creating a note (Cmd+N, or Create on the Note choice of the Add To-do form that the "+" opens) or starting a search leaves Daily: its pending text is saved first. When that save fails, the switch does not happen, an alert shows and the text stays in the editor. A search that starts hides the row, and the notes are shown.
+- The Notes commands act on Daily as follows. Format (Bold, Heading 1-3) and Add Selection to Board act on the Daily editor while Daily is shown; Delete Note is disabled while Daily is shown. A to-do started from a Daily selection takes that text out of `daily.md` once its launch succeeded, under the same rules as a note ([adding the selection to the board](/docs/behavior/notes.md#adding-the-selection-to-the-board)).
 - Leaving the Notes section for the Board saves Daily's pending text. The choice of Daily is kept: returning to Notes shows Daily again.
 
 ## Empty and unreadable states

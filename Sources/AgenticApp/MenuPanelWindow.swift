@@ -8,9 +8,11 @@ import SwiftUI
 final class MenuPanelWindow {
     fileprivate(set) weak var window: NSWindow?
 
-    /// Hides the panel. The menu bar item's own window is ordered out, not closed.
+    /// Hides the panel. The menu bar item's own window is taken off the screen (`Foreground.hide`), not closed.
     func close() {
-        window?.orderOut(nil)
+        if let window {
+            Foreground.hide(window)
+        }
     }
 }
 

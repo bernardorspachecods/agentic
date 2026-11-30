@@ -44,8 +44,9 @@ struct MenuBarPanel: View {
                 newTask.show()
             }
             .buttonStyle(MenuRowButtonStyle())
-            // Enabled when a repo folder exists, whatever section is shown; not while the form is open or a start runs.
-            .disabled(!repos.hasAvailableRepo || board.addPresentation.isOpen || board.isStarting)
+            // Enabled when a repo folder exists, whatever section is shown; not while the sheet is open or a start runs.
+            // An open panel is brought forward with its text (`BoardModel.beginAddTaskInPanel`).
+            .disabled(!repos.hasAvailableRepo || board.addPresentation == .sheet || board.isStarting)
             Button(Strings.openBoard) {
                 panelWindow.close()
                 sections.select(.board)

@@ -35,6 +35,8 @@ enum SettingsKeys {
 enum StartTaskKeys {
     /// The Add or Start choice the Add To-do sheet opened on last.
     static let addChoice = "addTaskChoice"
+    /// The repo of the last to-do added or started through the Add To-do sheet.
+    static let addRepo = "addTaskRepo"
     static let mode = "startTaskMode"
     static let sessionRole = "startTaskSessionRole"
     static let independent = "startTaskIndependent"

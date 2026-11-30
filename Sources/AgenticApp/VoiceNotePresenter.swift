@@ -44,7 +44,7 @@ final class VoiceNotePresenter {
     private func update() {
         let phase = model.phase
         guard phase != .idle || model.lastSaved != nil else {
-            panel.orderOut(nil)
+            Foreground.hide(panel)
             return
         }
         let wasVisible = panel.isVisible
@@ -54,10 +54,6 @@ final class VoiceNotePresenter {
             panel.center()
         }
         // A typed capture and a preview take the keyboard; the confirmation and the rest do not.
-        if (phase == .typing || phase == .preview) && !panel.isKeyWindow {
-            panel.makeKeyAndOrderFront(nil)
-        } else {
-            panel.orderFrontRegardless()
-        }
+        Foreground.showVoicePanel(panel, takesKeys: phase == .typing || phase == .preview)
     }
 }

@@ -1,12 +1,14 @@
 import AgenticCore
 import SwiftUI
 
-/// The "Add To-do" form: the repo (the selected one, else the first), a choice of Add or Start, a title (Add
-/// only) and a multi-line description. Start shows the start options (`BoardStartForm`) and launches the to-do
-/// once it is created, titled by the description's first line. The model owns what is added and started. The
-/// choice opens on the one used last, Start the first time. Add and Start share one Form and one width. It is
-/// shown as the main window's sheet (`.sheet`) or in the "New Task…" panel (`.panel`), where it also shows the
-/// board's message with its OK, since the window's alert is not shown then, and takes the keys at once.
+/// The "Add To-do" form, which the toolbar "+" opens and the "New Task…" panel shows. Its choice is Note, Add or Start
+/// (`AddPresentation.offeredChoices`: the panel offers no Note). Note makes a note from the description in the chosen
+/// repo (`BoardModel.createNote`). Add has a title; Start shows the start options (`BoardStartForm`) and launches the
+/// to-do once it is created, titled by the description's first line. The repo (`AddRepoChoice` picks it) and the
+/// description are kept when the choice changes. The model owns what is added, started and made. The choice opens by
+/// `AddPresentation.openingChoice`. The form is shown as the main window's sheet (`.sheet`) or in the panel (`.panel`).
+/// Whichever it is, it shows the board's message with its OK, since the window's alert cannot present over the sheet;
+/// the panel also takes the keys at once.
 struct BoardAddSheet: View {
     @Bindable var model: BoardModel
     let presentation: AddPresentation
@@ -18,13 +20,18 @@ struct BoardAddSheet: View {
     @FocusState private var titleFocused: Bool
     /// Asks the description's editor for the keys once the panel shows it.
     @State private var detailsFocusRequested = false
+    /// True once the description stays shown under Note: Note was chosen while the description held text. It then stays
+    /// while the owner edits it, even if the text is cleared.
+    @State private var keepsDescription = false
 
-    /// The choice opens on the draft's (a selection's "Add to Board…" or "Start Task…"), else on the last one used,
-    /// from the first frame.
+    /// The choice opens on the draft's (a "+" in Notes, a selection's "Add to Board…" or "Start Task…"), else on the
+    /// last one used, Start the first time, from the first frame.
     init(model: BoardModel, presentation: AddPresentation) {
         self.model = model
         self.presentation = presentation
-        _choice = State(initialValue: model.addDraft?.choice ?? BoardStartMemory.addChoice())
+        _choice = State(initialValue: presentation.openingChoice(
+            requested: model.addDraft?.choice, remembered: BoardStartMemory.addChoice()
+        ))
     }
 
     var body: some View {
@@ -33,8 +40,8 @@ struct BoardAddSheet: View {
         } content: {
             Section {
                 Picker(Strings.addOrStartLabel, selection: $choice) {
-                    ForEach(AddTaskChoice.allCases, id: \.self) { option in
-                        Text(Strings.addChoiceName(option)).tag(option)
+                    ForEach(presentation.offeredChoices, id: \.self) { option in
+                        Text(Strings.addChoiceSegment(option)).tag(option)
                     }
                 }
                 .pickerStyle(.segmented)
@@ -54,26 +61,26 @@ struct BoardAddSheet: View {
             if choice == .start {
                 BoardStartForm(model: model, values: $startValues)
             }
-            BoardSheetEditorSection(
-                label: Strings.descriptionField, text: $details,
-                prompt: choice == .start ? Strings.requiredField : nil,
-                height: choice == .start ? DesignSystem.boardStartSheetEditorHeight : DesignSystem.boardSheetEditorHeight,
-                focus: detailsFocusRequested,
-                imagePaths: model.addImagePaths(details: details, repoID: repoID),
-                onPasteImage: { model.pastedImageMarkdown($0, folder: model.repoPath(id: repoID)) }
-            )
+            if choice != .note || keepsDescription {
+                BoardSheetEditorSection(
+                    label: Strings.descriptionField, text: $details,
+                    prompt: choice == .start ? Strings.requiredField : nil,
+                    height: choice == .start ? DesignSystem.boardStartSheetEditorHeight : DesignSystem.boardSheetEditorHeight,
+                    focus: detailsFocusRequested,
+                    imagePaths: model.addImagePaths(details: details, repoID: repoID),
+                    onPasteImage: { model.pastedImageMarkdown($0, folder: model.repoPath(id: repoID)) }
+                )
+            }
         } footer: {
-            if presentation == .panel, let message = model.message {
-                Text(message)
-                    .textRole(.body)
-                HStack {
-                    Spacer()
-                    Button(Strings.okButton) { model.dismissMessage() }
-                        .keyboardShortcut(.defaultAction)
-                }
+            if let message = model.message {
+                BoardSheetMessage(text: message) { model.dismissMessage() }
             }
             if choice == .start, let problem = model.startProblem(startValues) {
                 Text(problem)
+                    .textRole(.captionSecondary)
+            }
+            if choice == .start, model.keepsSelectionText(description: details) {
+                Text(Strings.selectionStaysInNote)
                     .textRole(.captionSecondary)
             }
             HStack {
@@ -82,39 +89,59 @@ struct BoardAddSheet: View {
                     model.cancelAddTask()
                 }
                 .keyboardShortcut(.cancelAction)
-                // A panel's message waits for its OK, so Add is not the default button while it shows.
-                Button(Strings.addChoiceName(choice)) { submit() }
-                    .sheetPrimaryButton(isEnabled: !model.isStarting && model.message == nil && model.canAddTask(
-                        title: title, body: details, repoID: repoID, start: startOrNil
-                    ))
+                // A form's message waits for its OK, so the primary button is not the default button while it shows.
+                Button(Strings.addChoiceButton(choice)) { submit() }
+                    .sheetPrimaryButton(isEnabled: !model.isStarting && model.message == nil && isSubmittable)
             }
         }
         .disabled(model.isStarting)
         .onAppear {
-            repoID = model.addDraft?.repoID ?? model.defaultRepoIDForNewTask
+            repoID = model.openingAddRepoID(for: model.addDraft)
             title = model.addDraft?.title ?? ""
             details = model.addDraft?.body ?? ""
+            keepsDescription = choice == .note && !NoteRules.isBlank(details)
             if presentation == .panel {
                 // The panel has no sheet to focus its first field, so the form takes the keys here.
                 if choice == .add { titleFocused = true } else { detailsFocusRequested = true }
             }
         }
+        .onChange(of: choice) { _, new in
+            if new == .note { keepsDescription = !NoteRules.isBlank(details) }
+        }
     }
 
-    /// The heading in the caption style the Start Task sheet uses: "Start Task" for Start, else "Add To-do".
+    /// The heading in the caption style the form uses: "New Note" for Note, "Start Task" for Start, else "Add To-do".
     private var heading: some View {
-        Text(choice == .start ? Strings.startTaskTitle : Strings.addTask)
+        Text(headingName)
             .textRole(.captionSecondary)
     }
 
-    /// The start values when the Start choice is shown; nil for Add.
+    private var headingName: String {
+        switch choice {
+        case .note: Strings.newNoteTitle
+        case .add: Strings.addTask
+        case .start: Strings.startTaskTitle
+        }
+    }
+
+    /// The start values when the Start choice is shown; nil for Add and Note.
     private var startOrNil: BoardStartValues? {
         choice == .start ? startValues : nil
+    }
+
+    /// Note needs a repo; Add and Start need what `canAddTask` asks.
+    private var isSubmittable: Bool {
+        if choice == .note { return repoID != nil }
+        return model.canAddTask(title: title, body: details, repoID: repoID, start: startOrNil)
     }
 
     private func submit() {
         guard let repoID else { return }
         BoardStartMemory.rememberAddChoice(choice)
+        if choice == .note {
+            model.createNote(repoID: repoID, text: details)
+            return
+        }
         model.addTask(
             repoID: repoID, title: title, body: details,
             source: model.addDraft?.source ?? TaskDraft.manualSource,
