@@ -1,7 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// Alphabetical order, persistence across a new `RepoStore` on the same file, and the empty list.
 func repoListChecks() throws -> [Outcome] {
     try withSandbox { base in
         let file = base.appendingPathComponent("store/repos.json")
@@ -24,7 +23,6 @@ func repoListChecks() throws -> [Outcome] {
     }
 }
 
-/// `rename` and `remove`: the list changes, the id stays, unknown ids throw, files are untouched.
 func repoRenameRemoveChecks() throws -> [Outcome] {
     try withSandbox { base in
         let dir = base.appendingPathComponent("Alpha", isDirectory: true)
@@ -58,7 +56,6 @@ func repoRenameRemoveChecks() throws -> [Outcome] {
     }
 }
 
-/// A repo whose directory is gone stays in the list and reports itself unavailable.
 func repoUnavailableChecks() throws -> [Outcome] {
     try withSandbox { base in
         let dir = base.appendingPathComponent("Gone", isDirectory: true)
@@ -78,8 +75,6 @@ func repoUnavailableChecks() throws -> [Outcome] {
     }
 }
 
-/// `Repo.sorted`: case and accents ignored, numbers read as numbers, ties broken by path then id, and
-/// a file in any other order is listed sorted.
 func repoOrderChecks() throws -> [Outcome] {
     func repo(_ id: String, _ name: String, _ path: String = "/p") -> Repo { Repo(id: id, name: name, path: path) }
     var outcomes = [Outcome]()

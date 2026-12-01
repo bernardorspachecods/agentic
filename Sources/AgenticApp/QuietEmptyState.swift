@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// The quiet empty state, as Apple's apps show one: a centered line of secondary text, with an optional
-/// smaller line under it and no large symbol. The editor, both sidebars and the board use it.
 struct QuietEmptyState: View {
     let title: String
     var detail: String?

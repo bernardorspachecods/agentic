@@ -10,8 +10,6 @@ if [[ "$configuration" != "debug" && "$configuration" != "release" && "$configur
     exit 2
 fi
 
-# agenttest is a debug build packaged as a separate app that agents drive in the background
-# (docs/technical/verification.md#driving-the-app-in-the-background).
 if [[ "$configuration" == "agenttest" ]]; then
     swift_configuration="debug"
     app_name="AgenticAgentTest"
@@ -25,10 +23,6 @@ fi
 swift build --configuration "$swift_configuration" --product Agentic
 binary_directory="$(swift build --configuration "$swift_configuration" --show-bin-path)"
 app_bundle="$repo_root/.build/$swift_configuration/$app_name.app"
-# The signing identity: AGENTIC_CODESIGN_IDENTITY when set; else the Mac's first
-# "Apple Development" certificate, so every build has the same identity and macOS keeps
-# the permissions granted to the app (microphone, speech, Automation) across rebuilds;
-# else ad-hoc ("-"), whose signature changes on every build.
 default_identity="$(security find-identity -v -p codesigning 2>/dev/null \
     | awk -F '"' '/"Apple Development: / { print $2; exit }')"
 signing_identity="${AGENTIC_CODESIGN_IDENTITY:-${default_identity:--}}"
@@ -38,8 +32,6 @@ mkdir -p "$app_bundle/Contents/MacOS" "$app_bundle/Contents/Resources"
 cp "$binary_directory/Agentic" "$app_bundle/Contents/MacOS/$app_name"
 cp "$repo_root/Resources/Agentic-Info.plist" "$app_bundle/Contents/Info.plist"
 if [[ "$configuration" == "agenttest" ]]; then
-    # Its own identity and name, so it shares no saved state with the owner's app and tools can
-    # tell the two processes apart.
     /usr/libexec/PlistBuddy \
         -c "Set :CFBundleIdentifier $bundle_identifier" \
         -c "Set :CFBundleExecutable $app_name" \
@@ -47,9 +39,6 @@ if [[ "$configuration" == "agenttest" ]]; then
         -c "Set :CFBundleDisplayName $app_name" \
         "$app_bundle/Contents/Info.plist"
 fi
-# The channel key: "dev" for a debug build, "release" for a release build, "agenttest" for the agent
-# test copy. Only the exact value "release" is the installed app (see BuildChannel in Core). The source
-# plist is never changed.
 case "$configuration" in
     release) build_channel="release"; app_icon="AppIcon.icns" ;;
     agenttest) build_channel="agenttest"; app_icon="AppIcon-dev.icns" ;;

@@ -1,7 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// A folder of the invented board samples, `/Volumes/Board/<name>`.
 func boardFolder(_ name: String) -> String {
     "/Volumes/Board/\(name)"
 }
@@ -13,7 +12,6 @@ func boardEntry(_ heading: String, body: String = "", file: String = "backlog.md
     BacklogEntry(file: file, heading: heading, body: body, key: "backlog:\(file)#\(heading)")
 }
 
-/// A task as `bkf task list --json` prints it, with the fields relevant to board checks.
 func boardTask(
     _ id: String, repo: String = boardFolder("a"), title: String? = nil, body: String = "",
     status: String, source: String? = nil, updated: String = "2026-11-20T10:00:00Z",

@@ -1,9 +1,6 @@
 import AgenticCore
 import SwiftUI
 
-/// The Terminal tab of the Settings window: the size of the terminal windows Agentic opens, as
-/// columns and rows, and where the new iTerm window appears. The stored values are always inside
-/// the limits (see `TerminalDimensionRow`).
 struct TerminalSettingsTab: View {
     @AppStorage(SettingsKeys.terminalColumns) private var columns = TerminalSize.default.columns
     @AppStorage(SettingsKeys.terminalRows) private var rows = TerminalSize.default.rows
@@ -77,10 +74,6 @@ struct TerminalSettingsTab: View {
     }
 }
 
-/// One dimension: a text field and a stepper for the same stored value. Typing is kept as text
-/// until it is a number inside the limits, so an intermediate entry such as "1" for "140" is never
-/// stored. Submitting clamps the text to the nearest limit, and nothing invalid is ever stored. Text
-/// that is not a number (empty included) gives `fallback` when one is set, else keeps the stored value.
 struct TerminalDimensionRow: View {
     let title: String
     @Binding var value: Int
@@ -108,15 +101,12 @@ struct TerminalDimensionRow: View {
         }
     }
 
-    /// Stores the typed number only when it is inside the limits.
     private func storeIfInRange(_: String, _ newText: String) {
         guard let typed = Int(newText.trimmingCharacters(in: .whitespaces)), range.contains(typed),
               typed != value else { return }
         value = typed
     }
 
-    /// On submit: a number is clamped to the limits; anything else gives the fallback, or reverts to the
-    /// stored value when there is none.
     private func commit() {
         if let typed = Int(text.trimmingCharacters(in: .whitespaces)) {
             value = clamp(typed)

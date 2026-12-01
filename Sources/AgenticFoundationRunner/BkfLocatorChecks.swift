@@ -1,8 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// `BkfLocator` (the user's folder first, then the two Homebrew-style folders) and `LoginShellPath`
-/// with a recording fake: the exact command, the success line, and every fallback.
 func bkfLocatorChecks() throws -> [Outcome] {
     try withSandbox { base in
         let plain = base.appendingPathComponent("not-executable")

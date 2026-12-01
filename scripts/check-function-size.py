@@ -1,21 +1,4 @@
 #!/usr/bin/env python3
-"""Enforces the Swift function-size limit for Sources/ and Tests/.
-
-A function, method, init, deinit or computed property body is measured from
-its declaration line to its closing brace, inclusive. Each function over LIMIT
-lines must be pinned in scripts/function-size-baseline.json by file and name
-at its current length. A pin can only go down.
-
-  check-function-size.sh               check; exit 1 on any violation
-  check-function-size.sh --init        create the baseline, pinning every
-                                       function over the limit (once)
-  check-function-size.sh --update      lower pins to current lengths
-  check-function-size.sh --self-test   prove the measurement and the rules
-
-Nested functions are measured on their own and also count toward the
-enclosing function. Comments, string literals (including multi-line strings
-and interpolations) are masked before braces are counted.
-"""
 import json
 import os
 import re
@@ -29,21 +12,14 @@ FIXTURE = os.path.join(ROOT, "scripts", "function-size-fixtures", "Sample.swift"
 
 TOKEN_RE = re.compile(r"\n|[A-Za-z_][A-Za-z0-9_]*|\S")
 IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
-# Keywords that end a declaration waiting for its body at the same paren depth.
 ENDS_PENDING = {"func", "var", "let", "case", "class", "struct", "enum",
                 "extension", "protocol", "typealias", "init", "deinit"}
-# Keywords that end a pending `var`: it is a statement, not a computed property.
 ENDS_PENDING_VAR = {"in", "if", "guard", "while", "for", "="}
 
 
 def mask(text):
-    """Return text with comments and string contents replaced by spaces.
-
-    Newlines are kept so line numbers stay correct. Code inside a \\( ... )
-    interpolation is masked too, because it is part of the string.
-    """
     out = []
-    stack = [["code", 0, False]]  # [mode, paren depth, is_interpolation]
+    stack = [["code", 0, False]]
     i = 0
     n = len(text)
 
@@ -87,13 +63,13 @@ def mask(text):
                 out.append(" " + (blank(escaped) if escaped else ""))
                 i += 1 + len(escaped)
             elif ch == "\n" and not mode[1]:
-                stack.pop()  # unterminated single-line string
+                stack.pop()
                 out.append("\n")
                 i += 1
             else:
                 out.append(blank(ch))
                 i += 1
-        else:  # code
+        else:
             if two == "/*":
                 stack.append(["comment", 1, False])
                 out.append("  ")
@@ -111,7 +87,7 @@ def mask(text):
                 stack.append(["str", 0, False])
                 out.append(" ")
                 i += 1
-            elif mode[2]:  # inside \( ... ): everything is string content
+            elif mode[2]:
                 if ch == "(":
                     mode[1] += 1
                 elif ch == ")":
@@ -141,11 +117,10 @@ def tokenize(masked):
 
 
 def measure(text):
-    """Return a sorted list of (name, start_line, end_line) for every body."""
     tokens = tokenize(mask(text))
     results = []
-    stack = []  # None for other braces, or the pending declaration that owns them
-    pending = None  # {"kind", "name", "line", "paren"}
+    stack = []
+    pending = None
     paren = 0
     prev = None
 
@@ -238,7 +213,6 @@ def read_baseline(path=BASELINE):
 
 
 def evaluate(sizes, baseline, limit=LIMIT):
-    """Return (hard, soft) lists of messages. Hard: new or grown. Soft: shrank or stale pin."""
     hard, soft = [], []
     for key in sorted(sizes):
         lines = sizes[key]["lines"]

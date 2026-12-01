@@ -1,8 +1,5 @@
 import SwiftUI
 
-/// The voice note panel's content, on a Liquid Glass surface. It renders the model's phase and sends intents to
-/// it; it reads no files and calls no model. The preview is `VoiceNotePreviewForm`; after a save, the idle phase
-/// shows the confirmation for `VoiceNoteModel.confirmationSeconds`, as wide as its line.
 struct VoiceNoteView: View {
     let model: VoiceNoteModel
 
@@ -13,7 +10,6 @@ struct VoiceNoteView: View {
             .voiceNoteSurface()
     }
 
-    /// The editing phases have the panel's fixed width; the confirmation takes only the width of its line.
     private var panelWidth: CGFloat? {
         model.phase == .idle ? nil : DesignSystem.voiceNotePanelWidth
     }
@@ -37,7 +33,6 @@ struct VoiceNoteView: View {
     }
 }
 
-/// A title with a progress indicator, or a plain title: the preparing line.
 private struct VoiceStatusView: View {
     let title: String
     var showsProgress = false
@@ -54,8 +49,6 @@ private struct VoiceStatusView: View {
     }
 }
 
-/// The typing phase: the compose field, large, with a leading mark, which has focus as soon as it appears. Return
-/// files the text, Escape cancels, and holding the space bar dictates into it. A dictation failure shows under it.
 private struct VoiceTypingView: View {
     let model: VoiceNoteModel
 
@@ -88,7 +81,6 @@ private struct VoiceTypingView: View {
         }
     }
 
-    /// A pencil at rest; the listening waveform while a dictation runs.
     @ViewBuilder
     private var leadingMark: some View {
         if model.isDictating {
@@ -101,8 +93,6 @@ private struct VoiceTypingView: View {
     }
 }
 
-/// The listening mark: a waveform with a symbol effect, in the accent color. It shows while a dictation runs,
-/// next to the field it fills.
 struct VoiceListeningSymbol: View {
     var body: some View {
         Image(systemName: DesignSystem.voiceNoteDictationSymbol)
@@ -113,7 +103,6 @@ struct VoiceListeningSymbol: View {
     }
 }
 
-/// One key and what it does, such as `space` to dictate.
 struct VoiceKeyHint: Identifiable {
     let key: String
     let action: String
@@ -121,7 +110,6 @@ struct VoiceKeyHint: Identifiable {
     var id: String { key }
 }
 
-/// The quiet hint row under a field: each key in a capsule, then what it does.
 struct VoiceKeyHints: View {
     let hints: [VoiceKeyHint]
 
@@ -142,7 +130,6 @@ struct VoiceKeyHints: View {
     }
 }
 
-/// A problem: a warning symbol, then the message. It sits under the field it concerns.
 struct VoiceProblemText: View {
     let text: String
 
@@ -157,7 +144,6 @@ struct VoiceProblemText: View {
     }
 }
 
-/// The filing phase: the transcript, if any, and "Filing…" with a progress indicator.
 private struct VoiceFilingView: View {
     let transcript: String
 
@@ -169,7 +155,6 @@ private struct VoiceFilingView: View {
     }
 }
 
-/// The revising phase: "Updating…" with a progress indicator, and Cancel, which keeps the draft as it was.
 private struct VoiceRevisingView: View {
     let model: VoiceNoteModel
 
@@ -182,8 +167,6 @@ private struct VoiceRevisingView: View {
     }
 }
 
-/// The confirmation after a save: a check mark and "Saved to <repo> › <file> › <section>", shown until the model
-/// clears it.
 private struct VoiceSavedView: View {
     let saved: VoiceNoteSaved
 
@@ -197,7 +180,6 @@ private struct VoiceSavedView: View {
     }
 }
 
-/// The live or filed transcript, shown only when there is text.
 private struct VoiceTranscriptText: View {
     let text: String
 

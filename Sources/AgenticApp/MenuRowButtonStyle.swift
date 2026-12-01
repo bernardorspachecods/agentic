@@ -1,14 +1,10 @@
 import SwiftUI
 
-/// A row button for the menu bar panel that highlights while the pointer is over it, like an item
-/// of a native menu: the accent color at a menu-like opacity behind white text (`menuRowBackground`). The label stays
-/// aligned with the panel's other content; the highlight extends past it by `menuRowHorizontalInset`.
 struct MenuRowButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         MenuRow(configuration: configuration)
     }
 
-    /// A view of its own because hover state needs `@State`, which a style cannot hold.
     private struct MenuRow: View {
         let configuration: Configuration
         @Environment(\.isEnabled) private var isEnabled

@@ -1,15 +1,4 @@
 #!/usr/bin/env bash
-# Enforces the Swift file-size limit for Sources/ and Tests/.
-#
-# A file over LIMIT lines must be pinned in scripts/file-size-baseline.json at
-# its current line count. A pin can only go down:
-#   - a new file over the limit, or a pinned file that grew, fails;
-#   - a pinned file that shrank fails until its pin is lowered;
-#   - a pin for a file now at or under the limit fails until it is removed.
-#
-#   scripts/check-file-size.sh            check; exit 1 on any violation
-#   scripts/check-file-size.sh --update   lower pins to current counts
-#                                         (refuses growth and new files)
 set -euo pipefail
 
 LIMIT=500
@@ -30,8 +19,6 @@ sizes="$work/sizes.txt"
 pins="$work/pins.txt"
 next="$work/next-baseline.json"
 
-# "<path> <lines>" for every Swift file; awk NR matches a last line without a newline.
-# Only existing directories are searched: find fails on a missing one (Tests/ does not exist yet).
 source_dirs=()
 for dir in Sources Tests; do
   [ -d "$dir" ] && source_dirs+=("$dir")
@@ -40,7 +27,6 @@ find "${source_dirs[@]}" -name '*.swift' -type f | sort | while IFS= read -r fil
   printf '%s %s\n' "$file" "$(awk 'END { print NR }' "$file")"
 done > "$sizes"
 
-# Baseline entries are one `"path": N` pair per line (see the JSON file).
 if [ -f "$BASELINE" ]; then
   sed -n 's/^[[:space:]]*"\([^"]*\)"[[:space:]]*:[[:space:]]*\([0-9][0-9]*\),*[[:space:]]*$/\1 \2/p' "$BASELINE" > "$pins"
 else

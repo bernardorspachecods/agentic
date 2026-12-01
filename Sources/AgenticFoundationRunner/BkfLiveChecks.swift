@@ -1,10 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// The "bkf live" group: the app's `BkfClient` against a real `bkf` executable named by `AGENTIC_BKF_LIVE`.
-/// It runs only when that variable is set; otherwise one SKIP line says so. The task store and the tmux
-/// socket come from the environment (`BKF_TASKS_DIR`, `BKF_TMUX_SOCKET`), and agents come from `PATH`:
-/// agent-skills/tests/e2e-agent-cli.sh sets all of them to its sandbox, so no real store or agent runs.
 func bkfLiveChecks() throws -> [Outcome] {
     let environment = ProcessInfo.processInfo.environment
     guard let shim = environment["AGENTIC_BKF_LIVE"], !shim.isEmpty else {
@@ -57,7 +53,6 @@ func bkfLiveChecks() throws -> [Outcome] {
     }
 }
 
-/// A git repository with one empty commit, so `bkf launch` can make a worktree for its task card.
 private func makeLiveRepo(_ url: URL) throws {
     try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
     try liveGit(["init", "-q", "-b", "main", url.path])

@@ -1,12 +1,10 @@
 import Foundation
 import AgenticCore
 
-/// The ids of the cards in a set of columns, in column order; a backlog card is named by its heading.
 private func cardNames(_ columns: BoardColumns) -> [String] {
     boardItemNames(columns.todo + columns.working + columns.toMerge)
 }
 
-/// The board's card search (`BoardColumns.filtered`) and the sidebar's counts (`BoardCounts`, keyed by folder).
 func boardSidebarChecks() -> [Outcome] {
     boardSearchChecks() + boardCountChecks()
 }

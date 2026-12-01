@@ -1,11 +1,9 @@
 import Foundation
 import AgenticCore
 
-/// Fixed clock: 1_700_000_000.5 seconds, so every image name starts with 1700000000500.
 private let imageClock = fixedClock(Date(timeIntervalSince1970: 1_700_000_000.5))
 private let stamp = "1700000000500"
 
-/// True when a path has no space, no uppercase and only the characters Markdown paths may use.
 private func isSafePath(_ path: String) -> Bool {
     let allowed = Set("abcdefghijklmnopqrstuvwxyz0123456789./-")
     return path.allSatisfy { allowed.contains($0) }
@@ -69,7 +67,6 @@ func imageMarkdownChecks() throws -> [Outcome] {
     }
 }
 
-/// `assetNames()` lists the files of `assets/`, so the image provider's fingerprint changes with them.
 func imageAssetNamesChecks() throws -> [Outcome] {
     try withSandbox { base in
         let folder = NotesFolder(root: base.appendingPathComponent("notes"), now: imageClock)

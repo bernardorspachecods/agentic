@@ -1,7 +1,5 @@
 import AgenticCore
 
-/// The panel's Note: Create needs a repository and text there, while the sheet's needs a repository only. The description
-/// shows under Note on the panel always, and on the sheet once it was kept.
 func addPanelNoteChecks() -> [Outcome] {
     [
         expectEqual("panel note: the panel needs text to create a note",

@@ -1,7 +1,5 @@
 import AgenticCore
 
-/// `ITermWindowScripts`: the exact text of the three scripts, that none of them uses a forbidden
-/// word, and the parsers on normal, empty, messy and hostile input. Nothing runs the scripts.
 func iTermWindowScriptChecks() -> [Outcome] {
     let listScript = """
     tell application "iTerm"

@@ -5,7 +5,6 @@ private func keepAwakeTask(_ id: String, status: BkfStatus) -> BkfTask {
     boardTask(id, status: status.rawValue)
 }
 
-/// The rule: every mode against zero, one and several working tasks, and a negative count.
 func keepAwakeDecisionChecks() -> [Outcome] {
     func awake(_ mode: KeepAwakeMode, _ working: Int) -> Bool {
         KeepAwake.isAwake(mode: mode, workingCount: working)
@@ -24,7 +23,6 @@ func keepAwakeDecisionChecks() -> [Outcome] {
     ]
 }
 
-/// The mode: its default, its stored text, the round trip, and the fallback for a bad stored value.
 func keepAwakeModeChecks() -> [Outcome] {
     [
         expectEqual("keep awake mode: default is never", KeepAwakeMode.default, .never),
@@ -45,7 +43,6 @@ func keepAwakeModeChecks() -> [Outcome] {
     ]
 }
 
-/// The scope: its default, its stored text, the round trip, and the fallback for a bad stored value.
 func keepAwakeScopeChecks() -> [Outcome] {
     [
         expectEqual("keep awake scope: default is Mac only", KeepAwakeScope.default, .macOnly),
@@ -66,7 +63,6 @@ func keepAwakeScopeChecks() -> [Outcome] {
     ]
 }
 
-/// The working count: only tasks in the Working column count, whatever the other columns hold.
 func keepAwakeWorkingCountChecks() -> [Outcome] {
     let mixed = [
         keepAwakeTask("a", status: .todo),

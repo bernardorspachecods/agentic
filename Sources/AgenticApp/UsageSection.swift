@@ -2,9 +2,6 @@ import AgenticCore
 import AppKit
 import SwiftUI
 
-/// The usage rows of the menu bar panel: the providers chosen in Settings (`UsageVisibility`), Claude then
-/// Codex, each with a session and a weekly gauge that expands to its details, or the state that replaces
-/// them. Renders `UsageModel`; runs no process.
 struct UsageSection: View {
     let model: UsageModel
 
@@ -44,7 +41,6 @@ struct UsageSection: View {
     }
 }
 
-/// One provider: its name (a button that opens the details) and its two gauges.
 private struct UsageProviderRow: View {
     let model: UsageModel
     let provider: UsageProvider
@@ -74,7 +70,6 @@ private struct UsageProviderRow: View {
     }
 }
 
-/// The failure line: the reason is in its popover, and the last good values stay above it.
 private struct UsageUnavailableLine: View {
     let model: UsageModel
     @State private var showsDetails = false
@@ -93,10 +88,6 @@ private struct UsageUnavailableLine: View {
     }
 }
 
-/// One window as a native progress bar with its percentage. The label line and the bar are one click
-/// target that expands the window's details in place (`UsageWindowDetails`); a chevron at the leading
-/// edge shows it. A pace that will not last to the reset turns the bar and the percentage to the
-/// warning color, the only signal in the collapsed row.
 private struct UsageGauge: View {
     let label: String
     let window: UsageWindow?

@@ -1,7 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// `BoardDetail`: the facts a detail view lists for a backlog entry and for each task status, and the status names.
 func boardDetailChecks() -> [Outcome] {
     let backlog = BoardItem.backlog(repoPath: boardFolder("a"), entry: BacklogEntry(file: "b.md", heading: "H", body: "", key: "k"))
     func lines(_ item: BoardItem) -> [String] {

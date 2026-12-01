@@ -2,19 +2,14 @@
 import AppKit
 import SwiftUI
 
-/// `--render-voice-note <out-dir>`: draws every state of the voice note panel into PNG files, in light and
-/// dark, and exits. The app is `.prohibited` and no window is ordered on screen, so no focus moves and no
-/// window appears. It writes into `<out-dir>` and a temporary folder only.
 @MainActor
 enum VoiceNoteRender {
     static let argument = "--render-voice-note"
 
-    /// True when the app was started to render, so `AgenticMain` runs this instead of the app.
     static var isRequested: Bool {
         CommandLine.arguments.contains(argument)
     }
 
-    /// Writes the PNGs and returns the exit status: 0 on success, 2 without an output folder, 1 on failure.
     static func run() -> Int32 {
         let arguments = CommandLine.arguments
         guard let index = arguments.firstIndex(of: argument), index + 1 < arguments.count else {
@@ -40,14 +35,11 @@ enum VoiceNoteRender {
         }
     }
 
-    /// Draws `VoiceNoteView` in a hosting view inside a window that is never ordered on screen, sized as the
-    /// presenter sizes the panel, on the window background of the panel.
     private static func write(
         _ item: VoiceNoteRenderCase, appearance: NSAppearance.Name, suffix: String, to folder: URL
     ) throws {
         let hosting = NSHostingView(rootView: VoiceNoteView(model: item.model))
         let look = NSAppearance(named: appearance)
-        // The window material of the panel's background, so the text has the ground it has on screen.
         let backdrop = NSVisualEffectView()
         backdrop.material = .windowBackground
         backdrop.blendingMode = .withinWindow
@@ -60,7 +52,6 @@ enum VoiceNoteRender {
         window.contentView = backdrop
         hosting.layoutSubtreeIfNeeded()
         if !item.typedText.isEmpty {
-            // The field holds its own text, so the case sets it on the field's text view before the size is taken.
             guard let field = findTextView(in: backdrop) else { throw CocoaError(.fileReadUnknown) }
             field.string = item.typedText
         }
@@ -77,7 +68,6 @@ enum VoiceNoteRender {
         try png.write(to: folder.appendingPathComponent("\(item.name)-\(suffix).png"))
     }
 
-    /// The dictation field's text view, found in the view tree of the case.
     private static func findTextView(in view: NSView) -> DictationTextView? {
         if let field = view as? DictationTextView { return field }
         for child in view.subviews {

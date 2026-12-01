@@ -1,7 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// `bkf launch` gets `--reviewer` only when a reviewer is set; the app starts sessions with it.
 func bkfLaunchReviewerChecks() throws -> [Outcome] {
     let withRecorder = BkfRecorder { _ in ProcessResult(status: 0, stdout: bkfSampleLaunchNoTask, stderr: "") }
     _ = try bkfTestClient(withRecorder).launch(BkfLaunchRequest(

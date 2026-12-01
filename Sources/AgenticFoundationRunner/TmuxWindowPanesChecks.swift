@@ -1,8 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// `TmuxLauncher.paneNumbers(window:)` against a recording runner: the exact call, the parsed numbers,
-/// refusals of a bad window id before any process starts, and the typed failure. No tmux server is contacted.
 func tmuxWindowPanesChecks() -> [Outcome] {
     let socket = "agentic-check-sock"
     let listed = RecordingRunner { _ in ProcessResult(status: 0, stdout: "%36\n%40\n", stderr: "") }

@@ -1,6 +1,5 @@
 import AgenticCore
 
-/// `TerminalSize`: the default, both limits on both axes, and the stored-value rule.
 func terminalSizeChecks() -> [Outcome] {
     func size(_ columns: Int, _ rows: Int) -> TerminalSize {
         TerminalSize.clamped(columns: columns, rows: rows)

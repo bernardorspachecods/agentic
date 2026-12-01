@@ -1,7 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// A process runner that starts nothing: it records each call and answers with `respond`.
 final class RecordingRunner: ProcessRunning, @unchecked Sendable {
     struct Call: Equatable {
         let executable: URL
@@ -33,12 +32,10 @@ final class RecordingRunner: ProcessRunning, @unchecked Sendable {
     }
 }
 
-/// The tmux subcommand of a call, skipping the `-L <socket>` prefix.
 func tmuxSubcommand(_ arguments: [String]) -> String {
     let rest = arguments.first == "-L" ? Array(arguments.dropFirst(2)) : arguments
     return rest.first ?? ""
 }
 
-/// A binary that exists and is executable, so the launcher's own check passes without tmux.
 let fakeTmuxURL = URL(fileURLWithPath: "/bin/sh")
 

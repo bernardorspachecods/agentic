@@ -1,19 +1,14 @@
 import Foundation
 import AgenticCore
 
-/// A value that really stores the text, so the detector can be shown to find a leak.
 private struct LeakingControl {
     let accountEmail: String
 }
 
-/// The text that must never appear in a decoded usage snapshot: the invented e-mail, plan, ids and
-/// credits from `sampleWithPersonalFields`, and any `@`.
 private let personalTexts = [
     "someone@example.invalid", "@", "Invented Plan", "invented-account", "invented-grant", "12345", "0.0.0-invented",
 ]
 
-/// The privacy rule: a decoded snapshot holds no personal field. The check reflects over the whole
-/// value (through its description, which lists every stored field) and over the field names.
 func usagePrivacyChecks() throws -> [Outcome] {
     let providers = try UsageParser.parse(Data(sampleWithPersonalFields.utf8))
     let snapshot = UsageSnapshot(providers: providers, fetchedAt: Date(timeIntervalSince1970: 0))

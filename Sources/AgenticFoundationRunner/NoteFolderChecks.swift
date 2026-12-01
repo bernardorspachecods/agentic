@@ -1,7 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// Listing, creating, reading, writing and trashing notes.
 func listChecks() throws -> [Outcome] {
     try withSandbox { base in
         let missing = NotesFolder(root: base.appendingPathComponent("never-created"))

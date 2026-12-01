@@ -1,38 +1,4 @@
 #!/usr/bin/env python3
-"""Enforces that views name no style: one source of truth, no divergence.
-
-Every Swift file under Sources/AgenticApp, except Sources/AgenticApp/DesignSystem*.swift (the only
-place a font, color, opacity or number for spacing may be written), is scanned. A view applies a
-text role (`.textRole(.caption)`), a style modifier (`.attentionColor(...)`) or a DesignSystem
-constant (`DesignSystem.Space.md`). It does not write:
-
-  font         `.font(`, `.fontWeight(`, `.fontDesign(`, `.bold()`, `.italic()`, `.monospaced()`
-               (use `.textRole(_:)`; `.monospacedDigit()` stays allowed: it changes no size or weight)
-  foreground   `.foregroundStyle(` and `.foregroundColor(`
-  tint         `.tint(` and `.accentColor(`
-  opacity      `.opacity(`
-  color        `Color(`, `Color.`, `NSColor`, `UIColor`, `CGColor`, `NSFont`, `UIFont`
-  background   `.background(` with an implicit style (`.bar`, `.red`), a `Color` or a number
-  shape-style  `.fill(`, `.stroke(`, `.border(`, `.shadow(` with the same kind of argument
-  geometry     a numeric literal in `.padding(`, `.frame(`, `.offset(`, `.scaleEffect(`,
-               `.lineSpacing(`, `.cornerRadius(`, or after `spacing:`, `lineSpacing:`,
-               `cornerRadius:`, `minLength:`, `fontSize:`
-
-Legitimate, so never flagged: `.padding(DesignSystem.x)`, `.frame(maxWidth: .infinity)`,
-`.foregroundStyle(DesignSystem.x)` (the argument names only DesignSystem values), `.background(
-SomeView(...))` (a view, not a style), controls and styles the system provides
-(`.buttonStyle(.plain)`, `.controlSize(.small)`: not checked, a known gap), and anything inside a string or a comment.
-
-Ratchet: scripts/style-baseline.json pins the number of violations per file. A file can only go
-down: a new violation, a file not in the baseline with a violation, or a count above its pin fails;
-a count below its pin fails until the pin is lowered (--update). There is no allowlist and no
-comment that excuses a line.
-
-  check-style.sh               self-test, then check; exit 1 on any violation
-  check-style.sh --init        create the baseline from the real counts (once)
-  check-style.sh --update      lower pins to the current counts (refuses new violations)
-  check-style.sh --self-test   prove every rule can fail, on scripts/style-fixtures
-"""
 import importlib.util
 import json
 import os
@@ -41,21 +7,19 @@ import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 BASELINE = os.path.join(ROOT, "scripts", "style-baseline.json")
+DESCRIPTIONS = os.path.join(ROOT, "scripts", "style-descriptions.json")
 APP_DIR = "Sources/AgenticApp"
 FIXTURES = os.path.join(ROOT, "scripts", "style-fixtures")
 TEXT_FILE = APP_DIR + "/DesignSystemText.swift"
 SYSTEM_FILE = APP_DIR + "/DesignSystem.swift"
 STYLES_FILE = APP_DIR + "/DesignSystemStyles.swift"
 
-# The comment and string masker is shared with the function-size check: one implementation.
 _spec = importlib.util.spec_from_file_location(
     "check_function_size", os.path.join(ROOT, "scripts", "check-function-size.py"))
 _function_size = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_function_size)
 mask = _function_size.mask
 
-# Style calls: (call name -> rule, strictness). Strict (True) calls must also take a DesignSystem
-# value; None means the call is a style choice by itself (`.bold()`), so it is always flagged.
 STYLE_CALLS = {
     "font": ("font", True),
     "fontWeight": ("font", True),
@@ -87,13 +51,11 @@ TYPE_TOKEN_RE = re.compile(r"(?<![\w])(?:Color|NSColor|UIColor|CGColor|Font|NSFo
 
 
 def is_exempt(relpath):
-    """The DesignSystem files are the only place a style may be written."""
     name = relpath.rsplit("/", 1)[-1]
     return relpath.startswith(APP_DIR + "/") and name.startswith("DesignSystem") and name.endswith(".swift")
 
 
 def balanced_end(text, start):
-    """Index of the ')' that closes the '(' at text[start]; len(text) when unclosed."""
     depth = 0
     for index in range(start, len(text)):
         char = text[index]
@@ -107,7 +69,6 @@ def balanced_end(text, start):
 
 
 def label_value_end(text, start):
-    """End of the value after a label: the next ',' or unmatched ')' at depth 0."""
     depth = 0
     for index in range(start, len(text)):
         char = text[index]
@@ -127,10 +88,9 @@ def has_style_literal(args):
 
 
 def scan_text(text):
-    """Return a sorted list of (line, rule, snippet) for one Swift source text."""
     masked = mask(text)
     found = []
-    spans = []  # argument spans already reported, so one mistake is one violation
+    spans = []
 
     def line_of(index):
         return masked.count("\n", 0, index) + 1
@@ -167,7 +127,6 @@ def scan_text(text):
 
 
 def collect_counts(root=ROOT):
-    """Return ({relpath: [(line, rule, snippet)]} for every scanned file with a violation, files scanned)."""
     violations = {}
     scanned = 0
     for dirpath, _, filenames in os.walk(os.path.join(root, APP_DIR)):
@@ -186,28 +145,45 @@ def collect_counts(root=ROOT):
     return violations, scanned
 
 
-# --- Messages that teach: they name the roles and constants, read from the DesignSystem files. ---
 
-def read_doc_cases(path, enum_name):
-    """Return [(case name, doc line)] for `enum_name`, read from its `///` comments."""
+def read_names(path, start, name):
     try:
         with open(os.path.join(ROOT, path), encoding="utf-8") as handle:
             lines = handle.read().splitlines()
     except OSError:
         return []
-    cases, doc, inside = [], "", False
+    names, inside = [], False
     for line in lines:
         stripped = line.strip()
-        if re.match(r"enum %s\b" % enum_name, stripped):
+        if re.match(start, stripped):
             inside = True
-        elif inside and re.match(r"(?:static )?(?:var|func)\b", stripped):
-            break  # the first member after the cases
-        elif inside and stripped.startswith("///"):
-            doc = (doc + " " + stripped[3:].strip()).strip()
-        elif inside and stripped.startswith("case "):
-            cases.append((stripped[5:].strip(), doc))
-            doc = ""
-    return cases
+        elif inside and start.startswith("enum") and re.match(r"(?:static )?(?:var|func)\b", stripped):
+            break
+        elif inside:
+            found = re.match(name, stripped)
+            if found:
+                names.append(found.group(1))
+    return names
+
+
+def read_text_roles():
+    return read_names(TEXT_FILE, r"enum TextRole\b", r"case (\w+)$")
+
+
+def read_descriptions(path=DESCRIPTIONS):
+    with open(path, encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def description_problems(descriptions):
+    problems = []
+    for kind, names in (("roles", read_text_roles()), ("modifiers", read_style_modifiers())):
+        described = descriptions[kind]
+        problems.extend("%s: `%s` has no description; add one that says what it is for" % (kind, name)
+                        for name in names if not described.get(name, "").strip())
+        problems.extend("%s: `%s` is described but does not exist; remove it" % (kind, name)
+                        for name in described if name not in names)
+    return problems
 
 
 def read_space_scale():
@@ -223,23 +199,7 @@ def read_space_scale():
 
 
 def read_style_modifiers():
-    """Return [(doc, name)] for each `func` of DesignSystemStyles.swift, with its whole `///` block."""
-    try:
-        with open(os.path.join(ROOT, STYLES_FILE), encoding="utf-8") as handle:
-            lines = handle.read().splitlines()
-    except OSError:
-        return []
-    found, doc = [], []
-    for line in lines:
-        stripped = line.strip()
-        if stripped.startswith("///"):
-            doc.append(stripped[3:].strip())
-            continue
-        match = re.match(r"func (\w+)\(", stripped)
-        if match:
-            found.append((" ".join(doc), match.group(1)))
-        doc = []
-    return found
+    return read_names(STYLES_FILE, r"extension View\b", r"func (\w+)\(")
 
 
 def fix_text(rule):
@@ -258,11 +218,12 @@ def fix_text(rule):
 
 def reference_text():
     lines = ["", "Where the styles live (read from the DesignSystem files):"]
-    roles = read_doc_cases(TEXT_FILE, "TextRole")
+    descriptions = read_descriptions()
+    roles = [(name, descriptions["roles"][name]) for name in read_text_roles()]
     if roles:
         lines.append("  Text roles, applied with `.textRole(.name)` (%s):" % TEXT_FILE)
         lines.extend("    .%s: %s" % (name, doc) for name, doc in roles)
-    mods = read_style_modifiers()
+    mods = [(descriptions["modifiers"][name], name) for name in read_style_modifiers()]
     if mods:
         lines.append("  Style modifiers (%s):" % STYLES_FILE)
         lines.extend("    .%s(...): %s" % (name, doc) for doc, name in mods)
@@ -280,7 +241,6 @@ def describe(relpath, violation):
 
 
 def evaluate(violations, baseline):
-    """Return (hard, soft). Hard: new violations or a count above the pin. Soft: a pin to lower."""
     hard, soft = [], []
     for relpath in sorted(violations):
         count = len(violations[relpath])
@@ -325,7 +285,6 @@ def self_test():
         if not condition:
             failures.append(label)
 
-    # Every rule must fail on the violations fixture, on exactly the annotated lines.
     with open(os.path.join(FIXTURES, "Violations.swift"), encoding="utf-8") as handle:
         source = handle.read()
     expected = set()
@@ -340,7 +299,6 @@ def self_test():
     for rule in ("font", "foreground", "tint", "opacity", "color", "background", "shape-style", "geometry"):
         expect("violations fixture: rule %s has no failing case" % rule, rule in rules)
 
-    # Legitimate code must pass: roles, DesignSystem values, system controls, strings and comments.
     with open(os.path.join(FIXTURES, "Clean.swift"), encoding="utf-8") as handle:
         clean = scan_text(handle.read())
     expect("clean fixture: false positives %s" % clean, not clean)
@@ -364,10 +322,15 @@ def self_test():
         expect("%s: hard=%d soft=%d, expected hard=%d soft=%d" % (label, len(hard), len(soft), want_hard, want_soft),
                len(hard) == want_hard and len(soft) == want_soft)
 
-    # The check must not pass vacuously: the app is scanned, and the messages can name the roles.
     _, scanned = collect_counts()
     expect("no Swift file was scanned under %s" % APP_DIR, scanned > 0)
-    expect("the text roles cannot be read from %s" % TEXT_FILE, len(read_doc_cases(TEXT_FILE, "TextRole")) > 0)
+    expect("the text roles cannot be read from %s" % TEXT_FILE, len(read_text_roles()) > 0)
+    for problem in description_problems(read_descriptions()):
+        failures.append("scripts/style-descriptions.json: " + problem)
+    expect("a role without a description is reported",
+           description_problems({"roles": {}, "modifiers": read_descriptions()["modifiers"]}) != [])
+    expect("a description of a role that does not exist is reported",
+           description_problems({"roles": dict(read_descriptions()["roles"], gone="x"), "modifiers": read_descriptions()["modifiers"]}) != [])
     expect("the spacing scale cannot be read from %s" % SYSTEM_FILE, len(read_space_scale()) > 0)
 
     if failures:

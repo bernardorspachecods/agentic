@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// The tabs of the Settings window. This enum is the one registry of tabs: adding a tab means one
-/// case here (title and symbol) and one view in `view`, and nothing else.
 enum SettingsTab: String, CaseIterable, Identifiable {
     case terminal
     case repositories
@@ -23,7 +21,6 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         }
     }
 
-    /// The SF Symbol shown on the tab.
     var symbol: String {
         switch self {
         case .terminal: "terminal"
@@ -35,7 +32,6 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         }
     }
 
-    /// The content of the tab.
     @ViewBuilder var view: some View {
         switch self {
         case .terminal: TerminalSettingsTab()
@@ -47,12 +43,9 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         }
     }
 
-    /// The tab an unknown or missing stored value selects: the first one.
     static var initial: SettingsTab { allCases[0] }
 }
 
-/// The Settings window: a native tabbed window. The selected tab is remembered across opens. The
-/// width is fixed; the height follows the selected tab's content.
 struct SettingsView: View {
     @AppStorage(SettingsKeys.selectedTab) private var storedTab = SettingsTab.initial.rawValue
 

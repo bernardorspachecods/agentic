@@ -1,8 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// `TmuxLauncher.capturePane(window:session:)` against a recording runner: the exact read-only calls with and without
-/// a session name, the built preview, refusals before any process starts, and the typed failure of either call.
 func tmuxCapturePaneChecks() -> [Outcome] {
     let socket = "agentic-check-sock"
     let answers: @Sendable ([String]) -> ProcessResult = { arguments in

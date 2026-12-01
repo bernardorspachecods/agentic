@@ -1,8 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// `TmuxLauncher.displayedPaneNumbers`, the query asked before `open`: against a recording fake
-/// runner, its exact calls and answers, that it only reads, and its refusals before any process.
 func tmuxDisplayedPanesChecks() throws -> [Outcome] {
     let socket = "agentic-check-sock"
     let session = "agentic-meu-projeto-3f2a9c"

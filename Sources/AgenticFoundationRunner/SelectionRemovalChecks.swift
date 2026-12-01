@@ -1,8 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// `SelectionRemoval`: the selection leaves the note where it still is, else where it occurs once; nothing else changes,
-/// and every match is literal by UTF-16 code units.
 func selectionRemovalChecks() -> [Outcome] {
     func same(_ actual: String?, _ expected: String?) -> Bool {
         switch (actual, expected) {

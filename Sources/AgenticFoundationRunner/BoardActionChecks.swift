@@ -1,8 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// `BoardActions`: the actions and the primary button of each kind and status. A to-merge task offers Take out of
-/// To be merged, and a failed task can be started again.
 func boardActionChecks() -> [Outcome] {
     let session = #"{"tmux_window": "@3"}"#
     let todo = BoardItem.task(boardTask("t", status: "todo", session: session))
@@ -51,8 +49,6 @@ func boardActionChecks() -> [Outcome] {
     ] + boardActionsWithoutWindowChecks() + boardMenuChecks()
 }
 
-/// `BoardActions.menu`: every kind and status, with and without a window id, lists the actions the primary
-/// button does not show, so the menu never repeats the button.
 private func boardMenuChecks() -> [Outcome] {
     let withWindow = #"{"tmux_window": "@3"}"#
     let withoutWindow = #"{"tmux_window": null}"#
@@ -81,7 +77,6 @@ private func boardMenuChecks() -> [Outcome] {
     }
 }
 
-/// Without a window, Show Window and the merge queue's entry are never offered: the owner's message needs the window.
 private func boardActionsWithoutWindowChecks() -> [Outcome] {
     let sessions = [
         ("no session", "null"),

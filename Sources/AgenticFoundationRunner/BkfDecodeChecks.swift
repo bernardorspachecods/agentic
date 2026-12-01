@@ -1,8 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// Decoding the listing: every field of a full task, the nulls of a bare one, every known value,
-/// and the refusals (an unknown value, a foreign schema, text that is not JSON).
 func bkfDecodeChecks() throws -> [Outcome] {
     let listing = try BkfTaskListing.decode(Data(bkfSampleListing.utf8))
     let full = listing.tasks[0]

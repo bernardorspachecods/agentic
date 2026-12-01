@@ -1,7 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// Writes replace the list atomically: after each write the folder holds only the list file.
 func repoAtomicChecks() throws -> [Outcome] {
     try withSandbox { base in
         let folder = base.appendingPathComponent("store", isDirectory: true)

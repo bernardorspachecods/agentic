@@ -1,7 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// `UsageThrottle.isDue`: every rule, with the clock passed in so no check waits.
 func usageThrottleChecks() throws -> [Outcome] {
     let throttle = UsageThrottle()
     let start = Date(timeIntervalSince1970: 10_000)

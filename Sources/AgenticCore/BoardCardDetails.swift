@@ -1,6 +1,5 @@
 import Foundation
 
-/// The unfinished unit children of a task, grouped by status.
 public struct UnitSummary: Equatable, Sendable {
     public let running: Int
     public let review: Int
@@ -17,29 +16,16 @@ public struct UnitSummary: Equatable, Sendable {
     }
 }
 
-/// What a stored task's card shows beyond its title, decided from the task and the listing it came
-/// from. Pure: the views only display these values, and the runner checks them.
 public struct BoardCardDetails: Equatable, Sendable {
-    /// The kind of a task that is not a plain `task`; nil for a plain task.
     public let kind: BkfKind?
-    /// The reason the task needs attention, with its `since` and note, when it does.
     public let attention: BkfAttention?
-    /// The title of the parent task, when the parent is in the listing; nil otherwise.
     public let partOf: String?
-    /// How many non-unit children name this task as their parent.
     public let childCount: Int
-    /// The unfinished unit children in the listing, if any. A unit in To be merged counts apart from the others.
     public let units: UnitSummary?
-    /// The note of a review task, when set.
     public let note: String?
-    /// The exit code of a failed task, when `bkf` recorded one.
     public let exit: Int?
-    /// Where the task stands in the merge queue, for a task in To be merged; nil otherwise.
     public let queue: MergeStanding?
 
-    /// The details a card shows in `column`, or nil when there are none. Only a failed merge shows its attention
-    /// reason and note: every other reason is dropped, in any column. The unit summary is dropped in "Working",
-    /// where it adds nothing. Every other line is kept.
     public static func shown(_ details: BoardCardDetails?, in column: BoardColumnKind) -> BoardCardDetails? {
         guard let details else { return nil }
         let showsAttention = details.attention?.reason == .mergeFailed
@@ -56,8 +42,6 @@ public struct BoardCardDetails: Equatable, Sendable {
         )
     }
 
-    /// The details of `task`, using parent and child relationships across the whole listing. `queue` is the
-    /// task's standing in the merge queue, when `bkf merge status` lists it.
     public static func build(for task: BkfTask, in tasks: [BkfTask], queue: MergeStanding? = nil) -> BoardCardDetails {
         let parent = task.parent.flatMap { id in tasks.first { $0.id == id } }
         let failed = task.status == .failed

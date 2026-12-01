@@ -1,7 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// The agentic repository is the first repo, in list order, whose folder is named `agentic`.
 func dailyLocationChecks() -> [Outcome] {
     func repo(_ id: String, _ path: String) -> Repo {
         Repo(id: id, name: id, path: path)
@@ -32,7 +31,6 @@ func dailyLocationChecks() -> [Outcome] {
     return outcomes
 }
 
-/// The Daily file reads as nil when missing, is created by a write, and refuses a missing folder.
 func dailyFileChecks() throws -> [Outcome] {
     try withSandbox { base in
         let root = base.appendingPathComponent("agentic", isDirectory: true)

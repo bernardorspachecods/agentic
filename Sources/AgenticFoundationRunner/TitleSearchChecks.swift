@@ -1,7 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// The title rule, checked directly on its pure function and through `list()`.
 func titleChecks() throws -> [Outcome] {
     let untitled = NoteRules.untitledTitle
     return [
@@ -16,7 +15,6 @@ func titleChecks() throws -> [Outcome] {
     ]
 }
 
-/// Search over id and text: case, diacritics, word order, blank query and no match.
 func searchChecks() throws -> [Outcome] {
     try withSandbox { base in
         let folder = NotesFolder(root: base, now: fixedClock(localDate(2026, 1, 2, 3, 4)))
@@ -41,13 +39,11 @@ func searchChecks() throws -> [Outcome] {
     }
 }
 
-/// Creates a note with a fixed id by writing the file directly, so the search ids are known.
 private func writeNamed(_ folder: NotesFolder, _ id: String) throws -> String {
     try Data().write(to: folder.root.appendingPathComponent("\(id).md"))
     return id
 }
 
-/// The marker removal of the title rule: the examples the brief fixes, and the cases that must stay.
 func titleMarkerChecks() throws -> [Outcome] {
     let untitled = NoteRules.untitledTitle
     return [

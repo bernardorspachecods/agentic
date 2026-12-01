@@ -1,15 +1,9 @@
 import AgenticCore
 import SwiftUI
 
-/// The preview phase: the proposed line first and largest, editable, then the repo, file and section as label-value
-/// rows, a correction field, the transcript with where it was filed, and Save or Cancel. Return in the correction
-/// field sends it to the model and never saves; Return elsewhere saves when Save is enabled, and Escape cancels.
-/// Holding the space bar dictates into the correction field. Every edit is sent to the model, which keeps the draft;
-/// the fields are disabled outside the preview.
 struct VoiceNotePreviewForm: View {
     let model: VoiceNoteModel
     @FocusState private var isLineFocused: Bool
-    /// The correction field has focus: the Save default button does not take its Return.
     @State private var isCorrectionFocused = false
 
     var body: some View {
@@ -27,8 +21,6 @@ struct VoiceNotePreviewForm: View {
         }
     }
 
-    /// The repo, the file (when one applies) and the section, as label-value rows: the labels share one column and
-    /// the controls start at the same edge.
     private func fields(_ draft: VoiceNoteDraft) -> some View {
         VStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
             fieldRow(Strings.repositoryLabel) { repoPicker }
@@ -39,7 +31,6 @@ struct VoiceNotePreviewForm: View {
         }
     }
 
-    /// One label-value row: the label in the label column, then the control.
     private func fieldRow<Control: View>(_ title: String, @ViewBuilder control: () -> Control) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: DesignSystem.Space.md) {
             fieldLabel(title)
@@ -63,7 +54,6 @@ struct VoiceNotePreviewForm: View {
         .labelsHidden()
     }
 
-    /// The file of the chosen repo a note goes into, or the Daily file, which needs no repo.
     private func filePicker(_ draft: VoiceNoteDraft) -> some View {
         Picker(Strings.voiceNoteFile, selection: targetBinding) {
             ForEach(model.files(ofRepo: draft.repoID ?? ""), id: \.self) { target in
@@ -73,7 +63,6 @@ struct VoiceNotePreviewForm: View {
         .labelsHidden()
     }
 
-    /// The section name, typed or picked from the chosen repo's existing sections, and the "New" tag when it is new.
     private func sectionControls(_ draft: VoiceNoteDraft) -> some View {
         HStack(spacing: DesignSystem.Space.sm) {
             TextField(Strings.voiceNoteSection, text: sectionBinding)
@@ -89,7 +78,6 @@ struct VoiceNotePreviewForm: View {
         }
     }
 
-    /// The chosen repo's existing sections, to pick from instead of typing.
     private func sectionMenu(_ draft: VoiceNoteDraft) -> some View {
         let sections = model.sections(ofRepo: draft.repoID ?? "", target: draft.target)
         return Menu {
@@ -105,7 +93,6 @@ struct VoiceNotePreviewForm: View {
         .fixedSize()
     }
 
-    /// The line of the note: the largest text of the panel, with no box, so it reads as the note itself.
     private var lineField: some View {
         TextField(Strings.voiceNoteLine, text: lineBinding)
             .textFieldStyle(.plain)
@@ -113,8 +100,6 @@ struct VoiceNotePreviewForm: View {
             .focused($isLineFocused)
     }
 
-    /// Return sends the correction and clears the field. Holding the space bar dictates into it, and the listening
-    /// mark shows beside the field while it does.
     private var correctionField: some View {
         VStack(alignment: .leading, spacing: DesignSystem.Space.xs) {
             HStack(spacing: DesignSystem.Space.sm) {
@@ -141,7 +126,6 @@ struct VoiceNotePreviewForm: View {
         }
     }
 
-    /// The transcript and "Filed by" on one secondary line, each only when it has text.
     @ViewBuilder
     private func transcriptLine(_ draft: VoiceNoteDraft) -> some View {
         let parts = [draft.transcript, draft.source.map { Strings.voiceNoteFiledBy($0.label) }]
@@ -154,8 +138,6 @@ struct VoiceNotePreviewForm: View {
         }
     }
 
-    /// The problems of the draft, each with its warning symbol: a failed save, a dictation or correction that
-    /// failed, and a filing problem when no model filed the note.
     @ViewBuilder
     private func problems(_ draft: VoiceNoteDraft) -> some View {
         if let error = model.saveError {
@@ -169,7 +151,6 @@ struct VoiceNotePreviewForm: View {
         }
     }
 
-    /// Cancel and Save, at the bottom right; Save is the prominent default button while it can save.
     private func buttons(_ draft: VoiceNoteDraft) -> some View {
         HStack {
             Spacer()
@@ -184,13 +165,11 @@ struct VoiceNotePreviewForm: View {
         }
     }
 
-    /// Save needs a repo that is available, or the Daily file, and a line with text after the leading "- ".
     private func canSave(_ draft: VoiceNoteDraft) -> Bool {
         let repoChosen = model.availableRepos.contains { $0.id == draft.repoID }
         return (repoChosen || draft.target == .daily) && Self.hasText(draft.line)
     }
 
-    /// True when the line has text once its leading dash is removed.
     static func hasText(_ line: String) -> Bool {
         var text = line.trimmingCharacters(in: .whitespacesAndNewlines)
         if text.hasPrefix("-") {
@@ -199,7 +178,6 @@ struct VoiceNotePreviewForm: View {
         return !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
-    /// The name of a file in the file picker: `notes.md`, `notes2.md`, ..., `Daily` or `New file`.
     static func fileTitle(_ target: VoiceFilingTarget) -> String {
         switch target {
         case .note(let id): "\(id).md"

@@ -1,9 +1,6 @@
 import Foundation
 
 extension VoiceFilingRepo {
-    /// Every heading of `target` as a section path: its text, or `Parent > Child` for a heading nested
-    /// under an earlier heading of a lower level (only two levels: the nearest such parent and the heading).
-    /// Empty when the repository has no such file.
     public func sectionNames(of target: VoiceFilingTarget) -> [String] {
         let headings = files.first { $0.target == target }?.headings ?? []
         var names = [String]()
@@ -18,8 +15,6 @@ extension VoiceFilingRepo {
         return names
     }
 
-    /// True when `section` names one of `sectionNames(of: target)`. The section is compared trimmed, with
-    /// `#` and spaces removed at the ends of each part, ignoring case; parts are split at the first `>`.
     public func exists(section: String, in target: VoiceFilingTarget) -> Bool {
         let wanted = Self.normalizedSection(section)
         return sectionNames(of: target).contains {
@@ -27,7 +22,6 @@ extension VoiceFilingRepo {
         }
     }
 
-    /// The section with each part cleaned and the parts joined with ` > `: the form used to compare sections.
     static func normalizedSection(_ section: String) -> String {
         section
             .split(separator: ">", maxSplits: 1, omittingEmptySubsequences: false)

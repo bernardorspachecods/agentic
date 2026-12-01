@@ -2,20 +2,13 @@ import AgenticCore
 import AppKit
 import SwiftUI
 
-/// The notes section's detail column: the editor for the selected note, or the Daily document while Daily is
-/// selected (`DailyView`), with the section's folder watch and alerts. The sidebar is `NotesSidebar`, shown in
-/// the window's shared split view. The notes watch runs only while this column is shown and the app is active;
-/// the Daily watch runs only while `DailyView` is shown.
 struct NotesView: View {
     @Bindable var model: NotesModel
     let daily: DailyModel
-    /// The one board: a selection's "New To-do…" and "Start Task…" open its "New To-do" sheet.
     let board: BoardModel
 
     var body: some View {
         detail
-        // The folder watch belongs to the section; the save-on-quit and save-on-resign hooks are
-        // app-level (`AppLifecycle`), so they still run with no window open.
         .onAppear {
             model.resumeFolderWatch()
         }
@@ -52,13 +45,10 @@ struct NotesView: View {
         }
     }
 
-    /// Adds the selected text and its range as a to-do on the board, with `choice`, from the open note or Daily.
     private func addSelection(_ choice: AddTaskChoice, _ text: String, _ range: NSRange) {
         model.addSelectionToBoard(board, selection: (text: text, range: range), choice: choice)
     }
 
-    /// True while a deletion waits for confirmation. Any way of closing the alert other than "Delete"
-    /// cancels.
     private var deleteIsPresented: Binding<Bool> {
         Binding(
             get: { model.pendingDeletion != nil },

@@ -1,6 +1,5 @@
 import AgenticCore
 
-/// Every user-visible string of the app, in American English, defined once.
 enum Strings {
     static let searchPrompt = "Search"
     static let newNote = "New Note"
@@ -9,7 +8,6 @@ enum Strings {
     static let expandRepo = "Expand"
     static let collapseRepo = "Collapse"
     static let addSelectionToBoard = "New To-do from Selection"
-    /// The selection's context menu items, which open the New To-do sheet with To-do or Task chosen.
     static let addToBoardMenuItem = "New To-do…"
     static let startTaskMenuItem = "Start Task…"
     static let selectTextFirst = "Select text in the note first."
@@ -27,7 +25,6 @@ enum Strings {
     static let cardMenu = "Card"
     static let openDetails = "Open Details"
     static let bold = "Bold"
-    /// Titles of levels 1, 2 and 3, in order.
     static let headingItems = ["Heading 1", "Heading 2", "Heading 3"]
     static let addReposInSettings = "Add repositories in Settings."
     static let noResults = "No results"
@@ -43,21 +40,17 @@ enum Strings {
     static let errorTitle = "Error"
     static let okButton = "OK"
 
-    // Repositories (Settings tab) and the Open flow
     static let noRepos = "No repositories"
     static let noReposHint = "Use Add Repository to choose a folder."
     static let repositoriesCaption = "Repositories in this list appear in the menu bar. Removing one only removes it from this list; its folder is never touched."
     static let menuBarActionLabel = "Menu bar action"
-    /// The footer of the picker: the action a repo runs in the menu bar; the other two are buttons under the list.
     static let menuBarActionCaption = "The action a repository in the menu bar runs. The other two are buttons under the list."
     static let addRepo = "Add Repository…"
     static let removeRepo = "Remove from list"
     static let folderNotFound = "Folder not found"
-    /// The Claude label: "Open" and the agent's name, as the Open Claude action and its Settings choice show it.
     static func openSession(_ agent: TaskImplementer) -> String {
         "Open \(implementerName(agent))"
     }
-    /// The title of a menu bar action: the header over the repos, the Settings picker's choice.
     static func menuBarActionTitle(_ action: MenuBarAction) -> String {
         switch action {
         case .session: openSession(SessionLaunch.standard.agent)
@@ -65,7 +58,6 @@ enum Strings {
         case .note: newNote
         }
     }
-    /// The label of a menu bar button: the action's title with "…", since the button asks for the form's panel.
     static func menuBarButtonTitle(_ action: MenuBarAction) -> String {
         menuBarActionTitle(action) + "…"
     }
@@ -115,7 +107,6 @@ enum Strings {
         "\(repoListSaveFailed) \(detail)"
     }
 
-    // Usage panel (CodexBar). Pace text is written from the numbers, never from CodexBar's wording.
     static let claudeName = "Claude"
     static let codexName = "Codex"
     static let codexBarMissing = "CodexBar not installed"
@@ -140,7 +131,6 @@ enum Strings {
         }
     }
 
-    /// The exit status only: CodexBar's stderr is not shown, because it may hold account text.
     static func usageCommandFailed(_ status: Int32) -> String {
         "The CodexBar command failed (code \(status))."
     }
@@ -149,7 +139,6 @@ enum Strings {
         "\(value)%"
     }
 
-    /// "Resets in 3 h 20 min (5:10 AM)"; `duration` comes from `UsageFormat.duration`.
     static func resetLine(in duration: String, absolute: String) -> String {
         "Resets in \(duration) (\(absolute))"
     }
@@ -157,7 +146,6 @@ enum Strings {
     static let resetNow = "Resets now"
     static let providerFailed = "CodexBar could not read it"
 
-    // Models (Settings tab)
     static let modelsSettingsTab = "Models"
     static let agentsSection = "Agents"
     static let agentsCaption = "An agent turned off is left out of the usage panel and is not offered when starting a task. At least one stays on."
@@ -170,14 +158,11 @@ enum Strings {
         "Couldn't open iTerm for the sign-in: \(reason)"
     }
 
-    // Menu bar item and its panel
     static let menuBarLabel = "Agentic usage and sessions"
     static let menuNoRepos = "No repos yet. Add them in Settings."
     static let openBoard = "Open Board"
     static let openNotes = "Open Notes"
 
-    // Main window sections
-    /// The accessibility label of the toolbar's glyph; the window's title stays the app name.
     static let appIconLabel = AgenticInfo.appName
     static let devBuildHelp = "Development build"
     static let notesTitle = "Notes"
@@ -186,21 +171,17 @@ enum Strings {
     static let dailyTitle = "Daily"
     static let repositoriesTitle = "Repositories"
 
-    // Daily: one file, daily.md, at the root of the agentic repository, shown from the Notes sidebar
     static let dailyUnreadable = "daily.md could not be read as text."
     static let dailySaveFailed = "Could not save daily.md. The text stays in the editor."
     static let dailyLoadFailed = "Could not open daily.md."
 
-    // Board section
     static let repositoryLabel = "Repository"
     static let otherFolderItem = "Other…"
     static let addTask = "New To-do"
     static let addTaskButton = "Add"
-    /// The picker's accessibility label. The Claude choice's segment names the agent of `SessionLaunch.standard`, so the label does too.
     static var addOrStartLabel: String {
         "Note, To-do, Task or \(implementerName(SessionLaunch.standard.agent))"
     }
-    /// The segment of the New To-do sheet's choice. Claude's segment is the agent's name, as the menu bar's Open Claude row is.
     static func addChoiceSegment(_ choice: AddTaskChoice) -> String {
         switch choice {
         case .note: noteChoice
@@ -209,14 +190,11 @@ enum Strings {
         case .session: implementerName(SessionLaunch.standard.agent)
         }
     }
-    /// The caption under the description of a New To-do form that opens a session: the session takes no description.
     static func sessionIgnoresDescription() -> String {
         "\(openSession(SessionLaunch.standard.agent)) does not use the description."
     }
-    /// The message of a Claude choice that opens while another session is already opening.
     static let sessionAlreadyOpening = "A session is already opening."
 
-    /// The primary button of the New To-do sheet: Create for Note, else the button of the choice (Add, Start or Open).
     static func addChoiceButton(_ choice: AddTaskChoice) -> String {
         switch choice {
         case .note: createNoteButton
@@ -229,10 +207,8 @@ enum Strings {
     static let todoChoice = "To-do"
     static let taskChoice = "Task"
     static let titleField = "Title"
-    /// The prompt a Title field shows while it is empty, so the row reads as editable.
     static let requiredField = "Required"
     static let descriptionField = "Description"
-    /// The last section of the Start Task sheet: text added to the prompt the session gets, not stored in the to-do.
     static let additionalTextField = "Additional text"
     static func columnTitle(_ kind: BoardColumnKind) -> String {
         switch kind {
@@ -261,7 +237,6 @@ enum Strings {
     static let panePreviewUnavailable = "Preview unavailable"
     static let blankTaskTitle = "The title is empty."
 
-    // Start Task sheet
     static let startTask = "Start"
     static let startTaskTitle = "Start Task"
     static let startButton = "Start"
@@ -287,14 +262,12 @@ enum Strings {
         case .reviewer: "Reviewer"
         }
     }
-    /// The other model's section: "Review" when the session implements, "Implementation" when it reviews.
     static func otherSection(_ sessionRole: SessionRole) -> String {
         switch sessionRole.other {
         case .implementer: "Implementation"
         case .reviewer: "Review"
         }
     }
-    /// The label of the other model's row: "Reviewer" when the session implements, "Implementer" when it reviews.
     static func otherModelLabel(_ sessionRole: SessionRole) -> String {
         roleName(sessionRole.other)
     }
@@ -310,7 +283,6 @@ enum Strings {
         }
     }
 
-    // Board card details: the kind badge, the attention reason, the parent and child lines.
     static let kindHandoff = "Handoff"
     static let kindUnit = "Unit"
     static let attentionPrompt = "Waiting for input"
@@ -320,7 +292,6 @@ enum Strings {
     static let attentionPaused = "Paused"
     static let attentionMergeFailed = "Merge failed"
 
-    /// The kind badge. A task of the plain kind shows none, so its label is never drawn; an unknown kind shows its text.
     static func kindLabel(_ kind: BkfKind) -> String {
         switch kind {
         case .task: "Task"
@@ -330,7 +301,6 @@ enum Strings {
         }
     }
 
-    /// The attention badge. A reason this app does not know shows the text `bkf` printed.
     static func attentionLabel(_ reason: BkfAttentionReason) -> String {
         switch reason {
         case .prompt: attentionPrompt
@@ -381,7 +351,6 @@ enum Strings {
         "Could not complete the action: \(detail)"
     }
 
-    // bkf: the task store and the launcher that the board and Open Claude go through
     static let bkfNotInstalled = "bkf is not installed. Install it with: uv tool install --editable <bkf>/bkf/tooling"
     static let bkfTimedOut = "bkf did not respond in time."
 
@@ -401,7 +370,6 @@ enum Strings {
         "bkf writes a data format this app does not read (schema \(schema)). Update the app or bkf."
     }
 
-    // Settings window
     static let terminalTab = "Terminal"
     static let repositoriesTab = "Repositories"
     static let sizeSection = "Size"
@@ -412,7 +380,6 @@ enum Strings {
     static let iTermSizeNote = "If iTerm opens its windows at a different size, check the profile's size in iTerm Settings."
     static let restoreDefaults = "Restore Defaults"
 
-    // Shortcuts (Settings tab and the menu commands)
     static let shortcutsTab = "Shortcuts"
     static let shortcutsCaption = "Click a shortcut, then press the new keys. Escape cancels; Delete removes the shortcut."
     static let typeShortcut = "Type shortcut…"
@@ -428,7 +395,6 @@ enum Strings {
         "Already used by \"\(name)\". Type another shortcut, or press Escape to keep the current one."
     }
 
-    // Window position (Settings window and the placement of new iTerm windows)
     static let positionLabel = "Position"
     static let positionSystem = "Let iTerm decide"
     static let positionCenter = "Center"
@@ -446,11 +412,9 @@ enum Strings {
         "Couldn't position the iTerm window: \(reason)"
     }
 
-    // Keep Awake (menu bar panel and Settings tab)
     static let keepAwakeFailed = "Could not keep the Mac awake."
     static let keepAwakeTab = "Keep Awake"
 
-    // Board (Settings tab and the column widths)
     static let boardSettingsTab = "Board"
     static let resetColumnWidths = "Reset Column Widths"
     static let useCurrentWidths = "Use Current Widths"
@@ -469,6 +433,5 @@ enum Strings {
     static let keepAwakeScopeMacOnly = "Mac only"
     static let keepAwakeScopeMacAndDisplay = "Mac and display"
     static let keepAwakeScopeCaption = "Mac only lets the display sleep. Mac and display keeps the display on too. Closing the lid of a MacBook on battery still puts it to sleep: Keep Awake prevents idle sleep only."
-    /// The name of the power assertion; it shows in `pmset -g assertions`.
     static let keepAwakeAssertionName = "Agentic Keep Awake"
 }

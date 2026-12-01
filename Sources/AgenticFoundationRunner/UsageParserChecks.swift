@@ -1,7 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// A UTC date, built from its parts so the expected values do not depend on the parser.
 func utcDate(_ year: Int, _ month: Int, _ day: Int, _ hour: Int, _ minute: Int, _ second: Int) -> Date {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = TimeZone(identifier: "UTC") ?? .current
@@ -10,7 +9,6 @@ func utcDate(_ year: Int, _ month: Int, _ day: Int, _ hour: Int, _ minute: Int, 
     )) ?? Date(timeIntervalSince1970: 0)
 }
 
-/// `UsageParser.parse` on the sanitized sample: windows, confidence, extra windows and the order.
 func usageParserChecks() throws -> [Outcome] {
     try usageSampleChecks() + usagePaceChecks() + usageMessyChecks() + usageRejectChecks()
 }

@@ -2,19 +2,14 @@
 import AgenticCore
 import Foundation
 
-/// One panel state drawn by `VoiceNoteRender`: its PNG name, its model, and the text typed into its field, which
-/// the field holds itself rather than the model.
 struct VoiceNoteRenderCase {
     let name: String
     let model: VoiceNoteModel
     var typedText = ""
 }
 
-/// The fixtures `VoiceNoteRender` draws: one model per panel state, with fixed text and a temporary folder for
-/// the repo list. No recorder starts, nothing is filed or saved, and the owner's repos, notes and Daily are never read.
 @MainActor
 enum VoiceNoteRenderFixtures {
-    /// The repos of the fixture: two temporary folders, `homelab` with notes and `agentic` with the Daily file.
     static func repos(in root: URL) throws -> ReposModel {
         try? FileManager.default.removeItem(at: root)
         for name in fixtureRepoNames {
@@ -31,7 +26,6 @@ enum VoiceNoteRenderFixtures {
 
     private static let fixtureRepoNames = ["homelab", "agentic"]
 
-    /// Every state the panel can show, by the name of its PNG files, in the order they are drawn.
     static func cases(repos: ReposModel) -> [VoiceNoteRenderCase] {
         let homelab = repoID("homelab", in: repos)
         let agentic = repoID("agentic", in: repos)
@@ -105,7 +99,6 @@ enum VoiceNoteRenderFixtures {
         repos.repos.first { $0.name == name }?.id ?? name
     }
 
-    /// A model put in one state. Every model gets the same repos and catalog, so a draft's ids resolve.
     private static func model(
         _ repos: ReposModel,
         owned: VoiceNotePhase = .idle,

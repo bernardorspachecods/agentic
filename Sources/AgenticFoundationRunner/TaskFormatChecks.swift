@@ -1,7 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// The title rule: trimmed, whitespace runs as one space, at most 120 characters, blank refused.
 func taskTitleChecks() -> [Outcome] {
     var outcomes = [Outcome]()
     outcomes.append(expectEqual("title: trims and joins a line break and a tab",
@@ -21,7 +20,6 @@ func taskTitleChecks() -> [Outcome] {
     return outcomes
 }
 
-/// The title of a to-do made from selected text: markers removed, the first line with text, the title rule.
 func taskSelectionTitleChecks() -> [Outcome] {
     let cases: [(String, String, String)] = [
         ("heading", "## Plan the release", "Plan the release"),

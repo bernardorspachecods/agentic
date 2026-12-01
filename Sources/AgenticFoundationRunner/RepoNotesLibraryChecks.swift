@@ -1,7 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// Three repos under `base`: `alpha` with notes, `beta` with notes and a gone sibling, `empty` with none.
 private struct LibraryFixture {
     let alpha: Repo
     let beta: Repo
@@ -29,7 +28,6 @@ private struct LibraryFixture {
     }
 }
 
-/// What the sidebar sections show: order, hidden repos, stable note order, filtering.
 func repoNotesSectionChecks() throws -> [Outcome] {
     try withSandbox { base in
         let fixture = try LibraryFixture(base: base)
@@ -64,7 +62,6 @@ func repoNotesSectionChecks() throws -> [Outcome] {
     }
 }
 
-/// Keys, stamps and folders per repo.
 func repoNotesKeyChecks() throws -> [Outcome] {
     try withSandbox { base in
         let fixture = try LibraryFixture(base: base)
@@ -100,7 +97,6 @@ func repoNotesKeyChecks() throws -> [Outcome] {
     }
 }
 
-/// One repo that cannot be read must not hide the others.
 func repoNotesUnreadableChecks() throws -> [Outcome] {
     try withSandbox { base in
         let fixture = try LibraryFixture(base: base)
@@ -122,7 +118,6 @@ func repoNotesUnreadableChecks() throws -> [Outcome] {
     }
 }
 
-/// Which repo a new note goes to when none is named.
 func repoNotesNewNoteChecks() throws -> [Outcome] {
     try withSandbox { base in
         let fixture = try LibraryFixture(base: base)

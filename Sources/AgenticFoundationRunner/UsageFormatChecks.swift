@@ -1,7 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// `UsageFormat`: whole percentages, the bar range, and duration text.
 func usageFormatChecks() throws -> [Outcome] {
     [
         expectEqual("usage format: percent rounds to a whole number", UsageFormat.percent(52.6), 53),

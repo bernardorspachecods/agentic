@@ -1,11 +1,8 @@
 import Foundation
 
-/// The one title rule for tasks. Later units (the app, the CLI) reuse it rather than trim titles themselves.
 public enum TaskTitle {
     public static let maxLength = 120
 
-    /// Trimmed, every run of whitespace (newlines included) as one space, at most 120 characters.
-    /// Throws `blankTitle` when nothing is left.
     public static func clean(_ raw: String) throws -> String {
         let words = raw.split(whereSeparator: \.isWhitespace)
         guard !words.isEmpty else { throw TaskError.blankTitle }
@@ -16,8 +13,6 @@ public enum TaskTitle {
         return title
     }
 
-    /// The title of a to-do made from selected text: the first line that has text once its image references and
-    /// its leading Markdown markers are removed, cut by `clean`. Nil when no line has text.
     public static func fromSelection(_ text: String) -> String? {
         for line in text.split(whereSeparator: \.isNewline) {
             let withoutImages = PromptImages.removingReferences(from: String(line))
@@ -28,8 +23,6 @@ public enum TaskTitle {
         return nil
     }
 
-    /// Removes the markers at the start of a line, repeated: `#` headings, `-`, `*` and `>`, a number
-    /// and a dot, and a task box `[ ]`, `[x]` or `[X]`. A marker counts only when a space or the end follows it.
     private static func stripMarkers(_ line: Substring) -> Substring {
         var rest = line.drop(while: \.isWhitespace)
         while let next = dropMarker(rest) {
@@ -38,7 +31,6 @@ public enum TaskTitle {
         return rest
     }
 
-    /// The text after one marker at the start of `text`, or nil when `text` starts with no marker.
     private static func dropMarker(_ text: Substring) -> Substring? {
         if let first = text.first, "-*>".contains(first) {
             return afterMarker(text.dropFirst())
@@ -57,7 +49,6 @@ public enum TaskTitle {
         return nil
     }
 
-    /// `rest` when it is empty or starts with a space; nil otherwise, so `*emphasis*` keeps its star.
     private static func afterMarker(_ rest: Substring) -> Substring? {
         guard rest.first.map({ $0.isWhitespace }) ?? true else { return nil }
         return rest

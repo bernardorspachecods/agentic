@@ -1,9 +1,6 @@
 import Foundation
 
-/// Images live in the scheme's assets folder under the root (`assets/`, or `.notes-assets/` in a
-/// repository), never listed as notes. Paths below are shown for the default scheme.
 extension NotesFolder {
-    /// Writes image bytes to `assets/<epoch-ms>.<ext>` and returns the relative path `assets/<name>`.
     public func saveImage(data: Data, fileExtension: String) throws -> String {
         let ext = try NoteRules.imageExtension(fileExtension)
         try ensureAssetsFolder()
@@ -12,7 +9,6 @@ extension NotesFolder {
         return relativeAssetPath(name)
     }
 
-    /// Copies an existing image into `assets/` as `<epoch-ms>-<safe name>` and returns the relative path.
     public func importImage(from fileURL: URL) throws -> String {
         try ensureAssetsFolder()
         let stem = NoteRules.safeNamePart(fileURL.deletingPathExtension().lastPathComponent)
@@ -23,14 +19,10 @@ extension NotesFolder {
         return relativeAssetPath(name)
     }
 
-    /// The standard Markdown image for a relative asset path: `![](assets/<name>)`.
     public func markdownImage(forRelativePath path: String) -> String {
         "![](\(path))"
     }
 
-    /// The file URL a Markdown image reference points to, or nil when the reference leaves the root
-    /// (`..`, an absolute path outside, a link leading out) or the file does not exist.
-    /// A reference with no `/` (the bare name of `![[Name]]`) is looked up in `assets/`.
     public func imageURL(forReference reference: String) -> URL? {
         let trimmed = reference.trimmingCharacters(in: .whitespacesAndNewlines)
         let decoded = trimmed.removingPercentEncoding ?? trimmed
@@ -44,15 +36,11 @@ extension NotesFolder {
         return existingFile(at: assetsURL.appendingPathComponent(decoded))
     }
 
-    /// The file names in `assets/`, sorted, without hidden files. Empty when the folder is missing
-    /// or is a link out of the root.
     public func assetNames() -> [String] {
         guard isInsideRoot(assetsURL),
               let names = try? FileManager.default.contentsOfDirectory(atPath: assetsURL.path) else { return [] }
         return names.filter { !$0.hasPrefix(".") }.sorted()
     }
-
-    // MARK: - Private
 
     private var assetsURL: URL {
         root.appendingPathComponent(scheme.assetsFolderName, isDirectory: true)
@@ -70,7 +58,6 @@ extension NotesFolder {
         String(Int64((now().timeIntervalSince1970 * 1000).rounded(.down)))
     }
 
-    /// Creates `assets/` and refuses it when it is a link that leads outside the root.
     private func ensureAssetsFolder() throws {
         try prepareRoot()
         try FileManager.default.createDirectory(at: assetsURL, withIntermediateDirectories: true)
@@ -79,7 +66,6 @@ extension NotesFolder {
         }
     }
 
-    /// `stem.ext` if free, otherwise `stem-2.ext`, `stem-3.ext`, ... Never overwrites.
     private func uniqueAssetName(stem: String, ext: String) throws -> String {
         func name(_ base: String) -> String { ext.isEmpty ? base : "\(base).\(ext)" }
         var candidate = name(stem)

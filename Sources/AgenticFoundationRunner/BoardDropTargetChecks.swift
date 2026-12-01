@@ -1,8 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// `BoardDropTarget.at`: the target under a point. A point inside a frame hits it, the far edges are outside,
-/// the trash zone wins over a column it overlaps, and no frames hit nothing.
 func boardDropTargetChecks() -> [Outcome] {
     let todo = BoardDropTarget.Frame(x: 0, y: 0, width: 100, height: 200)
     let working = BoardDropTarget.Frame(x: 110, y: 0, width: 100, height: 200)

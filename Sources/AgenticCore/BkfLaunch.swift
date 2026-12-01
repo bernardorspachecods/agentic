@@ -1,11 +1,9 @@
 import Foundation
 
-/// The agents `bkf launch` can start.
 public enum BkfAgent: String, Equatable, Sendable {
     case claude
     case codex
 
-    /// The `bkf` agent that runs an implementer. The one mapping: the board's Start and `SessionLaunch` both use it.
     public static func agent(for implementer: TaskImplementer) -> BkfAgent {
         switch implementer {
         case .claude: .claude
@@ -14,7 +12,6 @@ public enum BkfAgent: String, Equatable, Sendable {
     }
 }
 
-/// One `bkf launch`. A nil `task` launches with `--no-task`. Optional values are passed only when set.
 public struct BkfLaunchRequest: Equatable, Sendable {
     public let agent: BkfAgent
     public let dir: String
@@ -43,8 +40,6 @@ public struct BkfLaunchRequest: Equatable, Sendable {
     }
 }
 
-/// What `bkf launch --json` printed: the task (or nil), the tmux session and window, and the
-/// worktree and branch when there are any. `needsAttach` says no client displays the session.
 public struct BkfLaunchOutcome: Decodable, Equatable, Sendable {
     public let task: String?
     public let session: String

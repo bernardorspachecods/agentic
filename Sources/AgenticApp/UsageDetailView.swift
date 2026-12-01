@@ -1,9 +1,6 @@
 import AgenticCore
 import SwiftUI
 
-/// The popover behind a provider's name, or behind the failure line (`provider` nil). The rows
-/// already show each window's reset, so the popover keeps only what they do
-/// not: the reason for the last failure, the extra windows, the estimate note and "Refresh".
 struct UsageDetailView: View {
     let model: UsageModel
     let provider: UsageProvider?

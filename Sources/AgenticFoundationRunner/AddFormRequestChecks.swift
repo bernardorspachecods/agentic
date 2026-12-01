@@ -1,6 +1,5 @@
 import AgenticCore
 
-/// `AddFormRequest`: what a panel request does to the form's choice and repo, the same whether the panel opens or is open.
 func addFormRequestChecks() -> [Outcome] {
     let outside = Repo.canonicalPath("/Users/example/Outside")
     var withFolder = AddRepoSelection(repoID: "a")

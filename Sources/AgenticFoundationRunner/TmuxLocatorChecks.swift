@@ -1,7 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// `TmuxLocator.find`: the first runnable candidate wins; files, directories and missing paths do not count.
 func tmuxLocatorChecks() throws -> [Outcome] {
     try withSandbox { base in
         let plain = base.appendingPathComponent("not-executable")

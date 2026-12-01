@@ -1,9 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// `BkfStoreWatch` with a real generation file in a sandbox folder: unchanged, rewritten, created,
-/// removed, and a listing whose generation is behind the file (stale). Sizes differ at each write
-/// so the check does not depend on the clock's resolution.
 func bkfStoreWatchChecks() throws -> [Outcome] {
     try withSandbox { base in
         let store = base.appendingPathComponent("store", isDirectory: true)

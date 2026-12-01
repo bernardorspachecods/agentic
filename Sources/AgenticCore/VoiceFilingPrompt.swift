@@ -1,16 +1,11 @@
 import Foundation
 
-/// The requests sent to the local model for a spoken idea or a correction of its proposal, the JSON schema
-/// of the answer, and the reading of that answer into a `VoiceFilingProposal`. Pure: no network, no files.
-/// The texts are in `VoiceFilingTemplate`.
 public enum VoiceFilingPrompt {
-    /// The prompt for `transcript`, with the day title `today` and the catalog of `repos`.
     public static func text(transcript: String, repos: [VoiceFilingRepo], today: String) -> String {
         let filled = fill(VoiceFilingTemplate.common + VoiceFilingTemplate.examples, repos: repos, today: today)
         return filled.replacingOccurrences(of: "{{TRANSCRIPT}}", with: transcript)
     }
 
-    /// The prompt that asks the model to apply `instruction` to `proposal` and answer the whole proposal again.
     public static func revisionText(
         proposal: VoiceFilingProposal, instruction: String, repos: [VoiceFilingRepo], today: String
     ) -> String {
@@ -20,7 +15,6 @@ public enum VoiceFilingPrompt {
             .replacingOccurrences(of: "{{INSTRUCTION}}", with: instruction)
     }
 
-    /// The day title of `date` as `daily.md` writes its days: `d MMMM` in English, e.g. `29 November`.
     public static func dayTitle(for date: Date) -> String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
@@ -28,8 +22,6 @@ public enum VoiceFilingPrompt {
         return formatter.string(from: date)
     }
 
-    /// The JSON schema of the model's answer: `repo` is one of the repo names or "inbox", `file` one of the
-    /// files' model values or "new".
     public static func schema(for repos: [VoiceFilingRepo]) -> [String: Any] {
         let names: [String] = repos.map(\.name) + ["inbox"]
         let files = uniqueValues(
@@ -49,7 +41,6 @@ public enum VoiceFilingPrompt {
         ]
     }
 
-    /// The proposal for the model's JSON answer. See the rules on `VoiceFilingProposal`.
     public static func proposal(fromModelJSON json: String, repos: [VoiceFilingRepo]) throws -> VoiceFilingProposal {
         guard let data = json.data(using: .utf8),
               let answer = try? JSONDecoder().decode(Answer.self, from: data) else {
@@ -59,7 +50,6 @@ public enum VoiceFilingPrompt {
         let repo = repoName.lowercased() == "inbox" ? nil : repos.first {
             $0.name.caseInsensitiveCompare(repoName) == .orderedSame
         }
-        // The Daily file is one file, owned by the repo that has it: whatever repo was chosen, it goes there.
         let dailyOwner = repos.first { repo in repo.files.contains { $0.target == .daily } }
         let wantsDaily = answer.file?.trimmingCharacters(in: .whitespacesAndNewlines) == VoiceFilingTarget.daily.modelValue
         let target = wantsDaily && dailyOwner != nil ? .daily : fileTarget(answer.file, in: repo)
@@ -74,9 +64,6 @@ public enum VoiceFilingPrompt {
         )
     }
 
-    // MARK: - Private
-
-    /// The answer as the model writes it; every field is optional so a partial answer still reads.
     private struct Answer: Decodable {
         let repo: String?
         let file: String?
@@ -90,7 +77,6 @@ public enum VoiceFilingPrompt {
             .replacingOccurrences(of: "{{CATALOG}}", with: VoiceFilingTemplate.catalogLines(repos))
     }
 
-    /// The draft as the revision prompt shows it: the repo's name (`inbox` for none) and the schema's fields.
     private static func draftJSON(_ proposal: VoiceFilingProposal, repos: [VoiceFilingRepo]) -> String {
         let repoName = repos.first { $0.id == proposal.repoID }?.name ?? "inbox"
         let object: [String: Any] = [
@@ -105,7 +91,6 @@ public enum VoiceFilingPrompt {
         return text
     }
 
-    /// The file the model named when it is one of the repo's files; `new` for a new notes file; else `notes`.
     private static func fileTarget(_ value: String?, in repo: VoiceFilingRepo?) -> VoiceFilingTarget {
         guard let repo else { return .note("notes") }
         let wanted = (value ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
@@ -113,8 +98,6 @@ public enum VoiceFilingPrompt {
         return repo.files.map(\.target).first { $0.modelValue == wanted } ?? .note("notes")
     }
 
-    /// The section to use: an existing one of the file matched ignoring case, spelled as it is; otherwise
-    /// the model's name as new. An empty name is "To do".
     private static func sectionChoice(_ modelSection: String, in repo: VoiceFilingRepo?, target: VoiceFilingTarget)
         -> (name: String, isNew: Bool) {
         let cleaned = VoiceFilingCatalog.cleanSection(modelSection)
@@ -129,7 +112,6 @@ public enum VoiceFilingPrompt {
         return (existing ?? wanted, false)
     }
 
-    /// One line, starting with "- ". Newlines become spaces; a line with no text after "-" or "- [ ]" throws.
     private static func noteLine(_ modelLine: String) throws -> String {
         let flat = modelLine.split(whereSeparator: \.isNewline).joined(separator: " ")
         let trimmed = flat.trimmingCharacters(in: .whitespaces)

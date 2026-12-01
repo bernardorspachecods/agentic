@@ -1,8 +1,5 @@
 import AgenticCore
 
-/// The two `ITermWindowScripts` that bring a repo's window forward: the exact text of the find and
-/// the select script, what they must not contain, and the parser of the find script's answer.
-/// Nothing runs the scripts.
 func iTermFocusScriptChecks() -> [Outcome] {
     let findScript = """
     tell application "iTerm"

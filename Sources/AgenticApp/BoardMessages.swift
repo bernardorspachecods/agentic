@@ -1,7 +1,5 @@
 import AgenticCore
 
-/// Maps every error of the board to the message the user sees. The one place this mapping lives;
-/// the model only calls `message(for:)`. `bkf`, tmux and AppleScript errors keep the wording of the repos flow.
 enum BoardMessages {
     static func message(for error: Error) -> String {
         switch error {

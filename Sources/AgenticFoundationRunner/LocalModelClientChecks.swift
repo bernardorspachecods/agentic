@@ -1,7 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// Records every call and answers with `answer`. It never starts a process.
 final class HomelabFake: InputProcessRunning, @unchecked Sendable {
     struct Call {
         let executable: URL
@@ -38,7 +37,6 @@ final class HomelabFake: InputProcessRunning, @unchecked Sendable {
     }
 }
 
-/// A client whose command is `runner`. The executable only has to be a runnable file; it is never started.
 func homelabClient(_ runner: any InputProcessRunning, installed: Bool = true) -> LocalModelClient {
     LocalModelClient(
         entry: VoiceFiler.entry, folder: URL(fileURLWithPath: "/Sample/Resources", isDirectory: true),
@@ -47,7 +45,6 @@ func homelabClient(_ runner: any InputProcessRunning, installed: Bool = true) ->
     )
 }
 
-/// The error `body` throws, or nil when it returns.
 func thrownError<T>(_ body: () async throws -> T) async -> Error? {
     do {
         _ = try await body()
@@ -57,7 +54,6 @@ func thrownError<T>(_ body: () async throws -> T) async -> Error? {
     }
 }
 
-/// The JSON object a recorded call sent on standard input, or empty when it has none.
 func sentObject(_ call: HomelabFake.Call?) -> [String: Any] {
     guard let input = call?.input,
           let object = try? JSONSerialization.jsonObject(with: input) as? [String: Any] else { return [:] }
@@ -76,7 +72,6 @@ private func reply(_ homelab: String) -> String {
 
 private let devlabReply = reply(#"{"host":"devlab","model":"gpt-oss:20b","fallback":false}"#)
 
-/// `LocalModelClient` with a fake command: the call, the body, the reply and each exit code.
 func localModelClientChecks() async throws -> [Outcome] {
     var outcomes = [Outcome]()
 
@@ -122,7 +117,6 @@ func localModelClientChecks() async throws -> [Outcome] {
     return try await outcomes + localModelFailureChecks()
 }
 
-/// What each way to fail becomes, and that nothing is sent twice.
 private func localModelFailureChecks() async throws -> [Outcome] {
     var outcomes = [Outcome]()
     let cases: [(String, HomelabFake, LocalModelError)] = [
@@ -156,8 +150,6 @@ private func localModelFailureChecks() async throws -> [Outcome] {
     return outcomes
 }
 
-/// The `homelab.toml` the app ships, read as text: it must declare the entry the app asks, with a `timeout` the
-/// app's own limit leaves room for. And where the command is looked for.
 func homelabFileChecks() -> [Outcome] {
     let root = URL(fileURLWithPath: #filePath)
         .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()

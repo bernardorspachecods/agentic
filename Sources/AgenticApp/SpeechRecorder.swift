@@ -6,7 +6,6 @@ import Synchronization
 
 enum SpeechRecorderState: Equatable {
     case idle
-    /// Asking for permission and installing the on-device model.
     case preparing
     case recording
     case failed(SpeechRecorderFailure)
@@ -20,17 +19,12 @@ enum SpeechRecorderFailure: Error, Equatable {
     case audioEngineFailed
 }
 
-/// Records the microphone and transcribes it on this Mac, in one locale, with the on-device
-/// speech model. Nothing is written to disk or sent anywhere. Views read `state` and `transcript`;
-/// audio, the analyzer and the results task exist only between `start()` and the end of a recording.
 @MainActor
 @Observable
 final class SpeechRecorder {
-    /// How long `stop()` waits for the last results before it uses what it has.
     static let finishTimeout: Double = 3
 
     private(set) var state: SpeechRecorderState = .idle
-    /// The final text so far, followed by the current volatile text.
     private(set) var transcript = ""
 
     private let locale: Locale
@@ -42,7 +36,6 @@ final class SpeechRecorder {
     @ObservationIgnored private var analyzer: SpeechAnalyzer?
     @ObservationIgnored private var analyzerTask: Task<Void, Never>?
     @ObservationIgnored private var resultsTask: Task<Void, Never>?
-    /// The permissions and the model, checked once and kept until a check fails; `start()` awaits it.
     @ObservationIgnored private var readiness: Task<SpeechRecorderFailure?, Never>?
 
     init(locale: Locale = Locale(identifier: "pt_PT")) {
@@ -50,15 +43,12 @@ final class SpeechRecorder {
     }
 
 #if DEBUG
-    /// Render only (`VoiceNoteRender`): sets the state and transcript the panel shows. Never called by the app.
     func renderFixture(state: SpeechRecorderState, transcript: String) {
         self.state = state
         self.transcript = transcript
     }
 #endif
 
-    /// Asks for the permissions and installs the speech model, without starting audio, so a later `start()` begins
-    /// at once. Returns the reason it cannot run, nil when it can. A failure is not kept: the next call asks again.
     func prepare() async -> SpeechRecorderFailure? {
         if readiness == nil {
             let locale = self.locale
@@ -72,7 +62,6 @@ final class SpeechRecorder {
         return failure
     }
 
-    /// Starts a recording: the microphone runs until `stop()` or `cancel()`. Ignored unless idle or failed.
     func start() async {
         guard canStart else { return }
         state = .preparing
@@ -80,7 +69,6 @@ final class SpeechRecorder {
         volatileText = ""
         transcript = ""
         let failure = await prepare()
-        // A stop() or cancel() during preparation already set the state back to idle, so nothing starts.
         guard case .preparing = state else {
             tearDown(shutDownAnalyzer: true)
             return
@@ -95,8 +83,6 @@ final class SpeechRecorder {
         }
     }
 
-    /// Ends the recording, waits up to `finishTimeout` for the last results, and returns the
-    /// trimmed transcript. A release during preparation ends it before any audio starts. Returns "" otherwise.
     func stop() async -> String {
         if case .preparing = state {
             state = .idle
@@ -118,7 +104,6 @@ final class SpeechRecorder {
         return transcript
     }
 
-    /// Stops everything at once, drops the transcript and returns to idle.
     func cancel() {
         tearDown(shutDownAnalyzer: true)
         finalText = ""
@@ -127,8 +112,6 @@ final class SpeechRecorder {
         state = .idle
     }
 
-    // MARK: - Preparation
-
     private var canStart: Bool {
         switch state {
         case .idle, .failed: return true
@@ -136,7 +119,6 @@ final class SpeechRecorder {
         }
     }
 
-    /// Opens the analyzer and its result reader, then starts the audio. Returns nil when the recording runs.
     private func startCapture() async -> SpeechRecorderFailure? {
         let transcriber = Self.makeTranscriber(locale: locale)
         guard let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber]) else {
@@ -153,7 +135,6 @@ final class SpeechRecorder {
         return startAudio(feeding: continuation, format: format)
     }
 
-    /// Checks the permissions and installs the model for `locale`. Returns nil when a recording can start.
     private nonisolated static func checkReadiness(locale: Locale) async -> SpeechRecorderFailure? {
         guard await requestMicrophoneAccess() else { return .microphoneDenied }
         guard await requestSpeechAccess() else { return .speechDenied }
@@ -183,7 +164,6 @@ final class SpeechRecorder {
         )
     }
 
-    /// Starts the engine and its input tap. Returns nil on success.
     private func startAudio(
         feeding continuation: AsyncStream<AnalyzerInput>.Continuation,
         format: AVAudioFormat
@@ -211,10 +191,6 @@ final class SpeechRecorder {
         return nil
     }
 
-    // MARK: - Teardown and updates
-
-    /// Stops audio and the update tasks. `shutDownAnalyzer` is false only after `stop()` has
-    /// finalized the analyzer; otherwise the analyzer is cancelled and finished now.
     private func tearDown(shutDownAnalyzer: Bool) {
         if shutDownAnalyzer, let analyzer {
             Task { await analyzer.cancelAndFinishNow() }
@@ -245,8 +221,6 @@ final class SpeechRecorder {
         transcript = finalText + volatileText
     }
 
-    // MARK: - Work off the main actor
-
     private nonisolated static func requestMicrophoneAccess() async -> Bool {
         await AVCaptureDevice.requestAccess(for: .audio)
     }
@@ -263,8 +237,6 @@ final class SpeechRecorder {
         identifier.replacing("_", with: "-").lowercased()
     }
 
-    /// Hands each result to the main actor. Built here, not in the main-actor class, so the
-    /// closure is not main-actor isolated and may run on any thread.
     private nonisolated static func updateSink(for recorder: SpeechRecorder) -> @Sendable (TranscriptUpdate) -> Void {
         { [weak recorder] update in
             Task { @MainActor in
@@ -273,7 +245,6 @@ final class SpeechRecorder {
         }
     }
 
-    /// Reads the transcriber's results until they end.
     private nonisolated static func readResults(
         of transcriber: SpeechTranscriber,
         deliver: @escaping @Sendable (TranscriptUpdate) -> Void
@@ -288,7 +259,6 @@ final class SpeechRecorder {
         }
     }
 
-    /// The audio tap. It runs on the audio thread: it converts each buffer and yields it.
     private nonisolated static func tapBlock(
         feeding continuation: AsyncStream<AnalyzerInput>.Continuation,
         converter: AVAudioConverter,
@@ -323,8 +293,6 @@ final class SpeechRecorder {
         return status == .error ? nil : output
     }
 
-    /// Runs `work` and returns when it ends or after `seconds`, whichever is first.
-    /// The work keeps running in the background if the time runs out.
     private nonisolated static func runBounded(
         seconds: Double,
         _ work: @escaping @Sendable () async -> Void
@@ -348,7 +316,6 @@ private enum TranscriptUpdate: Sendable {
     case volatile(String)
 }
 
-/// Resumes a continuation once, whichever caller finishes first.
 private final class ResumeOnce: Sendable {
     private let continuation: CheckedContinuation<Void, Never>
     private let resumed = Mutex(false)

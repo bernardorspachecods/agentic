@@ -2,9 +2,6 @@ import AgenticCore
 import AppKit
 import SwiftUI
 
-/// The menu bar item's label: the app's glyph, its middle stroke blue while Keep Awake holds the Mac.
-/// The label holds no English text of its own. Without the glyph file (the app was not built by
-/// `scripts/build-app.sh`) it falls back to an SF Symbol.
 struct UsageMenuLabel: View {
     let keepAwake: KeepAwakeModel
 
@@ -14,24 +11,15 @@ struct UsageMenuLabel: View {
     }
 }
 
-/// The panel behind the menu bar item: usage rows, then the chosen menu bar action with one row per repo, the
-/// other two actions as buttons, then actions for the main window. Renders the models and sends intents; it runs
-/// no process itself. Actions close the panel first, as a native menu does; a launch error then shows as an alert.
 struct MenuBarPanel: View {
     let usage: UsageModel
     let repos: ReposModel
     let sections: SectionModel
     let board: BoardModel
-    /// Shows the "New To-do" form in its own floating panel, over any section, on the choice a row or button asks for.
     let newTask: NewTaskPanelController
     let voiceNote: VoiceNoteModel
     @State private var panelWindow = MenuPanelWindow()
-    /// The menu bar action the owner chose in Settings. Read at each render, so a change shows at once, even though
-    /// the content of this panel is kept alive between openings.
     @AppStorage(SettingsKeys.menuBarAction) private var storedAction = MenuBarAction.default.storageValue
-    /// Changes each time the panel hides. The usage rows carry `.id(hideCount)`, so their state (which
-    /// rows are expanded, an open popover) is dropped and the panel always opens collapsed: the
-    /// content of a menu bar item is kept alive between openings, so without this it would remember.
     @State private var hideCount = 0
     @Environment(\.openWindow) private var openWindow
 
@@ -81,14 +69,9 @@ struct MenuBarPanel: View {
         .onAppear {
             usage.panelOpened()
         }
-        // `onAppear` of a window-style menu bar item can fire only once, so the panel also reacts
-        // to its window becoming key each time it opens. `panelOpened` only refreshes stale data
-        // and the throttle limits it, so an extra call is harmless.
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
             usage.panelOpened()
         }
-        // The panel hides when an action closes it, when the owner clicks elsewhere or presses Escape:
-        // it loses key status, or stops being visible. Either one collapses the rows for next time.
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didResignKeyNotification)) { note in
             collapseIfPanel(note)
         }
@@ -97,21 +80,17 @@ struct MenuBarPanel: View {
         }
     }
 
-    /// Resets the rows' state when `note` is about this panel's own window (and, for an occlusion
-    /// change, only when the window is no longer visible).
     private func collapseIfPanel(_ note: Notification, onlyWhenHidden: Bool = false) {
         guard let window = note.object as? NSWindow, window === panelWindow.window else { return }
         if onlyWhenHidden && window.occlusionState.contains(.visible) { return }
         hideCount += 1
     }
 
-    /// A separator with the space a native menu leaves around it.
     private var separator: some View {
         Divider()
             .padding(.vertical, DesignSystem.menuSeparatorInset)
     }
 
-    /// The chosen action's header, over one row per repo. Each row is disabled as `isEnabled` decides for its repo.
     private var actionSection: some View {
         VStack(alignment: .leading, spacing: DesignSystem.menuRowSpacing) {
             Text(Strings.menuBarActionTitle(action))
@@ -134,13 +113,10 @@ struct MenuBarPanel: View {
         }
     }
 
-    /// The action the owner chose in Settings.
     private var action: MenuBarAction {
         MenuBarAction(stored: storedAction)
     }
 
-    /// Open Claude opens the repo's session at once; Start Task and New Note ask the New To-do panel for their choice
-    /// and this repo.
     private func run(_ action: MenuBarAction, in repo: Repo) {
         switch action {
         case .session: repos.openSession(.standard, in: repo)
@@ -148,7 +124,6 @@ struct MenuBarPanel: View {
         }
     }
 
-    /// Whether the control for `action` can be pressed now: `MenuBarAction.isEnabled`, with this panel's state.
     private func isEnabled(_ action: MenuBarAction, _ control: MenuBarControl, folderAvailable: Bool) -> Bool {
         action.isEnabled(
             at: control,
@@ -159,7 +134,6 @@ struct MenuBarPanel: View {
         )
     }
 
-    /// A menu action's title, with its shortcut (or the note that it is unavailable) at the trailing side.
     private func menuActionLabel(_ title: String, shortcut: String) -> some View {
         HStack(spacing: DesignSystem.Space.sm) {
             Text(title)
@@ -169,7 +143,6 @@ struct MenuBarPanel: View {
         }
     }
 
-    /// Brings a window forward, reopening it when it was closed.
     private func show(_ windowID: String) {
         openWindow(id: windowID)
         Foreground.activateApp()

@@ -1,8 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// `TaskPrompt.text` for a task started through `bkf`: the title, body, extra text, the other role and the mode
-/// prefix, and nothing about where to work or how to signal (no folder, no command, no signals).
 func taskPromptChecks() -> [Outcome] {
     let claude = try? RoleChoice(agent: .claude, model: "opus", effort: "high")
     let codex = try? RoleChoice(agent: .codex, model: "gpt-6-luna", effort: "high")

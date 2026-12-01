@@ -1,8 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// `PanePreview.build`: trailing blank lines and spaces, the last N lines, blank lines inside the text, the width
-/// text and its fallback, and the default line count.
 func panePreviewChecks() -> [Outcome] {
     let trimmed = PanePreview.build(text: "a  \nb\t\n\n   \n\n", widthText: "80")
     let kept = PanePreview.build(text: "1\n2\n3\n4\n5\n", widthText: "80", maxLines: 3)
@@ -26,7 +24,6 @@ func panePreviewChecks() -> [Outcome] {
     ] + inputBoxChecks()
 }
 
-/// `PanePreview.build` cuts Claude Code's input box: the `❯` line and the rule directly above it, and what follows.
 private func inputBoxChecks() -> [Outcome] {
     let rule = String(repeating: "\u{2500}", count: 75)
     let labelled = String(repeating: "\u{2500}", count: 75) + " desmor-hub1 \u{2500}"

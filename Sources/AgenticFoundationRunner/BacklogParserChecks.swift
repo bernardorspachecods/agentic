@@ -5,7 +5,6 @@ private func parse(_ text: String) -> [BacklogEntry] {
     BacklogParser.entries(markdown: text, file: "backlog.md")
 }
 
-/// The parser rules: frontmatter, levels, fences, bodies, trailing `#`, duplicate keys and empty input.
 func backlogParserChecks() -> [Outcome] {
     var outcomes = [Outcome]()
     let sample = """

@@ -2,14 +2,8 @@ import AgenticCore
 import AppKit
 import SwiftUI
 
-/// The Daily document in the notes section's detail column: the editor for daily.md, with the conflict banner
-/// above it when the file changed outside the app, or a quiet line when the file cannot be read. The sidebar's
-/// Daily row is hidden when there is no agentic repo, so this column never shows that case. The watch runs only
-/// while this column is shown and the app is active; the save-on-quit and save-on-resign hooks are app-level
-/// (`AppLifecycle`).
 struct DailyView: View {
     @Bindable var model: DailyModel
-    /// The right-click "New To-do…" and "Start Task…" of a selection; see `NoteEditorView`.
     let onSelectionAction: (AddTaskChoice, String, NSRange) -> Void
     @State private var isEditorFocused = false
 

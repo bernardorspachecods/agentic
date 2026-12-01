@@ -2,10 +2,6 @@ import AgenticCore
 import AppKit
 import SwiftUI
 
-/// The View menu items of the main window: the section items, Cmd+1 for Notes and Cmd+2 for Board, which select
-/// the section and bring the window forward, reopening it when it was closed; and Expand All and Collapse All
-/// Repositories, which act on the repo rows of the section shown. Each of those is disabled when no row would
-/// change, so Notes has both disabled during a search.
 struct SectionCommands: Commands {
     let sections: SectionModel
     let notes: NotesModel
@@ -48,7 +44,6 @@ struct SectionCommands: Commands {
         Foreground.activateApp()
     }
 
-    /// The rows of the section shown, built by the same model code its sidebar uses.
     private var rows: [SidebarRow] {
         switch sections.selected {
         case .notes: notes.sidebarRows(collapsed: expansion.collapsed)
@@ -56,7 +51,6 @@ struct SectionCommands: Commands {
         }
     }
 
-    /// The repos that Expand All (open) or Collapse All (closed) would change.
     private func repoIDs(open: Bool) -> [String] {
         SidebarKeyRule.allRepoIDs(direction: open ? .open : .close, rows: rows)
     }

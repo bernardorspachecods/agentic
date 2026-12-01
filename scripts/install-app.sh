@@ -1,11 +1,4 @@
 #!/bin/zsh
-# Installs this checkout's release build as /Applications/Agentic.app and opens it in the background. It is
-# then the only Agentic that runs. Stops at the first failure with a message on stderr and a nonzero exit.
-# It never kills an app: one that does not quit is reported, and nothing is installed.
-#
-#   scripts/install-app.sh
-#   AGENTIC_INSTALL_DIR=<folder> scripts/install-app.sh   installs into that folder instead (for trying the steps)
-# The shared process rule, per-process quit and background open are in scripts/app-common.sh.
 
 set -euo pipefail
 
@@ -14,16 +7,11 @@ source "$repo_root/scripts/app-common.sh"
 
 install_dir="${AGENTIC_INSTALL_DIR:-/Applications}"
 installed_app="$install_dir/Agentic.app"
-# Beside the target, in the same folder, so the swap is a rename.
 staging_app="$install_dir/.Agentic.app.installing"
 previous_app="$install_dir/.Agentic.app.previous"
 built_app="$repo_root/.build/release/Agentic.app"
 build_log=""
 
-# Settles the folder after any exit: a swap interrupted between its two moves leaves the old app at
-# $previous_app and nothing at $installed_app, so the old app is moved back. The old copy is removed only when
-# $installed_app exists, and the staging copy goes last, after that decision. It runs before anything else, so
-# a run that starts after an interruption (a power loss, say) restores the old app first.
 settle_swap() {
     if [[ ! -e "$installed_app" && ! -L "$installed_app" && ( -e "$previous_app" || -L "$previous_app" ) ]]; then
         print -u2 "[agentic] restoring the old app from $previous_app (an earlier install was interrupted)"
@@ -80,11 +68,8 @@ if [[ "$channel" != "release" ]]; then
 fi
 
 print "[agentic] closing running Agentic apps"
-# An unreadable list stops the install before anything is closed or moved; an empty one is success.
 running="$(agentic_running_processes)" || fail "could not read the list of running Agentic apps; nothing was closed or moved"
 if [[ -n "$running" ]]; then
-    # Each running process gets the normal quit, by the id from this list only. Nothing is sent when none runs,
-    # since a quit to an app that is not running would launch it.
     for line in "${(@f)running}"; do
         agentic_quit_pid "${line%% *}"
     done
@@ -118,7 +103,6 @@ else
     fi
 fi
 
-# The executable the running process must be: the installed bundle's, with its folder resolved.
 installed_exec="$(cd "$installed_app/Contents/MacOS" 2>/dev/null && pwd -P || true)/Agentic"
 
 print "[agentic] opening $installed_app in the background"

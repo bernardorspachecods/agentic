@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// The strip over an open document that changed outside the app, with the two answers the user can give.
 struct ConflictBanner: View {
     let onKeep: () -> Void
     let onUseDisk: () -> Void

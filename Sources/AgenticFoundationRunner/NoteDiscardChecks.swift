@@ -1,8 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// `discardIfBlank`: blank and whitespace-only notes are removed, notes with content are kept,
-/// and ids that cannot name a note are refused.
 func discardChecks() throws -> [Outcome] {
     try withSandbox { base in
         let root = base.appendingPathComponent("notes", isDirectory: true)

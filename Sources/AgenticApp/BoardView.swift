@@ -2,28 +2,18 @@ import AgenticCore
 import AppKit
 import SwiftUI
 
-/// The board section's detail column: the four status columns, the footer line for unreadable task
-/// files, and the start and delete sheets. The repository choice is `BoardSidebar`, and the "+" is in the
-/// window's toolbar, in `ContentView`. It renders the model and sends intents; it reads no file.
 struct BoardView: View {
     @Bindable var model: BoardModel
-    /// True while the board holds the keyboard, so Return, Delete and Escape reach it. A click on a card
-    /// gives it the keyboard; the sidebar and the search field take it back.
     @FocusState private var boardFocused: Bool
-    /// The side column widths the owner stored, read here so a reset in Settings shows at once.
     @AppStorage(SettingsKeys.boardToDoWidth) private var storedToDoWidth: Double?
     @AppStorage(SettingsKeys.boardToMergeWidth) private var storedToMergeWidth: Double?
-    /// The reset widths the owner set in Settings, used where no width is dragged.
     @AppStorage(SettingsKeys.boardToDoResetWidth) private var resetToDoWidth = Int(BoardColumnWidths.defaultWidth)
     @AppStorage(SettingsKeys.boardToMergeResetWidth) private var resetToMergeWidth = Int(BoardColumnWidths.defaultWidth)
-    /// The widths when a drag of a boundary began, and the widths the drag shows while it is on.
     @State private var resizeStart: BoardColumnWidths?
     @State private var resizeLive: BoardColumnWidths?
 
     var body: some View {
         boardContent
-        // The watch belongs to the section and to a window that can be seen. The app does not have to be
-        // active: the board sits beside the terminals, so it keeps up while another app has the focus.
         .onAppear {
             model.resumeWatch()
         }
@@ -50,11 +40,9 @@ struct BoardView: View {
                 Text(Strings.deleteTaskMessage(title: pending.title))
             }
         }
-        // The Card menu acts on this board only while the main window is the focused scene.
         .focusedSceneValue(\.boardModel, model)
     }
 
-    /// The copy of the dragged card that follows the pointer. It sits above the board and takes no clicks.
     @ViewBuilder
     private var dragGhost: some View {
         if let id = model.draggingID, let point = model.dragLocation, let card = model.card(id: id) {
@@ -65,8 +53,6 @@ struct BoardView: View {
         }
     }
 
-    /// The arrows move the selection, Space opens its detail, Return, Delete (the Mac's Backspace, which may
-    /// arrive as its character), forward Delete and Escape act as before. Every other key is left to the system.
     private func boardKey(_ press: KeyPress) -> KeyPress.Result {
         let backspace = press.characters == "\u{7F}" || press.characters == "\u{8}"
         switch press.key {
@@ -82,7 +68,6 @@ struct BoardView: View {
         }
     }
 
-    /// Reads while a window of the app is on screen and not hidden behind others, and stops otherwise.
     private func followVisibility() {
         let seen = NSApp.windows.contains { $0.canBecomeMain && $0.isVisible && $0.occlusionState.contains(.visible) }
         if seen {
@@ -92,7 +77,6 @@ struct BoardView: View {
         }
     }
 
-    /// With no repo in the list, the board says where to add them; otherwise the columns and the footer.
     @ViewBuilder
     private var boardContent: some View {
         if model.repos.isEmpty {
@@ -101,7 +85,6 @@ struct BoardView: View {
             VStack(alignment: .leading, spacing: DesignSystem.Space.none) {
                 columnsRow
                     .padding(DesignSystem.Space.lg)
-                // An overlay, so the columns keep their size while a card is dragged.
                 .overlay(alignment: .bottom) {
                     if model.draggingID != nil {
                         BoardTrashZone(model: model)
@@ -117,7 +100,6 @@ struct BoardView: View {
             .focusable()
             .focused($boardFocused)
             .onKeyPress { press in boardKey(press) }
-            // Attached to the board content, not to the window, so it does not share a view with the add sheet.
             .sheet(isPresented: startIsPresented) {
                 BoardStartSheet(model: model)
             }
@@ -129,9 +111,6 @@ struct BoardView: View {
         }
     }
 
-    /// The columns in a row. The row takes the width it is given, and Working takes what the side columns leave;
-    /// below the row's minimum width it keeps that minimum and scrolls horizontally. The boundaries of the side
-    /// columns are drag handles in the column spacing.
     private var columnsRow: some View {
         let widths = shownWidths
         let minWidth = DesignSystem.boardColumnsMinWidth(toDo: CGFloat(widths.toDo), toMerge: CGFloat(widths.toMerge))
@@ -152,7 +131,6 @@ struct BoardView: View {
         }
     }
 
-    /// The side column widths on screen: the live ones during a drag, else the dragged ones, else the reset ones.
     private var shownWidths: BoardColumnWidths {
         resizeLive ?? storedWidths
     }
@@ -174,7 +152,6 @@ struct BoardView: View {
         }
     }
 
-    /// The drag handle on the boundary of `side`: its drag follows the pointer live and is stored when it ends.
     private func resizeHandle(_ side: BoardColumnSide) -> some View {
         BoardColumnResizeHandle(
             onDragChange: { translation in
@@ -216,7 +193,6 @@ struct BoardView: View {
         )
     }
 
-    /// True while a deletion waits for confirmation. Any way of closing the alert other than "Delete" cancels.
     private var deleteIsPresented: Binding<Bool> {
         Binding(
             get: { model.pendingDeletion != nil },

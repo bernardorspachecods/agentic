@@ -1,7 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// `NoteSync.decide`: one check per row, plus the order of the rules where rows overlap.
 func noteSyncChecks() throws -> [Outcome] {
     typealias Sync = NoteSync
     return [

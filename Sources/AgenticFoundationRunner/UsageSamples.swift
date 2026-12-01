@@ -1,7 +1,5 @@
 import Foundation
 
-/// Sanitized samples in the shape CodexBar prints. Every number, date and label is invented; no
-/// real output is copied here.
 let sanitizedUsageSample = """
 [
   { "provider": "codex",
@@ -26,7 +24,6 @@ let sanitizedUsageSample = """
 ]
 """
 
-/// A sample that carries personal fields, as the real output does. The parser must ignore them.
 let sampleWithPersonalFields = """
 [
   { "provider": "codex",
@@ -41,7 +38,6 @@ let sampleWithPersonalFields = """
 ]
 """
 
-/// Bad elements mixed with good ones: each bad element is skipped or loses only its own field.
 let messyUsageSample = """
 [
   { "usage": { "primary": { "usedPercent": 1, "resetsAt": "2026-12-01T05:00:00Z", "windowMinutes": 300 } } },
@@ -60,13 +56,11 @@ let messyUsageSample = """
 ]
 """
 
-/// A provider that failed, in the shape CodexBar prints it. The message is invented.
 let codexErrorElement = """
 [ { "provider": "codex", "source": "invented",
     "error": { "kind": "provider", "code": 1, "message": "invented failure" } } ]
 """
 
-/// What CodexBar prints, with exit status 1, when Codex fails and Claude succeeds.
 let partialUsageSample = """
 [
   { "provider": "codex", "source": "invented",

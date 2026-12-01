@@ -1,7 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// `VoiceNoteSaver.save`: one line goes into `notes.md` and no other file changes.
 func voiceNoteSaverChecks() throws -> [Outcome] {
     var outcomes = try voiceNoteAppendChecks()
     outcomes += try voiceNoteCreateChecks()
@@ -11,7 +10,6 @@ func voiceNoteSaverChecks() throws -> [Outcome] {
     return outcomes
 }
 
-/// An existing `notes.md` keeps every other byte, and no other file in the root changes.
 private func voiceNoteAppendChecks() throws -> [Outcome] {
     try withSandbox { base in
         let root = base.appendingPathComponent("repo", isDirectory: true)
@@ -35,7 +33,6 @@ private func voiceNoteAppendChecks() throws -> [Outcome] {
     }
 }
 
-/// A missing `notes.md` is created with the section and the line, and nothing else.
 private func voiceNoteCreateChecks() throws -> [Outcome] {
     try withSandbox { base in
         let root = base.appendingPathComponent("repo", isDirectory: true)
@@ -51,7 +48,6 @@ private func voiceNoteCreateChecks() throws -> [Outcome] {
     }
 }
 
-/// An empty or blank line is refused before any file is touched.
 private func voiceNoteRefusedChecks() throws -> [Outcome] {
     var outcomes = try withSandbox { base in
         let root = base.appendingPathComponent("repo", isDirectory: true)
@@ -81,7 +77,6 @@ private func voiceNoteRefusedChecks() throws -> [Outcome] {
     return outcomes
 }
 
-/// `VoiceFilingProposal.fallback`: the inbox, `To do`, and the transcript as one trimmed line.
 private func voiceFallbackCheck() -> Outcome {
     let proposal = VoiceFilingProposal.fallback(transcript: "  first idea\n  second   line  ")
     let expected = VoiceFilingProposal(repoID: nil, section: "To do", isNewSection: true,
@@ -89,7 +84,6 @@ private func voiceFallbackCheck() -> Outcome {
     return expectEqual("the fallback proposal is the inbox with the transcript as one line", proposal, expected)
 }
 
-/// The other targets: a new notes file, a missing note that throws, and the Daily file.
 private func voiceNoteTargetChecks() throws -> [Outcome] {
     var outcomes = try withSandbox { base in
         let root = base.appendingPathComponent("repo", isDirectory: true)

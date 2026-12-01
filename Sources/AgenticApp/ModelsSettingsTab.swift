@@ -2,9 +2,6 @@ import AgenticCore
 import AppKit
 import SwiftUI
 
-/// The Models tab of the Settings window, as a grouped form: which agents the app uses, one toggle each, and the
-/// Codex sign-in while Codex is on. A turned-off agent is left out of the usage panel and of the start options.
-/// Its values and actions are `UsageModel`'s; the model saves them.
 struct ModelsSettingsTab: View {
     @Environment(UsageModel.self) private var usage
 

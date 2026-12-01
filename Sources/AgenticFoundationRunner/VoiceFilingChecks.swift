@@ -19,7 +19,6 @@ private func filingHeadings(_ pairs: [(Int, String)]) -> [VoiceFilingHeading] {
     pairs.map { VoiceFilingHeading(level: $0.0, text: $0.1) }
 }
 
-/// `VoiceFilingCatalog.describe`, `headings` and `repo(for:includesDaily:)`: what the filing model is told about a repo.
 func voiceFilingCatalogChecks() -> [Outcome] {
     var outcomes = [Outcome]()
     let readme = """
@@ -95,7 +94,6 @@ func voiceFilingCatalogChecks() -> [Outcome] {
     return outcomes
 }
 
-/// The notes files in `NotesFolder.list()` order with `notes` first when missing, and the Daily file only when included.
 private func voiceFilingFileListChecks() -> [Outcome] {
     var outcomes = [Outcome]()
     outcomes += withSandboxRepo { folder in
@@ -139,7 +137,6 @@ private func voiceFilingFileListChecks() -> [Outcome] {
     return outcomes
 }
 
-/// `VoiceFilingRepo.sectionNames(of:)` and `exists(section:in:)`: paths, two levels, and the comparison rules.
 func voiceFilingSectionChecks() -> [Outcome] {
     var outcomes = [Outcome]()
     let repo = VoiceFilingRepo(id: "s1", name: "sections", about: "x", files: [
@@ -176,7 +173,6 @@ func voiceFilingSectionChecks() -> [Outcome] {
     return outcomes
 }
 
-/// `VoiceFilingPrompt` text, schema and proposal reading.
 func voiceFilingProposalChecks() -> [Outcome] {
     var outcomes = [Outcome]()
     let text = VoiceFilingPrompt.text(transcript: "olha no hub", repos: filingRepos, today: "29 November")
@@ -216,7 +212,6 @@ func voiceFilingProposalChecks() -> [Outcome] {
     return outcomes
 }
 
-/// Sections of a proposal: existing spelling, new names, empty names, and `isNewSection` from the catalog.
 private func voiceFilingProposalSectionChecks() -> [Outcome] {
     var outcomes = [Outcome]()
     outcomes.append(proposalCheck(
@@ -306,7 +301,6 @@ private func voiceFilingProposalSectionChecks() -> [Outcome] {
     return outcomes
 }
 
-/// The file of a proposal: `new`, a real target of the repo, and anything else as `notes`.
 private func voiceFilingProposalFileChecks() -> [Outcome] {
     var outcomes = [Outcome]()
     outcomes.append(proposalCheck(
@@ -370,7 +364,6 @@ private func voiceFilingProposalFileChecks() -> [Outcome] {
     return outcomes
 }
 
-/// The revision request: the draft as JSON with the repo name, and the owner's correction; and the day title.
 func voiceFilingRevisionChecks() -> [Outcome] {
     var outcomes = [Outcome]()
     let proposal = VoiceFilingProposal(repoID: "r1", section: "To do", isNewSection: false,
@@ -432,7 +425,6 @@ private func throwsCheck(_ name: String, _ answer: String, _ expected: VoiceFili
     }
 }
 
-/// A fresh folder for one repo, removed afterwards; never the real repos.
 private func withSandboxRepo(_ body: (URL) throws -> [Outcome]) -> [Outcome] {
     do {
         return try withSandbox { base in

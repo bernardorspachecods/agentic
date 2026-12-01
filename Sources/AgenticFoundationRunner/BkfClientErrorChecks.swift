@@ -1,9 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// Each refusal and failure of the client, with no real `bkf`: the exit status mapped to its error,
-/// the standard error line without its prefix, nothing run when the executable is missing or the
-/// id is an option, and output that does not match the contract.
 func bkfClientErrorChecks() throws -> [Outcome] {
     try withSandbox { base in
         let folder = base.appendingPathComponent("a-folder", isDirectory: true)
@@ -104,7 +101,6 @@ func bkfClientErrorChecks() throws -> [Outcome] {
     }
 }
 
-/// A runner whose start fails with an ordinary error, not a timeout.
 struct CheckRunnerThrowing: ProcessRunning {
     func run(_ executable: URL, arguments: [String], environment: [String: String]) throws -> ProcessResult {
         throw CheckFailure(message: "could not start")

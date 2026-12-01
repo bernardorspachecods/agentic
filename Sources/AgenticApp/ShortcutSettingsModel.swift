@@ -2,9 +2,6 @@ import AgenticCore
 import Foundation
 import Observation
 
-/// The app's shortcuts: the menu commands read them, and the Shortcuts tab changes them. Created once in
-/// `AgenticMain`. Each applied change is saved to the user's defaults at once, so the menus follow it
-/// without a restart. The rules are in Core (`ShortcutSettings`).
 @MainActor
 @Observable
 final class ShortcutSettingsModel {
@@ -17,12 +14,10 @@ final class ShortcutSettingsModel {
         settings = ShortcutSettings(stored: stored)
     }
 
-    /// The binding the action responds to now, or nil when it has none.
     func binding(for action: ShortcutAction) -> ShortcutBinding? {
         settings.binding(for: action)
     }
 
-    /// Assigns a binding, or removes the shortcut when `binding` is nil. Only an applied change is saved.
     @discardableResult
     func assign(_ binding: ShortcutBinding?, to action: ShortcutAction) -> ShortcutChange {
         let change = settings.assign(binding, to: action)
@@ -43,7 +38,6 @@ final class ShortcutSettingsModel {
 }
 
 extension ShortcutAction {
-    /// The name the Shortcuts tab and the conflict message show: the same title as the menu item.
     var title: String {
         switch self {
         case .newNote: Strings.newNote
@@ -67,7 +61,6 @@ extension ShortcutAction {
 }
 
 extension ShortcutRefusal {
-    /// The reason shown beside a refused binding.
     var message: String {
         switch self {
         case .unsupportedKey: Strings.shortcutUnsupportedKey

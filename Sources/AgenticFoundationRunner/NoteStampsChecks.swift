@@ -1,7 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// `NotesFolder.stamps()`: the same notes as `list()` with their dates, and changes detected.
 func stampsChecks() throws -> [Outcome] {
     try withSandbox { base in
         let missing = NotesFolder(root: base.appendingPathComponent("never-created"))

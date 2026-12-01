@@ -5,12 +5,10 @@ private func append(_ line: String, _ section: String, _ text: String, newParent
     NoteAppend.appending(line: line, toSection: section, in: text, newParentAtTop: newParentAtTop)
 }
 
-/// Lines joined with line feeds and a final one; trailing spaces in the owner's shape are kept exactly.
 private func lines(_ parts: [String]) -> String {
     parts.joined(separator: "\n") + "\n"
 }
 
-/// Adding a line to a section: the owner's shape, case, placement, subsections, no match, edge texts and fences.
 func noteAppendChecks() -> [Outcome] {
     var outcomes = [Outcome]()
     let ownerShape = lines([
@@ -83,7 +81,6 @@ func noteAppendChecks() -> [Outcome] {
     return outcomes
 }
 
-/// `Parent > Child` sections: the Daily shape, a child found only in its parent, and the missing cases.
 private func twoLevelChecks() -> [Outcome] {
     let daily = lines([
         "## 29 November",

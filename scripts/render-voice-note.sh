@@ -1,10 +1,5 @@
 #!/bin/zsh
 
-# Draws every state of the voice note panel into PNG files in <out-dir>, light and dark. It builds the debug app
-# and runs its binary with --render-voice-note: no window is shown, nothing takes focus, and the app exits.
-#
-#   scripts/render-voice-note.sh <out-dir>
-
 set -euo pipefail
 
 repo_root="$(cd -- "$(dirname -- "$0")/.." && pwd)"

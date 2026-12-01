@@ -1,7 +1,5 @@
 import Foundation
 
-/// The providers whose usage Agentic reads. `other` exists only so that a provider we do not show
-/// is recognized while decoding; it never becomes a `ProviderUsage`.
 public enum UsageProvider: Hashable, Sendable {
     case claude
     case codex
@@ -16,9 +14,7 @@ public enum UsageProvider: Hashable, Sendable {
     }
 }
 
-/// One rate window: how much of it is used, when it resets and how long it lasts.
 public struct UsageWindow: Equatable, Sendable {
-    /// As given by CodexBar. Values outside 0...100 are kept; clamping is the UI's decision.
     public let usedPercent: Double
     public let resetsAt: Date
     public let windowMinutes: Int
@@ -30,13 +26,10 @@ public struct UsageWindow: Equatable, Sendable {
     }
 }
 
-/// The rhythm of a window: whether usage is ahead of or behind the time elapsed.
 public struct UsagePace: Equatable, Sendable {
-    /// Positive means ahead of the expected pace (in deficit); negative means in reserve.
     public let deltaPercent: Double
     public let expectedUsedPercent: Double?
     public let willLastToReset: Bool
-    /// Seconds until the quota runs out, present when it will not last to the reset.
     public let etaSeconds: Double?
 
     public init(deltaPercent: Double, expectedUsedPercent: Double?, willLastToReset: Bool, etaSeconds: Double?) {
@@ -47,24 +40,18 @@ public struct UsagePace: Equatable, Sendable {
     }
 }
 
-/// A window beyond session and weekly, such as a model-scoped weekly limit.
 public struct ExtraUsageWindow: Equatable, Sendable {
     public let title: String
     public let window: UsageWindow
 }
 
-/// The usage of one provider. Every window is optional: a provider that reports only some of them
-/// still yields a value.
 public struct ProviderUsage: Equatable, Sendable {
     public let provider: UsageProvider
-    /// CodexBar's `primary` window.
     public let session: UsageWindow?
-    /// CodexBar's `secondary` window.
     public let weekly: UsageWindow?
     public let extraWindows: [ExtraUsageWindow]
     public let sessionPace: UsagePace?
     public let weeklyPace: UsagePace?
-    /// True when CodexBar reports exact data (`dataConfidence == "exact"`).
     public let isExact: Bool
     public let updatedAt: Date?
 
@@ -89,10 +76,8 @@ public struct ProviderUsage: Equatable, Sendable {
     }
 }
 
-/// One refresh of usage: Claude then Codex, in that order, whatever order they arrived in.
 public struct UsageSnapshot: Equatable, Sendable {
     public let providers: [ProviderUsage]
-    /// The providers CodexBar reported as failed (an `error` entry with no usage), Claude then Codex.
     public let failedProviders: [UsageProvider]
     public let fetchedAt: Date
 

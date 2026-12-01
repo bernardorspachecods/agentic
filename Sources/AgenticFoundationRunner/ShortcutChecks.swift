@@ -1,19 +1,15 @@
 import AgenticCore
 
-/// Removes the shortcut of `action` and returns what it responds to now (nil when removed).
 private func removed(from settings: inout ShortcutSettings, _ action: ShortcutAction) -> ShortcutBinding? {
     _ = settings.assign(nil, to: action)
     return settings.binding(for: action)
 }
 
-/// The shortcut rules (`ShortcutBinding`, `ShortcutAction`, `ShortcutSettings`): display, parsing, the
-/// Command or Control rule, reserved bindings, defaults, conflicts, overrides and stored text.
 func shortcutChecks() -> [Outcome] {
     let command = ShortcutBinding(key: "n", modifiers: .command)
     let shiftCommandT = ShortcutBinding(key: "t", modifiers: [.command, .shift])
     var outcomes: [Outcome] = []
 
-    // Display: modifier symbols in the order Control, Option, Shift, Command, then the key in capitals.
     outcomes += [
         expectEqual("shortcut display: Command N", command.display, "⌘N"),
         expectEqual("shortcut display: Shift Command T", shiftCommandT.display, "⇧⌘T"),
@@ -24,7 +20,6 @@ func shortcutChecks() -> [Outcome] {
                     ShortcutBinding(key: "T", modifiers: .command), ShortcutBinding(key: "t", modifiers: .command)),
     ]
 
-    // The Command or Control rule: a plain key or Option and Shift alone are refused.
     outcomes += [
         expectEqual("shortcut rule: Command is enough", command.refusal, nil),
         expectEqual("shortcut rule: Control is enough",
@@ -37,7 +32,6 @@ func shortcutChecks() -> [Outcome] {
                     ShortcutBinding(key: " ", modifiers: .command).refusal, .unsupportedKey),
     ]
 
-    // Reserved bindings are refused; a neighbour that is not in the list is not.
     let reservedKeys: [(Character, ShortcutModifiers)] = [
         ("q", .command), ("w", .command), ("h", .command), ("m", .command), (",", .command),
         ("c", .command), ("v", .command), ("x", .command), ("a", .command), ("z", .command),
@@ -56,7 +50,6 @@ func shortcutChecks() -> [Outcome] {
                     ShortcutAction.allCases.compactMap(\.defaultBinding).filter { $0.refusal != nil }.count, 0),
     ]
 
-    // Defaults equal the shortcuts the menus had before this change; headings have none.
     outcomes += [
         expectEqual("shortcut default: New Note", ShortcutAction.newNote.defaultBinding, command),
         expectEqual("shortcut default: New To-do from Selection",
@@ -77,7 +70,6 @@ func shortcutChecks() -> [Outcome] {
                     }.count, 0),
     ]
 
-    // Parsing: the display text round-trips; anything else is nil.
     for action in ShortcutAction.allCases {
         guard let binding = action.defaultBinding else { continue }
         outcomes.append(expectEqual(
@@ -104,8 +96,6 @@ func shortcutChecks() -> [Outcome] {
     return outcomes
 }
 
-/// Assigning and resolving: applied, refused, conflicting, removed, the action's own binding is no conflict,
-/// and the default, override, none and restore order.
 func shortcutAssignChecks() -> [Outcome] {
     let command = ShortcutBinding(key: "n", modifiers: .command)
     var outcomes: [Outcome] = []
@@ -127,7 +117,6 @@ func shortcutAssignChecks() -> [Outcome] {
                     removed(from: &settings, .bold), nil),
     ]
 
-    // Resolution: the default, then an override, then none, then the default again after restore.
     var resolved = ShortcutSettings()
     outcomes.append(expectEqual("shortcut resolve: no override gives the default",
                                 resolved.binding(for: .showBoard), ShortcutBinding(key: "2", modifiers: .command)))
@@ -147,7 +136,6 @@ func shortcutAssignChecks() -> [Outcome] {
     return outcomes
 }
 
-/// Stored text: round trip, unknown ids and invalid text fall back to the default.
 func shortcutStoredChecks() -> [Outcome] {
     let command = ShortcutBinding(key: "n", modifiers: .command)
     var outcomes: [Outcome] = []
@@ -173,8 +161,6 @@ func shortcutStoredChecks() -> [Outcome] {
     return outcomes
 }
 
-/// The Card and sidebar actions: none has a default, a stored override is read back for each, and the raw
-/// ids of the actions that existed before keep their text.
 func shortcutCommandActionChecks() -> [Outcome] {
     let added: [ShortcutAction] = [
         .cardOpenDetails, .cardStart, .cardShowWindow, .cardEnterMerge, .cardLeaveMerge, .cardDelete,

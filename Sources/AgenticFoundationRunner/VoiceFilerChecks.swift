@@ -14,8 +14,6 @@ private let voiceFilerRepos = [
 
 private let voiceAnswer = #"{"response":"{\"repo\":\"desmor-hub\",\"file\":\"notes\",\"section\":\"To do\",\"new_section\":false,\"line\":\"- [ ] Buy milk\"}","homelab":{"host":"devlab","model":"gpt-oss:20b","fallback":false}}"#
 
-/// `VoiceFiler` with a fake command: the request it builds, a good answer, a bad answer and the
-/// client's errors passing through.
 func voiceFilerChecks() async throws -> [Outcome] {
     var outcomes = [Outcome]()
     let transcript = "lembra-me de comprar leite"
@@ -76,7 +74,6 @@ func voiceFilerChecks() async throws -> [Outcome] {
     return outcomes
 }
 
-/// `VoiceFiler.revise`: the revision prompt goes to the model, and its answer is the proposal.
 private func voiceFilerReviseChecks() async throws -> [Outcome] {
     var outcomes = [Outcome]()
     let revised = #"{"response":"{\"repo\":\"desmor-hub\",\"file\":\"notes\",\"section\":\"Ideas\",\"new_section\":false,\"line\":\"- [ ] Buy milk\"}","homelab":{"host":"devlab","model":"gpt-oss:20b","fallback":false}}"#

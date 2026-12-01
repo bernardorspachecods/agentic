@@ -1,8 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// `ITermAttach.script`: the exact text, the escaping, and that a hostile session is refused.
-/// The script is compared as text only; nothing runs it.
 func itermAttachChecks() throws -> [Outcome] {
     let tmux = URL(fileURLWithPath: "/opt/homebrew/bin/tmux")
     let session = "agentic-meu-3f2a9c"
@@ -55,8 +53,6 @@ func itermAttachChecks() throws -> [Outcome] {
                            normal.contains("set foreground color to background color")
                                && !normal.contains("set background color"),
                            "color change missing or too broad"))
-    // The color change must sit inside the client guard, on the session the script read, never on
-    // `current session`: with "tabs in the attaching window" that is the tmux tab.
     let colorAt = normal.range(of: "set foreground color to background color")?.lowerBound
     let guardAt = normal.range(of: "if tmuxRole is not \"client\" then")?.lowerBound
     let guardEnd = normal.range(of: "end if")?.lowerBound

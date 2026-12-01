@@ -1,0 +1,8 @@
+{
+  "comments": {
+    "skip": [
+      "scripts/style-fixtures/**",
+      "scripts/function-size-fixtures/**"
+    ]
+  }
+}

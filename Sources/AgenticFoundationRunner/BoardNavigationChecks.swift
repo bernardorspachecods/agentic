@@ -1,8 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// `BoardNavigation.next`: each direction inside a column and across columns, the ends of a column and of the
-/// board, empty columns skipped, index clamping, no selection, a selection that is gone, one card and no cards.
 func boardNavigationChecks() -> [Outcome] {
     let board = [["a", "b", "c"], [], ["d"], ["e", "f"]]
     func move(_ from: String?, _ direction: BoardNavigation.Direction, _ columns: [[String]] = board) -> String? {

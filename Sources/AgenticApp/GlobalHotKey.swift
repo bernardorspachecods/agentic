@@ -1,9 +1,6 @@
 import Carbon.HIToolbox
 import Foundation
 
-/// Registers one system-wide keyboard shortcut with Carbon's `RegisterEventHotKey`, and calls `onPress`
-/// on the main actor each time it is pressed while any app is in front. It needs no Accessibility
-/// permission. Each instance has its own id, so a press reaches only the instance that registered it.
 @MainActor
 final class GlobalHotKey {
     struct Binding: Sendable, Equatable {
@@ -16,7 +13,7 @@ final class GlobalHotKey {
         case hotKeyFailed(OSStatus)
     }
 
-    private static let signature = OSType(0x4147_484B) // "AGHK"
+    private static let signature = OSType(0x4147_484B)
     private static var nextID: UInt32 = 1
 
     private let binding: Binding
@@ -36,7 +33,6 @@ final class GlobalHotKey {
         unregister()
     }
 
-    /// Installs the Carbon handler and registers the shortcut. A second call while registered does nothing.
     func register() throws {
         guard hotKeyRef == nil else { return }
         var eventType = EventTypeSpec(
@@ -73,7 +69,6 @@ final class GlobalHotKey {
         hotKeyRef = reference
     }
 
-    /// Removes the shortcut and its handler. Does nothing when not registered.
     func unregister() {
         if let hotKeyRef {
             UnregisterEventHotKey(hotKeyRef)
@@ -85,7 +80,6 @@ final class GlobalHotKey {
         }
     }
 
-    /// Calls `onPress` and returns true when the press carries this instance's id; otherwise returns false.
     fileprivate func handlePress(signature: OSType, id: UInt32) -> Bool {
         guard signature == hotKeyID.signature, id == hotKeyID.id else { return false }
         onPress()
@@ -93,8 +87,6 @@ final class GlobalHotKey {
     }
 }
 
-/// The Carbon callback. Application event handlers run on the main thread, so the instance named by
-/// `userData` is reached on the main actor; each instance's handler ignores presses that carry another id.
 private let globalHotKeyHandler: EventHandlerUPP = { _, event, userData in
     guard let event, let userData else { return OSStatus(eventNotHandledErr) }
     var pressed = EventHotKeyID()
@@ -116,6 +108,5 @@ private let globalHotKeyHandler: EventHandlerUPP = { _, event, userData in
         return Unmanaged<GlobalHotKey>.fromOpaque(pointer).takeUnretainedValue()
             .handlePress(signature: signature, id: id)
     }
-    // Carbon passes an event on to the next handler until one returns noErr, so only the owner claims it.
     return handled ? noErr : OSStatus(eventNotHandledErr)
 }

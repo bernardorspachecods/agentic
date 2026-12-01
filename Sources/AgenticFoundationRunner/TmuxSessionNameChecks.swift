@@ -1,8 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// `TmuxSessionName.validate`: `bkf` session names are accepted; every other shape, including a leading
-/// or trailing dash, upper case and a name over 48 characters, is refused.
 func tmuxSessionNameChecks() -> [Outcome] {
     var outcomes = [Outcome]()
     for name in ["bkf-app-1f3a", "main", "a", "0", "work-2", String(repeating: "a", count: 48), "agentic-meu-projeto-3f2a9c"] {

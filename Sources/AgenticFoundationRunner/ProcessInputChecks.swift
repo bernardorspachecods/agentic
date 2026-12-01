@@ -1,15 +1,12 @@
 import Foundation
 import AgenticCore
 
-/// The real process with standard input, on `/bin/sh` only: the input arrives whole, and a cancelled task
-/// leaves no child behind.
 func processInputChecks() async throws -> [Outcome] {
     let base = FileManager.default.temporaryDirectory
         .appendingPathComponent("agentic-core-checks-\(UUID().uuidString)", isDirectory: true)
     try FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: base) }
 
-    // Larger than a pipe's buffer, so it needs the write and the read to run at the same time.
     let large = Data(repeating: UInt8(ascii: "a"), count: 300_000)
     let echoed = try await runShell("cat", input: large)
     let unread = try await runShell("exit 2", input: large)
@@ -20,7 +17,6 @@ func processInputChecks() async throws -> [Outcome] {
         expect("process input: a slow child times out", timedOut is ProcessTimedOut),
     ]
 
-    // The executable does not exist, so anything but a cancellation means that a start was tried.
     let early = Task {
         try? await Task.sleep(for: .seconds(5))
         _ = try await FoundationProcessRunner().run(
@@ -32,7 +28,6 @@ func processInputChecks() async throws -> [Outcome] {
     outcomes.append(expect("process input: a task cancelled before the start starts nothing",
                            earlyError is CancellationError, "threw \(String(describing: earlyError))"))
 
-    // SIGKILL comes 2 seconds after SIGINT, so a child that obeys must be gone before that.
     for (name, trap, limit) in [("a child", "", 1.5), ("a child that ignores SIGINT", "trap '' INT; ", 10)] {
         let pidFile = base.appendingPathComponent(UUID().uuidString)
         let running = Task {
@@ -61,7 +56,6 @@ private func runShell(_ script: String, input: Data = Data(), timeout: TimeInter
     )
 }
 
-/// The pid the child wrote, waited for up to 5 seconds.
 private func writtenPid(_ file: URL) async -> Int32? {
     for _ in 0..<100 {
         if let pid = contents(file).flatMap({ Int32($0.trimmingCharacters(in: .whitespacesAndNewlines)) }) { return pid }

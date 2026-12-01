@@ -1,7 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// `imageURL(forReference:)`: valid, missing, traversal, absolute and symlink references.
 func imageReferenceChecks() throws -> [Outcome] {
     try withSandbox { base in
         let root = base.appendingPathComponent("notes", isDirectory: true)
@@ -43,7 +42,6 @@ func imageReferenceChecks() throws -> [Outcome] {
     }
 }
 
-/// An `assets/` folder that is a link out of the root is refused, not written through.
 func imageAssetsLinkChecks() throws -> [Outcome] {
     try withSandbox { base in
         let root = base.appendingPathComponent("notes", isDirectory: true)

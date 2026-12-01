@@ -36,7 +36,4 @@ print "[agentic] building…"
 "$repo_root/scripts/build-app.sh" debug >/dev/null
 
 print "[agentic] starting a new instance"
-# The app must not inherit the pane it was restarted from: `bkf` would place windows beside it.
-# `-g` opens it in the background, so a restart never takes the owner's focus from the app in front.
-# `--behind` keeps its main window behind other apps' windows until the owner first activates it (`StayBehind`).
 agentic_open_background "$app_bundle"

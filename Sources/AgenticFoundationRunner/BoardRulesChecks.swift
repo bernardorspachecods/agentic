@@ -1,7 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// The folder match of tasks and backlogs to repos, and the rule that says when the board lists `bkf`.
 func boardRulesChecks() -> [Outcome] {
     var outcomes = [Outcome]()
     let repos = [

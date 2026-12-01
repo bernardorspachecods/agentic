@@ -1,10 +1,6 @@
 import AgenticCore
 
 extension NotesModel {
-    /// Applies the search selection rule after the query changed. A search that matches exactly one note
-    /// selects it, as the owner would; clearing the search returns to the selection the search began with,
-    /// unless the owner picked another note during the search. The change goes through `select`, so pending
-    /// text is saved first, as for any selection change.
     func applySearchSelection() {
         let decision = SearchSelection.decide(
             matches: orderedKeys,

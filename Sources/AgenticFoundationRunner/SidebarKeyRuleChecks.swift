@@ -9,13 +9,10 @@ private func keyNote(_ id: String, _ title: String) -> NoteSummary {
     NoteSummary(id: id, title: title, modified: Date(timeIntervalSince1970: 0))
 }
 
-/// A repo row for a hand-built list: the two flags the rule reads are the ones given.
 private func keyRow(_ id: String, expanded: Bool, canToggle: Bool) -> SidebarRow {
     .repo(RepoRow(repoID: id, name: id, count: 1, isExpanded: expanded, hasChildren: canToggle, canToggle: canToggle))
 }
 
-/// `SidebarKeyRule`: which repos a Left or Right press changes (one repo, selected) and which Expand All or
-/// Collapse All changes (every repo), from the rows the sidebars build.
 func sidebarKeyRuleChecks() -> [Outcome] {
     var outcomes = [Outcome]()
     let alpha = keyRepo("alpha", "Alpha")

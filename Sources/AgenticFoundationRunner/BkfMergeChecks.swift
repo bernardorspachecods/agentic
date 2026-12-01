@@ -1,8 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// `bkf merge status --json` decoding and the standing of a task in the queue, the lines the card shows, the
-/// message the owner's move types into the window, and the refusals of the merge and send calls.
 func bkfMergeChecks() throws -> [Outcome] {
     let status = try BkfMergeStatus.decode(Data(bkfSampleMergeStatus.utf8))
     let queue = status.queues[0]
@@ -79,11 +77,7 @@ func bkfMergeChecks() throws -> [Outcome] {
     return outcomes + mergeTellChecks()
 }
 
-/// `askToMerge` and `leaveMergeAndTell`. Asking types the merge message only: no `bkf merge` command runs, the
-/// session enters the queue itself. Leaving runs the merge command first, then the owner's message; no message when
-/// the command fails; and a failed message after the command leaves the queue change in place.
 private func mergeTellChecks() -> [Outcome] {
-    // Fails the `bkf merge <subcommand>` call and answers every other call with success.
     let failing: @Sendable (String) -> BkfRecorder = { subcommand in
         BkfRecorder { arguments in
             if arguments.prefix(2) == ["merge", subcommand] {
@@ -140,7 +134,6 @@ private func mergeTellChecks() -> [Outcome] {
     ]
 }
 
-/// A merge status with one queue whose entries are `(position, task, state)`.
 private func mergeJSON(entries: [(Int, String, String)]) -> String {
     let items = entries.map { #"{"position": \#($0.0), "task": "\#($0.1)", "state": "\#($0.2)"}"# }
     return #"{"schema": 1, "store": "/s", "generation": 1, "queues": [{"entries": [\#(items.joined(separator: ", "))]}]}"#

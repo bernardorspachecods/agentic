@@ -1,14 +1,10 @@
 import AppKit
 import SwiftUI
 
-/// The menu bar panel's own window. `MenuPanelWindowCapture` fills it in when the panel's content
-/// joins its window, and the panel closes itself through it before it acts. The key window is never
-/// used for this, because another window may be key.
 @MainActor
 final class MenuPanelWindow {
     fileprivate(set) weak var window: NSWindow?
 
-    /// Hides the panel. The menu bar item's own window is taken off the screen (`Foreground.hide`), not closed.
     func close() {
         if let window {
             Foreground.hide(window)
@@ -16,8 +12,6 @@ final class MenuPanelWindow {
     }
 }
 
-/// A background view of the panel that hands its hosting window to `MenuPanelWindow`. It draws
-/// nothing and takes no clicks.
 struct MenuPanelWindowCapture: NSViewRepresentable {
     let handle: MenuPanelWindow
 

@@ -1,6 +1,5 @@
 import AgenticCore
 
-/// The one mapping from a voice note failure to the words shown for it.
 enum VoiceNoteMessages {
     static func recording(_ failure: SpeechRecorderFailure) -> String {
         Strings.speechFailure(failure)

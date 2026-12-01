@@ -1,9 +1,5 @@
 import Foundation
 
-/// The entries of one backlog file. Pure: the text is the input, nothing is read from disk.
-///
-/// A leading frontmatter block is skipped. An entry starts at each `### ` heading outside a fenced code
-/// block; its body runs to the next heading of level 1 to 3 outside a fence, or to the end.
 public enum BacklogParser {
     public static func entries(markdown: String, file: String) -> [BacklogEntry] {
         let lines = markdown
@@ -39,7 +35,6 @@ public enum BacklogParser {
         }
     }
 
-    /// Replaces one parsed entry while preserving every character outside its section.
     public static func replacing(
         markdown: String, entry: BacklogEntry, title: String, body: String
     ) throws -> String {
@@ -59,9 +54,6 @@ public enum BacklogParser {
         return ns.replacingCharacters(in: NSRange(location: start, length: end - start), with: replacement)
     }
 
-    // MARK: - Private
-
-    /// The number of lines in the frontmatter block: 0 when there is none (no closing `---` line).
     private static func frontmatterLength(_ lines: [String]) -> Int {
         guard lines.first == "---", let close = lines.dropFirst().firstIndex(of: "---") else { return 0 }
         return close + 1
@@ -71,8 +63,6 @@ public enum BacklogParser {
         line.hasPrefix("```") || line.hasPrefix("~~~")
     }
 
-    /// The level (1 to 3) and the cleaned text of a heading line; nil for any other line. The text is
-    /// trimmed, and trailing `#` characters and spaces are removed.
     private static func heading(_ line: String) -> (level: Int, text: String)? {
         let hashes = line.prefix { $0 == "#" }.count
         guard (1...3).contains(hashes) else { return nil }
@@ -85,7 +75,6 @@ public enum BacklogParser {
         return (hashes, text.trimmingCharacters(in: .whitespaces))
     }
 
-    /// Removes the blank lines at both ends and joins the rest with line feeds; inner lines are kept as is.
     private static func trimBlankLines(_ lines: [String]) -> String {
         let isBlank = { (line: String) in line.trimmingCharacters(in: .whitespaces).isEmpty }
         guard let first = lines.firstIndex(where: { !isBlank($0) }),

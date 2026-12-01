@@ -1,12 +1,6 @@
 import AppKit
 import SwiftUI
 
-/// A multi-line text editor for the board sheets, built on AppKit because SwiftUI's `TextEditor` cannot
-/// intercept a paste. Its text is plain and bound to `text`, updated on every edit. A paste first goes to
-/// `onPaste`, which returns the Markdown to insert at the selection (undoable), or nil to paste as usual.
-/// `focusRequest` makes the text view the first responder once it is in a window: each new value asks again, so a
-/// request that repeats takes the keys too. With no `onPaste`, every
-/// paste is AppKit's, and Paste is validated as in any text view. Tab and Shift+Tab move the focus (`FieldTabNavigation`).
 struct PasteImageTextEditor: NSViewRepresentable {
     @Binding var text: String
     var focusRequest = 0
@@ -31,7 +25,6 @@ struct PasteImageTextEditor: NSViewRepresentable {
         textView.font = TextRole.appKitBodyFont
         textView.textColor = TextRole.appKitBodyColor
         textView.drawsBackground = false
-        // A view made in code has no undo, so Cmd+Z would do nothing in a field that replaced a TextEditor.
         textView.allowsUndo = true
         textView.delegate = context.coordinator
         textView.onPaste = onPaste
@@ -47,7 +40,6 @@ struct PasteImageTextEditor: NSViewRepresentable {
     func updateNSView(_ scrollView: NSScrollView, context: Context) {
         guard let textView = scrollView.documentView as? PasteImageTextView else { return }
         textView.onPaste = onPaste
-        // Only a text that differs from the view is written, so the caret stays where the owner left it.
         if textView.string != text {
             textView.string = text
         }
@@ -61,7 +53,6 @@ struct PasteImageTextEditor: NSViewRepresentable {
 
     final class Coordinator: NSObject, NSTextViewDelegate {
         var text: Binding<String>
-        /// The focus request the view last answered; 0 until one is made.
         var lastFocusRequest = 0
 
         init(text: Binding<String>) {
@@ -75,7 +66,6 @@ struct PasteImageTextEditor: NSViewRepresentable {
     }
 }
 
-/// The text view of `PasteImageTextEditor`: an image paste goes to `onPaste`; every other paste is AppKit's.
 final class PasteImageTextView: NSTextView {
     var onPaste: ((NSPasteboard) -> String?)?
 
@@ -96,14 +86,11 @@ final class PasteImageTextView: NSTextView {
             super.paste(sender)
             return
         }
-        // An empty result is an image paste that failed: the error is shown and nothing is inserted or pasted.
         if !markdown.isEmpty {
             insertText(markdown, replacementRange: selectedRange())
         }
     }
 
-    /// Paste (Cmd+V and Edit > Paste) is enabled for an image too. A plain-text view enables it only for text, so
-    /// without this an image on the clipboard leaves Paste disabled and Cmd+V does nothing.
     override func validateUserInterfaceItem(_ item: any NSValidatedUserInterfaceItem) -> Bool {
         if item.action == #selector(paste(_:)), onPaste != nil, ImagePaste.source(of: .general) != nil {
             return true

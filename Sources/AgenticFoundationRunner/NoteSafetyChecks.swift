@@ -1,7 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// Ids that cannot name a note, and notes that are links leading outside the root.
 func noteIDSafetyChecks() throws -> [Outcome] {
     try withSandbox { base in
         let root = base.appendingPathComponent("notes", isDirectory: true)

@@ -2,14 +2,9 @@ import AgenticCore
 import AppKit
 import SwiftUI
 
-/// The Shortcuts tab of the Settings window: every app shortcut with its current binding, as a grouped form.
-/// Clicking a binding records the next key press. The rules are in Core; this tab shows the result and the
-/// reason a binding was refused, and keeps the row recording so the owner can type another.
 struct ShortcutSettingsTab: View {
     @Environment(ShortcutSettingsModel.self) private var shortcuts
-    /// The row that is recording, if any.
     @State private var recording: ShortcutAction?
-    /// The reason the last binding was refused, shown under its row.
     @State private var notice: ShortcutNotice?
 
     private static let groups: [(title: String, actions: [ShortcutAction])] = [
@@ -63,8 +58,6 @@ struct ShortcutSettingsTab: View {
         notice = nil
     }
 
-    /// Escape cancels; Delete or Backspace removes the shortcut; any other key press with its modifiers is
-    /// assigned, or refused with the reason beside the row.
     private func handle(_ event: NSEvent, for action: ShortcutAction) {
         switch event.keyCode {
         case ShortcutKeyCode.escape:
@@ -92,14 +85,11 @@ struct ShortcutSettingsTab: View {
     }
 }
 
-/// A refused binding's reason, kept with the row it belongs to.
 private struct ShortcutNotice {
     let action: ShortcutAction
     let text: String
 }
 
-/// One shortcut: its name, and a button that shows the binding (or the recording prompt). The notice of a
-/// refused binding sits under it.
 private struct ShortcutRow: View {
     let title: String
     let binding: ShortcutBinding?

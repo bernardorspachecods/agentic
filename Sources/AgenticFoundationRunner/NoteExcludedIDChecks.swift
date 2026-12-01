@@ -1,8 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// `NotesFolder.create(excluding:)`: the excluded id is never chosen, even when its file is gone, and every other id is
-/// chosen as before.
 func excludedIDChecks() throws -> [Outcome] {
     try withSandbox { base in
         let root = base.appendingPathComponent("repo", isDirectory: true)

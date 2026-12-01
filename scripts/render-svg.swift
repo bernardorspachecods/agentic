@@ -1,7 +1,5 @@
 import AppKit
 
-// Renders an SVG to a square PNG with transparency, using AppKit (no other tool is needed).
-// Usage: swift scripts/render-svg.swift <input.svg> <output.png> <pixels>
 let args = CommandLine.arguments
 guard args.count == 4,
       let image = NSImage(contentsOf: URL(fileURLWithPath: args[1])),

@@ -1,8 +1,5 @@
 import AgenticCore
 
-/// `BoardColumnWidths`: the defaults, stored values (missing, invalid, out of range), the precedence of
-/// dragged, reset and built-in widths for each side, the drag of each side in both directions, and the
-/// clamping at both ends.
 func boardColumnWidthsChecks() -> [Outcome] {
     let widths = BoardColumnWidths.resolved(toDo: nil, toMerge: nil)
     return [

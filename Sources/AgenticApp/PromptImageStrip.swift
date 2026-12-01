@@ -1,9 +1,6 @@
 import AppKit
 import SwiftUI
 
-/// A row of thumbnails of the images a to-do's prompt will show, under a board sheet's text. Only the files that
-/// exist are shown; with none, the strip shows nothing. Pressing a thumbnail opens its image larger in a popover.
-/// The thumbnails are lazy: an image is read when its thumbnail appears, so a large file does not hold up the sheet.
 struct PromptImageStrip: View {
     let paths: [String]
 
@@ -22,7 +19,6 @@ struct PromptImageStrip: View {
     }
 }
 
-/// One image of the strip: a button with the image at the strip's height. It opens the image at its larger size.
 private struct PromptImageThumbnail: View {
     let path: String
     @State private var image: NSImage?

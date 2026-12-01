@@ -1,8 +1,6 @@
 import AgenticCore
 import SwiftUI
 
-/// The Keep Awake tab of the Settings window, as a grouped form: first the mode (when the Mac is kept
-/// awake), then the scope of the hold. Its values are the model's; the model saves them.
 struct KeepAwakeSettingsTab: View {
     @Environment(KeepAwakeModel.self) private var keepAwake
 

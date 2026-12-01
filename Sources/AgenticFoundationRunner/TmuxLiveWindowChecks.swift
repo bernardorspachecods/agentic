@@ -1,17 +1,12 @@
 import Foundation
 import AgenticCore
 
-/// A `session` object of a task as `bkf` prints it, with the window and, when given, the session name.
 private func windowSession(_ window: String?, tmuxSession: String? = nil) -> String {
     let windowText = window.map { "\"\($0)\"" } ?? "null"
     let sessionText = tmuxSession.map { ", \"tmux_session\": \"\($0)\"" } ?? ""
     return #"{"tmux_window": \#(windowText)\#(sessionText)}"#
 }
 
-/// `TmuxLauncher.liveWindows()` and `parseWindows` on a recording runner, and the rule `BoardLiveTasks` applies:
-/// a Working or To be merged card stays only while its tmux window exists, a to-do and a failed task are
-/// always listed, a reused window id in another session does not count, and Keep Awake counts only the working
-/// tasks that pass the same rule.
 func tmuxLiveWindowChecks() -> [Outcome] {
     tmuxWindowListingChecks() + boardLiveTaskChecks()
 }
@@ -98,8 +93,6 @@ private func boardLiveTaskChecks() -> [Outcome] {
     ] + sharedWindowReadChecks() + keepAwakeWindowChecks()
 }
 
-/// `BoardLiveTasks.currentWindows`: the one read the board and Keep Awake share. It runs tmux only when a checked
-/// task records a window, and without a tmux binary it reads nothing and answers no windows.
 private func sharedWindowReadChecks() -> [Outcome] {
     let workingWindow = boardTask("w", status: "working", session: windowSession("@3", tmuxSession: "agentic-a"))
     let idle = RecordingRunner { _ in ProcessResult(status: 0, stdout: "@3 agentic-a\n", stderr: "") }
@@ -119,8 +112,6 @@ private func sharedWindowReadChecks() -> [Outcome] {
     ]
 }
 
-/// Keep Awake counts the working tasks that pass the window rule: a working task with its window open counts,
-/// one whose window is closed does not, and a working task with no recorded window does not.
 private func keepAwakeWindowChecks() -> [Outcome] {
     let open = boardTask("open", status: "working", session: windowSession("@3", tmuxSession: "agentic-a"))
     let closed = boardTask("closed", status: "working", session: windowSession("@4", tmuxSession: "agentic-a"))

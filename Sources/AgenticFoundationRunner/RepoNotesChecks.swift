@@ -1,7 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// Which names a repository notes file may have.
 func repoNoteNameChecks() -> [Outcome] {
     let accepted = ["notes", "notes2", "notes9", "notes10", "notes20", "notes100"]
     let rejected = ["notes1", "notes0", "notes02", "notes001", "Notes", "NOTES", "notes ", "notes 2",
@@ -15,7 +14,6 @@ func repoNoteNameChecks() -> [Outcome] {
     return outcomes
 }
 
-/// What a repository folder lists and refuses.
 func repoNotesListChecks() throws -> [Outcome] {
     try withSandbox { base in
         let root = base.appendingPathComponent("repo", isDirectory: true)
@@ -79,7 +77,6 @@ func repoNotesListChecks() throws -> [Outcome] {
     }
 }
 
-/// Creating a note in a repository: first free name, an empty file, and no new folder.
 func repoNotesCreateChecks() throws -> [Outcome] {
     try withSandbox { base in
         let root = base.appendingPathComponent("repo", isDirectory: true)
@@ -122,7 +119,6 @@ func repoNotesCreateChecks() throws -> [Outcome] {
     }
 }
 
-/// A name that differs only by case counts as taken on a case-insensitive disk.
 func repoNotesCaseChecks() throws -> [Outcome] {
     try withSandbox { base in
         let root = base.appendingPathComponent("repo", isDirectory: true)
@@ -139,7 +135,6 @@ func repoNotesCaseChecks() throws -> [Outcome] {
     }
 }
 
-/// What counts as blank in a repository note, and what `discardIfBlank` does about it.
 func repoNotesBlankChecks() throws -> [Outcome] {
     try withSandbox { base in
         let root = base.appendingPathComponent("repo", isDirectory: true)

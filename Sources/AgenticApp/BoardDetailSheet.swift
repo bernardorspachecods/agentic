@@ -1,8 +1,6 @@
 import AgenticCore
 import SwiftUI
 
-/// The card detail sheet: the full title, the repo's name with its folder, the facts of the item from Core,
-/// and the complete body, which scrolls and can be selected. Close and Escape dismiss it.
 struct BoardDetailSheet: View {
     let model: BoardModel
     let item: BoardItem
@@ -54,7 +52,6 @@ struct BoardDetailSheet: View {
                 }
                 .frame(maxHeight: DesignSystem.detailBodyHeight)
             }
-            // A failed save shows here with its OK; the edits stay, and Save waits for the OK.
             if let message = model.message {
                 BoardSheetMessage(text: message) { model.dismissMessage() }
             }
@@ -94,7 +91,6 @@ struct BoardDetailSheet: View {
         .frame(width: DesignSystem.detailSheetWidth)
     }
 
-    /// Cancel and Escape leave the edit: the typed text is dropped, and a failed save's message goes with it.
     private func cancelEdit() {
         title = item.title
         bodyText = item.body

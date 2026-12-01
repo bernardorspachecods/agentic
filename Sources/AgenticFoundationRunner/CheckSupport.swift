@@ -1,16 +1,13 @@
 import Foundation
 import AgenticCore
 
-/// A failure a fake runner throws to stand for a process that could not start.
 struct CheckFailure: Error {
     let message: String
 }
 
-/// One named check: `failure` is nil when it passed.
 struct Outcome {
     let name: String
     let failure: String?
-    /// Set when the check could not run here (for example tmux is missing): printed as SKIP.
     var skipReason: String? = nil
 }
 
@@ -26,12 +23,10 @@ func expectEqual<T: Equatable>(_ name: String, _ actual: T, _ expected: T) -> Ou
     expect(name, actual == expected, "got \(actual), expected \(expected)")
 }
 
-/// Passes only when `body` throws exactly `expected`.
 func expectThrows<T>(_ name: String, _ expected: NotesError, _ body: () throws -> T) -> Outcome {
     expectError(name, expected, body)
 }
 
-/// Passes only when `body` throws exactly `expected`.
 func expectRepoThrows<T>(_ name: String, _ expected: RepoError, _ body: () throws -> T) -> Outcome {
     expectError(name, expected, body)
 }
@@ -47,8 +42,6 @@ func expectError<E: Error & Equatable, T>(_ name: String, _ expected: E, _ body:
     }
 }
 
-/// Runs `body` in a fresh folder under the system temp directory, removed afterwards.
-/// Notes are never read from or written to the real notes folder.
 func withSandbox(_ body: (URL) throws -> [Outcome]) throws -> [Outcome] {
     let base = FileManager.default.temporaryDirectory
         .appendingPathComponent("agentic-core-checks-\(UUID().uuidString)", isDirectory: true)
@@ -61,7 +54,6 @@ func fixedClock(_ date: Date) -> @Sendable () -> Date {
     { date }
 }
 
-/// A date in the local time zone, so names built from it are the same on any machine.
 func localDate(_ year: Int, _ month: Int, _ day: Int, _ hour: Int, _ minute: Int) -> Date {
     Calendar.current.date(from: DateComponents(
         year: year, month: month, day: day, hour: hour, minute: minute
@@ -81,12 +73,10 @@ func exists(_ url: URL) -> Bool {
     FileManager.default.fileExists(atPath: url.path)
 }
 
-/// The file's text as UTF-8, or nil when it cannot be read.
 func contents(_ url: URL) -> String? {
     try? String(contentsOf: url, encoding: .utf8)
 }
 
-/// The names in a directory, sorted; used to show that an operation left a folder as it was.
 func directoryNames(_ url: URL) throws -> [String] {
     try FileManager.default.contentsOfDirectory(atPath: url.path).sorted()
 }

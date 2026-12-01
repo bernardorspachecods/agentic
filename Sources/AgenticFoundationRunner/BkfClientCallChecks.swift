@@ -1,8 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// Each client call: the exact arguments, the environment with the login `PATH`, the timeout, the
-/// body file written then removed, and the typed outcome decoded from the printed text.
 func bkfClientCallChecks() throws -> [Outcome] {
     var outcomes = try bkfClientEditChecks()
     let listRecorder = BkfRecorder { _ in ProcessResult(status: 0, stdout: bkfSampleListing, stderr: "") }

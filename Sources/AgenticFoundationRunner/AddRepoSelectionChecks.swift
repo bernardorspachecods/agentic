@@ -1,7 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// `AddRepoSelection`: which listed repo or folder outside the list the "New To-do" form creates its to-do in.
 func addRepoSelectionChecks() throws -> [Outcome] {
     try withSandbox { base in
         let real = base.appendingPathComponent("Real", isDirectory: true)

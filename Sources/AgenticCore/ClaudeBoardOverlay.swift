@@ -1,9 +1,6 @@
-// The board does not use this file since the board dropped its waiting column; see docs/behavior/board.md, "Dormant: Claude live status".
 import Foundation
 
 
-/// Applies recognized live Claude states to display copies of tasks. Workflow status and non-hook attention remain
-/// sourced from BKF; only the hook's known prompt notes are replaced by an official observation.
 public enum ClaudeBoardOverlay {
     public static let waitingNote = "Claude Code is waiting for your input"
     public static let idleDetail = "Claude Code is idle and ready for your next prompt"
@@ -43,7 +40,6 @@ public enum ClaudeBoardOverlay {
         }
     }
 
-    /// Idle is informational only; it never means that a BKF task has completed.
     public static func isIdle(_ task: BkfTask, statesByTaskID: [String: ClaudeSessionStatus]) -> Bool {
         task.status == .working && task.session?.agent == "claude" && statesByTaskID[task.id] == .idle
     }

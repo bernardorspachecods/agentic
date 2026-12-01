@@ -1,7 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// `PromptImages` (the image references of task text) and the title rule that ignores them.
 func promptImagesChecks() -> [Outcome] {
     let root = URL(fileURLWithPath: "/work/repo")
     var outcomes = [Outcome]()

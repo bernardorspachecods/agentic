@@ -1,6 +1,5 @@
 import AgenticCore
 
-/// The build channel (`BuildChannel`): only `release` is the installed app, and the title marks the rest.
 func buildChannelChecks() -> [Outcome] {
     let base = "Agentic"
     return [

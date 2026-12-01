@@ -1,7 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// A stored task as `bkf` prints it, with the given id, title, kind, parent, status, attention and exit.
 private func detailTask(
     _ id: String, title: String = "Sample title", kind: String = "task", parent: String = "null",
     status: String = "working", attention: String = "null", exit: String = "null", note: String = "a note"
@@ -12,9 +11,6 @@ private func detailTask(
     return try! JSONDecoder().decode(BkfTask.self, from: Data(json.utf8))
 }
 
-/// `BoardCardDetails.build`: the kind badge (none for a plain task), the attention and its note, the
-/// parent title from the whole listing, child counts, the note and exit code of a failed or review task, and the
-/// merge queue standing of a task in To be merged.
 func boardDetailsChecks() -> [Outcome] {
     var outcomes = [Outcome]()
     let parent = detailTask("t-parent", title: "Release plan", kind: "handoff", status: "working")
@@ -103,9 +99,6 @@ private func boardUnitSummaryChecks() -> [Outcome] {
     ]
 }
 
-/// `BoardCardDetails.shown`: an attention reason other than a failed merge is dropped in every column, a failed
-/// merge keeps its reason and note, the unit summary is dropped in Working and kept in the other columns, and a
-/// card with no details stays without details.
 private func boardColumnDetailsChecks() -> [Outcome] {
     let promptNote = #"{"reason": "prompt", "since": "2026-11-20T10:00:00Z", "note": "waiting for your reply"}"#
     let quotaNote = #"{"reason": "quota", "since": "2026-11-20T10:00:00Z", "note": "usage limit reached"}"#

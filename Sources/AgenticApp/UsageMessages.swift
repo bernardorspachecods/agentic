@@ -1,6 +1,5 @@
 import AgenticCore
 
-/// The one mapping from a usage failure to the words shown for it.
 enum UsageMessages {
     static func reason(for error: CodexBarUsageError) -> String {
         switch error {

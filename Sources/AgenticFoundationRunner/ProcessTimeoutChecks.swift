@@ -1,8 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// The timeout in the process seam: a slow child is really terminated, a fast one is unaffected.
-/// The child writes its own pid first, so the check can see whether that process still exists.
 func processTimeoutChecks() throws -> [Outcome] {
     try withSandbox { base in
         let runner = FoundationProcessRunner()
@@ -25,7 +23,6 @@ func processTimeoutChecks() throws -> [Outcome] {
         let pid = contents(URL(fileURLWithPath: pidFile))
             .flatMap { Int32($0.trimmingCharacters(in: .whitespacesAndNewlines)) }
         let stillRunning = pid.map { kill($0, 0) == 0 } ?? true
-        // A child that ignores SIGTERM (the ignore survives exec) must still be killed.
         let stubbornPidFile = base.appendingPathComponent("stubborn-pid").path
         let stubbornStarted = Date()
         var stubbornTimedOut = false

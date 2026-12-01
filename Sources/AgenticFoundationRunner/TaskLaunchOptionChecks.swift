@@ -1,8 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// `RoleChoice` and `TaskLaunchOptions`: the model and the effort reach a shell line, so only the safe shape
-/// passes; the other role and the `--reviewer` text follow from the session role.
 func taskLaunchOptionChecks() -> [Outcome] {
     func choice(model: String = "opus", effort: String = "high", agent: TaskImplementer = .claude) throws -> RoleChoice {
         try RoleChoice(agent: agent, model: model, effort: effort)
@@ -30,7 +28,6 @@ func taskLaunchOptionChecks() -> [Outcome] {
                                 [SessionRole.implementer.other, SessionRole.reviewer.other],
                                 [SessionRole.reviewer, SessionRole.implementer]))
 
-    // Known-valid literals: the choices of the sheet's defaults.
     let session = try! choice()
     let codex = try! choice(model: "gpt-6-luna", agent: .codex)
     let implementing = TaskLaunchOptions(mode: .free, sessionRole: .implementer, session: session, other: codex)

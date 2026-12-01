@@ -1,0 +1,42 @@
+{
+  "roles": {
+    "body": "Body font, primary color. Ordinary text: empty-state lines, names in a list row.",
+    "bodySecondary": "Body font, secondary color. A dimmed or de-emphasized line: \"no repos\", a name of a repo whose folder is gone.",
+    "caption": "Caption font, primary color. A small label or line: the gauge's label and percentage, a notice.",
+    "captionSecondary": "Caption font, secondary color. A small supporting line: resets, paths in a row, settings footnotes.",
+    "groupTitle": "Caption font, semibold, secondary (gray) color. The title of a group of rows, in the menu bar panel and in a window alike: \"Claude\", \"Codex\", \"Open Claude\". The one role for it, so two titles cannot look different.",
+    "subtitle": "Subheadline font, semibold, primary color. The title of a block inside a popover.",
+    "sheetTitle": "Title2 font, semibold, primary color. The most prominent line of a sheet: the title of the task being started.",
+    "explanation": "Callout font, secondary color. A sentence that explains a state, such as a failure reason.",
+    "menuRow": "Body font, primary color. The label of a menu bar panel row at rest.",
+    "menuRowDisabled": "Body font, secondary color. The label of a disabled menu bar panel row.",
+    "menuRowHighlighted": "Body font, white. The label of a menu bar panel row under the pointer, on the highlight.",
+    "cardTitle": "Headline font, primary color. The title of a board card: the most prominent line of the card.",
+    "cardMeta": "Caption2 font, secondary color. A card's repo, kind, parent, child count, units, branch and note lines.",
+    "cardBody": "Caption font, tertiary color. The first lines of a board card's body: the quietest line of the card.",
+    "devBadge": "Caption font, heavy, white. The DEV label on the orange pill of a development build.",
+    "placeholder": "Body font, the system placeholder color. The hint inside an empty field, such as \"Required\", drawn the way a text field draws its prompt.",
+    "noteTitle": "Title3 font, primary color. The line of a voice note: the largest text of the voice note panel, in the compose field and the preview's line."
+  },
+  "modifiers": {
+    "attentionColor": "The primary color, or the warning color when `needsAttention`: a value or symbol that will not last until its reset. Sets no font, so it suits a symbol or a value inside a sized line.",
+    "usageGaugeTint": "The tint of a usage gauge: the accent color, or the warning color when `isLate`.",
+    "menuRowBackground": "The highlight behind a menu bar panel row: the accent color at a menu-like opacity while `isHighlighted`, nothing otherwise. Its corners are `menuRowCornerRadius`.",
+    "boardCardBackground": "The background of a board card: the system's control background, with the card's corners.",
+    "sheetPrimaryButton": "The sheet's primary button: the default action while `isEnabled`, disabled otherwise. A default button keeps its blue fill while disabled, so it stops being the default, and looks like any other disabled button, when it cannot run.",
+    "sheetFieldBox": "The outlined box of a multi-line field in a sheet, like the title field's: a separator outline.",
+    "boardCardSelection": "The outline of a board card: the accent color while `isSelected`, nothing otherwise. The card's corners.",
+    "reportsDropFrame": "Reports the frame of the view as the drop target `target`, in the board's coordinate space.",
+    "boardCardDragged": "The card left in its column while it is dragged: faded.",
+    "boardResizeArea": "The drag area between two board columns: the column spacing wide, the full height, and it takes the pointer. It draws nothing at rest; while `isActive` it draws a thin line down its center. The fill is clear rather than an opacity of 0, because SwiftUI does not hit-test a view that is fully transparent.",
+    "boardGhost": "The copy of a card that follows the pointer while it is dragged: slightly larger and see-through, and it takes no clicks.",
+    "boardPreviewBlock": "The block of a card's terminal preview: a subtle background with rounded corners, and the text clipped to it.",
+    "boardColumnTarget": "The highlight of a board column that a dragged card would drop on: the accent color while `isTarget`.",
+    "boardTrashZone": "The trash zone under the board's columns: a dashed, tinted box. Its fill is stronger while a card that Delete accepts hovers over it.",
+    "devBadgeBackground": "The orange capsule behind the DEV label of a development build.",
+    "barBackground": "The system bar material behind a strip that sits over content, such as the conflict banner.",
+    "voiceNoteSurface": "The surface of the voice note panel: Liquid Glass in a rounded rectangle, with the panel's corners.",
+    "voiceNoteSymbolColor": "The accent color of a symbol that is active (dictating, saved), the secondary color otherwise.",
+    "tagBackground": "The capsule behind a key cap or a tag: a faint shade of the primary color."
+  }
+}

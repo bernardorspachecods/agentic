@@ -1,12 +1,8 @@
 import Foundation
 
-/// The cards of one repo, as the board's sidebar shows them, per column.
 public struct RepoCount: Equatable, Sendable {
-    /// The cards in To-do (stored and backlog).
     public let todo: Int
-    /// The cards in Working.
     public let working: Int
-    /// The cards in To be merged.
     public let toMerge: Int
 
     public init(todo: Int, working: Int, toMerge: Int = 0) {
@@ -15,7 +11,6 @@ public struct RepoCount: Equatable, Sendable {
         self.toMerge = toMerge
     }
 
-    /// The open cards: every column, since each one still holds unfinished work.
     public var open: Int {
         todo + working + toMerge
     }
@@ -28,18 +23,14 @@ public struct RepoCount: Equatable, Sendable {
         }
     }
 
-    /// A repo with no card in any column.
     public static let empty = RepoCount(todo: 0, working: 0, toMerge: 0)
 }
 
-/// The sidebar's totals, derived from the board the caller passes in.
 public enum BoardCounts {
-    /// Counts cards from a listing and its backlog.
     public static func perRepo(tasks: [BkfTask], backlog: [String: [BacklogEntry]]) -> [String: RepoCount] {
         perRepo(columns: BoardColumns.build(tasks: tasks, backlog: backlog))
     }
 
-    /// Counts every card in the given columns by canonical repo path. A folder with no card is absent.
     public static func perRepo(columns: BoardColumns) -> [String: RepoCount] {
         let todo = countByFolder(columns.todo)
         let working = countByFolder(columns.working)
@@ -52,7 +43,6 @@ public enum BoardCounts {
         })
     }
 
-    /// How many items of a column belong to each folder.
     private static func countByFolder(_ items: [BoardItem]) -> [String: Int] {
         var counts: [String: Int] = [:]
         for item in items {

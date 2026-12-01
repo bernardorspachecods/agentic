@@ -12,5 +12,5 @@ Procedures that apply to work in this repository and are not general practice. S
 <!-- BKF:GENERATED-MEMBER-INVENTORY:START -->
 | What it is | Document |
 | --- | --- |
-| How to decide what an Agentic document holds, what belongs in a code comment, and when a document should be split. The structural rules themselves are in AGENTS.md. | [documentacao.md](/repo-library/modules/documentacao.md) |
+| How to decide what an Agentic document holds, why code has no comments, and when a document should be split. The structural rules themselves are in AGENTS.md. | [documentacao.md](/repo-library/modules/documentacao.md) |
 <!-- BKF:GENERATED-MEMBER-INVENTORY:END -->

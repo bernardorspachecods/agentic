@@ -2,9 +2,6 @@ import AgenticCore
 import AppKit
 import Observation
 
-/// Shows a launch error as a native alert. A launch starts in the menu bar panel, which closes when
-/// its action is chosen, so the error cannot be shown there, and the alert needs no main window.
-/// It watches `ReposModel` for the change and is created once, at app level.
 @MainActor
 final class PanelLaunchAlert {
     private let repos: ReposModel
@@ -14,8 +11,6 @@ final class PanelLaunchAlert {
         watch()
     }
 
-    /// Arms one observation of the message. The alert runs after the change is complete, the message
-    /// is cleared once the alert is dismissed, and the observation is armed again after that.
     private func watch() {
         withObservationTracking {
             _ = repos.launchError
@@ -29,7 +24,6 @@ final class PanelLaunchAlert {
 
     private func presentLaunchError() {
         guard let message = repos.launchError else { return }
-        // The agent test copy runs no modal alert: it would wait on the owner's screen. It prints the message instead.
         guard BuildChannel.current.takesForeground else {
             print("agent-test launch error: \(message)")
             repos.acknowledgeLaunchError()

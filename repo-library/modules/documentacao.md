@@ -1,6 +1,6 @@
 ---
 bkf: document
-description: "How to decide what an Agentic document holds, what belongs in a code comment, and when a document should be split. The structural rules themselves are in AGENTS.md."
+description: "How to decide what an Agentic document holds, why code has no comments, and when a document should be split. The structural rules themselves are in AGENTS.md."
 tags: [documentacao, documentation]
 ---
 
@@ -13,7 +13,7 @@ The structural rules (the sentence test as a rule, one owner per topic, docs upd
 | If you need to decide... | Section |
 | --- | --- |
 | Whether one sentence stays | [Applying the test](#applying-the-test) |
-| Whether a fact goes in a comment | [Code comments](#code-comments) |
+| Where a fact goes when the code cannot say it | [Code comments](#code-comments) |
 | How to point at code without going stale | [Pointing to code](#pointing-to-code) |
 | Whether a document should be split | [Splitting a document](#splitting-a-document) |
 | What to avoid when editing a document | [Traps](#traps) |
@@ -27,7 +27,7 @@ Before cutting a rule because the code "already says" it, check whether a constr
 
 ## Code comments
 
-Write a comment where the reason is not visible from the code and a reader changing that spot needs it: a lock order, a trigger that looks redundant, an accepted limit. Put it at the mechanism, in a few lines, and state any known limit there. Do not repeat what the code does, and do not cite line numbers or document sections. If the rule affects user-visible behavior, the owner document keeps the rule; the comment keeps the mechanism.
+Code has no comments, doc comments or docstrings; `bkf comments` reports them. First rename, extract, or add a type or a check. Only what none of them can hold goes to the owner document: a reason, a boundary, a known gap. Where something outside the repository forces the code, write one line `ext: <what forces it>`. The fixtures of the checks keep theirs (`comments.skip` in `.plan-run.json`), because there the comment is the input.
 
 ## Pointing to code
 

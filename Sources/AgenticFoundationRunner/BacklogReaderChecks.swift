@@ -1,7 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// The reader: which backlog files count, and that a missing, linked, folder or unreadable path adds nothing.
 func backlogReaderChecks() throws -> [Outcome] {
     try withSandbox { base in
         let root = base.appendingPathComponent("repo", isDirectory: true)

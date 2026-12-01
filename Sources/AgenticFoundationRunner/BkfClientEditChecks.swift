@@ -1,7 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// Checks task edit arguments, its temporary body file, the updated task, and a refusal from `bkf`.
 func bkfClientEditChecks() throws -> [Outcome] {
     let bodySeen = BkfBox<String>()
     let recorder = BkfRecorder { arguments in

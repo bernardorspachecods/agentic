@@ -9,7 +9,6 @@ private func sidebarNote(_ id: String, _ title: String) -> NoteSummary {
     NoteSummary(id: id, title: title, modified: Date(timeIntervalSince1970: 0))
 }
 
-/// The ids of the rows, in order, as strings: "repo:<id>", "note:<repo>/<note>" or "column:<repo>/<kind>".
 private func rowNames(_ rows: [SidebarRow]) -> [String] {
     rows.map { row in
         switch row.id {
@@ -20,7 +19,6 @@ private func rowNames(_ rows: [SidebarRow]) -> [String] {
     }
 }
 
-/// The flat rows of the Notes and Board sidebars (`SidebarRows`): order, expansion, search, identity.
 func sidebarRowsChecks() -> [Outcome] {
     var outcomes = [Outcome]()
     let alpha = sidebarRepo("alpha", "Alpha")
@@ -93,8 +91,6 @@ func sidebarRowsChecks() -> [Outcome] {
     return outcomes + boardSidebarRowsChecks()
 }
 
-/// The Board rows of `SidebarRows`: the repo rows and their counts, the column rows (zero columns hidden,
-/// To be merged last), and the chevron rule (a repo with no child row has no chevron).
 private func boardSidebarRowsChecks() -> [Outcome] {
     var outcomes = [Outcome]()
     let alpha = sidebarRepo("alpha", "Alpha")

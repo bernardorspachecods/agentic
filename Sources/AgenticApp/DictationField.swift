@@ -2,17 +2,8 @@ import AppKit
 import Carbon.HIToolbox
 import SwiftUI
 
-/// The text field of a voice note capture, which also takes dictation. A short press of the space bar types a
-/// space at the cursor. Held for `DictationTextView.holdSeconds` or more, it types nothing and dictation starts
-/// there: `liveText` (the recorder's transcript) shows at the cursor while `isDictating` is true, and the release
-/// ends it, leaving the final text in place. Return calls `onSubmit` with the text and clears the field. Escape
-/// stops a dictation and removes its live text, or else calls `onEscape`.
-///
-/// The owner runs the recorder: `onHoldBegan` starts it, `onHoldEnded` stops it, and `onDictationCancelled` drops
-/// it. The text itself stays in the field, not in the owner, so a typed text is never lost to a re-render.
 struct DictationField: NSViewRepresentable {
     let placeholder: String
-    /// The text role of the typed text, which sets its font: the body font unless the owner asks for another.
     var role: TextRole = .body
     let liveText: String
     let isDictating: Bool
@@ -64,15 +55,11 @@ struct DictationField: NSViewRepresentable {
     }
 }
 
-/// The text view of `DictationField`. It reads the space bar's press and release itself, so a typed space goes
-/// through AppKit's own editing at the selection, and the live transcript is written at the place dictation began.
 @MainActor
 final class DictationTextView: NSTextView {
-    /// How long the space bar must stay down before dictation starts instead of a space being typed.
     static let holdSeconds: Double = 0.3
 
     var placeholder = ""
-    /// The font of the text, which sizes the line and the placeholder.
     var lineFont = TextRole.appKitBodyFont
     var focusOnAppear = false
     var onHoldBegan: () -> Void = {}
@@ -82,21 +69,15 @@ final class DictationTextView: NSTextView {
     var onSubmit: (String) -> Void = { _ in }
     var onEscape: () -> Void = {}
 
-    /// The space bar is down and its press is not yet resolved: typed as a space, or released after a hold.
     private var spaceIsDown = false
-    /// Runs the hold: after `holdSeconds` it starts dictation. Cancelled by the release or by leaving the field.
     private var holdTask: Task<Void, Never>?
-    /// The hold reached `holdSeconds`, so the release types nothing.
     private var holdFired = false
-    /// Where the live text starts, nil when no dictation is shown here, and its length in UTF-16 units.
     private var liveStart: Int?
     private var liveLength = 0
-    /// The live text as last written, so an unchanged transcript is not written again.
     private var liveShown = ""
     private var resignKeyObserver: NSObjectProtocol?
     private var didFocusOnAppear = false
 
-    /// True from the hold's start until the owner's dictation has ended and its final text is in the field.
     private var isDictating: Bool { liveStart != nil }
 
     isolated deinit {
@@ -105,10 +86,6 @@ final class DictationTextView: NSTextView {
         }
     }
 
-    // MARK: - Owner updates
-
-    /// Shows `text` as the live transcript while the owner's dictation runs. When that dictation has ended, `text`
-    /// is the final transcript and the field stops tracking the place.
     func updateLive(_ text: String, dictating: Bool) {
         guard isDictating else { return }
         showLive(text)
@@ -119,15 +96,12 @@ final class DictationTextView: NSTextView {
         }
     }
 
-    /// Ends a dictation in progress and stops the hold, as the field goes away.
     func teardown() {
         cancelHold()
         if isDictating {
             onHoldEnded()
         }
     }
-
-    // MARK: - Keys
 
     override func keyDown(with event: NSEvent) {
         if hasMarkedText() {
@@ -136,7 +110,6 @@ final class DictationTextView: NSTextView {
         }
         switch Int(event.keyCode) {
         case Int(kVK_Space):
-            // The auto-repeat of a held space bar is swallowed, so a hold types nothing.
             guard !event.isARepeat else { return }
             beginSpacePress()
         case Int(kVK_Return), Int(kVK_ANSI_KeypadEnter):
@@ -153,7 +126,6 @@ final class DictationTextView: NSTextView {
                 onEscape()
             }
         default:
-            // Other keys wait while dictation runs: a typed letter would move the live text's place.
             guard !isDictating else { return }
             super.keyDown(with: event)
         }
@@ -177,7 +149,6 @@ final class DictationTextView: NSTextView {
         }
     }
 
-    /// Tab and Shift+Tab move the focus, except while dictation runs: then they do nothing, as the other keys do.
     override func insertTab(_ sender: Any?) {
         guard !isDictating else { return }
         if !FieldTabNavigation.moveFocus(from: self, backward: false) {
@@ -192,8 +163,6 @@ final class DictationTextView: NSTextView {
         }
     }
 
-    /// Escape reaches this view before the form's Cancel button when it stops a dictation, so the Cancel does not
-    /// end the whole capture.
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         if isDictating, Int(event.keyCode) == Int(kVK_Escape) {
             keyDown(with: event)
@@ -219,8 +188,6 @@ final class DictationTextView: NSTextView {
         holdTask = nil
     }
 
-    // MARK: - Focus
-
     override func becomeFirstResponder() -> Bool {
         let became = super.becomeFirstResponder()
         if became {
@@ -245,7 +212,6 @@ final class DictationTextView: NSTextView {
             self.resignKeyObserver = nil
         }
         guard let window else { return }
-        // Losing key (another app or window) ends a dictation too: the release may never reach this field.
         resignKeyObserver = NotificationCenter.default.addObserver(
             forName: NSWindow.didResignKeyNotification, object: window, queue: .main
         ) { [weak self] _ in
@@ -260,7 +226,6 @@ final class DictationTextView: NSTextView {
         }
     }
 
-    /// Focus left the field: a hold in progress is dropped and a dictation ends, its final text staying in place.
     private func leaveField() {
         cancelHold()
         spaceIsDown = false
@@ -270,8 +235,6 @@ final class DictationTextView: NSTextView {
         }
     }
 
-    // MARK: - Live text
-
     private func beginLive() {
         liveStart = selectedRange().upperBound
         liveLength = 0
@@ -279,7 +242,6 @@ final class DictationTextView: NSTextView {
         onHoldBegan()
     }
 
-    /// Writes `text` as the live text: a space first when the text before the place does not end in one.
     private func showLive(_ text: String) {
         guard let start = liveStart, text != liveShown else { return }
         let before = (string as NSString).substring(to: start)
@@ -293,7 +255,6 @@ final class DictationTextView: NSTextView {
         needsDisplay = true
     }
 
-    /// Takes the live text out, for Escape: nothing is inserted.
     private func removeLive() {
         guard let start = liveStart else { return }
         textStorage?.replaceCharacters(in: NSRange(location: start, length: liveLength), with: "")
@@ -305,14 +266,10 @@ final class DictationTextView: NSTextView {
         needsDisplay = true
     }
 
-    /// Edits are held back while dictation runs, so the live text keeps its place.
     override func shouldChangeText(in affectedCharRange: NSRange, replacementString: String?) -> Bool {
         !isDictating && super.shouldChangeText(in: affectedCharRange, replacementString: replacementString)
     }
 
-    // MARK: - Layout and drawing
-
-    /// One line, or as many as the text wraps to, at the field's width.
     override var intrinsicContentSize: NSSize {
         guard let layoutManager, let textContainer else {
             return NSSize(width: NSView.noIntrinsicMetric, height: 0)

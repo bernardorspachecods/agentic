@@ -1,7 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// `RepoStore.add`: what it accepts, what it refuses, and that it never touches the repo directory.
 func repoAddChecks() throws -> [Outcome] {
     try withSandbox { base in
         let alpha = base.appendingPathComponent("Alpha", isDirectory: true)

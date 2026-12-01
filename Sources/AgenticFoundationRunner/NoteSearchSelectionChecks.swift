@@ -1,7 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// `SearchSelection.decide`: the single-match auto-select and the return on clear, one check per rule.
 func noteSearchSelectionChecks() -> [Outcome] {
     typealias Rule = SearchSelection
     let a = NoteKey(repoID: "r", noteID: "a")
@@ -14,7 +13,6 @@ func noteSearchSelectionChecks() -> [Outcome] {
                     saved: saved, savedExists: savedExists)
     }
 
-    // The first query change saves the selection, then selects the single match.
     let first = decide(matches: [a], current: b)
     var outcomes = [
         expectEqual("search select: the first change saves the selection it found",
@@ -26,7 +24,6 @@ func noteSearchSelectionChecks() -> [Outcome] {
                     decide(matches: [a], current: nil).saved, Rule.Saved(key: nil)),
     ]
 
-    // Zero matches keep the selection and the saved state.
     let none = decide(matches: [], current: b, saved: Rule.Saved(key: b))
     outcomes += [
         expectEqual("search select: no match keeps the selection", none.change, .keep),
@@ -34,21 +31,18 @@ func noteSearchSelectionChecks() -> [Outcome] {
         expect("search select: no match keeps a hand-picked selection unmarked", !none.autoSelected),
     ]
 
-    // Two matches select nothing.
     let two = decide(matches: [a, c], current: b, saved: Rule.Saved(key: b))
     outcomes += [
         expectEqual("search select: two matches do not auto-select", two.change, .keep),
         expect("search select: two matches leave the selection unmarked", !two.autoSelected),
     ]
 
-    // A single match that is already selected is not marked: clearing will not move it.
     let already = decide(matches: [a], current: a, saved: Rule.Saved(key: b))
     outcomes += [
         expectEqual("search select: a single match already selected is kept", already.change, .keep),
         expect("search select: a single match already selected is not auto", !already.autoSelected),
     ]
 
-    // Auto-selected stays marked while the match count holds at one, and while it drops to zero or rises to two.
     let stillOne = decide(matches: [a], current: a, auto: true, saved: Rule.Saved(key: b))
     outcomes += [
         expectEqual("search select: an auto-selected single match stays selected", stillOne.change, .keep),
@@ -60,7 +54,6 @@ func noteSearchSelectionChecks() -> [Outcome] {
                risesToTwo.change == .keep && risesToTwo.autoSelected),
     ]
 
-    // A count going 2 -> 1 -> 0, then clearing: the saved note comes back.
     let twoStep = decide(matches: [a, c], current: b)
     let oneStep = decide(matches: [a], current: b, saved: twoStep.saved)
     let zeroStep = decide(matches: [], current: a, auto: oneStep.autoSelected, saved: oneStep.saved)
@@ -77,7 +70,6 @@ func noteSearchSelectionChecks() -> [Outcome] {
         expect("search select: clearing removes the auto mark", !clearStep.autoSelected),
     ]
 
-    // Clearing with no auto-selected note, or with no search, changes nothing.
     outcomes += [
         expectEqual("search select: clearing with no search keeps the selection",
                     decide(matches: [], blank: true, current: a, auto: true, saved: nil).change, .keep),
@@ -90,24 +82,20 @@ func noteSearchSelectionChecks() -> [Outcome] {
                decide(matches: [], blank: true, current: c, saved: Rule.Saved(key: b), savedExists: true).saved == nil),
     ]
 
-    // A note picked by hand during the search, then cleared: the note stays.
     let picked = decide(matches: [], blank: true, current: c, auto: false, saved: Rule.Saved(key: b), savedExists: true)
     outcomes.append(expectEqual("search select: a hand-picked note is kept on clear", picked.change, .keep))
 
-    // A saved note that disappeared: clearing selects nothing.
     let gone = decide(matches: [], blank: true, current: a, auto: true, saved: Rule.Saved(key: b), savedExists: false)
     outcomes += [
         expectEqual("search select: a saved note that disappeared is not selected", gone.change, .select(nil)),
         expect("search select: a saved note that disappeared ends the search", gone.saved == nil),
     ]
 
-    // With no note open when the search began, clearing deselects the auto-selected note.
     outcomes.append(expectEqual("search select: no note open before the search clears to nothing",
                                 decide(matches: [], blank: true, current: a, auto: true,
                                        saved: Rule.Saved(key: nil)).change,
                                 .select(nil)))
 
-    // A single match replaces a note picked by hand, as the rule says.
     outcomes.append(expectEqual("search select: a single match replaces a hand-picked note",
                                 decide(matches: [a], current: c, saved: Rule.Saved(key: b)).change, .select(a)))
     return outcomes

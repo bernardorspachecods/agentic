@@ -1,7 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// Writes only the selected section, finds it by its parsed identity, and refuses a stale or unsafe target.
 func backlogWriterChecks() throws -> [Outcome] {
     try withSandbox { base in
         let root = base.appendingPathComponent("repo", isDirectory: true)

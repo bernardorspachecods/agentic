@@ -1,13 +1,10 @@
 import Foundation
 import AgenticCore
 
-/// The highlight ranges of a search query (`SearchMatches`): the words, repeats, case, accents, overlaps and blanks.
 func searchMatchesChecks() -> [Outcome] {
-    /// The matched text of each range, in order.
     func hits(_ query: String, _ text: String) -> [String] {
         SearchMatches.ranges(of: query, in: text).map { String(text[$0]) }
     }
-    /// The offsets, in characters, of each range's start, in order.
     func starts(_ query: String, _ text: String) -> [Int] {
         SearchMatches.ranges(of: query, in: text).map { text.distance(from: text.startIndex, to: $0.lowerBound) }
     }

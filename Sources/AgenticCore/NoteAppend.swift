@@ -1,20 +1,6 @@
 import Foundation
 
-/// Adds one line to a section of a Markdown notes text. Pure: the text is the input, nothing is read from disk.
-///
-/// A section is a heading (`#` to `######`, a space, then text) whose trimmed text equals the section name,
-/// ignoring case; the first match wins. Its body runs to the next heading of the same or a higher level, or to
-/// the end. Headings inside a fenced code block are not headings.
-///
-/// A two-part section `Parent > Child` looks for the child only inside its parent's body. See `appending`.
 public enum NoteAppend {
-    /// The text with `line` added after the last non-blank line of the section, or in a new `### section`
-    /// at the end when no section matches. Every other line is kept as it was. The result ends with a newline.
-    ///
-    /// For `Parent > Child` (split at the first `>`, each part trimmed): the line goes after the child's last
-    /// non-blank line. A missing child is added at the end of the parent's body, after a blank line, as a heading
-    /// one level below the parent. A missing parent is added with the child, as `## Parent` and `### Child` and
-    /// the line, at the end of the text or, when `newParentAtTop` is true, at its start followed by a blank line.
     public static func appending(line: String, toSection section: String, in text: String,
                                  newParentAtTop: Bool = false) -> String {
         var lines = text.components(separatedBy: "\n")
@@ -39,14 +25,11 @@ public enum NoteAppend {
         return lines.joined(separator: "\n") + "\n"
     }
 
-    // MARK: - Private
-
     private struct Heading {
         let level: Int
         let text: String
     }
 
-    /// The heading of each line: nil for every line that is not a heading, including lines inside a fence.
     private static func headingLines(_ lines: [String]) -> [Heading?] {
         var inFence = false
         return lines.map { line in
@@ -70,23 +53,19 @@ public enum NoteAppend {
         line.trimmingCharacters(in: .whitespaces).isEmpty
     }
 
-    /// The first heading within `range` whose text matches `name` ignoring case, or nil.
     private static func sectionStart(_ name: String, in headings: [Heading?], within range: Range<Int>) -> Int? {
         let wanted = name.trimmingCharacters(in: .whitespaces).lowercased()
         return range.first(where: { headings[$0]?.text.lowercased() == wanted })
     }
 
-    /// The index of the next heading of `level` or higher after `start`, or `limit` when there is none before it.
     private static func sectionEnd(from start: Int, level: Int, in headings: [Heading?], limit: Int) -> Int {
         (start + 1..<limit).first(where: { (headings[$0]?.level ?? 7) <= level }) ?? limit
     }
 
-    /// The index at which a line goes: after the last non-blank line of `start+1..<end`, or right after `start`.
     private static func insertionPoint(after start: Int, end: Int, in lines: [String]) -> Int {
         (lines[(start + 1)..<end].lastIndex(where: { !isBlank($0) }) ?? start) + 1
     }
 
-    /// Adds the line under `Parent > Child`: inside the child's body, or as a new child in the parent, or as a new parent.
     private static func appendingChild(line: String, child: String, parent: String, text: String, lines: [String],
                                        headings: [Heading?], newParentAtTop: Bool) -> String {
         guard let start = sectionStart(parent, in: headings, within: headings.indices),
@@ -106,7 +85,6 @@ public enum NoteAppend {
         return result.joined(separator: "\n") + "\n"
     }
 
-    /// Adds `## parent`, `### child` and the line, at the end or at the start of the text.
     private static func appendingNewParent(line: String, parent: String, child: String, to text: String,
                                            atTop: Bool) -> String {
         let block = "## \(parent)\n### \(child)\n\(line)\n"
@@ -114,7 +92,6 @@ public enum NoteAppend {
         return text.isEmpty ? block : block + "\n" + text
     }
 
-    /// Adds `block` (whole lines, ending with a newline) at the end, after one blank line unless the text already ends with one.
     private static func appendingBlock(_ block: String, to text: String) -> String {
         var base = text
         if !base.isEmpty {

@@ -1,8 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// `MenuBarAction`: the default, the stored text and its fallback, the round trip, the form choice of each
-/// action, the buttons under the list in their fixed order, and which rows and buttons are enabled.
 func menuBarActionChecks() -> [Outcome] {
     [
         expectEqual("menu bar action: default is start", MenuBarAction.default, .start),
@@ -33,8 +31,6 @@ func menuBarActionChecks() -> [Outcome] {
     ] + menuBarEnablementChecks()
 }
 
-/// `MenuBarAction.isEnabled`: a row needs its folder; Open Claude's row waits for a launch, the other two rows and
-/// every button wait for the open sheet and a running start.
 private func menuBarEnablementChecks() -> [Outcome] {
     func enabled(
         _ action: MenuBarAction, _ control: MenuBarControl, folder: Bool = true, launching: Bool = false,

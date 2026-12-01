@@ -1,16 +1,9 @@
 import AgenticCore
 import SwiftUI
 
-/// The start options of a to-do, shared by the Start Task sheet and the Task choice of the New To-do sheet:
-/// the session (agent, model, effort and role), the other model (Independent or None, then its own agent,
-/// model and effort) and the mode, with the Remote Control toggle for Claude. It yields sections for the
-/// sheet's `BoardSheetForm`. The rules and the memory are in `BoardStartMemory` and the model; this view only
-/// shows and changes the `values` the owner chose. The controls take keyboard focus, with the system's focus ring, when
-/// Keyboard Navigation is on in macOS.
 struct BoardStartForm: View {
     let model: BoardModel
     @Binding var values: BoardStartValues
-    /// The agents turned on in Settings, saved under the same keys as the usage panel's choice. An open sheet follows a change at once.
     @AppStorage(SettingsKeys.usageShowsClaude) private var storedClaude: Bool?
     @AppStorage(SettingsKeys.usageShowsCodex) private var storedCodex: Bool?
 
@@ -52,7 +45,6 @@ struct BoardStartForm: View {
             }
         }
         .onChange(of: values.sessionRole) { _, role in
-            // A reviewing session almost always has a separate implementer, so it starts independent.
             if role == .reviewer { values.independent = true }
         }
         .onChange(of: values.session.agent) { _, agent in
@@ -66,8 +58,6 @@ struct BoardStartForm: View {
         }
     }
 
-    /// The labeled rows of one model: its agent, model and effort. The agent row is offered only when more than
-    /// one agent is on; with one, the model and effort still show.
     @ViewBuilder
     private func slotRows(_ slot: Binding<RoleSlot>) -> some View {
         if visibility.implementers.count > 1 {

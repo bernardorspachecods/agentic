@@ -2,7 +2,6 @@ import AgenticCore
 import SwiftUI
 
 extension ShortcutBinding {
-    /// The SwiftUI key of this binding.
     var keyEquivalent: KeyEquivalent {
         KeyEquivalent(key)
     }
@@ -18,8 +17,6 @@ extension ShortcutBinding {
 }
 
 extension View {
-    /// Gives a menu command the owner's shortcut for `action`. An action with no binding gets no
-    /// `keyboardShortcut` at all, so no key is taken.
     @ViewBuilder
     func shortcut(_ action: ShortcutAction, _ shortcuts: ShortcutSettingsModel) -> some View {
         if let binding = shortcuts.binding(for: action) {

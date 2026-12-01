@@ -1,21 +1,13 @@
 import Foundation
 
-/// Reads and changes agent tasks and opens sessions by running the `bkf` command. The app never
-/// touches the task store itself. Every call is an argument array run through `runner` with the
-/// login `PATH`, never through a shell, and each one is refused before any process starts when the
-/// executable is missing.
 public struct BkfClient: Sendable {
-    /// The seconds a `bkf` call gets before it is terminated.
     public let timeout: TimeInterval
 
-    /// Finds `bkf` each time a command runs, so a `bkf` installed while the app runs is used without a relaunch.
     let locate: @Sendable () -> URL?
     let runner: any ProcessRunning
     let path: @Sendable () -> String
     let baseEnvironment: @Sendable () -> [String: String]
 
-    /// - Parameter locate: returns the `bkf` executable, or nil when none is installed. Called at every
-    ///   command, so the default finds `bkf` on each call.
     public init(
         locate: @escaping @Sendable () -> URL? = { BkfLocator.find() },
         runner: any ProcessRunning = FoundationProcessRunner(),
@@ -30,14 +22,11 @@ public struct BkfClient: Sendable {
         self.baseEnvironment = environment
     }
 
-    /// `bkf task list --json`: the store, its generation and every task.
     public func list() throws -> BkfTaskListing {
         let text = try run(["task", "list", "--json"])
         return try parse(text, BkfTaskListing.decode)
     }
 
-    /// `bkf task new`: a new task in `repoPath`. The body goes through a temporary file, removed
-    /// when the call returns. `source` and `kind` are passed only when set.
     public func create(
         repoPath: String, title: String, body: String = "", source: String? = nil, kind: BkfKind? = nil
     ) throws -> BkfTask {
@@ -61,8 +50,6 @@ public struct BkfClient: Sendable {
         }
     }
 
-    /// `bkf task edit ID`: changes a task title and body. The body goes through a temporary file,
-    /// removed when the call returns. `bkf` decides whether the task is still editable.
     public func edit(id: String, title: String, body: String) throws -> BkfTask {
         let bodyFile = FileManager.default.temporaryDirectory
             .appendingPathComponent("bkf-body-\(UUID().uuidString).md")
@@ -77,43 +64,33 @@ public struct BkfClient: Sendable {
         }
     }
 
-    /// `bkf merge status --json`: every merge queue of the store. Read only.
     public func mergeStatus() throws -> BkfMergeStatus {
         let text = try run(["merge", "status", "--json"])
         return try parse(text, BkfMergeStatus.decode)
     }
 
-    /// `bkf merge leave --task ID`: the task leaves the merge queue.
     public func mergeLeave(id: String) throws {
         _ = try run(["merge", "leave", "--task", try Self.checkedID(id)])
     }
 
-    /// Asks the task's session to merge its work: types `MergeQueueText.asked` into its window. The app does not
-    /// enter the queue; the session does, and the card moves to To be merged only then.
     public func askToMerge(id: String) throws {
         try send(id: id, text: MergeQueueText.asked)
     }
 
-    /// Takes a task out of the merge queue, then types `MergeQueueText.left` into its window. A failed leave sends
-    /// nothing, and a failed message does not undo the leave.
     public func leaveMergeAndTell(id: String) throws {
         try mergeLeave(id: id)
         try send(id: id, text: MergeQueueText.left)
     }
 
-    /// `bkf task send --text TEXT ID`: types the text into the task's window, as the owner would. A text that
-    /// starts with a dash is refused before any process starts, so it is never read as an option.
     public func send(id: String, text: String) throws {
         guard !text.hasPrefix("-") else { throw BkfError.usage("message starts with a dash") }
         _ = try run(["task", "send", "--text", text, try Self.checkedID(id)])
     }
 
-    /// `bkf task delete ID`.
     public func delete(id: String) throws {
         _ = try run(["task", "delete", try Self.checkedID(id)])
     }
 
-    /// `bkf launch AGENT --dir D ... --no-attach --json`: what the launch opened.
     public func launch(_ request: BkfLaunchRequest) throws -> BkfLaunchOutcome {
         var arguments = ["launch", request.agent.rawValue, "--dir", request.dir]
         if let task = request.task {
@@ -144,7 +121,6 @@ public struct BkfClient: Sendable {
         return try parse(text) { try JSONDecoder().decode(BkfLaunchOutcome.self, from: $0) }
     }
 
-    /// `bkf launch --session-name --dir D`: the tmux session name a launch in that folder would use.
     public func sessionName(forRepoAt dir: String) throws -> String {
         let text = try run(["launch", "--session-name", "--dir", dir])
         let name = text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -152,13 +128,10 @@ public struct BkfClient: Sendable {
         return name
     }
 
-    /// Runs `bkf` with `arguments` and returns its standard output, or the typed error for its status.
     func run(_ arguments: [String]) throws -> String {
         guard let executable = locate(), ExecutableFile.isRunnable(executable) else { throw BkfError.notInstalled }
         var environment = baseEnvironment()
         environment["PATH"] = path()
-        // The app is never inside a tmux pane: whatever started it (a shell in tmux, say) must not make
-        // `bkf` place the new window beside that pane's window instead of by the repo's rule.
         environment.removeValue(forKey: "TMUX")
         environment.removeValue(forKey: "TMUX_PANE")
         let result: ProcessResult
@@ -181,7 +154,6 @@ public struct BkfClient: Sendable {
         }
     }
 
-    /// The first non-empty line of standard error, without the `bkf task: ` or `bkf launch: ` prefix.
     static func message(_ stderr: String) -> String {
         let line = stderr.components(separatedBy: "\n")
             .map { $0.trimmingCharacters(in: .whitespaces) }
@@ -192,15 +164,11 @@ public struct BkfClient: Sendable {
         return line.isEmpty ? "bkf printed no message" : line
     }
 
-    /// A task id that cannot be read as an option. `bkf` also checks its ids; this stops a value
-    /// such as `--all` from being taken as a flag before anything runs.
     static func checkedID(_ id: String) throws -> String {
         guard !id.isEmpty, !id.hasPrefix("-") else { throw BkfError.usage("task id is empty or starts with a dash") }
         return id
     }
 
-    /// Decodes output with `read`. A `BkfError` from `read` passes through; any other decoding
-    /// failure becomes `badOutput`, so a field the contract does not describe never reaches the app.
     func parse<T>(_ text: String, _ read: (Data) throws -> T) throws -> T {
         do {
             return try read(Data(text.utf8))

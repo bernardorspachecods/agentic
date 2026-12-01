@@ -1,7 +1,5 @@
 import AgenticCore
 
-/// `StayBehind`: which windows stay behind for a build channel and its launch arguments, when the owner's app
-/// holds them, and which window levels the agent test copy's observer lowers.
 func stayBehindChecks() -> [Outcome] {
     let test = BuildChannel(infoValue: "agenttest")
     let owner = BuildChannel(infoValue: "dev")

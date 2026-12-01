@@ -1,8 +1,6 @@
 import Foundation
 import AgenticCore
 
-// Each check prints `PASS <name>` or `FAIL <name>: <why>`; the runner exits 1 if any fails.
-// A group that cannot set up its folder prints one `FAIL` line for the whole group.
 let groups: [(name: String, run: () async throws -> [Outcome])] = [
     ("app identity", { [Outcome(name: "AgenticCore app name is Agentic",
                                 failure: AgenticInfo.appName == "Agentic" ? nil : "name is \(AgenticInfo.appName)")] }),

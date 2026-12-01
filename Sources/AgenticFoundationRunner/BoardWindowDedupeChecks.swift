@@ -1,22 +1,16 @@
 import Foundation
 import AgenticCore
 
-/// A session object of a task as `bkf` prints it, with the window and, when given, the session name.
 private func sessionOf(_ window: String, _ tmuxSession: String? = nil) -> String {
     let sessionText = tmuxSession.map { ", \"tmux_session\": \"\($0)\"" } ?? ""
     return #"{"tmux_window": "\#(window)"\#(sessionText)}"#
 }
 
-/// The ids of the tasks `BoardLiveTasks.listed` keeps, in listing order.
 private func kept(_ tasks: [BkfTask], _ windows: [LiveTmuxWindow]) -> [String] {
     BoardLiveTasks.listed(tasks, windows: windows).map(\.id)
 }
 
-/// One card per live window (`BoardLiveTasks.listed`, step 2): the real shape of several cards on one window, the
-/// newest card winning, ties by id, to-merge and merge-failed cards never hidden, failed and unit cards exempt,
-/// to-do cards untouched, and a window id reused in another session not hiding the live card.
 func boardWindowDedupeChecks() -> [Outcome] {
-    // Three live windows, seven cards: @94 has a handoff and three session cards, @96 a handoff and a session card.
     let shape = [
         boardTask("h-94", status: "working", updated: "2026-11-20T10:00:00Z", kind: "handoff", session: sessionOf("@94", "agentic-a")),
         boardTask("s-94-a", status: "working", updated: "2026-11-20T10:05:00Z", session: sessionOf("@94", "agentic-a")),

@@ -1,7 +1,6 @@
 import AgenticCore
 import Foundation
 
-/// Builds the values a board card renders from one item and the listing it came from.
 extension BoardModel {
     func facts(
         _ item: BoardItem, column: BoardColumnKind, showRepoName: Bool, repos: [Repo], tasks: [BkfTask],

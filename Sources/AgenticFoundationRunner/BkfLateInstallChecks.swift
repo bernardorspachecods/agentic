@@ -1,13 +1,10 @@
 import Foundation
 import AgenticCore
 
-/// A place a fake `bkf` can be put, read by the client's locator at each call.
 private final class LocatedBinary: @unchecked Sendable {
     var url: URL?
 }
 
-/// The client finds `bkf` at each command: a missing `bkf` is refused, then a `bkf` installed after the
-/// client was made is used by the next call, with no new client.
 func bkfLateInstallChecks() -> [Outcome] {
     let binary = LocatedBinary()
     let runner = BkfRecorder { _ in ProcessResult(status: 0, stdout: "{}", stderr: "") }

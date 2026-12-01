@@ -5,7 +5,6 @@ private let clock = fixedClock(Date(timeIntervalSince1970: 1_700_000_000.5))
 private let stamp = "1700000000500"
 private let folderName = ".notes-assets"
 
-/// Images of a repository note: a hidden folder under the repo root, never listed as a note.
 func repoNotesImageChecks() throws -> [Outcome] {
     try withSandbox { base in
         let root = base.appendingPathComponent("repo", isDirectory: true)
@@ -56,7 +55,6 @@ func repoNotesImageChecks() throws -> [Outcome] {
     }
 }
 
-/// Saving an image never creates the repo folder, and a hidden folder that is a link out is refused.
 func repoNotesImageSafetyChecks() throws -> [Outcome] {
     try withSandbox { base in
         let missing = base.appendingPathComponent("gone", isDirectory: true)

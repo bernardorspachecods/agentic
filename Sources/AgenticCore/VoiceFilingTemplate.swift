@@ -1,9 +1,6 @@
 import Foundation
 
-/// The texts of the voice filing requests (`prompt-v2.md`, tested) and the catalog lines the model reads.
-/// Placeholders: `{{TODAY}}`, `{{CATALOG}}`, `{{TRANSCRIPT}}`, `{{DRAFT_JSON}}`, `{{INSTRUCTION}}`.
 enum VoiceFilingTemplate {
-    /// The opening and the rules, shared by the filing and the revision request.
     static let common = """
         You file a spoken idea into the owner's notes. Today is {{TODAY}}. The repositories, their notes files and each file's headings:
         {{CATALOG}}
@@ -20,7 +17,6 @@ enum VoiceFilingTemplate {
         - Write the line in the language the owner spoke. If Portuguese, write Portuguese from Portugal, never Brazilian Portuguese (ecrã not tela, ficheiro not arquivo, correr not rodar, telemóvel not celular, tu not você).
         """
 
-    /// The examples and the spoken idea, closing the filing request.
     static let examples = """
 
         Examples:
@@ -32,7 +28,6 @@ enum VoiceFilingTemplate {
         Spoken idea (transcribed): "{{TRANSCRIPT}}"
         """
 
-    /// The current proposal and the correction, closing the revision request.
     static let revisionTail = """
 
 
@@ -42,7 +37,6 @@ enum VoiceFilingTemplate {
         Return the whole proposal again with the correction applied. Change only what the correction asks; keep everything else as it is.
         """
 
-    /// One line per repository, then one line per file of it, as `prompt-v2.md` shows them.
     static func catalogLines(_ repos: [VoiceFilingRepo]) -> String {
         repos.flatMap { repo -> [String] in
             ["- \(repo.name): \(repo.about)"] + repo.files.map { file in
@@ -54,7 +48,6 @@ enum VoiceFilingTemplate {
         }.joined(separator: "\n")
     }
 
-    /// Each heading of `file` with its `#`s, e.g. `### to do list`.
     private static func headingLines(_ file: VoiceFilingFile) -> [String] {
         file.headings.map { String(repeating: "#", count: $0.level) + " " + $0.text }
     }

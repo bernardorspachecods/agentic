@@ -1,7 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// Records every call and answers with `answer`. It never starts a process.
 final class CodexBarRecorder: ProcessRunning, @unchecked Sendable {
     struct Call: Equatable {
         let executable: URL
@@ -35,7 +34,6 @@ final class CodexBarRecorder: ProcessRunning, @unchecked Sendable {
     }
 }
 
-/// The client runs exactly the agreed command, through the seam, and parses what it prints.
 func codexBarClientChecks() throws -> [Outcome] {
     let shell = URL(fileURLWithPath: "/bin/sh")
     let clock = Date(timeIntervalSince1970: 1_000)
@@ -53,8 +51,6 @@ func codexBarClientChecks() throws -> [Outcome] {
     ]
 }
 
-/// Typed failures: each one comes from the place the brief names, and nothing is run when a
-/// refusal is due before the process starts.
 func codexBarErrorChecks() throws -> [Outcome] {
     try withSandbox { base in
         let folder = base.appendingPathComponent("a-folder", isDirectory: true)
@@ -105,7 +101,6 @@ func codexBarErrorChecks() throws -> [Outcome] {
     }
 }
 
-/// `CodexBarLocator.find`: the default list, and the first runnable candidate wins.
 func codexBarLocatorChecks() throws -> [Outcome] {
     try withSandbox { base in
         let plain = base.appendingPathComponent("not-executable")

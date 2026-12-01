@@ -1,7 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// `AddPresentation`: which places count as open, when the window shows a message, and what a request to open the form does.
 func addPresentationChecks() -> [Outcome] {
     [
         expectEqual("add presentation: none is not open", AddPresentation.none.isOpen, false),
@@ -36,8 +35,6 @@ func addPresentationChecks() -> [Outcome] {
     ]
 }
 
-/// `AddPresentation` and `AddTaskChoice`: the choices each place offers and their order, the choice the form opens on,
-/// which choices are remembered, and which may use a folder outside the list.
 func addTaskChoiceChecks() -> [Outcome] {
     [
         expectEqual("add choice: the sheet offers Note, To-do, Task and Claude in that order",

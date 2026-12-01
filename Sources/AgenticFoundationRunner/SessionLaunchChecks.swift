@@ -1,8 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// `SessionLaunch`: the standard session is Claude with no model and no effort; a model and an effort pass
-/// only in the safe shape; the request carries the folder and the size and no task or prompt.
 func sessionLaunchChecks() -> [Outcome] {
     var outcomes = [Outcome]()
     let standard = SessionLaunch.standard

@@ -1,9 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// The real process path: a fake `bkf` shell script in a sandbox folder, run through
-/// `FoundationProcessRunner`. It checks its own arguments and prints a canned listing, and a second
-/// fake refuses on standard error. The user's `bkf` and store are never run or read.
 func bkfProcessChecks() throws -> [Outcome] {
     try withSandbox { base in
         let listingFile = base.appendingPathComponent("listing.json")

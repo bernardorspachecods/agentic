@@ -1,14 +1,9 @@
 import AppKit
 
-/// The floating panel that shows a voice note while it runs. It never activates the app: `Foreground` shows it
-/// with `orderFrontRegardless`, so the app in front keeps focus. It can become key, but only `Foreground` makes it
-/// key, for a typed capture, so its text field gets the keyboard.
 final class VoiceNotePanel: NSPanel {
-    /// Called on Escape while the panel is key. Escape from another app is not caught here.
     var onCancel: (() -> Void)?
 
     init(content: NSView) {
-        // The style mask is fixed here: changing it after creation is unreliable.
         super.init(
             contentRect: .zero,
             styleMask: [.nonactivatingPanel, .borderless],
@@ -17,8 +12,6 @@ final class VoiceNotePanel: NSPanel {
         )
         isFloatingPanel = true
         hidesOnDeactivate = false
-        // The panel has no frame of its own: its content draws the glass surface, and the window shows the
-        // system shadow around it.
         isOpaque = false
         backgroundColor = .clear
         hasShadow = true

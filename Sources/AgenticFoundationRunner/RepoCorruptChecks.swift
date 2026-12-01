@@ -1,7 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// A list file that cannot be decoded throws on every operation and keeps its exact bytes.
 func repoCorruptChecks() throws -> [Outcome] {
     try withSandbox { base in
         let dir = base.appendingPathComponent("Alpha", isDirectory: true)

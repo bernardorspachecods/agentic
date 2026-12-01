@@ -1,6 +1,5 @@
 import Foundation
 
-/// Errors that keep a backlog edit from changing a file the reader would not accept or an entry that moved.
 public enum BacklogWriteError: Error, Equatable {
     case invalidFile
     case unsafeFile
@@ -9,9 +8,7 @@ public enum BacklogWriteError: Error, Equatable {
     case invalidTitle
 }
 
-/// Writes one backlog section while leaving all text outside the section intact.
 public enum BacklogWriter {
-    /// Replaces an entry only when its heading and body still match the entry the user opened.
     @discardableResult
     public static func update(
         repoRoot: URL, entry: BacklogEntry, title: String, body: String
@@ -35,7 +32,6 @@ public enum BacklogWriter {
         guard let index = BacklogParser.entries(markdown: original, file: entry.file).firstIndex(of: entry) else {
             throw BacklogWriteError.entryChanged
         }
-        // Re-read immediately before replacing, so an edit made while the save was being prepared is retained.
         guard let latestAttributes = try? FileManager.default.attributesOfItem(atPath: url.path),
               latestAttributes[.type] as? FileAttributeType == .typeRegular else {
             throw BacklogWriteError.unsafeFile

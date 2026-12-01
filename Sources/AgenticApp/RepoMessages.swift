@@ -1,12 +1,9 @@
 import AgenticCore
 
-/// The launch failure of the "Open Claude" flow that is not a tmux or AppleScript error.
 enum LaunchFailure: Error, Sendable {
     case tmuxNotFound
 }
 
-/// Maps every error of the repos flow to the message the user sees. The one place this mapping
-/// lives; the model only calls `message(for:)`.
 enum RepoMessages {
     static func message(for error: Error) -> String {
         switch error {

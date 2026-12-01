@@ -1,14 +1,11 @@
-// The board does not use this file since the board dropped its waiting column; see docs/behavior/board.md, "Dormant: Claude live status".
 import Foundation
 
-/// Live state from Claude Code's supported `claude agents --json --all` interface.
 public enum ClaudeSessionStatus: String, Decodable, Equatable, Sendable {
     case busy
     case waiting
     case idle
 }
 
-/// Reads interactive Claude sessions through Claude Code, without opening its session files.
 public struct ClaudeSessionStatuses: Sendable {
     public static let arguments = ["agents", "--json", "--all"]
     public let timeout: TimeInterval
@@ -57,7 +54,6 @@ public struct ClaudeSessionStatuses: Sendable {
         return ExecutableFile.first(in: candidates)
     }
 
-    /// Malformed rows and unknown states are ignored; ambiguous duplicate IDs are unusable.
     public static func parse(_ data: Data) throws -> [String: ClaudeSessionStatus] {
         guard let rows = try JSONSerialization.jsonObject(with: data) as? [Any] else {
             throw ClaudeSessionStatusError.unrecognizedFormat

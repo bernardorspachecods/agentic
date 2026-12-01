@@ -1,7 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// The ids of a column, in order; a backlog item is named by its entry's heading.
 func boardItemNames(_ items: [BoardItem]) -> [String] {
     items.map { item in
         switch item {
@@ -11,7 +10,6 @@ func boardItemNames(_ items: [BoardItem]) -> [String] {
     }
 }
 
-/// The board derivation: placement, backlog order, hiding of started entries by folder, and the status mapping.
 func boardColumnsChecks() -> [Outcome] {
     var outcomes = [Outcome]()
     let tasks = [
@@ -95,7 +93,6 @@ func boardColumnsChecks() -> [Outcome] {
     return outcomes + boardStatusMappingChecks() + boardUnitFoldingChecks()
 }
 
-/// `BoardColumns.column(for:)`: every status, with and without attention, and the legacy statuses.
 private func boardStatusMappingChecks() -> [Outcome] {
     let cases: [(name: String, task: BkfTask, column: BoardColumnKind?)] = [
         ("a to-do", boardTask("a", status: "todo"), .todo),

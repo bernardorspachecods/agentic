@@ -1,10 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// `BoardActions.dropAction`, `deleteAction` and `isDraggable`: every item kind and status against every column.
-/// A drop starts a to-do or backlog entry on Working, and enters the merge queue on To be merged for a card whose
-/// menu offers Add to To be merged. A Working card with a window offers it whatever Claude reports. The trash zone
-/// accepts only a card that offers Delete.
 func boardGestureChecks() -> [Outcome] {
     let window = #"{"tmux_window": "@3"}"#
     let items: [(name: String, item: BoardItem, onWorking: BoardAction?, onToMerge: BoardAction?)] = [
@@ -74,9 +70,6 @@ func boardGestureChecks() -> [Outcome] {
     return outcomes + boardDraggableChecks()
 }
 
-/// `BoardActions.isDraggable`: every item kind against every column. The To-do column drags a to-do or backlog entry
-/// (to Working) or a to-do (to the trash zone). The Working column drags a card that can enter the queue; no other
-/// column drags anything.
 private func boardDraggableChecks() -> [Outcome] {
     let window = #"{"tmux_window": "@3"}"#
     let items: [(name: String, item: BoardItem, draggableInTodo: Bool, draggableInWorking: Bool)] = [

@@ -1,7 +1,6 @@
 import Foundation
 import AgenticCore
 
-/// `UsageVisibility`: the default, stored values, and the rule that one provider always stays shown.
 func usageVisibilityChecks() -> [Outcome] {
     var both = UsageVisibility(storedClaude: true, storedCodex: true)
     both.set(.claude, shown: false)
@@ -23,7 +22,6 @@ func usageVisibilityChecks() -> [Outcome] {
     ]
 }
 
-/// `UsageVisibility` as the start options read it: the agents that are on, and the agent a slot falls back to.
 func usageAgentVisibilityChecks() -> [Outcome] {
     let claudeOnly = UsageVisibility(storedClaude: true, storedCodex: false)
     let codexOnly = UsageVisibility(storedClaude: false, storedCodex: true)
@@ -42,7 +40,6 @@ func usageAgentVisibilityChecks() -> [Outcome] {
     ]
 }
 
-/// Failed providers are read from the `error` entries only, and never cover a provider with usage.
 func usageFailedProviderChecks() throws -> [Outcome] {
     let shell = URL(fileURLWithPath: "/bin/sh")
     let partial = CodexBarRecorder { ProcessResult(status: 1, stdout: partialUsageSample, stderr: "") }
@@ -58,7 +55,6 @@ func usageFailedProviderChecks() throws -> [Outcome] {
     ]
 }
 
-/// `CodexLogin.script` runs `codex login` typed into a new iTerm window, with the path escaped.
 func codexLoginChecks() -> [Outcome] {
     let script = CodexLogin.script(codex: URL(fileURLWithPath: "/opt/homebrew/bin/codex"))
     let quoted = CodexLogin.script(codex: URL(fileURLWithPath: "/tmp/it's \"here\"/codex"))
