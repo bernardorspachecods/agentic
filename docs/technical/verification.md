@@ -13,6 +13,7 @@ tags: [verification, gaps]
 | Which command to run and what its checks cover | [Run everything](#run-everything) |
 | How an agent drives a test copy of the app without taking the focus | [Driving the app in the background](#driving-the-app-in-the-background) |
 | How the voice note panel's look is reviewed | [Reviewing the voice note panel](#reviewing-the-voice-note-panel) |
+| How a visible change is shown before and after it | [Showing a visual change](#showing-a-visual-change) |
 | What requires manual verification | [Known gaps](#known-gaps) |
 
 ## Run everything
@@ -67,6 +68,15 @@ scripts/render-voice-note.sh <out-dir>
 It builds the debug app and runs its binary with `--render-voice-note`, which draws every state of the panel into `<out-dir>`, light and dark: `<state>-light.png` and `<state>-dark.png` for `idle-saved`, `typing-empty`, `typing-text`, `typing-dictating`, `typing-dictation-problem`, `filing`, `preview`, `preview-fallback`, `preview-fallback-model`, `preview-daily`, `preview-dictating`, `revising` and `preview-correction-problem`, with fixture values. No window is shown, nothing takes focus, and the app exits; it writes into `<out-dir>` and a temporary folder only.
 
 To review a change to the panel, render into one folder before the change and into another after it, then compare the pairs of the same name by eye. The renders are the only way to see the layout of every state at once, but they are not the screen: their gaps are in [Known gaps](#known-gaps).
+
+## Showing a visual change
+
+A visible change is shown with `bkf visual`, run in this repository: `bkf visual capture antes` before the change, `bkf visual capture depois` after it, then `bkf visual report`. `bkf help visual` holds the command's contract. The repository declares two targets in `bkf.json`:
+
+- `voice-note` runs `scripts/render-voice-note.sh`: every state of the voice note panel, light and dark, at scale 1 (each render is as many pixels as points: 340 wide).
+- `app` runs `scripts/visual-capture.sh`: the main window of the agent test copy for each section (`notes`, `board`), at scale 1 (checked on a display of 1 pixel per point: a 900 by 532 point window was captured as 900 by 532 pixels; on a Retina screen the scale would be 2).
+
+`app` drives the test copy in the background, as in [Driving the app in the background](#driving-the-app-in-the-background). It needs Screen Recording for the terminal that runs it, and it exits 1 when the screen is locked. On exit, success or failure, it quits the test copy and restores the section the test copy stored before. The test copy shows the owner's real repository list, so a repository that changed between the two captures shows as a difference too.
 
 ## Known gaps
 

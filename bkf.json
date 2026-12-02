@@ -4,5 +4,18 @@
       "scripts/style-fixtures/**",
       "scripts/function-size-fixtures/**"
     ]
+  },
+  "visual": {
+    "version": 1,
+    "targets": {
+      "voice-note": {
+        "capture": "scripts/render-voice-note.sh \"$BKF_VISUAL_DIR\"",
+        "scale": 1
+      },
+      "app": {
+        "capture": "scripts/visual-capture.sh \"$BKF_VISUAL_DIR\"",
+        "scale": 1
+      }
+    }
   }
 }
