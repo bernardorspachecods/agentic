@@ -1,12 +1,12 @@
 ---
 bkf: document
-description: "What the Settings window offers: a tabbed window with a Terminal tab (the size of the terminal windows Agentic opens, in columns and rows, where the new iTerm window appears, and the window grid that Arrange Windows uses), a Repositories tab (the menu bar action and the list of repos), a Shortcuts tab (every menu shortcut, changeable by recording a key) a Keep Awake tab (when the Mac is kept awake and the scope), a Models tab (which agents the app uses, in the menu bar usage panel and in starting tasks, and the Codex sign-in) and a Board tab (the reset widths of the board's side columns, and buttons to reset them or to use the widths on the board), when a change applies, the defaults and limits, how to add a tab, and the known gaps about iTerm."
+description: "What the Settings window offers: a tabbed window with a Terminal tab (the size of the terminal windows Agentic opens, in columns and rows, where the new iTerm window appears, and the window grid that Arrange Windows uses), a Repositories tab (the menu bar action and the list of repos), a Shortcuts tab (every menu shortcut, changeable by recording a key) a Keep Awake tab (when the Mac is kept awake and the scope), a Models tab (which agents the app uses, in the menu bar usage panel and in starting tasks, and the Codex sign-in), when a change applies, the defaults and limits, how to add a tab, and the known gaps about iTerm."
 tags: [behavior, settings, tmux, iterm, shortcuts]
 ---
 
 # Settings
 
-The app's Settings window (Cmd+,) is a tabbed window in the system's style, with a row of icon-and-title tabs. "Terminal" holds the sections "Size" (the size of the tmux session that Agentic creates for a repo, and so of the terminal the owner sees when they open Claude from a repo), "iTerm window" (where the new iTerm window appears) and "Window grid" (the grid that Arrange Windows places the iTerm windows in; its rules are in [Window grid](/docs/behavior/window-grid.md)). "Repositories" holds the menu bar action and the list of repos. "Shortcuts" holds the menu shortcuts, which the owner can change. "Keep Awake" holds the choice of when the Mac is kept awake (never, always, or while a task is working) and the scope of the hold; its behavior is in [Keep Awake](/docs/behavior/keep-awake.md). "Models" holds which agents (Claude, Codex) the app uses, for the menu bar usage panel and for starting tasks, and the Codex sign-in; its rule is in [Usage panel](/docs/behavior/usage.md#choosing-the-providers). "Board" holds the reset widths of the To-do and To be merged columns of the board, with the buttons Reset Column Widths and Use Current Widths.
+The app's Settings window (Cmd+,) is a tabbed window in the system's style, with a row of icon-and-title tabs. "Terminal" holds the sections "Size" (the size of the tmux session that Agentic creates for a repo, and so of the terminal the owner sees when they open Claude from a repo), "iTerm window" (where the new iTerm window appears) and "Window grid" (the grid that Arrange Windows places the iTerm windows in; its rules are in [Window grid](/docs/behavior/window-grid.md)). "Repositories" holds the menu bar action and the list of repos. "Shortcuts" holds the menu shortcuts, which the owner can change. "Keep Awake" holds the choice of when the Mac is kept awake (never, always, or while a task is working) and the scope of the hold; its behavior is in [Keep Awake](/docs/behavior/keep-awake.md). "Models" holds which agents (Claude, Codex) the app uses, for the menu bar usage panel and for starting tasks, and the Codex sign-in; its rule is in [Usage panel](/docs/behavior/usage.md#choosing-the-providers).
 
 ## Navigation map
 
@@ -21,7 +21,6 @@ The app's Settings window (Cmd+,) is a tabbed window in the system's style, with
 | The grid that Arrange Windows uses | [The Window grid section](#the-window-grid-section) |
 | When the Mac is kept awake and its scope | [The Keep Awake tab](#the-keep-awake-tab) |
 | Which agents the app uses and the Codex sign-in | [The Models tab](#the-models-tab) |
-| The reset widths of the board's side columns | [The Board tab](#the-board-tab) |
 | How to add a tab | [Adding a tab](#adding-a-tab) |
 | The defaults and limits of the settings | [Default and limits](#default-and-limits) |
 | What is not checked for iTerm | [Known gaps: iTerm](#known-gaps-iterm) |
@@ -30,7 +29,7 @@ The app's Settings window (Cmd+,) is a tabbed window in the system's style, with
 
 - The window shows its tabs in its toolbar area. The window title is the selected tab's name, and the window's width is fixed while its height follows the selected tab.
 - The selected tab is remembered across opens of the window. A missing or unknown stored value selects the first tab.
-- **Terminal**, **Repositories**, **Shortcuts**, **Keep Awake**, **Models** and **Board** are the tabs, in that order. Terminal is the first and is selected when nothing is remembered.
+- **Terminal**, **Repositories**, **Shortcuts**, **Keep Awake** and **Models** are the tabs, in that order. Terminal is the first and is selected when nothing is remembered.
 
 ## The Repositories tab
 
@@ -87,12 +86,6 @@ A grouped form with two sections, in this order: "Keep the Mac awake", a radio g
 ## The Models tab
 
 A grouped form with two sections. "Agents" has one toggle per agent (Claude, Codex); its footer says that an agent turned off is left out of the usage panel and is not offered when starting a task. The last agent on cannot be turned off. "Codex sign-in" is shown only while Codex is on, with the buttons "Sign In to Codex Again…" and "Open CodexBar". The rules are in [Usage panel](/docs/behavior/usage.md#choosing-the-providers); the tab only shows them.
-
-## The Board tab
-
-Two grouped sections. The first holds two number fields, "To-do width" and "To be merged width", in points, each with a stepper, as the Terminal tab's fields have. They hold the reset widths: the widths a side column takes when no width is dragged. Each is clamped to 120 to 600 points when submitted; an empty or invalid entry gives the default, 150. The values are stored under the Settings keys `boardToDoResetWidth` and `boardToMergeResetWidth` and survive relaunches, and an open board shows a change at once.
-
-The second section has the buttons "Reset Column Widths", which removes the two dragged widths so the board shows the reset widths, and "Use Current Widths", which copies the widths the board shows now (the dragged ones, or the reset ones where none is dragged) into the two fields, in whole points. Its footer is one line: "These widths hold until a column is dragged. Reset Column Widths returns to them; Use Current Widths copies the widths on the board into them." The rule for the widths is in [Board](/docs/behavior/board.md#resizing-the-side-columns).
 
 ## Adding a tab
 

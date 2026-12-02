@@ -196,10 +196,6 @@ struct BoardAddSheet: View {
             model.openSession(target: chosen)
             return
         }
-        model.addTask(
-            target: chosen, title: title, body: details,
-            source: model.addDraft?.source ?? TaskDraft.manualSource,
-            start: startOrNil
-        )
+        model.addTask(target: chosen, title: title, body: details, start: startOrNil)
     }
 }

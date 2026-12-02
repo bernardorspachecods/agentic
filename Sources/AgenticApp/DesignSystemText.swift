@@ -69,10 +69,6 @@ extension View {
     func textRole(_ role: TextRole) -> some View {
         font(role.font).foregroundStyle(role.style)
     }
-
-    func terminalPreviewText(size: CGFloat) -> some View {
-        font(.system(size: size, design: .monospaced)).foregroundStyle(HierarchicalShapeStyle.primary)
-    }
 }
 
 extension TextRole {

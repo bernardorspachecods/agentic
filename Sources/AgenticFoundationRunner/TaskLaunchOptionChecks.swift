@@ -30,15 +30,7 @@ func taskLaunchOptionChecks() -> [Outcome] {
 
     let session = try! choice()
     let codex = try! choice(model: "gpt-6-luna", agent: .codex)
-    let implementing = TaskLaunchOptions(mode: .free, sessionRole: .implementer, session: session, other: codex)
     let reviewing = TaskLaunchOptions(mode: .talk, sessionRole: .reviewer, session: session, other: codex)
-    let alone = TaskLaunchOptions(mode: .implement, sessionRole: .reviewer, session: session, other: nil)
-    outcomes.append(expectEqual("task launch options: an implementing session's reviewer line is the other model",
-                                implementing.reviewerLine, "Codex gpt-6-luna (high)"))
-    outcomes.append(expectEqual("task launch options: a reviewing session's reviewer line is This session",
-                                reviewing.reviewerLine, "This session"))
-    outcomes.append(expectEqual("task launch options: no other model means no reviewer line",
-                                alone.reviewerLine, nil))
     outcomes.append(expectEqual("task launch options: the mode and the session are kept",
                                 [reviewing.mode.rawValue, reviewing.sessionRole.rawValue, reviewing.session.agent.rawValue],
                                 ["talk", "reviewer", "claude"]))

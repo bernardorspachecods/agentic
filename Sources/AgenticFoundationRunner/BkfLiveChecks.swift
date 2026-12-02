@@ -26,22 +26,16 @@ func bkfLiveChecks() throws -> [Outcome] {
             expectEqual("bkf live: list decodes the new task", listed?.title, "Live check"),
         ]
 
-        let launched = try client.launch(BkfLaunchRequest(agent: .claude, dir: repo.path, task: created.id))
-        let working = try client.list().tasks.first { $0.id == created.id }
+        let launched = try client.launch(BkfLaunchRequest(agent: .claude, dir: repo.path, title: "Live check",
+                                                          newWorktree: true))
         outcomes += [
-            expect("bkf live: launch returns the card, a session and a window",
-                   launched.task == created.id && !launched.session.isEmpty && !launched.window.isEmpty,
-                   "got \(launched)"),
-            expectEqual("bkf live: the launched card is working", working?.status, .working),
-            expectEqual("bkf live: the card names the launch window", working?.session?.tmuxWindow, launched.window),
+            expect("bkf live: launch returns a session and a window",
+                   !launched.session.isEmpty && !launched.window.isEmpty, "got \(launched)"),
         ]
 
         let sessionName = try client.sessionName(forRepoAt: repo.path)
-        let noTask = try client.launch(BkfLaunchRequest(agent: .claude, dir: repo.path))
         outcomes += [
             expectEqual("bkf live: sessionName matches the launch's session", sessionName, launched.session),
-            expect("bkf live: launch without a task opens a window with no card",
-                   noTask.task == nil && !noTask.window.isEmpty, "got \(noTask)"),
         ]
 
         try client.delete(id: created.id)

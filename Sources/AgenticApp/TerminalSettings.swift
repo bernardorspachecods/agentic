@@ -17,10 +17,6 @@ enum SettingsKeys {
     static let keepAwakeMode = "keepAwakeMode"
     static let keepAwakeScope = "keepAwakeScope"
     static let menuBarAction = "menuBarAction"
-    static let boardToDoWidth = "boardToDoColumnWidth"
-    static let boardToMergeWidth = "boardToMergeColumnWidth"
-    static let boardToDoResetWidth = "boardToDoResetWidth"
-    static let boardToMergeResetWidth = "boardToMergeResetWidth"
     static let usageShowsClaude = "usageShowsClaude"
     static let usageShowsCodex = "usageShowsCodex"
 }

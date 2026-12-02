@@ -222,7 +222,7 @@ enum Strings {
     static let backlogEntryChanged = "This backlog entry changed on disk. Reload the board and try again."
     static let backlogEntryUnsafe = "This backlog file is missing, linked, or is not a regular file."
     static let backlogEntryInvalidTitle = "Enter a one-line title."
-    static let backlogRenameLinked = "This entry has a task linked to its current heading, so it cannot be renamed."
+    static let backlogEntryInvalidBody = "The text has a heading that would start another entry."
     static let backlogEditFailed = "Could not save the backlog entry."
 
     static let showWindow = "Show Window"
@@ -232,7 +232,6 @@ enum Strings {
     static let deleteTaskTitle = "Delete task?"
     static let trashZone = "Drop here to delete"
     static let taskWindowClosed = "The task's window is closed."
-    static let panePreviewUnavailable = "Preview unavailable"
     static let blankTaskTitle = "The title is empty."
 
     static let startTask = "Start"
@@ -331,20 +330,6 @@ enum Strings {
         "\"\(title)\" will be deleted."
     }
 
-    static func unreadableTasks(count: Int, folder: String) -> String {
-        count == 1
-            ? "1 task file could not be read in \(folder)."
-            : "\(count) task files could not be read in \(folder)."
-    }
-
-    static func windowsUnreadable(_ detail: String) -> String {
-        "The tmux windows could not be read: \(detail)"
-    }
-
-    static func mergeQueueUnreadable(_ detail: String) -> String {
-        "The merge queue could not be read: \(detail)"
-    }
-
     static func boardActionFailed(_ detail: String) -> String {
         "Could not complete the action: \(detail)"
     }
@@ -429,12 +414,6 @@ enum Strings {
     static let keepAwakeFailed = "Could not keep the Mac awake."
     static let keepAwakeTab = "Keep Awake"
 
-    static let boardSettingsTab = "Board"
-    static let resetColumnWidths = "Reset Column Widths"
-    static let useCurrentWidths = "Use Current Widths"
-    static let toDoWidthLabel = "To-do width"
-    static let toMergeWidthLabel = "To be merged width"
-    static let resetColumnWidthsCaption = "These widths hold until a column is dragged. Reset Column Widths returns to them; Use Current Widths copies the widths on the board into them."
     static let keepAwakeModeSection = "Keep the Mac awake"
     static let keepAwakeNever = "Never"
     static let keepAwakeAlways = "Always"

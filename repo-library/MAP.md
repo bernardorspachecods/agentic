@@ -1,5 +1,4 @@
 ---
-bkf_version: "0.2"
 description: "Procedures specific to the Agentic repository for agents: how to decide what a document holds."
 ---
 

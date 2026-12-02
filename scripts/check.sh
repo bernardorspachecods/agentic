@@ -54,7 +54,6 @@ run_step "file size limit" scripts/check-file-size.sh
 run_step "function size limit" scripts/check-function-size.sh
 run_step "style check" scripts/check-style.sh
 run_step "bkf validate ." bkf validate .
-run_step "bkf validate repo-library" bash -c 'cd repo-library && bkf validate .'
 
 echo
 summary ""

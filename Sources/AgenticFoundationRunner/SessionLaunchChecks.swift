@@ -10,23 +10,23 @@ func sessionLaunchChecks() -> [Outcome] {
 
     let folder = "/Volumes/Sample/repo"
     let size = TerminalSize.clamped(columns: 100, rows: 30)
-    let standardRecorder = BkfRecorder { _ in ProcessResult(status: 0, stdout: bkfSampleLaunchNoTask, stderr: "") }
+    let standardRecorder = BkfRecorder { _ in ProcessResult(status: 0, stdout: bkfSampleLaunch, stderr: "") }
     _ = try? bkfTestClient(standardRecorder).launch(standard.request(folder: folder, size: size))
-    outcomes.append(expectEqual("session launch: standard runs bkf launch claude with no task, model or effort",
+    outcomes.append(expectEqual("session launch: standard runs bkf launch claude with no title, worktree, model or effort",
                                 standardRecorder.calls.first?.arguments, [
-                                    "launch", "claude", "--dir", folder, "--no-task",
+                                    "launch", "claude", "--dir", folder,
                                     "--size", "100x30", "--no-attach", "--json",
                                 ]))
-    outcomes.append(expectEqual("session launch: standard request is Claude with no task or prompt",
+    outcomes.append(expectEqual("session launch: standard request is Claude with no title, worktree or prompt",
                                 standard.request(folder: folder, size: nil),
                                 BkfLaunchRequest(agent: .claude, dir: folder)))
 
-    let codexRecorder = BkfRecorder { _ in ProcessResult(status: 0, stdout: bkfSampleLaunchNoTask, stderr: "") }
+    let codexRecorder = BkfRecorder { _ in ProcessResult(status: 0, stdout: bkfSampleLaunch, stderr: "") }
     let codex = try? SessionLaunch(agent: .codex, model: "gpt-6-luna", effort: "high")
     _ = try? bkfTestClient(codexRecorder).launch((codex ?? .standard).request(folder: folder, size: nil))
     outcomes.append(expectEqual("session launch: a Codex session with a model and an effort passes both to bkf",
                                 codexRecorder.calls.first?.arguments, [
-                                    "launch", "codex", "--dir", folder, "--no-task",
+                                    "launch", "codex", "--dir", folder,
                                     "--model", "gpt-6-luna", "--effort", "high", "--no-attach", "--json",
                                 ]))
     outcomes.append(expectEqual("session launch: the agent of a Codex session is codex",

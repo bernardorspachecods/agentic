@@ -1,5 +1,5 @@
 ---
-bkf_version: "0.2"
+bkf_version: "0.3"
 description: "Entry map for the Agentic repository: the native macOS notes app, its architecture and verification documents, local build scripts, and repository conventions."
 ---
 

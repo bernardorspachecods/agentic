@@ -72,9 +72,4 @@ public struct TaskLaunchOptions: Equatable, Sendable {
     public var launchesWithRemoteControl: Bool {
         remoteControl && session.agent == .claude
     }
-
-    public var reviewerLine: String? {
-        guard let other else { return nil }
-        return sessionRole == .implementer ? other.summary : "This session"
-    }
 }

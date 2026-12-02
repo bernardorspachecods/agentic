@@ -1,6 +1,6 @@
 ---
 bkf: document
-description: "The Board section's three columns (To-do, Working, To be merged), the cards that need a live agent window, the merge queue and its standing, folded unit summaries, repository filters and counts, task actions and gestures, refresh rules, and known gaps."
+description: "The Board section's To-do column of backlog entries, the start, add and edit actions, repository filters and counts, gestures, refresh rules, and known gaps, including the Working and To be merged columns that are not shown."
 tags: [behavior, board, tasks, backlog]
 ---
 
@@ -13,7 +13,6 @@ The main window's toolbar and View menu switch between Notes and Board. Board de
 | What you are looking for | Section |
 | --- | --- |
 | Where a task or backlog entry appears and how units fold | [Columns and cards](#columns-and-cards) |
-| How to change a side column's width and reset it | [Resizing the side columns](#resizing-the-side-columns) |
 | Why a card is missing although bkf lists its task | [Live windows](#live-windows) |
 | What the To be merged column shows and how cards enter and leave it | [Merge queue](#merge-queue) |
 | How to filter cards and read the repository counts | [Sidebar and search](#sidebar-and-search) |
@@ -27,31 +26,23 @@ The main window's toolbar and View menu switch between Notes and Board. Board de
 
 ## Columns and cards
 
-The board has three columns. To-do and To be merged are side columns of 150 points each by default; the owner can drag the boundary between each side column and Working to change its width, from 120 to 600 points, and the widths are remembered across launches (see [Resizing the side columns](#resizing-the-side-columns)). Working takes the rest of the row, with a minimum of 280 points. When the board is narrower than the row's minimum (the two side widths plus 280 points, plus the two spaces between the columns), the row scrolls horizontally instead of squeezing the columns. The window and sidebar minimum widths do not change. Each column scrolls independently and shows its name and the number of cards shown in it. Tasks come from `bkf task list` and keep their listing order. A card is shown only while its agent window exists, as [Live windows](#live-windows) describes.
+The board has one column, To-do. It fills the board's width and scrolls on its own, and shows its name and the number of cards shown in it. Its cards are the backlog entries of each repository that no task has started, in repository path and file order. The board reads no tasks from `bkf`: the Working and To be merged columns are not shown (see [Known gaps](#known-gaps)).
 
 | Column | Cards |
 | --- | --- |
-| To-do | To-do tasks, then unstarted backlog entries by repository path and file order. |
-| Working | Working tasks, with or without an attention reason, and legacy review tasks. An attention reason does not move a card. |
-| To be merged | To-be-merged tasks, with or without an attention reason, a failed merge included. Each card shows its place in the merge queue. |
+| To-do | Unstarted backlog entries by repository path and file order. |
 
-In Working, cards flow in a grid: as many per row as fit with a minimum card width of 420 points. A wide window shows two or more side by side, and a narrow one shows one card per row. The To-do and To be merged columns keep a single vertical list. Selection, keyboard movement, the context menu, the primary button, and drops work the same in the grid.
-
-There is no Done column and no column for attention. A failed task, an `ended` task (a working task whose session ended without landing) and a legacy `done` task, which `bkf` no longer writes, show no card and count nowhere. A legacy `review` task, also no longer written, is in Working, where its window can still be shown. None of these is an error.
+There is no Done column and no column for attention. Tasks are not read, so no task shows a card or counts anywhere. None of this is an error.
 
 A task belongs to the repository that matches its folder. Tasks from an unlisted folder appear in the all-repositories view, labeled with the folder's last component. A missing repository folder contributes no backlog, but its tasks can still appear.
 
-A backlog entry is a third-level heading section in `backlog.md` or `plans/backlog.md`. Its card shows “Backlog” and the file. A task in any status with that entry as its source hides the entry for the same repository, so a started entry appears once.
+A backlog entry is a third-level heading section in `backlog.md` or `plans/backlog.md`. Its card shows “Backlog” and the file. Tasks are not read, so no task hides an entry: a started entry stays in To-do.
 
 A unit whose parent is in the listing folds into that parent, even across repository filters. A unit with no listed parent appears by status. A parent card's “Units” line counts its to-do and working units as running, then units in review, then units to be merged, then failed units. It omits zero counts and joins the remaining parts with commas, as in “Units: 2 running, 3 in review.” Legacy done units stay folded and add nothing to the line. The line is not shown on cards in Working. The separate child task count covers non-unit children.
 
 Every card has one layout, in every column: the repository name on top (in the all-repositories view only), then the title in the most prominent style, then the detail lines in the light detail style, then up to three lines of the body in the same light style, then, on a Working card only, the terminal preview described in [Terminal preview](#terminal-preview), then the primary button. Nothing is shown above the title except the repository name. The detail lines, in this order, are: a backlog entry's origin (“Backlog” and its file); a non-default kind; the attention reason and its note, but only for a failed merge, which shows “Merge failed” and its note; a card in To be merged's standing in the merge queue, as [Merge queue](#merge-queue) describes; the title of a listed parent; the child task count; the Units line; a recorded branch; and a recorded task note. Every other attention reason is not shown. The Units line is not shown in Working. A recorded branch is shown for working, to-be-merged, and review cards, and a recorded task note for review cards.
 
 With an empty repository list in Settings, the board prompts the user to add a repository and hides the columns.
-
-## Resizing the side columns
-
-Each boundary between a side column and Working is a thin drag area in the space between the columns, the full height of the columns, with the left-right resize cursor. While the pointer is on a boundary or a drag is on, a line 2 points wide in the separator color runs down its center, so the owner sees where to drag; at rest nothing is drawn. Dragging the boundary between To-do and Working changes To-do's width, and dragging the boundary between Working and To be merged changes To be merged's width (dragging it left widens it). The width follows the pointer while the drag is on and is saved when it ends. Each width stays between 120 and 600 points, and Working never goes below its 280-point minimum: a wider side column makes the row scroll. Card drags, clicks and the scrolling of a column are not affected by the drag areas. The default and the range are defined in `BoardColumnWidths` (`Sources/AgenticCore/BoardColumnWidths.swift`), and a missing or invalid stored value gives the default. A side column with no dragged width takes its reset width, which the owner sets on the Board tab of Settings (150 points by default), and Reset Column Widths removes the dragged widths so the columns show their reset widths at once. [Settings](/docs/behavior/settings.md) describes the tab. The precedence for each side is: a valid dragged width, else a valid reset width, else the default; every width is clamped. Resizing the sidebar, the window or the card grid is not offered.
 
 ## Live windows
 
@@ -75,7 +66,7 @@ The same rule decides which working tasks keep the Mac awake in [Keep Awake](/do
 
 The sidebar lists repositories whose folders exist, in Settings order. The board starts with all repositories shown. One click selects a repository and filters the cards. Double-clicking anywhere on the list clears that filter, as does removal or disappearance of the selected repository. The sidebar takes keyboard focus when Board is shown. With the keyboard in the sidebar, Left closes and Right opens the selected repository, as its chevron does, and Escape clears the repository filter when one is set, except during a card drag. Keys with Command, Control, Option or Shift, and keys that change nothing, go to the system.
 
-Each repository row shows a folder symbol, name, and open card count. The count totals To-do, Working, and To be merged. Expanding the row lists each nonempty column with its count in board order. The column lines cannot be selected. All sidebar counts use the unfiltered cards that are shown and exclude folded units. A repository with no cards shows 0 and has no chevron.
+Each repository row shows a folder symbol, name, and open card count. The count is the To-do cards shown, the only column the board has. Expanding the row lists the To-do count when it is nonzero. The column lines cannot be selected. All sidebar counts use the unfiltered cards that are shown and exclude folded units. A repository with no cards shows 0 and has no chevron.
 
 Board and Notes share which repositories are expanded. That state is remembered across launches, and a repository starts expanded the first time it is seen. The View menu's Expand All Repositories and Collapse All Repositories open or close the repository rows of the section shown, and change only the rows that can toggle, so each is disabled when no row would change. In Notes both are disabled while a search is not blank, as the chevrons are. Each can have a shortcut set in Settings, Shortcuts; neither has a default (see [settings](/docs/behavior/settings.md#the-shortcuts-tab)).
 
@@ -173,6 +164,7 @@ The board used to poll Claude Code's `claude agents --json --all` on every tick,
 
 ## Known gaps
 
+- Working and To be merged are not shown while the pending plan "board-working-column" is open.
 - Cards keep their derived order. Dragging cannot reorder them or export them to another app or folder. The system decides whether a drag that begins on a card button works or whether a drag over a scrolling column also scrolls it.
 - Show Window depends on an iTerm tab displaying the task's tmux window. A failed pane query is reported as a closed window. After a tmux server restart, an old window ID can point to a different window.
 - The drag areas are checked by hand only: the live width, the cursor and that a card drag is not taken by them. The widths and their rules are checked by the runner.

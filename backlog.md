@@ -23,6 +23,18 @@ entry must stand alone: say what to do and why, without relying on the other ent
 
 ## Not a priority yet
 
+### Bring back a Working column of tmux windows
+
+**Result:** The board has a second column, Working, with one card per live tmux window (Show Window, Close Window with confirmation, a pane preview), Keep Awake counts those windows, and the unused `bkf` task and merge-queue code is deleted from the app.
+
+**Reason:** `bkf` dropped its task store, so the board was cut to To-do only on 2026-12-02 and the task code was left in place, unused. The plan, with draft briefs to revise first, is in `~/.plan-runs-pending/agentic/board-working-column/`.
+
+### Hide a started backlog entry from To-do
+
+**Result:** A backlog entry that was started from the board leaves To-do while its session runs, with no store kept by the app.
+
+**Reason:** Today a started entry stays in To-do next to its running session. The rule considered (match the tmux window name to the heading), its limits and an alternative are in `~/.plan-runs-pending/agentic/hide-started-todo/plan.md`.
+
 ### Extend voice notes: configurable shortcuts, a pending queue and languages
 
 **Result:** The voice note feature (see [voice-notes.md](/docs/behavior/voice-notes.md)) also has: shortcuts the owner can change in Settings, Shortcuts, with the conflict check that other shortcuts use; a pending queue, so a capture that is open in the preview survives a quit or a crash; and recognition in languages other than Portuguese (Portugal), with the model's prompt in each language; and, if the owner wants it, capture from the iPhone through the iOS app below.

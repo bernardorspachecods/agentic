@@ -5,12 +5,6 @@ import SwiftUI
 struct BoardView: View {
     @Bindable var model: BoardModel
     @FocusState private var boardFocused: Bool
-    @AppStorage(SettingsKeys.boardToDoWidth) private var storedToDoWidth: Double?
-    @AppStorage(SettingsKeys.boardToMergeWidth) private var storedToMergeWidth: Double?
-    @AppStorage(SettingsKeys.boardToDoResetWidth) private var resetToDoWidth = Int(BoardColumnWidths.defaultWidth)
-    @AppStorage(SettingsKeys.boardToMergeResetWidth) private var resetToMergeWidth = Int(BoardColumnWidths.defaultWidth)
-    @State private var resizeStart: BoardColumnWidths?
-    @State private var resizeLive: BoardColumnWidths?
 
     var body: some View {
         boardContent
@@ -92,7 +86,6 @@ struct BoardView: View {
                             .padding(.bottom, DesignSystem.Space.lg)
                     }
                 }
-                footer
             }
             .coordinateSpace(name: DesignSystem.boardCoordinateSpace)
             .overlay { dragGhost }
@@ -112,71 +105,15 @@ struct BoardView: View {
     }
 
     private var columnsRow: some View {
-        let widths = shownWidths
-        let minWidth = DesignSystem.boardColumnsMinWidth(toDo: CGFloat(widths.toDo), toMerge: CGFloat(widths.toMerge))
-        return GeometryReader { geometry in
-            ScrollView(.horizontal) {
-                HStack(alignment: .top, spacing: DesignSystem.Space.none) {
-                    ForEach(model.columns, id: \.title) { column in
-                        if column.kind == .working { resizeHandle(.toDo) }
-                        if column.kind == .toMerge { resizeHandle(.toMerge) }
-                        BoardColumnView(column: column, model: model, sideWidth: CGFloat(sideWidth(of: column.kind, widths))) { id in
-                            model.select(card: id)
-                            boardFocused = true
-                        }
-                    }
+        HStack(alignment: .top, spacing: DesignSystem.Space.none) {
+            ForEach(model.columns, id: \.title) { column in
+                BoardColumnView(column: column, model: model) { id in
+                    model.select(card: id)
+                    boardFocused = true
                 }
-                .frame(width: max(geometry.size.width, minWidth), height: geometry.size.height, alignment: .topLeading)
             }
         }
-    }
-
-    private var shownWidths: BoardColumnWidths {
-        resizeLive ?? storedWidths
-    }
-
-    private var storedWidths: BoardColumnWidths {
-        BoardColumnWidths.resolved(
-            toDo: storedToDoWidth,
-            toMerge: storedToMergeWidth,
-            resetToDo: Double(resetToDoWidth),
-            resetToMerge: Double(resetToMergeWidth)
-        )
-    }
-
-    private func sideWidth(of kind: BoardColumnKind, _ widths: BoardColumnWidths) -> Double {
-        switch kind {
-        case .todo: widths.toDo
-        case .toMerge: widths.toMerge
-        case .working: Double(DesignSystem.boardWorkingMinWidth)
-        }
-    }
-
-    private func resizeHandle(_ side: BoardColumnSide) -> some View {
-        BoardColumnResizeHandle(
-            onDragChange: { translation in
-                let start = resizeStart ?? storedWidths
-                resizeStart = start
-                resizeLive = start.applying(delta: Double(translation), to: side)
-            },
-            onDragEnd: { translation in
-                let final = (resizeStart ?? storedWidths).applying(delta: Double(translation), to: side)
-                storedToDoWidth = final.toDo
-                storedToMergeWidth = final.toMerge
-                resizeStart = nil
-                resizeLive = nil
-            }
-        )
-    }
-
-    @ViewBuilder
-    private var footer: some View {
-        if let text = model.footer {
-            Text(text)
-                .textRole(.captionSecondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(DesignSystem.Space.lg)
-        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
     private var startIsPresented: Binding<Bool> {

@@ -2,21 +2,11 @@ import AgenticCore
 import Foundation
 
 extension BoardModel {
-    func facts(
-        _ item: BoardItem, column: BoardColumnKind, showRepoName: Bool, repos: [Repo], tasks: [BkfTask],
-        mergeStatus: BkfMergeStatus?
-    ) -> BoardCardFacts {
+    func facts(_ item: BoardItem, showRepoName: Bool, repos: [Repo]) -> BoardCardFacts {
         let preview = Self.preview(item.body)
         var origin: String?
-        var branch: String?
-        var details: BoardCardDetails?
         if case .backlog(_, let entry) = item { origin = Strings.backlogOrigin(file: entry.file) }
-        if case .task(let task) = item {
-            branch = task.status == .todo ? nil : task.worktree?.branch
-            let queue = task.status == .toMerge ? mergeStatus?.standing(ofTask: task.id) : nil
-            details = BoardCardDetails.shown(BoardCardDetails.build(for: task, in: tasks, queue: queue), in: column)
-        }
-        let detailLines = BoardCardFacts.detailLines(origin: origin, branch: branch, details: details)
+        let detailLines = BoardCardFacts.detailLines(origin: origin, branch: nil, details: nil)
         return BoardCardFacts(
             item: item, title: item.title,
             repoName: showRepoName ? BoardRepoPath.label(for: item.repoPath, in: repos) : nil,

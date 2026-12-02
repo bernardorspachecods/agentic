@@ -54,27 +54,9 @@ enum DesignSystem {
     static let settingsWidth: CGFloat = 420
     static let settingsFieldWidth: CGFloat = 64
     static let settingsFieldSpacing: CGFloat = Space.sm
-    static let boardWorkingMinWidth: CGFloat = 280
-    static let boardColumnSpacing: CGFloat = Space.md
-    static let boardResizeLineWidth: CGFloat = 2
-    static let boardResizeLineColor: Color = Color(nsColor: .separatorColor)
-    static func boardColumnsMinWidth(toDo: CGFloat, toMerge: CGFloat) -> CGFloat {
-        toDo + boardWorkingMinWidth + toMerge + boardColumnSpacing * 2
-    }
-    static let boardCardMinWidth: CGFloat = 420
-    static let boardCardGridSpacing: CGFloat = Space.sm
     static let boardCardPadding: CGFloat = Space.sm
     static let boardCardCornerRadius: CGFloat = 8
     static let boardCardBodyLines: Int = 3
-    static let boardPreviewPadding: CGFloat = Space.xs
-    static let boardPreviewCornerRadius: CGFloat = 6
-    static let boardPreviewOpacity: Double = 0.06
-    static let boardPreviewBackground: Color = Color.primary.opacity(boardPreviewOpacity)
-    static let boardPreviewGlyphRatio: CGFloat = 0.6
-    static let boardPreviewLineHeightRatio: CGFloat = 1.2
-    static let boardPreviewMinFontSize: CGFloat = 6
-    static let boardPreviewMaxFontSize: CGFloat = 11
-    static let boardPreviewLines: Int = PanePreview.defaultMaxLines
     static let boardCardSelectionWidth: CGFloat = 2
     static let boardTargetCornerRadius: CGFloat = 10
     static let boardTargetOpacity: Double = 0.12

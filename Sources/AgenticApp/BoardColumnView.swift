@@ -4,10 +4,7 @@ import SwiftUI
 struct BoardColumnView: View {
     let column: BoardColumnFacts
     let model: BoardModel
-    let sideWidth: CGFloat
     let select: (String) -> Void
-
-    private var isWorking: Bool { column.kind == .working }
 
     private func dragGesture(for card: BoardCardFacts) -> some Gesture {
         DragGesture(
@@ -36,7 +33,9 @@ struct BoardColumnView: View {
             Divider()
             ScrollViewReader { proxy in
                 ScrollView {
-                    cardList(cards)
+                    LazyVStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
+                        cardViews(cards)
+                    }
                 }
                 .onChange(of: model.selectedCardID) { _, id in
                     if let id, cards.contains(where: { $0.id == id }) {
@@ -45,32 +44,10 @@ struct BoardColumnView: View {
                 }
             }
         }
-        .frame(
-            minWidth: isWorking ? DesignSystem.boardWorkingMinWidth : sideWidth,
-            maxWidth: isWorking ? .infinity : sideWidth,
-            maxHeight: .infinity,
-            alignment: .top
-        )
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .padding(DesignSystem.Space.xs)
         .reportsDropFrame(.column(column.kind))
         .boardColumnTarget(model.highlightedTarget == .column(column.kind))
-    }
-
-    @ViewBuilder
-    private func cardList(_ cards: [BoardCardFacts]) -> some View {
-        if isWorking {
-            LazyVGrid(
-                columns: [GridItem(.adaptive(minimum: DesignSystem.boardCardMinWidth), spacing: DesignSystem.boardCardGridSpacing)],
-                alignment: .leading,
-                spacing: DesignSystem.boardCardGridSpacing
-            ) {
-                cardViews(cards)
-            }
-        } else {
-            LazyVStack(alignment: .leading, spacing: DesignSystem.Space.sm) {
-                cardViews(cards)
-            }
-        }
     }
 
     private func cardViews(_ cards: [BoardCardFacts]) -> some View {
@@ -80,9 +57,7 @@ struct BoardColumnView: View {
                 isSelected: model.selectedCardID == card.id,
                 onSelect: { select(card.id) },
                 onOpen: { model.openDetail(card.item) },
-                perform: { action in model.run(action, on: card.item) },
-                showsPreview: isWorking,
-                preview: previewCapture(for: card)
+                perform: { action in model.run(action, on: card.item) }
             )
             .id(card.id)
             .boardCardDragged(model.draggingID == card.id)
@@ -90,10 +65,6 @@ struct BoardColumnView: View {
         }
     }
 
-    private func previewCapture(for card: BoardCardFacts) -> PaneCapture? {
-        guard isWorking, case .task(let task) = card.item else { return nil }
-        return model.panePreviews.capture(forTask: task.id)
-    }
 }
 
 struct BoardCardView: View {
@@ -102,8 +73,6 @@ struct BoardCardView: View {
     let onSelect: () -> Void
     let onOpen: () -> Void
     let perform: (BoardAction) -> Void
-    var showsPreview = false
-    var preview: PaneCapture? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: DesignSystem.Space.xs) {
@@ -121,9 +90,6 @@ struct BoardCardView: View {
                 Text(SearchHighlight.attributed(body, matches: card.bodyMatches))
                     .textRole(.cardBody)
                     .lineLimit(DesignSystem.boardCardBodyLines)
-            }
-            if showsPreview {
-                BoardPanePreview(capture: preview)
             }
             if let primary = card.primary {
                 Button(primary.title) {

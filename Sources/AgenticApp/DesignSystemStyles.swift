@@ -66,32 +66,10 @@ extension View {
         opacity(isDragged ? DesignSystem.boardDraggedOpacity : 1)
     }
 
-    func boardResizeArea(isActive: Bool) -> some View {
-        foregroundStyle(.clear)
-            .frame(width: DesignSystem.boardColumnSpacing)
-            .frame(maxHeight: .infinity)
-            .contentShape(Rectangle())
-            .overlay {
-                if isActive {
-                    Rectangle()
-                        .fill(DesignSystem.boardResizeLineColor)
-                        .frame(width: DesignSystem.boardResizeLineWidth)
-                }
-            }
-    }
-
     func boardGhost() -> some View {
         opacity(DesignSystem.boardGhostOpacity)
             .scaleEffect(DesignSystem.boardGhostScale)
             .allowsHitTesting(false)
-    }
-
-    func boardPreviewBlock() -> some View {
-        background(
-            RoundedRectangle(cornerRadius: DesignSystem.boardPreviewCornerRadius, style: .continuous)
-                .fill(DesignSystem.boardPreviewBackground)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: DesignSystem.boardPreviewCornerRadius, style: .continuous))
     }
 
     func boardColumnTarget(_ isTarget: Bool) -> some View {

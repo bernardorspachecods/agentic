@@ -22,19 +22,13 @@ extension BoardModel {
     }
 
     func canEditDetail(_ item: BoardItem) -> Bool {
-        guard case .task(let task) = item else { return false }
-        guard let current = listedTask(id: task.id) else { return false }
-        return current.kind == .task && BoardColumns.column(for: current) == .todo
-            && current.session == nil && current.worktree == nil
+        if case .backlog = item { return true }
+        return false
     }
 
     func saveDetailEdit(item: BoardItem, title: String, body: String) async -> Bool {
         switch item {
         case .backlog(let path, let entry):
-            if title.trimmingCharacters(in: .whitespacesAndNewlines) != entry.heading, hasTask(source: entry.key) {
-                report(Strings.backlogRenameLinked)
-                return false
-            }
             do {
                 let updated = try await Task.detached {
                     try BacklogWriter.update(
@@ -53,17 +47,8 @@ extension BoardModel {
             } catch {
                 report(Strings.backlogEditFailed)
             }
-        case .task(let task):
-            guard canEditDetail(item) else { return false }
-            let client = self.client
-            do {
-                let updated = try await Task.detached { try client.edit(id: task.id, title: title, body: body) }.value
-                detailItem = .task(updated)
-                await refreshAfterGesture()
-                return true
-            } catch {
-                report(BoardMessages.message(for: error))
-            }
+        case .task:
+            return false
         }
         return false
     }

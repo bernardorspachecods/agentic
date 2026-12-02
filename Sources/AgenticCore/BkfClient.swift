@@ -93,10 +93,11 @@ public struct BkfClient: Sendable {
 
     public func launch(_ request: BkfLaunchRequest) throws -> BkfLaunchOutcome {
         var arguments = ["launch", request.agent.rawValue, "--dir", request.dir]
-        if let task = request.task {
-            arguments += ["--task", task]
-        } else {
-            arguments.append("--no-task")
+        if let title = request.title {
+            arguments += ["--title", title]
+        }
+        if request.newWorktree {
+            arguments += ["--worktree", "new"]
         }
         if let promptFile = request.promptFile {
             arguments += ["--prompt-file", promptFile]
@@ -106,9 +107,6 @@ public struct BkfClient: Sendable {
         }
         if let effort = request.effort {
             arguments += ["--effort", effort]
-        }
-        if let reviewer = request.reviewer {
-            arguments += ["--reviewer", reviewer]
         }
         if request.remoteControl {
             arguments.append("--remote-control")

@@ -7,7 +7,6 @@ extension BoardModel {
     }
 
     struct StartTarget: Sendable {
-        let taskID: String
         let title: String
         let body: String
         let folder: String
@@ -62,24 +61,28 @@ extension BoardModel {
 
     @discardableResult
     func runStart(_ item: BoardItem, options: TaskLaunchOptions, additionalText: String = "") async -> Bool {
+        await runStart(Self.target(for: item), options: options, additionalText: additionalText)
+    }
+
+    @discardableResult
+    func runStart(_ target: StartTarget, options: TaskLaunchOptions, additionalText: String = "") async -> Bool {
         let placement = TerminalSettings.placement()
         let area = placement == .system ? nil : ITermPlacement.currentScreenArea()
         let size = TerminalSettings.current()
         return await launch(
-            item, options: options, additionalText: additionalText, client: client,
+            target, options: options, additionalText: additionalText, client: client,
             size: size, placement: placement, area: area
         )
     }
 
     private func launch(
-        _ item: BoardItem, options: TaskLaunchOptions, additionalText: String, client: BkfClient,
+        _ target: StartTarget, options: TaskLaunchOptions, additionalText: String, client: BkfClient,
         size: TerminalSize, placement: WindowPlacement, area: ScreenArea?
     ) async -> Bool {
         let outcome: BkfLaunchOutcome
         do {
-            try Self.requireFolder(item.repoPath)
+            try Self.requireFolder(target.folder)
             BoardStartMemory.remember(options)
-            let target = try await Task.detached { try Self.target(for: item, client: client) }.value
             let session = try await Task.detached { try client.sessionName(forRepoAt: target.folder) }.value
             await RepoSessionFlow.bringDisplayedWindowForward(session: session)
             outcome = try await Task.detached {
@@ -101,15 +104,12 @@ extension BoardModel {
         return true
     }
 
-    nonisolated private static func target(for item: BoardItem, client: BkfClient) throws -> StartTarget {
+    nonisolated private static func target(for item: BoardItem) -> StartTarget {
         switch item {
         case .task(let task):
-            return StartTarget(taskID: task.id, title: task.title, body: task.body, folder: task.repo)
+            StartTarget(title: task.title, body: task.body, folder: task.repo)
         case .backlog(let path, let entry):
-            let task = try client.create(
-                repoPath: path, title: entry.heading, body: entry.body, source: entry.key, kind: .task
-            )
-            return StartTarget(taskID: task.id, title: entry.heading, body: entry.body, folder: path)
+            StartTarget(title: entry.heading, body: entry.body, folder: path)
         }
     }
 
@@ -125,12 +125,10 @@ extension BoardModel {
         let promptFile = FileManager.default.temporaryDirectory
             .appendingPathComponent("agentic-prompt-\(UUID().uuidString).md")
         try Data(prompt.utf8).write(to: promptFile)
-        defer { try? FileManager.default.removeItem(at: promptFile) }
         return try client.launch(BkfLaunchRequest(
-            agent: BkfAgent.agent(for: options.session.agent), dir: target.folder, task: target.taskID,
-            promptFile: promptFile.path, model: options.session.model, effort: options.session.effort,
-            reviewer: options.reviewerLine, size: size,
-            remoteControl: options.launchesWithRemoteControl
+            agent: BkfAgent.agent(for: options.session.agent), dir: target.folder, title: target.title,
+            newWorktree: true, promptFile: promptFile.path, model: options.session.model,
+            effort: options.session.effort, size: size, remoteControl: options.launchesWithRemoteControl
         ))
     }
 
