@@ -1,6 +1,6 @@
 ---
 bkf: document
-description: "What voice notes do: the spoken and typed capture from one global shortcut and the menu bar panel, the preview, the owner's corrections, the save into a repository's notes file or the Daily file, how the local model is chosen and what it is told, what happens with no model, permissions, and the known gaps."
+description: "What voice notes do: the spoken and typed capture from one global shortcut, the preview, the owner's corrections, the save into a repository's notes file or the Daily file, how the local model is chosen and what it is told, what happens with no model, permissions, and the known gaps."
 tags: [behavior, notes, voice, model]
 ---
 
@@ -28,8 +28,8 @@ The code that runs this is listed in [technical architecture](/docs/technical/ar
 
 ## Starting a capture
 
-- Control-Option-Command-N opens a capture, and only from idle: while a capture is open (typing, filing, the preview, a correction) the press does nothing, so it never loses a capture or a draft. It is system-wide, works while another app is in front, is fixed and cannot be changed in Settings. If it cannot be registered at launch, the menu bar panel shows "Shortcut unavailable" beside its row, and the rest of the app still works.
-- The menu bar panel has one row, "Quick Note", with the same shortcut. Choosing it closes the panel and does the same as the shortcut.
+- Control-Option-Command-N opens a capture, and only from idle: while a capture is open (typing, filing, the preview, a correction) the press does nothing, so it never loses a capture or a draft. It is system-wide, works while another app is in front, is fixed and cannot be changed in Settings. If it cannot be registered at launch, the app shows nothing about it and the rest of the app still works; see [Known gaps](#known-gaps).
+- The menu bar panel has no entry for voice notes. The global shortcut is the way to open a capture.
 - The panel does not take the focus of the app in front. It takes the keyboard only when it needs it: the capture field and the preview.
 - The capture field (phase typing) has the focus as soon as it opens. Return files the text; Escape cancels; blank text goes back to idle. There are no buttons in this phase.
 - Tab and Shift+Tab move the focus to the next or previous control, in the capture field and the correction field alike; Option+Tab inserts a tab. While dictating, Tab does nothing, as the other keys do.
@@ -120,6 +120,7 @@ The transcript is what the recognizer heard; it is not edited before filing. A b
 ## Known gaps
 
 - The shortcut is fixed and is not in Settings.
+- If the shortcut cannot be registered at launch, nothing in the app says so: the panel no longer shows a "Shortcut unavailable" note, and the shortcut does nothing until the app is relaunched.
 - The model may file a note into the Daily or a new notes file when the owner did not ask for it; the preview is where the owner catches it. Nothing else checks the file.
 - A correction is applied by the model and is not checked against the owner's words; the owner sees the result in the preview and corrects it again or saves it.
 - There is no pending queue. A capture open in the preview, or a recording, is kept only in memory: quitting or a crash loses it, and Cancel discards the draft.

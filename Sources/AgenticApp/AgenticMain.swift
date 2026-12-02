@@ -74,11 +74,7 @@ struct AgenticMain: App {
     private static func registerVoiceHotKey(_ voice: VoiceNoteModel) -> GlobalHotKey? {
         guard BuildChannel.current.takesForeground else { return nil }
         let hotKey = GlobalHotKey(binding: .voiceNote) { voice.openNote() }
-        do {
-            try hotKey.register()
-        } catch {
-            voice.hotKeyUnavailable = true
-        }
+        try? hotKey.register()
         return hotKey
     }
 
@@ -94,10 +90,7 @@ struct AgenticMain: App {
         }
 
         MenuBarExtra {
-            MenuBarPanel(
-                usage: usage, repos: reposModel, sections: sections, board: board, newTask: newTaskPanel,
-                voiceNote: voiceNote
-            )
+            MenuBarPanel(usage: usage, repos: reposModel, board: board, newTask: newTaskPanel)
         } label: {
             UsageMenuLabel(keepAwake: keepAwake)
         }

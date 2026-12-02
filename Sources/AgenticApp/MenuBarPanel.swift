@@ -14,14 +14,11 @@ struct UsageMenuLabel: View {
 struct MenuBarPanel: View {
     let usage: UsageModel
     let repos: ReposModel
-    let sections: SectionModel
     let board: BoardModel
     let newTask: NewTaskPanelController
-    let voiceNote: VoiceNoteModel
     @State private var panelWindow = MenuPanelWindow()
     @AppStorage(SettingsKeys.menuBarAction) private var storedAction = MenuBarAction.default.storageValue
     @State private var hideCount = 0
-    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         VStack(alignment: .leading, spacing: DesignSystem.Space.none) {
@@ -38,31 +35,9 @@ struct MenuBarPanel: View {
                 .buttonStyle(MenuRowButtonStyle())
                 .disabled(!isEnabled(other, .button, folderAvailable: repos.hasAvailableRepo))
             }
-            Button(Strings.openBoard) {
+            Button(Strings.arrangeWindows) {
                 panelWindow.close()
-                sections.select(.board)
-                show(AgenticWindow.main)
-            }
-            .buttonStyle(MenuRowButtonStyle())
-            Button(Strings.openNotes) {
-                panelWindow.close()
-                sections.select(.notes)
-                show(AgenticWindow.main)
-            }
-            .buttonStyle(MenuRowButtonStyle())
-            Button(Strings.arrangeTmuxWindows) {
-                panelWindow.close()
-                arrangeTmuxWindows()
-            }
-            .buttonStyle(MenuRowButtonStyle())
-            Button {
-                panelWindow.close()
-                voiceNote.openNote()
-            } label: {
-                menuActionLabel(
-                    Strings.voiceNoteMenuTitle,
-                    shortcut: voiceNote.hotKeyUnavailable ? Strings.shortcutUnavailable : Strings.voiceNoteMenuShortcut
-                )
+                arrangeWindows()
             }
             .buttonStyle(MenuRowButtonStyle())
         }
@@ -143,23 +118,9 @@ struct MenuBarPanel: View {
         )
     }
 
-    private func menuActionLabel(_ title: String, shortcut: String) -> some View {
-        HStack(spacing: DesignSystem.Space.sm) {
-            Text(title)
-            Spacer()
-            Text(shortcut)
-                .textRole(.captionSecondary)
-        }
-    }
-
-    private func arrangeTmuxWindows() {
+    private func arrangeWindows() {
         let folders = repos.repos.map(\.path)
         guard let message = ITermGridArrange.arrange(grid: TerminalSettings.windowGrid(), repoFolders: folders) else { return }
         PanelLaunchAlert.present(message)
-    }
-
-    private func show(_ windowID: String) {
-        openWindow(id: windowID)
-        Foreground.activateApp()
     }
 }

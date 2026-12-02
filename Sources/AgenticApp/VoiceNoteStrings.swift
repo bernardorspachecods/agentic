@@ -51,7 +51,4 @@ extension Strings {
     static func voiceNoteSavedTo(repo: String, file: String, section: String) -> String {
         "Saved to \(repo) › \(file) › \(section)"
     }
-    static let voiceNoteMenuTitle = "Quick Note"
-    static let voiceNoteMenuShortcut = "⌃⌥⌘N"
-    static let shortcutUnavailable = "Shortcut unavailable"
 }

@@ -1,12 +1,12 @@
 ---
 bkf: document
-description: "What Arrange tmux Windows does: the menu bar panel's button that places the iTerm windows which show a tmux session in a grid (3 columns and 2 rows by default) on the screen under the pointer, the windows it touches, their order, grouping by repository and wrap-around, the grid settings in the Terminal tab of Settings with their defaults and limits, and the known gaps."
+description: "What Arrange Windows does: the menu bar panel's button that places the iTerm windows which show a tmux session in a grid (3 columns and 2 rows by default) on the screen under the pointer, the windows it touches, their order, grouping by repository and wrap-around, the grid settings in the Terminal tab of Settings with their defaults and limits, and the known gaps."
 tags: [behavior, tmux, iterm, settings, menu-bar]
 ---
 
 # Window grid
 
-Arrange tmux Windows is the menu bar panel's button (under Open Notes). It places the owner's iTerm windows that show a tmux session in one grid on the screen under the pointer: the top row touches the menu bar, the bottom row stops just above the Dock, and neighbors overlap slightly so each one stays visible. The grid is set in the Terminal tab of [Settings](/docs/behavior/settings.md#the-window-grid-section). The panel itself is described in [Repositories](/docs/behavior/repos.md).
+Arrange Windows is the menu bar panel's button, the last row of the panel. It places the owner's iTerm windows that show a tmux session in one grid on the screen under the pointer: the top row touches the menu bar, the bottom row stops just above the Dock, and neighbors overlap slightly so each one stays visible. The grid is set in the Terminal tab of [Settings](/docs/behavior/settings.md#the-window-grid-section). The panel itself is described in [Repositories](/docs/behavior/repos.md).
 
 ## Which windows it touches
 

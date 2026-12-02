@@ -37,7 +37,6 @@ final class VoiceNoteModel {
     private(set) var correctionProblem: String?
     private(set) var isDictating = false
     private(set) var dictationProblem: String?
-    var hotKeyUnavailable = false
 
     private var owned: VoiceNotePhase = .idle
     private var catalog: [VoiceFilingRepo] = []

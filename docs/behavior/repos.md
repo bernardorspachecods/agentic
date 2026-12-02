@@ -6,7 +6,7 @@ tags: [behavior, repos, tmux, iterm]
 
 # Repositories
 
-Repositories are opened only from the menu bar panel and managed only in the Settings window. The main window has a Notes section, described in [notes.md](/docs/behavior/notes.md), which shows the notes found in the root of each repo in the list, and a Board section, described in [board.md](/docs/behavior/board.md). The panel is described in [usage](/docs/behavior/usage.md); its "Open Board" and "Open Notes" actions select the corresponding section and bring the main window forward. Its "Arrange tmux Windows" action places the iTerm windows that show a tmux session in a grid on the screen under the pointer, as [Window grid](/docs/behavior/window-grid.md) describes.
+Repositories are opened only from the menu bar panel and managed only in the Settings window. The main window has a Notes section, described in [notes.md](/docs/behavior/notes.md), which shows the notes found in the root of each repo in the list, and a Board section, described in [board.md](/docs/behavior/board.md). The panel is described in [usage](/docs/behavior/usage.md). Its "Arrange Windows" action places the iTerm windows that show a tmux session in a grid on the screen under the pointer, as [Window grid](/docs/behavior/window-grid.md) describes.
 
 ## The list
 

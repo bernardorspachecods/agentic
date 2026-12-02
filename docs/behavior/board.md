@@ -6,7 +6,7 @@ tags: [behavior, board, tasks, backlog]
 
 # Board section
 
-The main window's toolbar and View menu switch between Notes and Board. Board defaults to Cmd+2 and Notes to Cmd+1. The shortcuts can be changed in Settings. The menu bar panel's "Open Board" action selects this section and brings the main window forward. The section is remembered across launches. See [usage](/docs/behavior/usage.md) for the panel's actions. The sections share a sidebar and a toolbar Add button. [Settings](/docs/behavior/settings.md) and the [Notes section](/docs/behavior/notes.md) describe the corresponding controls.
+The main window's toolbar and View menu switch between Notes and Board. Board defaults to Cmd+2 and Notes to Cmd+1. The shortcuts can be changed in Settings. The section is remembered across launches. The menu bar panel has no action for it; see [usage](/docs/behavior/usage.md) for the panel's actions. The sections share a sidebar and a toolbar Add button. [Settings](/docs/behavior/settings.md) and the [Notes section](/docs/behavior/notes.md) describe the corresponding controls.
 
 ## Navigation map
 
