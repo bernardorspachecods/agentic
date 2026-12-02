@@ -21,6 +21,14 @@ struct ContentView: View {
                 }
             }
             .id(sections.selected)
+            .toolbar {
+                ToolbarSpacer(.flexible)
+                ToolbarItem {
+                    appIcon
+                }
+                .sharedBackgroundVisibility(.hidden)
+                ToolbarSpacer(.flexible)
+            }
             .navigationSplitViewColumnWidth(
                 min: DesignSystem.sidebarMinWidth,
                 ideal: DesignSystem.sidebarIdealWidth,
@@ -46,10 +54,6 @@ struct ContentView: View {
         .background(ForegroundWindowHook())
         .toolbar(removing: .title)
         .toolbar {
-            ToolbarItem(placement: .navigation) {
-                appIcon
-            }
-            .sharedBackgroundVisibility(.hidden)
             ToolbarItem(placement: .navigation) {
                 sectionPicker
             }
