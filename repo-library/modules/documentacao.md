@@ -27,7 +27,7 @@ Before cutting a rule because the code "already says" it, check whether a constr
 
 ## Code comments
 
-Code has no comments, doc comments or docstrings; `bkf comments` reports them. First rename, extract, or add a type or a check. Only what none of them can hold goes to the owner document: a reason, a boundary, a known gap. Where something outside the repository forces the code, write one line `ext: <what forces it>`. The fixtures of the checks keep theirs (`comments.skip` in `.plan-run.json`), because there the comment is the input.
+Code has no comments, doc comments or docstrings; `bkf comments` reports them. First rename, extract, or add a type or a check. Only what none of them can hold goes to the owner document: a reason, a boundary, a known gap. Where something outside the repository forces the code, write one line `ext: <what forces it>`. The fixtures of the checks keep theirs (`comments.skip` in `bkf.json`), because there the comment is the input.
 
 ## Pointing to code
 
