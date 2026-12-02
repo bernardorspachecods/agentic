@@ -47,7 +47,7 @@ The rule lives in `WindowGrid` and `WindowGridGrouping` (Core), which also assig
 
 ## Number hotkeys
 
-Control plus a digit, 1 to 9, focuses the iTerm window in that grid cell. They are global: they work while another app is in front. They are registered at launch, in the same build channel as the voice-note hotkey.
+Control plus a digit, 1 to 9, focuses the iTerm window in that grid cell. They are global: they work while another app is in front. They are registered at launch, only in a build channel that takes the foreground.
 
 - Cells are numbered column by column, from 1: the top-left cell is 1, the bottom-left is 2, the top-middle is 3, the bottom-middle 4, the top-right 5 and the bottom-right 6. The grid is the one in the Terminal tab, so a 2 by 2 grid has numbers 1 to 4.
 - The number is computed at each keypress from the windows' current bounds and the screen under the pointer. Nothing is stored at arrange time, so a window that was dragged to another cell answers to the number of the cell it is in now.

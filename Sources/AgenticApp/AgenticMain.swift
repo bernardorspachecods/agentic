@@ -17,18 +17,12 @@ struct AgenticMain: App {
     @State private var expansion: RepoExpansion
     @State private var shortcuts: ShortcutSettingsModel
     @State private var keepAwake: KeepAwakeModel
-    @State private var voiceNote: VoiceNoteModel
-    private let voiceHotKey: GlobalHotKey?
     private let windowNumberHotKeys: [GlobalHotKey]
     private let lifecycle: AppLifecycle
     private let panelLaunchAlert: PanelLaunchAlert
     private let newTaskPanel: NewTaskPanelController
-    private let voicePresenter: VoiceNotePresenter
 
     init() {
-        #if DEBUG
-        if VoiceNoteRender.isRequested { exit(VoiceNoteRender.run()) }
-        #endif
         let repos = ReposModel()
         let dailyModel = DailyModel(repos: { repos.repos })
         let notes = NotesModel(repos: { repos.repos }, daily: dailyModel)
@@ -58,26 +52,14 @@ struct AgenticMain: App {
         _shortcuts = State(initialValue: ShortcutSettingsModel())
         let keepAwakeModel = KeepAwakeModel()
         _keepAwake = State(initialValue: keepAwakeModel)
-        let voice = VoiceNoteModel(repos: repos, notes: notes, daily: dailyModel, recorder: SpeechRecorder(), filer: .app)
-        _voiceNote = State(initialValue: voice)
-        voiceHotKey = Self.registerVoiceHotKey(voice)
         windowNumberHotKeys = Self.registerWindowNumberHotKeys()
-        lifecycle = AppLifecycle(notes: notes, daily: dailyModel, voice: voice)
+        lifecycle = AppLifecycle(notes: notes, daily: dailyModel)
         panelLaunchAlert = PanelLaunchAlert(repos: repos)
-        voicePresenter = VoiceNotePresenter(model: voice)
         usageModel.start()
         keepAwakeModel.start()
         Foreground.armAtLaunch()
         AgentTestLaunch.openNewTaskPanelIfRequested(newTaskPanel)
         AgentTestLaunch.pasteIntoPanelOnRequest()
-    }
-
-    @MainActor
-    private static func registerVoiceHotKey(_ voice: VoiceNoteModel) -> GlobalHotKey? {
-        guard BuildChannel.current.takesForeground else { return nil }
-        let hotKey = GlobalHotKey(binding: .voiceNote) { voice.openNote() }
-        try? hotKey.register()
-        return hotKey
     }
 
     @MainActor

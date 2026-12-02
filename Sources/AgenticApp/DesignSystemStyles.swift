@@ -100,16 +100,4 @@ extension View {
     func barBackground() -> some View {
         background(.bar)
     }
-
-    func voiceNoteSurface() -> some View {
-        glassEffect(.regular, in: RoundedRectangle(cornerRadius: DesignSystem.voiceNoteCornerRadius, style: .continuous))
-    }
-
-    func voiceNoteSymbolColor(isActive: Bool) -> some View {
-        foregroundStyle(isActive ? Color.accentColor : Color.secondary)
-    }
-
-    func tagBackground() -> some View {
-        background(Capsule().fill(DesignSystem.tagFill))
-    }
 }

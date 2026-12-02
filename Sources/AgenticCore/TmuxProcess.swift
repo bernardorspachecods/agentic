@@ -38,25 +38,13 @@ public struct FoundationProcessRunner: ProcessRunning {
     }
 
     public func run(_ executable: URL, arguments: [String], environment: [String: String], timeout: TimeInterval?) throws -> ProcessResult {
-        try run(executable, arguments: arguments, environment: environment, input: nil, stop: nil, timeout: timeout)
-    }
-
-    func run(
-        _ executable: URL, arguments: [String], environment: [String: String],
-        input: Data?, stop: ProcessStop?, timeout: TimeInterval?
-    ) throws -> ProcessResult {
         let process = Process()
-        let stdin = input.map { (data: $0, pipe: Pipe()) }
         let stdout = Pipe()
         let stderr = Pipe()
         process.executableURL = executable
         process.arguments = arguments
         process.environment = environment
-        if let stdin {
-            process.standardInput = stdin.pipe
-        } else {
-            process.standardInput = FileHandle.nullDevice
-        }
+        process.standardInput = FileHandle.nullDevice
         process.standardOutput = stdout
         process.standardError = stderr
         let exited = DispatchSemaphore(value: 0)
@@ -64,10 +52,7 @@ public struct FoundationProcessRunner: ProcessRunning {
         let outBox = DataBox()
         let errBox = DataBox()
         let readers = DispatchGroup()
-        if stop?.isRequested == true { throw CancellationError() }
         try process.run()
-        stop?.started(process)
-        if let stdin { ProcessInput.write(stdin.data, to: stdin.pipe) }
         outBox.read(stdout.fileHandleForReading, group: readers)
         errBox.read(stderr.fileHandleForReading, group: readers)
 
@@ -82,7 +67,6 @@ public struct FoundationProcessRunner: ProcessRunning {
         if timeout == nil {
             exited.wait()
         }
-        if stop?.isRequested == true { throw CancellationError() }
         readers.wait()
         return ProcessResult(
             status: process.terminationStatus,

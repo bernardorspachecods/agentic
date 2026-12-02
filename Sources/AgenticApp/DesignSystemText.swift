@@ -18,14 +18,11 @@ enum TextRole {
     case cardBody
     case devBadge
     case placeholder
-    case noteTitle
 
     var font: Font {
         switch self {
         case .body, .bodySecondary, .menuRow, .menuRowDisabled, .menuRowHighlighted, .placeholder:
             return .body
-        case .noteTitle:
-            return .title3
         case .caption, .captionSecondary, .cardBody:
             return .caption
         case .cardTitle:
@@ -47,7 +44,7 @@ enum TextRole {
 
     var style: AnyShapeStyle {
         switch self {
-        case .body, .caption, .subtitle, .sheetTitle, .cardTitle, .noteTitle:
+        case .body, .caption, .subtitle, .sheetTitle, .cardTitle:
             return AnyShapeStyle(HierarchicalShapeStyle.primary)
         case .cardBody:
             return AnyShapeStyle(HierarchicalShapeStyle.tertiary)
@@ -74,11 +71,4 @@ extension View {
 extension TextRole {
     static var appKitBodyFont: NSFont { NSFont.preferredFont(forTextStyle: .body) }
     static var appKitBodyColor: NSColor { NSColor.labelColor }
-    var appKitFont: NSFont {
-        switch self {
-        case .noteTitle: NSFont.preferredFont(forTextStyle: .title3)
-        default: TextRole.appKitBodyFont
-        }
-    }
-    static var appKitPlaceholderColor: NSColor { NSColor.placeholderTextColor }
 }

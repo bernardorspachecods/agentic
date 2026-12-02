@@ -11,7 +11,6 @@ enum DesignSystem {
         static let sm: CGFloat = 8
         static let md: CGFloat = 12
         static let lg: CGFloat = 16
-        static let xl: CGFloat = 24
     }
 
     static let toolbarIconSize: CGFloat = 20
@@ -94,19 +93,6 @@ enum DesignSystem {
     static let repoSymbolWidth: CGFloat = Space.lg
     static let repoRowSpacing: CGFloat = Space.sm
     static let sidebarChildIndent: CGFloat = repoChevronWidth + repoRowSpacing + repoSymbolWidth + repoRowSpacing
-
-    static let voiceNotePanelWidth: CGFloat = 340
-    static let voiceNoteCornerRadius: CGFloat = Space.xl
-    static let voiceNoteSymbolWidth: CGFloat = Space.lg
-    static let voiceNoteLabelWidth: CGFloat = 76
-    static let voiceNoteTypeSymbol = "square.and.pencil"
-    static let voiceNoteDictationSymbol = "waveform"
-    static let voiceNoteSavedSymbol = "checkmark.circle.fill"
-    static let voiceNoteProblemSymbol = "exclamationmark.triangle.fill"
-    static let tagHorizontalInset: CGFloat = Space.sm
-    static let tagVerticalInset: CGFloat = Space.hairline
-    static let tagOpacity: Double = 0.1
-    static let tagFill: Color = Color.primary.opacity(tagOpacity)
 
     static let settingsRepoListHeight: CGFloat = 450
 

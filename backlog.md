@@ -35,12 +35,6 @@ entry must stand alone: say what to do and why, without relying on the other ent
 
 **Reason:** Today a started entry stays in To-do next to its running session. The rule considered (match the tmux window name to the heading), its limits and an alternative are in `~/.plan-runs-pending/agentic/hide-started-todo/plan.md`.
 
-### Extend voice notes: configurable shortcuts, a pending queue and languages
-
-**Result:** The voice note feature (see [voice-notes.md](/docs/behavior/voice-notes.md)) also has: shortcuts the owner can change in Settings, Shortcuts, with the conflict check that other shortcuts use; a pending queue, so a capture that is open in the preview survives a quit or a crash; and recognition in languages other than Portuguese (Portugal), with the model's prompt in each language; and, if the owner wants it, capture from the iPhone through the iOS app below.
-
-**Reason:** Today the voice note shortcut is fixed and not in Settings, a capture open in the preview is lost on quit or crash, and only pt-PT is recognized. Each of these is a gap the owner has to work around. The shortcuts belong in the same Settings tab as every other shortcut, and the languages need only the rules the feature already has. An iPhone capture would reuse the same filing rules through the iOS app, so it waits for that app.
-
 ### Use Agentic from the iPhone through a native iOS app
 
 **Result:** A native iOS app, for the owner only, that talks to a server on the Mac

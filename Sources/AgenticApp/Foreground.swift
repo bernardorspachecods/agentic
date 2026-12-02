@@ -45,20 +45,6 @@ enum Foreground {
         }
     }
 
-    static func showVoicePanel(_ panel: NSPanel, takesKeys: Bool) {
-        guard BuildChannel.current.takesForeground else {
-            setLevel(behindLevel, of: panel)
-            panel.orderBack(nil)
-            return
-        }
-        setLevel(.floating, of: panel)
-        if takesKeys && !panel.isKeyWindow {
-            panel.makeKeyAndOrderFront(nil)
-        } else {
-            panel.orderFrontRegardless()
-        }
-    }
-
     static func hide(_ window: NSWindow) {
         window.orderOut(nil)
     }

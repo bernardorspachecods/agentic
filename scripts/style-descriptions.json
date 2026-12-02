@@ -15,8 +15,7 @@
     "cardMeta": "Caption2 font, secondary color. A card's repo, kind, parent, child count, units, branch and note lines.",
     "cardBody": "Caption font, tertiary color. The first lines of a board card's body: the quietest line of the card.",
     "devBadge": "Caption font, heavy, white. The DEV label on the orange pill of a development build.",
-    "placeholder": "Body font, the system placeholder color. The hint inside an empty field, such as \"Required\", drawn the way a text field draws its prompt.",
-    "noteTitle": "Title3 font, primary color. The line of a voice note: the largest text of the voice note panel, in the compose field and the preview's line."
+    "placeholder": "Body font, the system placeholder color. The hint inside an empty field, such as \"Required\", drawn the way a text field draws its prompt."
   },
   "modifiers": {
     "attentionColor": "The primary color, or the warning color when `needsAttention`: a value or symbol that will not last until its reset. Sets no font, so it suits a symbol or a value inside a sized line.",
@@ -32,9 +31,6 @@
     "boardColumnTarget": "The highlight of a board column that a dragged card would drop on: the accent color while `isTarget`.",
     "boardTrashZone": "The trash zone under the board's columns: a dashed, tinted box. Its fill is stronger while a card that Delete accepts hovers over it.",
     "devBadgeBackground": "The orange capsule behind the DEV label of a development build.",
-    "barBackground": "The system bar material behind a strip that sits over content, such as the conflict banner.",
-    "voiceNoteSurface": "The surface of the voice note panel: Liquid Glass in a rounded rectangle, with the panel's corners.",
-    "voiceNoteSymbolColor": "The accent color of a symbol that is active (dictating, saved), the secondary color otherwise.",
-    "tagBackground": "The capsule behind a key cap or a tag: a faint shade of the primary color."
+    "barBackground": "The system bar material behind a strip that sits over content, such as the conflict banner."
   }
 }
