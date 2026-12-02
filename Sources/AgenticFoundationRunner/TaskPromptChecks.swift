@@ -9,52 +9,51 @@ func taskPromptChecks() -> [Outcome] {
         other: codex
     )
     var outcomes = [Outcome]()
-    outcomes.append(expect("task prompt: the title is the first line", text.hasPrefix("Task: Fix login\n\n")))
+    outcomes.append(expect("task prompt: the title is the first line", text.hasPrefix("Fix login\n\n")))
     outcomes.append(expect("task prompt: the body follows the title", text.contains("\n\nFirst line.\n\nSecond line.\n\n")))
     outcomes.append(expect("task prompt: no Source line", !text.contains("Source:")))
     outcomes.append(expectEqual("task prompt: the body is trimmed",
                                 TaskPrompt.text(title: "T", body: "  x  ", other: nil),
-                                "Task: T\n\nx\n\nReview: no separate review was requested.\n"))
+                                "T\n\nx\n\nReview: no separate review was requested.\n"))
     outcomes.append(expectEqual("task prompt: a body that only repeats the title is left out",
                                 TaskPrompt.text(title: "Open a dev session", body: " Open a dev session \n", other: nil),
-                                "Task: Open a dev session\n\nReview: no separate review was requested.\n"))
+                                "Open a dev session\n\nReview: no separate review was requested.\n"))
     outcomes.append(expectEqual("task prompt: a body's first line that repeats the title is left out",
                                 TaskPrompt.text(title: "T", body: "T\n\nMore detail.", other: nil),
-                                "Task: T\n\nMore detail.\n\nReview: no separate review was requested.\n"))
+                                "T\n\nMore detail.\n\nReview: no separate review was requested.\n"))
     outcomes.append(expectEqual("task prompt: a body that only starts like the title is kept",
                                 TaskPrompt.text(title: "T", body: "T and more", other: nil),
-                                "Task: T\n\nT and more\n\nReview: no separate review was requested.\n"))
+                                "T\n\nT and more\n\nReview: no separate review was requested.\n"))
     outcomes.append(expectEqual("task prompt: no other model says no separate review",
                                 TaskPrompt.text(title: "T", body: "", sessionRole: .reviewer, other: nil),
-                                "Task: T\n\nReview: no separate review was requested.\n"))
+                                "T\n\nReview: no separate review was requested.\n"))
     outcomes.append(expectEqual("task prompt: an implementing session names its independent reviewer",
                                 TaskPrompt.text(title: "T", body: "", sessionRole: .implementer, other: codex),
-                                "Task: T\n\nReviewer: Codex gpt-6-luna (high), independent of this session.\n"))
-    outcomes.append(expectEqual("task prompt: a reviewing session names the implementer it sends the work to",
+                                "T\n\nReviewer: Codex gpt-6-luna (high), independent of this session - /agentic-work\n"))
+    outcomes.append(expectEqual("task prompt: a reviewing session names its implementer",
                                 TaskPrompt.text(title: "T", body: "", sessionRole: .reviewer, other: claude),
-                                "Task: T\n\nYou are the reviewer. Implementer: Claude opus (high): "
-                                    + "send the implementation to it and review its result.\n"))
+                                "T\n\nYou are the reviewer. Implementer: Claude opus (high) - /agentic-work\n"))
     let extra = TaskPrompt.text(title: "T", body: "B", other: nil, extraText: "  Extra line.  ")
     outcomes.append(expectEqual("task prompt: extra text follows the body, trimmed",
                                 extra,
-                                "Task: T\n\nB\n\nExtra line.\n\nReview: no separate review was requested.\n"))
+                                "T\n\nB\n\nExtra line.\n\nReview: no separate review was requested.\n"))
     outcomes.append(expectEqual("task prompt: extra text follows the title when there is no body",
                                 TaskPrompt.text(title: "T", body: "", other: nil, extraText: "Extra"),
-                                "Task: T\n\nExtra\n\nReview: no separate review was requested.\n"))
+                                "T\n\nExtra\n\nReview: no separate review was requested.\n"))
     outcomes.append(expectEqual("task prompt: blank extra text adds nothing",
                                 TaskPrompt.text(title: "T", body: "B", other: nil, extraText: " \n\t "),
                                 TaskPrompt.text(title: "T", body: "B", other: nil)))
     outcomes.append(expectEqual("task prompt: free adds no prefix",
                                 TaskPrompt.text(title: "T", body: "", other: nil, mode: .free),
-                                "Task: T\n\nReview: no separate review was requested.\n"))
+                                "T\n\nReview: no separate review was requested.\n"))
     outcomes.append(expect("task prompt: implement starts with w:",
-                           TaskPrompt.text(title: "T", body: "", mode: .implement).hasPrefix("w: Task: T\n\n")))
+                           TaskPrompt.text(title: "T", body: "", mode: .implement).hasPrefix("w: T\n\n")))
     outcomes.append(expect("task prompt: talk starts with t:",
-                           TaskPrompt.text(title: "T", body: "", mode: .talk).hasPrefix("t: Task: T\n\n")))
+                           TaskPrompt.text(title: "T", body: "", mode: .talk).hasPrefix("t: T\n\n")))
     let imagePaths = ["/work/a.png", "/work/b.png"]
     outcomes.append(expectEqual("task prompt: image paths are listed after the extra text",
                                 TaskPrompt.text(title: "T", body: "B", other: nil, extraText: "E", images: imagePaths),
-                                "Task: T\n\nB\n\nE\n\nImages (open each file to see it):\n- /work/a.png\n- /work/b.png\n\n"
+                                "T\n\nB\n\nE\n\nImages (open each file to see it):\n- /work/a.png\n- /work/b.png\n\n"
                                     + "Review: no separate review was requested.\n"))
     outcomes.append(expectEqual("task prompt: no images adds no section",
                                 TaskPrompt.text(title: "T", body: "B", other: nil, images: []),

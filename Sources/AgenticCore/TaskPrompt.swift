@@ -6,7 +6,7 @@ public enum TaskPrompt {
         sessionRole: SessionRole = .implementer, other: RoleChoice? = nil, mode: TaskMode = .free,
         extraText: String = "", images: [String] = []
     ) -> String {
-        var sections = ["\(mode.promptPrefix)Task: \(title)"]
+        var sections = ["\(mode.promptPrefix)\(title)"]
         let trimmed = bodyWithoutTitle(body, title: title)
         if !trimmed.isEmpty {
             sections.append(trimmed)
@@ -37,9 +37,9 @@ public enum TaskPrompt {
         }
         switch sessionRole {
         case .implementer:
-            return "Reviewer: \(other.summary), independent of this session."
+            return "Reviewer: \(other.summary), independent of this session - /agentic-work"
         case .reviewer:
-            return "You are the reviewer. Implementer: \(other.summary): send the implementation to it and review its result."
+            return "You are the reviewer. Implementer: \(other.summary) - /agentic-work"
         }
     }
 }
