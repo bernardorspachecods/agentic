@@ -7,6 +7,11 @@ struct TerminalSettingsTab: View {
     @AppStorage(SettingsKeys.terminalPosition) private var position = WindowPlacement.system.storageValue
     @AppStorage(SettingsKeys.terminalPositionX) private var positionX = WindowPlacement.customDefault
     @AppStorage(SettingsKeys.terminalPositionY) private var positionY = WindowPlacement.customDefault
+    @AppStorage(SettingsKeys.gridColumns) private var gridColumns = WindowGrid.default.columns
+    @AppStorage(SettingsKeys.gridRows) private var gridRows = WindowGrid.default.rows
+    @AppStorage(SettingsKeys.gridHorizontalOverlap) private var gridHorizontalOverlap = WindowGrid.default.horizontalOverlap
+    @AppStorage(SettingsKeys.gridVerticalOverlap) private var gridVerticalOverlap = WindowGrid.default.verticalOverlap
+    @AppStorage(SettingsKeys.gridGroupByRepo) private var gridGroupByRepo = WindowGrid.default.groupByRepo
 
     var body: some View {
         Form {
@@ -58,12 +63,48 @@ struct TerminalSettingsTab: View {
                 Text(Strings.positionCaption)
             }
             Section {
+                TerminalDimensionRow(
+                    title: Strings.gridColumnsLabel,
+                    value: $gridColumns,
+                    range: WindowGrid.columnRange,
+                    clamp: WindowGrid.clampColumns
+                )
+                TerminalDimensionRow(
+                    title: Strings.gridRowsLabel,
+                    value: $gridRows,
+                    range: WindowGrid.rowRange,
+                    clamp: WindowGrid.clampRows
+                )
+                TerminalDimensionRow(
+                    title: Strings.gridHorizontalOverlapLabel,
+                    value: $gridHorizontalOverlap,
+                    range: WindowGrid.overlapRange,
+                    clamp: WindowGrid.clampOverlap
+                )
+                TerminalDimensionRow(
+                    title: Strings.gridVerticalOverlapLabel,
+                    value: $gridVerticalOverlap,
+                    range: WindowGrid.overlapRange,
+                    clamp: WindowGrid.clampOverlap
+                )
+                Toggle(Strings.gridGroupByRepoLabel, isOn: $gridGroupByRepo)
+            } header: {
+                Text(Strings.gridSection)
+            } footer: {
+                Text(Strings.gridCaption)
+            }
+            Section {
                 Button(Strings.restoreDefaults) {
                     columns = TerminalSize.default.columns
                     rows = TerminalSize.default.rows
                     position = WindowPlacement.system.storageValue
                     positionX = WindowPlacement.customDefault
                     positionY = WindowPlacement.customDefault
+                    gridColumns = WindowGrid.default.columns
+                    gridRows = WindowGrid.default.rows
+                    gridHorizontalOverlap = WindowGrid.default.horizontalOverlap
+                    gridVerticalOverlap = WindowGrid.default.verticalOverlap
+                    gridGroupByRepo = WindowGrid.default.groupByRepo
                 }
             }
         }

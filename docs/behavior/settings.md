@@ -1,12 +1,12 @@
 ---
 bkf: document
-description: "What the Settings window offers: a tabbed window with a Terminal tab (the size of the terminal windows Agentic opens, in columns and rows, and where the new iTerm window appears), a Repositories tab (the menu bar action and the list of repos), a Shortcuts tab (every menu shortcut, changeable by recording a key) a Keep Awake tab (when the Mac is kept awake and the scope), a Models tab (which agents the app uses, in the menu bar usage panel and in starting tasks, and the Codex sign-in) and a Board tab (the reset widths of the board's side columns, and buttons to reset them or to use the widths on the board), when a change applies, the defaults and limits, how to add a tab, and the known gaps about iTerm."
+description: "What the Settings window offers: a tabbed window with a Terminal tab (the size of the terminal windows Agentic opens, in columns and rows, where the new iTerm window appears, and the window grid that Arrange tmux Windows uses), a Repositories tab (the menu bar action and the list of repos), a Shortcuts tab (every menu shortcut, changeable by recording a key) a Keep Awake tab (when the Mac is kept awake and the scope), a Models tab (which agents the app uses, in the menu bar usage panel and in starting tasks, and the Codex sign-in) and a Board tab (the reset widths of the board's side columns, and buttons to reset them or to use the widths on the board), when a change applies, the defaults and limits, how to add a tab, and the known gaps about iTerm."
 tags: [behavior, settings, tmux, iterm, shortcuts]
 ---
 
 # Settings
 
-The app's Settings window (Cmd+,) is a tabbed window in the system's style, with a row of icon-and-title tabs. "Terminal" holds the sections "Size" (the size of the tmux session that Agentic creates for a repo, and so of the terminal the owner sees when they open Claude from a repo) and "iTerm window" (where the new iTerm window appears). "Repositories" holds the menu bar action and the list of repos. "Shortcuts" holds the menu shortcuts, which the owner can change. "Keep Awake" holds the choice of when the Mac is kept awake (never, always, or while a task is working) and the scope of the hold; its behavior is in [Keep Awake](/docs/behavior/keep-awake.md). "Models" holds which agents (Claude, Codex) the app uses, for the menu bar usage panel and for starting tasks, and the Codex sign-in; its rule is in [Usage panel](/docs/behavior/usage.md#choosing-the-providers). "Board" holds the reset widths of the To-do and To be merged columns of the board, with the buttons Reset Column Widths and Use Current Widths.
+The app's Settings window (Cmd+,) is a tabbed window in the system's style, with a row of icon-and-title tabs. "Terminal" holds the sections "Size" (the size of the tmux session that Agentic creates for a repo, and so of the terminal the owner sees when they open Claude from a repo), "iTerm window" (where the new iTerm window appears) and "Window grid" (the grid that Arrange tmux Windows places the iTerm windows in; its rules are in [Window grid](/docs/behavior/window-grid.md)). "Repositories" holds the menu bar action and the list of repos. "Shortcuts" holds the menu shortcuts, which the owner can change. "Keep Awake" holds the choice of when the Mac is kept awake (never, always, or while a task is working) and the scope of the hold; its behavior is in [Keep Awake](/docs/behavior/keep-awake.md). "Models" holds which agents (Claude, Codex) the app uses, for the menu bar usage panel and for starting tasks, and the Codex sign-in; its rule is in [Usage panel](/docs/behavior/usage.md#choosing-the-providers). "Board" holds the reset widths of the To-do and To be merged columns of the board, with the buttons Reset Column Widths and Use Current Widths.
 
 ## Navigation map
 
@@ -18,6 +18,7 @@ The app's Settings window (Cmd+,) is a tabbed window in the system's style, with
 | The terminal size and what it is used for | [What the Terminal tab offers](#what-the-terminal-tab-offers) |
 | When a change of the terminal size applies | [When the size applies](#when-the-size-applies) |
 | Where the new iTerm window appears | [Where the iTerm window appears](#where-the-iterm-window-appears) |
+| The grid that Arrange tmux Windows uses | [The Window grid section](#the-window-grid-section) |
 | When the Mac is kept awake and its scope | [The Keep Awake tab](#the-keep-awake-tab) |
 | Which agents the app uses and the Codex sign-in | [The Models tab](#the-models-tab) |
 | The reset widths of the board's side columns | [The Board tab](#the-board-tab) |
@@ -59,7 +60,7 @@ The tab is a grouped form in the system's style: each group has a title, and its
 
 - **Columns** and **Rows**: a text field and a stepper for each. Typing is accepted only as a number inside the limits. Submitting a number outside them moves it to the nearest limit.
 - **Position**: a menu with "Let iTerm decide" (default), "Center", "Top left", "Top right", "Bottom left", "Bottom right" and "Custom". Custom shows **X** and **Y** fields, in points from the top-left corner of the screen the owner is using. They take the same typing rules as Columns and Rows, and a value is kept between 0 and 20000.
-- **Restore Defaults** sets the size and the position back to their defaults.
+- **Restore Defaults** sets the size, the position and the window grid back to their defaults.
 - The values are saved in the user's defaults, so they stay across launches.
 
 ## When the size applies
@@ -74,6 +75,10 @@ The tab is a grouped form in the system's style: each group has a title, and its
 - Corner and center positions keep a 24 point margin from the screen's edges. The window keeps the size that the columns and rows set.
 - The position is read at every launch, so a change applies to the next launch without a restart.
 - Agentic does not move, resize, raise or close any other window, and it never changes a window it did not just see appear.
+
+## The Window grid section
+
+The last section of the Terminal tab, "Window grid", holds the grid fields (Columns, Rows, Horizontal overlap and Vertical overlap, the last two in points) and the switch "Group by repository", each number with a stepper and clamped as the other fields are. They set the grid that the menu bar panel's "Arrange tmux Windows" button places the iTerm windows in, and a change applies at the next click. The rules, the defaults and limits, and the known gaps are in [Window grid](/docs/behavior/window-grid.md); this tab only shows them.
 
 ## The Keep Awake tab
 
@@ -97,6 +102,7 @@ For contributors: a tab is one case in the `SettingsTab` enum (`SettingsView.swi
 
 - Default: 140 columns by 40 rows. Default position: "Let iTerm decide".
 - Columns: 20 to 500. Rows: 5 to 200. Custom X and Y: 0 to 20000.
+- Window grid: 3 columns and 2 rows by default, with the limits and the other defaults in [Window grid](/docs/behavior/window-grid.md#the-grid-settings).
 - The limits and the defaults are defined once in the app's core, `TerminalSize` and `WindowPlacement`. The Settings window and the launch path both use them, so an invalid size or position never reaches tmux or iTerm.
 - The shortcut defaults and rules are defined once in the core, `ShortcutAction` and `ShortcutBinding`; the Shortcuts tab and the menus both read them through `ShortcutSettings`.
 

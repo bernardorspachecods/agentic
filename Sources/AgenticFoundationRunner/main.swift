@@ -128,6 +128,7 @@ let groups: [(name: String, run: () async throws -> [Outcome])] = [
     ("keep awake scope", { keepAwakeScopeChecks() }),
     ("keep awake working count", { keepAwakeWorkingCountChecks() }),
     ("menu bar action", { menuBarActionChecks() }),
+    ("window grid", { windowGridChecks() }),
 ]
 
 var failures = 0

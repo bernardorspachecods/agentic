@@ -408,6 +408,22 @@ enum Strings {
     static let positionCaption = "Applies to new iTerm windows, on the screen you are using. The window may appear briefly at iTerm's own position before it moves."
     static let unreadableWindowBounds = "The window's position could not be read."
 
+    static let arrangeTmuxWindows = "Arrange tmux Windows"
+    static let gridSection = "Window grid"
+    static let gridColumnsLabel = "Columns"
+    static let gridRowsLabel = "Rows"
+    static let gridHorizontalOverlapLabel = "Horizontal overlap"
+    static let gridVerticalOverlapLabel = "Vertical overlap"
+    static let gridGroupByRepoLabel = "Group by repository"
+    static let gridCaption = "Arrange tmux Windows places iTerm windows that show a tmux session in this grid on the screen under the pointer, between the menu bar and the Dock. Group by repository keeps the windows of one repository together."
+    static let iTermNotRunning = "iTerm is not running."
+    static let noTmuxWindows = "No iTerm windows show a tmux session."
+    static let noScreenForGrid = "Couldn't find the screen under the pointer."
+
+    static func arrangeFailed(_ reason: String) -> String {
+        "Couldn't arrange the iTerm windows: \(reason)"
+    }
+
     static func placementFailed(_ reason: String) -> String {
         "Couldn't position the iTerm window: \(reason)"
     }

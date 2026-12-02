@@ -50,6 +50,11 @@ struct MenuBarPanel: View {
                 show(AgenticWindow.main)
             }
             .buttonStyle(MenuRowButtonStyle())
+            Button(Strings.arrangeTmuxWindows) {
+                panelWindow.close()
+                arrangeTmuxWindows()
+            }
+            .buttonStyle(MenuRowButtonStyle())
             Button {
                 panelWindow.close()
                 voiceNote.openNote()
@@ -141,6 +146,12 @@ struct MenuBarPanel: View {
             Text(shortcut)
                 .textRole(.captionSecondary)
         }
+    }
+
+    private func arrangeTmuxWindows() {
+        let folders = repos.repos.map(\.path)
+        guard let message = ITermGridArrange.arrange(grid: TerminalSettings.windowGrid(), repoFolders: folders) else { return }
+        PanelLaunchAlert.present(message)
     }
 
     private func show(_ windowID: String) {
