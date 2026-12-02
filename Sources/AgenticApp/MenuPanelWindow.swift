@@ -5,6 +5,11 @@ import SwiftUI
 final class MenuPanelWindow {
     fileprivate(set) weak var window: NSWindow?
 
+    fileprivate func adopt(_ window: NSWindow) {
+        self.window = window
+        window.hasShadow = false
+    }
+
     func close() {
         if let window {
             Foreground.hide(window)
@@ -36,7 +41,9 @@ struct MenuPanelWindowCapture: NSViewRepresentable {
 
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
-            handle.window = window
+            if let window {
+                handle.adopt(window)
+            }
         }
 
         override func hitTest(_ point: NSPoint) -> NSView? {
