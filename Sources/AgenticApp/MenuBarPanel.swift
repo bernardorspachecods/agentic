@@ -69,7 +69,10 @@ struct MenuBarPanel: View {
         .onAppear {
             usage.panelOpened()
         }
-        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { note in
+            if let window = note.object as? NSWindow, window === panelWindow.window {
+                panelWindow.pinOrigin()
+            }
             usage.panelOpened()
         }
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didResignKeyNotification)) { note in
@@ -83,6 +86,7 @@ struct MenuBarPanel: View {
     private func collapseIfPanel(_ note: Notification, onlyWhenHidden: Bool = false) {
         guard let window = note.object as? NSWindow, window === panelWindow.window else { return }
         if onlyWhenHidden && window.occlusionState.contains(.visible) { return }
+        panelWindow.unpin()
         hideCount += 1
     }
 
