@@ -21,14 +21,42 @@ func iTermWindowScriptChecks() -> [Outcome] {
         set bounds of (first window whose id is 42) to {120, 140, 690, 602}
     end tell
     """
+    let visibleScript = """
+    set sep to character id 9
+    try
+        tell application "iTerm"
+            set {ids, bs, ms} to {id, bounds, miniaturized} of windows
+        end tell
+    on error
+        return ""
+    end try
+    set out to ""
+    repeat with i from 1 to count of ids
+        if item i of ms is false then
+            set b to item i of bs
+            set out to out & (item i of ids as text) & sep & (item 1 of b as text) & sep & (item 2 of b as text) & sep & (item 3 of b as text) & sep & (item 4 of b as text) & linefeed
+        end if
+    end repeat
+    return out
+    """
     let scripts = [ITermWindowScripts.listWindowIDs(), ITermWindowScripts.readBounds(windowID: 42),
-                   ITermWindowScripts.setBounds(windowID: 42, WindowBounds(left: 120, top: 140, right: 690, bottom: 602))]
+                   ITermWindowScripts.setBounds(windowID: 42, WindowBounds(left: 120, top: 140, right: 690, bottom: 602)),
+                   ITermWindowScripts.listVisibleWindowFrames()]
     let forbidden = ["position", "size", "current window", "close", "delete", "select", "activate", "to quit"]
     var outcomes = [
         expectEqual("iterm window scripts: list script has the exact text", ITermWindowScripts.listWindowIDs(), listScript),
         expectEqual("iterm window scripts: read script has the exact text", ITermWindowScripts.readBounds(windowID: 42), readScript),
         expectEqual("iterm window scripts: set script has the exact text",
                     ITermWindowScripts.setBounds(windowID: 42, WindowBounds(left: 120, top: 140, right: 690, bottom: 602)), setScript),
+        expectEqual("iterm window scripts: visible windows script has the exact text",
+                    ITermWindowScripts.listVisibleWindowFrames(), visibleScript),
+        expectEqual("iterm window scripts: visible windows script asks iTerm once",
+                    ITermWindowScripts.listVisibleWindowFrames().components(separatedBy: "tell application \"iTerm\"").count - 1, 1),
+        expect("iterm window scripts: visible windows script changes no window",
+               !ITermWindowScripts.listVisibleWindowFrames().contains("set bounds"), "the script sets bounds"),
+        expectEqual("iterm window scripts: visible windows output reads a five-field line into a frame",
+                    ITermWindowScripts.parseWindowFrames("12\t10\t20\t500\t600\n"),
+                    [WindowFrame(windowID: 12, bounds: WindowBounds(left: 10, top: 20, right: 500, bottom: 600), path: "")]),
     ]
     for word in forbidden {
         outcomes.append(expect("iterm window scripts: no script contains \(word.debugDescription)",

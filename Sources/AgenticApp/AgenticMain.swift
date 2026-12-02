@@ -19,6 +19,7 @@ struct AgenticMain: App {
     @State private var keepAwake: KeepAwakeModel
     @State private var voiceNote: VoiceNoteModel
     private let voiceHotKey: GlobalHotKey?
+    private let windowNumberHotKeys: [GlobalHotKey]
     private let lifecycle: AppLifecycle
     private let panelLaunchAlert: PanelLaunchAlert
     private let newTaskPanel: NewTaskPanelController
@@ -60,6 +61,7 @@ struct AgenticMain: App {
         let voice = VoiceNoteModel(repos: repos, notes: notes, daily: dailyModel, recorder: SpeechRecorder(), filer: .app)
         _voiceNote = State(initialValue: voice)
         voiceHotKey = Self.registerVoiceHotKey(voice)
+        windowNumberHotKeys = Self.registerWindowNumberHotKeys()
         lifecycle = AppLifecycle(notes: notes, daily: dailyModel, voice: voice)
         panelLaunchAlert = PanelLaunchAlert(repos: repos)
         voicePresenter = VoiceNotePresenter(model: voice)
@@ -76,6 +78,16 @@ struct AgenticMain: App {
         let hotKey = GlobalHotKey(binding: .voiceNote) { voice.openNote() }
         try? hotKey.register()
         return hotKey
+    }
+
+    @MainActor
+    private static func registerWindowNumberHotKeys() -> [GlobalHotKey] {
+        guard BuildChannel.current.takesForeground else { return [] }
+        return GlobalHotKey.Binding.windowNumbers.map { number, binding in
+            let hotKey = GlobalHotKey(binding: binding) { ITermNumberFocus.focus(number: number) }
+            try? hotKey.register()
+            return hotKey
+        }
     }
 
     var body: some Scene {

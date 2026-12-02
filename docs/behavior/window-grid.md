@@ -1,6 +1,6 @@
 ---
 bkf: document
-description: "What Arrange Windows does: the menu bar panel's button that places the iTerm windows which show a tmux session in a grid (3 columns and 2 rows by default) on the screen under the pointer, the windows it touches, their order, grouping by repository and wrap-around, the grid settings in the Terminal tab of Settings with their defaults and limits, and the known gaps."
+description: "What Arrange Windows does: the menu bar panel's button that places the iTerm windows which show a tmux session in a grid (3 columns and 2 rows by default) on the screen under the pointer, the windows it touches, their order, grouping by repository and wrap-around, the Control+digit hotkeys that focus a grid cell's window by its number, the grid settings in the Terminal tab of Settings with their defaults and limits, and the known gaps."
 tags: [behavior, tmux, iterm, settings, menu-bar]
 ---
 
@@ -45,6 +45,21 @@ Each window is first placed where it is now: its center is matched to the neares
 
 The rule lives in `WindowGrid` and `WindowGridGrouping` (Core), which also assign the windows; the iTerm scripts are in `ITermWindowScripts` (Core); the button, its alerts and the repo list are in `ITermGridArrange` and `MenuBarPanel` (App).
 
+## Number hotkeys
+
+Control plus a digit, 1 to 9, focuses the iTerm window in that grid cell. They are global: they work while another app is in front. They are registered at launch, in the same build channel as the voice-note hotkey.
+
+- Cells are numbered column by column, from 1: the top-left cell is 1, the bottom-left is 2, the top-middle is 3, the bottom-middle 4, the top-right 5 and the bottom-right 6. The grid is the one in the Terminal tab, so a 2 by 2 grid has numbers 1 to 4.
+- The number is computed at each keypress from the windows' current bounds and the screen under the pointer. Nothing is stored at arrange time, so a window that was dragged to another cell answers to the number of the cell it is in now.
+- A window's cell is found as Arrange Windows finds it: its center is matched to the nearest column and row, so a window not yet arranged takes the cell nearest its center.
+- The hotkeys consider every non-minimized iTerm window, not only the windows that show a tmux session as Arrange Windows does. This is a deliberate trade for speed: one Apple Event lists every window's bounds at once, where finding the tmux windows walked every tab and session and took about half a second. So a keypress is near-instant, and a non-tmux iTerm window in a cell can be the one focused.
+- Two windows in one cell: the first one in iTerm's front-to-back order wins.
+- Nothing happens, silently (no alert, no beep), when iTerm is not running, no screen is found, the cell is empty, the number is above the cell count, or an AppleScript call fails.
+- The window is selected with the same script as the tmux pane focus: it activates iTerm and brings the window forward.
+- iTerm has its own "select window" shortcut with numbers in the title bar. Turn it off in iTerm's keyboard settings so it does not conflict with these hotkeys.
+- The numbers are not shown on the windows: no title or badge changes.
+- There is no Settings toggle and no other modifier.
+
 ## The grid settings
 
 The Terminal tab's last section is "Window grid". Each number is a field with a stepper, clamped as the other Terminal fields are.
@@ -70,4 +85,6 @@ The Terminal tab's last section is "Window grid". Each number is a field with a 
 - A window whose minimum size is larger than its cell may not shrink to it, so it can be larger than its cell and cover its neighbors.
 - A full-screen iTerm window is not handled: iTerm may ignore the bounds or keep the window full-screen.
 - The bounds are set in one script, which stops at the first window iTerm refuses (for example, one closed while the script runs). The windows set before it stay moved, and no message names the window that failed beyond the reason iTerm gives.
+- The number hotkeys read the windows and the screen at each keypress and run on the main thread, as Arrange Windows does; the AppleScript calls are not timed out separately.
+- The number hotkeys count every non-minimized iTerm window, tmux or not, so a plain iTerm window can take a cell and be focused by its number. Arrange Windows still places only the tmux windows.
 - The arrangement covers the windows open at the click only; a tmux window opened afterwards is not placed until the button is chosen again. A minimized window is not placed either, and is not restored.

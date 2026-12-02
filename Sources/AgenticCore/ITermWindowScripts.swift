@@ -67,6 +67,27 @@ public enum ITermWindowScripts {
         """
     }
 
+    public static func listVisibleWindowFrames() -> String {
+        """
+        set sep to character id 9
+        try
+            tell application "iTerm"
+                set {ids, bs, ms} to {id, bounds, miniaturized} of windows
+            end tell
+        on error
+            return ""
+        end try
+        set out to ""
+        repeat with i from 1 to count of ids
+            if item i of ms is false then
+                set b to item i of bs
+                set out to out & (item i of ids as text) & sep & (item 1 of b as text) & sep & (item 2 of b as text) & sep & (item 3 of b as text) & sep & (item 4 of b as text) & linefeed
+            end if
+        end repeat
+        return out
+        """
+    }
+
     public static func parseWindowFrames(_ text: String) -> [WindowFrame] {
         text.split(whereSeparator: \.isNewline).compactMap { line in
             let parts = line.split(separator: "\t", maxSplits: 5, omittingEmptySubsequences: false).map(String.init)

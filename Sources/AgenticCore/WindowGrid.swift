@@ -65,6 +65,15 @@ public struct WindowGrid: Equatable, Sendable {
         gridSpans(in: area).cells()
     }
 
+    public func windowID(forNumber number: Int, among windows: [WindowFrame], in area: ScreenArea) -> Int? {
+        guard (1...(columns * rows)).contains(number) else { return nil }
+        let spans = gridSpans(in: area)
+        return windows.first { frame in
+            let position = spans.position(of: frame.bounds)
+            return position.column * rows + position.row + 1 == number
+        }?.windowID
+    }
+
     public func assign(windows: [WindowFrame], in area: ScreenArea) -> [WindowAssignment] {
         let spans = gridSpans(in: area)
         let cellList = spans.cells()
