@@ -43,7 +43,7 @@ The scope is saved in the user's defaults too. A change applies at once to a hol
 
 ## The glyph: the blue middle line
 
-While the hold is in place (the rule says the Mac is kept awake and the system accepted the hold), the middle stroke of the app's glyph takes the system accent color (blue by default, the same color as the usage gauges and as other apps' active states), in the menu bar item and at the leading side of the main window's toolbar. The outer strokes keep the template's look: black on a light menu bar, white on a dark one. While the Mac is not held, both places show the plain glyph. A hold the system refused does not turn the line blue, and the change shows at once, without a relaunch.
+While the hold is in place (the rule says the Mac is kept awake and the system accepted the hold), the middle stroke of the app's glyph takes the system accent color (blue by default, the same color as the usage gauges and as other apps' active states), in the menu bar item and in the main window's sidebar toolbar, left of the sidebar button. The outer strokes keep the template's look: black on a light menu bar, white on a dark one. While the Mac is not held, both places show the plain glyph. A hold the system refused does not turn the line blue, and the change shows at once, without a relaunch.
 
 ## The limit: a closed lid
 
