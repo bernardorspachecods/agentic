@@ -27,9 +27,9 @@ func taskLaunchOptionChecks() -> [Outcome] {
 
     let session = try! choice()
     let codex = try! choice(model: "gpt-6-luna", agent: .codex)
-    let reviewed = TaskLaunchOptions(mode: .talk, session: session, reviewer: codex)
-    outcomes.append(expectEqual("task launch options: the mode, the session and the reviewer are kept",
-                                [reviewed.mode.rawValue, reviewed.session.agent.rawValue, reviewed.reviewer?.agent.rawValue],
+    let delegated = TaskLaunchOptions(mode: .talk, session: session, implementer: codex)
+    outcomes.append(expectEqual("task launch options: the mode, the session and the implementer are kept",
+                                [delegated.mode.rawValue, delegated.session.agent.rawValue, delegated.implementer?.agent.rawValue],
                                 ["talk", "claude", "codex"]))
     return outcomes
 }

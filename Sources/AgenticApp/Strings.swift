@@ -252,10 +252,10 @@ enum Strings {
         }
     }
     static let sessionSection = "Session"
-    static let reviewSection = "Review"
-    static let reviewerLabel = "Reviewer"
+    static let implementationSection = "Implementation"
+    static let implementerLabel = "Implementer"
+    static let thisSessionChoice = "This session"
     static let independentChoice = "Independent"
-    static let noneChoice = "None"
     static let invalidModel = "The model must be 1 to 40 letters, digits, dots, underscores or hyphens."
     static let invalidEffort = "The effort must be 1 to 40 letters, digits, dots, underscores or hyphens."
 

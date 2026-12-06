@@ -3,7 +3,7 @@ import Foundation
 public enum TaskPrompt {
     public static func text(
         title: String, body: String,
-        reviewer: RoleChoice? = nil, mode: TaskMode = .free,
+        implementer: RoleChoice? = nil, mode: TaskMode = .free,
         extraText: String = "", images: [String] = []
     ) -> String {
         var sections = ["\(mode.promptPrefix)\(title)"]
@@ -18,7 +18,7 @@ public enum TaskPrompt {
         if !images.isEmpty {
             sections.append("Images (open each file to see it):\n" + images.map { "- \($0)" }.joined(separator: "\n"))
         }
-        sections.append(review(by: reviewer))
+        sections.append(implementation(by: implementer))
         return sections.joined(separator: "\n\n") + "\n"
     }
 
@@ -31,10 +31,11 @@ public enum TaskPrompt {
         return lines.count > 1 ? String(lines[1]).trimmingCharacters(in: .whitespacesAndNewlines) : ""
     }
 
-    private static func review(by reviewer: RoleChoice?) -> String {
-        guard let reviewer else {
-            return "Review: no separate review was requested."
+    private static func implementation(by implementer: RoleChoice?) -> String {
+        guard let implementer else {
+            return "Implementer: this session."
         }
-        return "Reviewer: \(reviewer.summary), independent of this session - /agentic-work"
+        return "Implementer: \(implementer.summary), independent of this session. "
+            + "This session coordinates and reviews - /agentic-work"
     }
 }

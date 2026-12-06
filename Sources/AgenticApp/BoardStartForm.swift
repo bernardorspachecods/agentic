@@ -16,14 +16,14 @@ struct BoardStartForm: View {
             Section(Strings.sessionSection) {
                 slotRows($values.session)
             }
-            Section(Strings.reviewSection) {
-                Picker(Strings.reviewerLabel, selection: $values.independent) {
+            Section(Strings.implementationSection) {
+                Picker(Strings.implementerLabel, selection: $values.independent) {
+                    Text(Strings.thisSessionChoice).tag(false)
                     Text(Strings.independentChoice).tag(true)
-                    Text(Strings.noneChoice).tag(false)
                 }
                 .pickerStyle(.segmented)
                 if values.independent {
-                    slotRows($values.reviewer)
+                    slotRows($values.implementer)
                 }
             }
             Section {
@@ -41,8 +41,8 @@ struct BoardStartForm: View {
         .onChange(of: values.session.agent) { _, agent in
             values.session = model.startSlot(.session, agent: agent)
         }
-        .onChange(of: values.reviewer.agent) { _, agent in
-            values.reviewer = model.startSlot(.reviewer, agent: agent)
+        .onChange(of: values.implementer.agent) { _, agent in
+            values.implementer = model.startSlot(.implementer, agent: agent)
         }
         .onChange(of: visibility) { _, shown in
             values = BoardStartMemory.corrected(values, for: shown)
