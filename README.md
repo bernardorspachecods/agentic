@@ -1,6 +1,16 @@
-# Agentic
+<div align="center">
+  <img src="Resources/Icons/AppIcon.svg" width="104" alt="Agentic">
+  <h1>Agentic</h1>
+  <p>A macOS app for working with coding agents across your repositories.</p>
+</div>
 
-A personal macOS app for notes. Its first feature is plain-Markdown notes kept as files in the root of each repository you add (`notes.md`, `notes2.md`, ...), shown by repository, so the notes stay readable and portable without the app, and other programs can create and edit them: the app follows the files. The app is a native SwiftUI shell over a UI-independent core and the [swift-markdown-engine](https://github.com/nodes-app/swift-markdown-engine) editor.
+- **Notes**: plain-Markdown notes kept as files in the root of each repository, and a daily document, edited with [swift-markdown-engine](https://github.com/nodes-app/swift-markdown-engine).
+- **Board**: each repository's to-dos, started as Claude or Codex sessions in tmux and iTerm.
+- **Windows**: arranges the iTerm windows in a grid and focuses them by number.
+- **Usage**: Claude and Codex usage in the menu bar.
+- **Keep Awake**: keeps the Mac awake, always or while a task is working.
+
+It uses [bkf](https://github.com/bernardorspachecods/bkf) for tasks, sessions and the merge queue.
 
 ## Build and run
 
