@@ -35,7 +35,6 @@ public enum TaskPrompt {
         guard let implementer else {
             return "Implementer: this session."
         }
-        return "Implementer: \(implementer.summary), independent of this session. "
-            + "This session coordinates and reviews - /agentic-work"
+        return "Implementer: \(implementer.summary) - /agentic-work"
     }
 }

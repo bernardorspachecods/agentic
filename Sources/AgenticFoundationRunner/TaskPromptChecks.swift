@@ -26,10 +26,9 @@ func taskPromptChecks() -> [Outcome] {
     outcomes.append(expectEqual("task prompt: no independent implementer says this session implements",
                                 TaskPrompt.text(title: "T", body: "", implementer: nil),
                                 "T\n\nImplementer: this session.\n"))
-    outcomes.append(expectEqual("task prompt: an independent implementer is named, and this session coordinates and reviews",
+    outcomes.append(expectEqual("task prompt: an independent implementer is named and loads /agentic-work",
                                 TaskPrompt.text(title: "T", body: "", implementer: codex),
-                                "T\n\nImplementer: Codex gpt-6-luna (high), independent of this session. "
-                                    + "This session coordinates and reviews - /agentic-work\n"))
+                                "T\n\nImplementer: Codex gpt-6-luna (high) - /agentic-work\n"))
     let extra = TaskPrompt.text(title: "T", body: "B", implementer: nil, extraText: "  Extra line.  ")
     outcomes.append(expectEqual("task prompt: extra text follows the body, trimmed",
                                 extra,
