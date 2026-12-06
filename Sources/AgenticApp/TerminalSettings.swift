@@ -25,7 +25,6 @@ enum StartTaskKeys {
     static let addChoice = "addTaskChoice"
     static let addRepo = "addTaskRepo"
     static let mode = "startTaskMode"
-    static let sessionRole = "startTaskSessionRole"
     static let independent = "startTaskIndependent"
     static let remoteControl = "startTaskRemoteControl"
     static let removeSelection = "startTaskRemoveSelection"

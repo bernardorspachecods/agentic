@@ -3,7 +3,7 @@ import Foundation
 
 enum StartSlot: String, CaseIterable {
     case session
-    case other
+    case reviewer
 }
 
 struct RoleSlot: Equatable {
@@ -18,17 +18,16 @@ struct RoleSlot: Equatable {
 
 struct BoardStartValues: Equatable {
     var mode: TaskMode = .free
-    var sessionRole: SessionRole = .implementer
     var session: RoleSlot
     var independent: Bool
-    var other: RoleSlot
+    var reviewer: RoleSlot
     var remoteControl = true
     var removesSelection = true
 
     func launchOptions() throws -> TaskLaunchOptions {
         TaskLaunchOptions(
-            mode: mode, sessionRole: sessionRole, session: try session.choice(),
-            other: independent ? try other.choice() : nil, remoteControl: remoteControl
+            mode: mode, session: try session.choice(),
+            reviewer: independent ? try reviewer.choice() : nil, remoteControl: remoteControl
         )
     }
 }
@@ -88,12 +87,11 @@ enum BoardStartMemory {
 
     static func values(visibility: UsageVisibility, _ defaults: UserDefaults = .standard) -> BoardStartValues {
         let mode = defaults.string(forKey: StartTaskKeys.mode).flatMap(TaskMode.init(rawValue:)) ?? .free
-        let role = defaults.string(forKey: StartTaskKeys.sessionRole).flatMap(SessionRole.init(rawValue:)) ?? .implementer
         return BoardStartValues(
-            mode: mode, sessionRole: role,
+            mode: mode,
             session: slot(.session, agent: visibility.effective(agent(.session, defaults)), defaults),
             independent: defaults.bool(forKey: StartTaskKeys.independent),
-            other: slot(.other, agent: visibility.effective(agent(.other, defaults)), defaults),
+            reviewer: slot(.reviewer, agent: visibility.effective(agent(.reviewer, defaults)), defaults),
             remoteControl: defaults.object(forKey: StartTaskKeys.remoteControl) as? Bool ?? true,
             removesSelection: defaults.object(forKey: StartTaskKeys.removeSelection) as? Bool ?? true
         )
@@ -106,9 +104,9 @@ enum BoardStartMemory {
         if sessionAgent != values.session.agent {
             corrected.session = slot(.session, agent: sessionAgent, defaults)
         }
-        let otherAgent = visibility.effective(values.other.agent)
-        if otherAgent != values.other.agent {
-            corrected.other = slot(.other, agent: otherAgent, defaults)
+        let reviewerAgent = visibility.effective(values.reviewer.agent)
+        if reviewerAgent != values.reviewer.agent {
+            corrected.reviewer = slot(.reviewer, agent: reviewerAgent, defaults)
         }
         return corrected
     }
@@ -119,12 +117,11 @@ enum BoardStartMemory {
 
     static func remember(_ options: TaskLaunchOptions, _ defaults: UserDefaults = .standard) {
         defaults.set(options.mode.rawValue, forKey: StartTaskKeys.mode)
-        defaults.set(options.sessionRole.rawValue, forKey: StartTaskKeys.sessionRole)
-        defaults.set(options.other != nil, forKey: StartTaskKeys.independent)
+        defaults.set(options.reviewer != nil, forKey: StartTaskKeys.independent)
         defaults.set(options.remoteControl, forKey: StartTaskKeys.remoteControl)
         remember(options.session, as: .session, defaults)
-        if let other = options.other {
-            remember(other, as: .other, defaults)
+        if let reviewer = options.reviewer {
+            remember(reviewer, as: .reviewer, defaults)
         }
     }
 

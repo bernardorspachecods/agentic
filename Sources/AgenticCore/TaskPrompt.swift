@@ -3,7 +3,7 @@ import Foundation
 public enum TaskPrompt {
     public static func text(
         title: String, body: String,
-        sessionRole: SessionRole = .implementer, other: RoleChoice? = nil, mode: TaskMode = .free,
+        reviewer: RoleChoice? = nil, mode: TaskMode = .free,
         extraText: String = "", images: [String] = []
     ) -> String {
         var sections = ["\(mode.promptPrefix)\(title)"]
@@ -18,7 +18,7 @@ public enum TaskPrompt {
         if !images.isEmpty {
             sections.append("Images (open each file to see it):\n" + images.map { "- \($0)" }.joined(separator: "\n"))
         }
-        sections.append(roles(sessionRole: sessionRole, other: other))
+        sections.append(review(by: reviewer))
         return sections.joined(separator: "\n\n") + "\n"
     }
 
@@ -31,15 +31,10 @@ public enum TaskPrompt {
         return lines.count > 1 ? String(lines[1]).trimmingCharacters(in: .whitespacesAndNewlines) : ""
     }
 
-    private static func roles(sessionRole: SessionRole, other: RoleChoice?) -> String {
-        guard let other else {
+    private static func review(by reviewer: RoleChoice?) -> String {
+        guard let reviewer else {
             return "Review: no separate review was requested."
         }
-        switch sessionRole {
-        case .implementer:
-            return "Reviewer: \(other.summary), independent of this session - /agentic-work"
-        case .reviewer:
-            return "You are the reviewer. Implementer: \(other.summary) - /agentic-work"
-        }
+        return "Reviewer: \(reviewer.summary), independent of this session - /agentic-work"
     }
 }

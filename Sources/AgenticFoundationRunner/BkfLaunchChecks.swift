@@ -15,7 +15,7 @@ func bkfLaunchChecks() throws -> [Outcome] {
     let claude = try RoleChoice(agent: .claude, model: "opus", effort: "high")
     let codex = try RoleChoice(agent: .codex, model: "gpt-6-luna", effort: "high")
     func options(_ session: RoleChoice, _ remote: Bool) -> TaskLaunchOptions {
-        TaskLaunchOptions(mode: .free, sessionRole: .implementer, session: session, other: nil, remoteControl: remote)
+        TaskLaunchOptions(mode: .free, session: session, reviewer: nil, remoteControl: remote)
     }
     let titleArguments = titleRecorder.calls.first?.arguments ?? []
     let plainArguments = plainRecorder.calls.first?.arguments ?? []

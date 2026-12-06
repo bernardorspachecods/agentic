@@ -24,15 +24,12 @@ func taskLaunchOptionChecks() -> [Outcome] {
     outcomes.append(expectEqual("task launch options: a choice's summary names agent, model and effort",
                                 (try? choice(model: "gpt-6-luna", effort: "xhigh", agent: .codex))?.summary ?? "missing",
                                 "Codex gpt-6-luna (xhigh)"))
-    outcomes.append(expectEqual("task launch options: the session role's other role",
-                                [SessionRole.implementer.other, SessionRole.reviewer.other],
-                                [SessionRole.reviewer, SessionRole.implementer]))
 
     let session = try! choice()
     let codex = try! choice(model: "gpt-6-luna", agent: .codex)
-    let reviewing = TaskLaunchOptions(mode: .talk, sessionRole: .reviewer, session: session, other: codex)
-    outcomes.append(expectEqual("task launch options: the mode and the session are kept",
-                                [reviewing.mode.rawValue, reviewing.sessionRole.rawValue, reviewing.session.agent.rawValue],
-                                ["talk", "reviewer", "claude"]))
+    let reviewed = TaskLaunchOptions(mode: .talk, session: session, reviewer: codex)
+    outcomes.append(expectEqual("task launch options: the mode, the session and the reviewer are kept",
+                                [reviewed.mode.rawValue, reviewed.session.agent.rawValue, reviewed.reviewer?.agent.rawValue],
+                                ["talk", "claude", "codex"]))
     return outcomes
 }

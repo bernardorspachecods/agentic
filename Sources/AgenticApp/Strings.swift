@@ -252,22 +252,8 @@ enum Strings {
         }
     }
     static let sessionSection = "Session"
-    static let sessionRoleLabel = "Role"
-    static func roleName(_ role: SessionRole) -> String {
-        switch role {
-        case .implementer: "Implementer"
-        case .reviewer: "Reviewer"
-        }
-    }
-    static func otherSection(_ sessionRole: SessionRole) -> String {
-        switch sessionRole.other {
-        case .implementer: "Implementation"
-        case .reviewer: "Review"
-        }
-    }
-    static func otherModelLabel(_ sessionRole: SessionRole) -> String {
-        roleName(sessionRole.other)
-    }
+    static let reviewSection = "Review"
+    static let reviewerLabel = "Reviewer"
     static let independentChoice = "Independent"
     static let noneChoice = "None"
     static let invalidModel = "The model must be 1 to 40 letters, digits, dots, underscores or hyphens."

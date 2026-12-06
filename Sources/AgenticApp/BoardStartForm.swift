@@ -15,21 +15,15 @@ struct BoardStartForm: View {
         Group {
             Section(Strings.sessionSection) {
                 slotRows($values.session)
-                Picker(Strings.sessionRoleLabel, selection: $values.sessionRole) {
-                    ForEach(SessionRole.allCases, id: \.self) { role in
-                        Text(Strings.roleName(role)).tag(role)
-                    }
-                }
-                .pickerStyle(.segmented)
             }
-            Section(Strings.otherSection(values.sessionRole)) {
-                Picker(Strings.otherModelLabel(values.sessionRole), selection: $values.independent) {
+            Section(Strings.reviewSection) {
+                Picker(Strings.reviewerLabel, selection: $values.independent) {
                     Text(Strings.independentChoice).tag(true)
                     Text(Strings.noneChoice).tag(false)
                 }
                 .pickerStyle(.segmented)
                 if values.independent {
-                    slotRows($values.other)
+                    slotRows($values.reviewer)
                 }
             }
             Section {
@@ -44,14 +38,11 @@ struct BoardStartForm: View {
                 }
             }
         }
-        .onChange(of: values.sessionRole) { _, role in
-            if role == .reviewer { values.independent = true }
-        }
         .onChange(of: values.session.agent) { _, agent in
             values.session = model.startSlot(.session, agent: agent)
         }
-        .onChange(of: values.other.agent) { _, agent in
-            values.other = model.startSlot(.other, agent: agent)
+        .onChange(of: values.reviewer.agent) { _, agent in
+            values.reviewer = model.startSlot(.reviewer, agent: agent)
         }
         .onChange(of: visibility) { _, shown in
             values = BoardStartMemory.corrected(values, for: shown)

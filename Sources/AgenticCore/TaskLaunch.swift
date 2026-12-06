@@ -12,15 +12,6 @@ public enum TaskImplementer: String, CaseIterable, Equatable, Sendable {
     }
 }
 
-public enum SessionRole: String, CaseIterable, Equatable, Sendable {
-    case implementer
-    case reviewer
-
-    public var other: SessionRole {
-        self == .implementer ? .reviewer : .implementer
-    }
-}
-
 public enum TaskLaunchError: Error, Equatable, Sendable {
     case invalidModel(String)
     case invalidEffort(String)
@@ -54,18 +45,14 @@ public struct RoleChoice: Equatable, Sendable {
 
 public struct TaskLaunchOptions: Equatable, Sendable {
     public let mode: TaskMode
-    public let sessionRole: SessionRole
     public let session: RoleChoice
-    public let other: RoleChoice?
+    public let reviewer: RoleChoice?
     public let remoteControl: Bool
 
-    public init(
-        mode: TaskMode, sessionRole: SessionRole, session: RoleChoice, other: RoleChoice?, remoteControl: Bool = false
-    ) {
+    public init(mode: TaskMode, session: RoleChoice, reviewer: RoleChoice?, remoteControl: Bool = false) {
         self.mode = mode
-        self.sessionRole = sessionRole
         self.session = session
-        self.other = other
+        self.reviewer = reviewer
         self.remoteControl = remoteControl
     }
 

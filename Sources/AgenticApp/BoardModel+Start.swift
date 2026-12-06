@@ -119,7 +119,7 @@ extension BoardModel {
         let images = Self.promptImagePaths(in: target.body + "\n" + additionalText, folder: target.folder)
         let prompt = TaskPrompt.text(
             title: target.title, body: target.body,
-            sessionRole: options.sessionRole, other: options.other, mode: options.mode,
+            reviewer: options.reviewer, mode: options.mode,
             extraText: additionalText, images: images
         )
         let promptFile = FileManager.default.temporaryDirectory
