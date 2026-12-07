@@ -20,9 +20,15 @@ func taskPromptChecks() -> [Outcome] {
     outcomes.append(expectEqual("task prompt: a body's first line that repeats the title is left out",
                                 TaskPrompt.text(title: "T", body: "T\n\nMore detail."),
                                 "T\n\nMore detail.\n"))
-    outcomes.append(expectEqual("task prompt: a body that only starts like the title is kept",
+    outcomes.append(expectEqual("task prompt: a title cut from the body's first line is not repeated",
                                 TaskPrompt.text(title: "T", body: "T and more"),
-                                "T\n\nT and more\n"))
+                                "T and more\n"))
+    outcomes.append(expectEqual("task prompt: a cut title keeps the mode prefix and the whole body",
+                                TaskPrompt.text(title: "Fix the lo", body: "Fix the login\n\nDetail", mode: .implement),
+                                "w: Fix the login\n\nDetail\n"))
+    outcomes.append(expectEqual("task prompt: a heading that differs from the body is kept",
+                                TaskPrompt.text(title: "Heading", body: "Other text"),
+                                "Heading\n\nOther text\n"))
     outcomes.append(expectEqual("task prompt: a title alone is the whole prompt",
                                 TaskPrompt.text(title: "T", body: ""),
                                 "T\n"))
