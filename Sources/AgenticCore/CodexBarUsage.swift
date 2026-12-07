@@ -10,6 +10,8 @@ public enum CodexBarUsageError: Error, Equatable, Sendable {
 
 public struct CodexBarUsage: Sendable {
     public static let arguments = ["usage", "--provider", "both", "--json"]
+    // ext: CodexBar keeps only the last `--provider`, so Antigravity needs a call of its own.
+    public static let antigravityArguments = ["usage", "--provider", "antigravity", "--json"]
     public static let maxStderrLength = 200
 
     public let executable: URL
@@ -27,6 +29,26 @@ public struct CodexBarUsage: Sendable {
         self.runner = runner
         self.timeout = timeout
         self.now = now
+    }
+
+    public func fetch(includingAntigravity: Bool) throws -> UsageSnapshot {
+        let main = try fetch()
+        guard includingAntigravity else { return main }
+        let extra = antigravity()
+        return UsageSnapshot(
+            providers: main.providers.filter { $0.provider != .antigravity } + extra.providers,
+            failedProviders: main.failedProviders + extra.failed,
+            fetchedAt: main.fetchedAt
+        )
+    }
+
+    private func antigravity() -> (providers: [ProviderUsage], failed: [UsageProvider]) {
+        guard let result = try? runner.run(
+            executable, arguments: Self.antigravityArguments,
+            environment: ProcessInfo.processInfo.environment, timeout: timeout
+        ), let providers = Self.partialProviders(result.stdout) else { return ([], [.antigravity]) }
+        let read = providers.filter { $0.provider == .antigravity }.map { $0.withEstimatedPace(now: now()) }
+        return (read, [.antigravity])
     }
 
     public func fetch() throws -> UsageSnapshot {

@@ -17,6 +17,7 @@ final class UsageModel {
     private let throttle: UsageThrottle
     private let defaults: UserDefaults
     private var lastStart: Date?
+    private var refreshesAgain = false
     private var refreshTask: Task<Void, Never>?
     private var timerTask: Task<Void, Never>?
 
@@ -47,6 +48,8 @@ final class UsageModel {
         visibility.set(provider, shown: shown)
         defaults.set(visibility.showsClaude, forKey: SettingsKeys.usageShowsClaude)
         defaults.set(visibility.showsCodex, forKey: SettingsKeys.usageShowsCodex)
+        defaults.set(visibility.showsAntigravity, forKey: SettingsKeys.usageShowsAntigravity)
+        if shown { refreshNow() }
     }
 
     func signInToCodex() {
@@ -76,14 +79,25 @@ final class UsageModel {
     }
 
     func refresh(manual: Bool = false) {
-        let now = Date()
-        guard throttle.isDue(running: isRefreshing, lastStart: lastStart, now: now, manual: manual) else {
+        guard throttle.isDue(running: isRefreshing, lastStart: lastStart, now: Date(), manual: manual) else {
             return
         }
-        lastStart = now
+        startFetch()
+    }
+
+    private func refreshNow() {
+        guard !isRefreshing else {
+            refreshesAgain = true
+            return
+        }
+        startFetch()
+    }
+
+    private func startFetch() {
+        lastStart = Date()
         isRefreshing = true
         refreshTask = Task {
-            let outcome = await Self.fetchOutcome()
+            let outcome = await Self.fetchOutcome(includingAntigravity: visibility.showsAntigravity)
             guard !Task.isCancelled else { return }
             apply(outcome)
         }
@@ -94,11 +108,11 @@ final class UsageModel {
         case failure(CodexBarUsageError)
     }
 
-    private nonisolated static func fetchOutcome() async -> FetchOutcome {
+    private nonisolated static func fetchOutcome(includingAntigravity: Bool) async -> FetchOutcome {
         await Task.detached(priority: .utility) { () -> FetchOutcome in
             guard let executable = CodexBarLocator.find() else { return .failure(.cliNotFound) }
             do {
-                return .success(try CodexBarUsage(executable: executable).fetch())
+                return .success(try CodexBarUsage(executable: executable).fetch(includingAntigravity: includingAntigravity))
             } catch let failure as CodexBarUsageError {
                 return .failure(failure)
             } catch {
@@ -115,6 +129,10 @@ final class UsageModel {
             error = nil
         case .failure(let failure):
             error = failure
+        }
+        if refreshesAgain {
+            refreshesAgain = false
+            startFetch()
         }
     }
 
@@ -141,7 +159,8 @@ extension UsageVisibility {
     static func stored(_ defaults: UserDefaults = .standard) -> UsageVisibility {
         UsageVisibility(
             storedClaude: defaults.object(forKey: SettingsKeys.usageShowsClaude) as? Bool,
-            storedCodex: defaults.object(forKey: SettingsKeys.usageShowsCodex) as? Bool
+            storedCodex: defaults.object(forKey: SettingsKeys.usageShowsCodex) as? Bool,
+            storedAntigravity: defaults.object(forKey: SettingsKeys.usageShowsAntigravity) as? Bool
         )
     }
 }

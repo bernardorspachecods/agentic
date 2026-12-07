@@ -20,7 +20,7 @@ public enum UsageParser {
                   object["error"] is [String: Any],
                   !(object["usage"] is [String: Any]) else { return nil }
             let provider = UsageProvider(name: name)
-            return provider == .claude || provider == .codex ? provider : nil
+            return UsageProvider.known.contains(provider) ? provider : nil
         }
     }
 
@@ -29,13 +29,14 @@ public enum UsageParser {
               let name = object["provider"] as? String,
               let usage = object["usage"] as? [String: Any] else { return nil }
         let provider = UsageProvider(name: name)
-        guard provider == .claude || provider == .codex else { return nil }
+        guard UsageProvider.known.contains(provider) else { return nil }
         let pace = object["pace"] as? [String: Any]
+        let extras = extraWindows(usage["extraRateWindows"])
         return ProviderUsage(
             provider: provider,
             session: window(usage["primary"]),
-            weekly: window(usage["secondary"]),
-            extraWindows: extraWindows(usage["extraRateWindows"]),
+            weekly: provider == .antigravity ? antigravityWeekly(extras) : window(usage["secondary"]),
+            extraWindows: extras,
             sessionPace: paceValue(pace?["primary"]),
             weeklyPace: paceValue(pace?["secondary"]),
             isExact: usage["dataConfidence"] as? String == "exact",
@@ -50,6 +51,13 @@ public enum UsageParser {
               let minutes = number(object["windowMinutes"]),
               let windowMinutes = Int(exactly: minutes) else { return nil }
         return UsageWindow(usedPercent: usedPercent, resetsAt: resetsAt, windowMinutes: windowMinutes)
+    }
+
+    // ext: CodexBar gives Antigravity's Gemini weekly limit only as an extra window.
+    static let antigravityWeeklyTitle = "Gemini weekly"
+
+    private static func antigravityWeekly(_ extras: [ExtraUsageWindow]) -> UsageWindow? {
+        extras.first { $0.title == antigravityWeeklyTitle }?.window
     }
 
     private static func paceValue(_ value: Any?) -> UsagePace? {

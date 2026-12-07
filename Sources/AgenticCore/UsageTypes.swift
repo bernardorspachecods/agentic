@@ -3,12 +3,16 @@ import Foundation
 public enum UsageProvider: Hashable, Sendable {
     case claude
     case codex
+    case antigravity
     case other(String)
+
+    public static let known: [UsageProvider] = [.claude, .codex, .antigravity]
 
     public init(name: String) {
         switch name {
         case "claude": self = .claude
         case "codex": self = .codex
+        case "antigravity": self = .antigravity
         default: self = .other(name)
         }
     }
@@ -82,7 +86,7 @@ public struct UsageSnapshot: Equatable, Sendable {
     public let fetchedAt: Date
 
     public init(providers: [ProviderUsage], failedProviders: [UsageProvider] = [], fetchedAt: Date) {
-        let known: [UsageProvider] = [.claude, .codex]
+        let known = UsageProvider.known
         let ordered = known.compactMap { wanted in
             providers.first { $0.provider == wanted }
         }

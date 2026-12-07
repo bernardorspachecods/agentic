@@ -60,6 +60,7 @@ let groups: [(name: String, run: () async throws -> [Outcome])] = [
     ("codexbar locator", codexBarLocatorChecks),
     ("usage visibility", { usageVisibilityChecks() }),
     ("usage agent visibility", { usageAgentVisibilityChecks() }),
+    ("antigravity usage", antigravityUsageChecks),
     ("usage failed providers", usageFailedProviderChecks),
     ("codex login", { codexLoginChecks() }),
     ("usage throttle", usageThrottleChecks),

@@ -50,7 +50,8 @@ The Models tab of Settings has one toggle per agent (Claude, Codex) under "Agent
 - Claude is on and Codex is off by default. The choice is saved under the Settings keys `usageShowsClaude` and `usageShowsCodex` and applies to the panel and the start options at once.
 - At least one stays on: the toggle of the only agent still on is disabled. A stored pair with both off reads as the default.
 - With one agent on, the start options hide the Agent choice and keep its model and effort. A start slot whose agent is off uses the first agent that is on, with that agent's remembered model and effort.
-- The fetch always reads both, whatever is shown, so a provider that is turned on has its numbers without a new refresh. The rule is `UsageVisibility` in Core.
+- Antigravity (agy) has its own toggle under "Agents", off by default and saved under `usageShowsAntigravity`. It only adds a panel row: Agentic does not start tasks with it. Its "Session" bar is CodexBar's Gemini 5-hour window and its "Weekly" bar is the "Gemini weekly" extra window; the Claude and GPT windows are in the popover. CodexBar reads only one `--provider` per call, so while Antigravity is on each refresh makes a second call, `codexbar usage --provider antigravity --json`, and turning it on refreshes at once. CodexBar sends no pace for Antigravity, so Agentic estimates it (`UsagePace.estimate` in Core): at the current rate, a bar is marked late when it would reach 100% before its reset. When that call fails, only the Antigravity row reads "CodexBar could not read it".
+- The fetch always reads Claude and Codex, whatever is shown, so either one turned on has its numbers without a new refresh. The rule is `UsageVisibility` in Core.
 
 ## Signing in to Codex again
 

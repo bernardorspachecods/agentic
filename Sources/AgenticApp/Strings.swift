@@ -109,6 +109,7 @@ enum Strings {
 
     static let claudeName = "Claude"
     static let codexName = "Codex"
+    static let antigravityName = "Antigravity"
     static let codexBarMissing = "CodexBar not installed"
     static let openCodexBarSite = "Open the CodexBar website"
     static let usageUnavailable = "Usage unavailable"
@@ -127,6 +128,7 @@ enum Strings {
         switch provider {
         case .claude: claudeName
         case .codex: codexName
+        case .antigravity: antigravityName
         case .other(let name): name
         }
     }

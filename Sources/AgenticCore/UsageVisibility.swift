@@ -3,22 +3,27 @@ import Foundation
 public struct UsageVisibility: Equatable, Sendable {
     public private(set) var showsClaude: Bool
     public private(set) var showsCodex: Bool
+    public private(set) var showsAntigravity: Bool
 
-    public static let standard = UsageVisibility(showsClaude: true, showsCodex: false)
+    public static let standard = UsageVisibility(showsClaude: true, showsCodex: false, showsAntigravity: false)
 
-    public init(storedClaude: Bool?, storedCodex: Bool?) {
+    public init(storedClaude: Bool?, storedCodex: Bool?, storedAntigravity: Bool? = nil) {
         let claude = storedClaude ?? Self.standard.showsClaude
         let codex = storedCodex ?? Self.standard.showsCodex
-        self = claude || codex ? UsageVisibility(showsClaude: claude, showsCodex: codex) : .standard
+        let antigravity = storedAntigravity ?? Self.standard.showsAntigravity
+        self = claude || codex || antigravity
+            ? UsageVisibility(showsClaude: claude, showsCodex: codex, showsAntigravity: antigravity)
+            : .standard
     }
 
-    private init(showsClaude: Bool, showsCodex: Bool) {
+    private init(showsClaude: Bool, showsCodex: Bool, showsAntigravity: Bool) {
         self.showsClaude = showsClaude
         self.showsCodex = showsCodex
+        self.showsAntigravity = showsAntigravity
     }
 
     public var providers: [UsageProvider] {
-        (showsClaude ? [.claude] : []) + (showsCodex ? [.codex] : [])
+        UsageProvider.known.filter { shows($0) }
     }
 
     public var implementers: [TaskImplementer] {
@@ -29,6 +34,7 @@ public struct UsageVisibility: Equatable, Sendable {
         switch provider {
         case .claude: showsClaude
         case .codex: showsCodex
+        case .antigravity: showsAntigravity
         case .other: false
         }
     }
@@ -50,6 +56,7 @@ public struct UsageVisibility: Equatable, Sendable {
         switch provider {
         case .claude: showsClaude = shown
         case .codex: showsCodex = shown
+        case .antigravity: showsAntigravity = shown
         case .other: break
         }
     }

@@ -19,6 +19,7 @@ enum SettingsKeys {
     static let menuBarAction = "menuBarAction"
     static let usageShowsClaude = "usageShowsClaude"
     static let usageShowsCodex = "usageShowsCodex"
+    static let usageShowsAntigravity = "usageShowsAntigravity"
 }
 
 enum StartTaskKeys {

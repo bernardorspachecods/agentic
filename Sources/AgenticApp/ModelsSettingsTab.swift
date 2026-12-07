@@ -12,6 +12,11 @@ struct ModelsSettingsTab: View {
                     Toggle(Strings.implementerName(agent), isOn: shownBinding(agent))
                         .disabled(!usage.visibility.canChange(agent.usageProvider))
                 }
+                Toggle(Strings.antigravityName, isOn: Binding(
+                    get: { usage.visibility.shows(UsageProvider.antigravity) },
+                    set: { usage.setShown(.antigravity, $0) }
+                ))
+                .disabled(!usage.visibility.canChange(.antigravity))
             } header: {
                 Text(Strings.agentsSection)
             } footer: {
