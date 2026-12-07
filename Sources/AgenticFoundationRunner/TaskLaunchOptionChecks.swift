@@ -26,10 +26,11 @@ func taskLaunchOptionChecks() -> [Outcome] {
                                 "Codex gpt-6-luna (xhigh)"))
 
     let session = try! choice()
-    let codex = try! choice(model: "gpt-6-luna", agent: .codex)
-    let delegated = TaskLaunchOptions(mode: .talk, session: session, implementer: codex)
-    outcomes.append(expectEqual("task launch options: the mode, the session and the implementer are kept",
-                                [delegated.mode.rawValue, delegated.session.agent.rawValue, delegated.implementer?.agent.rawValue],
-                                ["talk", "claude", "codex"]))
+    let options = TaskLaunchOptions(mode: .talk, session: session, remoteControl: true)
+    outcomes.append(expectEqual("task launch options: the mode and the session are kept",
+                                [options.mode.rawValue, options.session.agent.rawValue],
+                                ["talk", "claude"]))
+    outcomes.append(expect("task launch options: remote control is kept for a Claude session",
+                           options.launchesWithRemoteControl))
     return outcomes
 }

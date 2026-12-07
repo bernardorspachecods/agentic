@@ -25,7 +25,6 @@ enum StartTaskKeys {
     static let addChoice = "addTaskChoice"
     static let addRepo = "addTaskRepo"
     static let mode = "startTaskMode"
-    static let independentImplementer = "startTaskIndependentImplementer"
     static let remoteControl = "startTaskRemoteControl"
     static let removeSelection = "startTaskRemoveSelection"
     static func agent(_ slot: StartSlot) -> String {

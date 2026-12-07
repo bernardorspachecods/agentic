@@ -16,16 +16,6 @@ struct BoardStartForm: View {
             Section(Strings.sessionSection) {
                 slotRows($values.session)
             }
-            Section(Strings.implementationSection) {
-                Picker(Strings.implementerLabel, selection: $values.independent) {
-                    Text(Strings.thisSessionChoice).tag(false)
-                    Text(Strings.independentChoice).tag(true)
-                }
-                .pickerStyle(.segmented)
-                if values.independent {
-                    slotRows($values.implementer)
-                }
-            }
             Section {
                 Picker(Strings.modeLabel, selection: $values.mode) {
                     ForEach(TaskMode.allCases, id: \.self) { mode in
@@ -40,9 +30,6 @@ struct BoardStartForm: View {
         }
         .onChange(of: values.session.agent) { _, agent in
             values.session = model.startSlot(.session, agent: agent)
-        }
-        .onChange(of: values.implementer.agent) { _, agent in
-            values.implementer = model.startSlot(.implementer, agent: agent)
         }
         .onChange(of: visibility) { _, shown in
             values = BoardStartMemory.corrected(values, for: shown)

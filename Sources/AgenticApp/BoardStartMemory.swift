@@ -3,7 +3,6 @@ import Foundation
 
 enum StartSlot: String, CaseIterable {
     case session
-    case implementer
 }
 
 struct RoleSlot: Equatable {
@@ -19,16 +18,11 @@ struct RoleSlot: Equatable {
 struct BoardStartValues: Equatable {
     var mode: TaskMode = .free
     var session: RoleSlot
-    var independent: Bool
-    var implementer: RoleSlot
     var remoteControl = true
     var removesSelection = true
 
     func launchOptions() throws -> TaskLaunchOptions {
-        TaskLaunchOptions(
-            mode: mode, session: try session.choice(),
-            implementer: independent ? try implementer.choice() : nil, remoteControl: remoteControl
-        )
+        TaskLaunchOptions(mode: mode, session: try session.choice(), remoteControl: remoteControl)
     }
 }
 
@@ -90,8 +84,6 @@ enum BoardStartMemory {
         return BoardStartValues(
             mode: mode,
             session: slot(.session, agent: visibility.effective(agent(.session, defaults)), defaults),
-            independent: defaults.bool(forKey: StartTaskKeys.independentImplementer),
-            implementer: slot(.implementer, agent: visibility.effective(agent(.implementer, defaults)), defaults),
             remoteControl: defaults.object(forKey: StartTaskKeys.remoteControl) as? Bool ?? true,
             removesSelection: defaults.object(forKey: StartTaskKeys.removeSelection) as? Bool ?? true
         )
@@ -104,10 +96,6 @@ enum BoardStartMemory {
         if sessionAgent != values.session.agent {
             corrected.session = slot(.session, agent: sessionAgent, defaults)
         }
-        let implementerAgent = visibility.effective(values.implementer.agent)
-        if implementerAgent != values.implementer.agent {
-            corrected.implementer = slot(.implementer, agent: implementerAgent, defaults)
-        }
         return corrected
     }
 
@@ -117,12 +105,8 @@ enum BoardStartMemory {
 
     static func remember(_ options: TaskLaunchOptions, _ defaults: UserDefaults = .standard) {
         defaults.set(options.mode.rawValue, forKey: StartTaskKeys.mode)
-        defaults.set(options.implementer != nil, forKey: StartTaskKeys.independentImplementer)
         defaults.set(options.remoteControl, forKey: StartTaskKeys.remoteControl)
         remember(options.session, as: .session, defaults)
-        if let implementer = options.implementer {
-            remember(implementer, as: .implementer, defaults)
-        }
     }
 
     private static func remember(_ choice: RoleChoice, as slot: StartSlot, _ defaults: UserDefaults) {

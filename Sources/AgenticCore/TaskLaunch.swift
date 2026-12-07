@@ -46,13 +46,11 @@ public struct RoleChoice: Equatable, Sendable {
 public struct TaskLaunchOptions: Equatable, Sendable {
     public let mode: TaskMode
     public let session: RoleChoice
-    public let implementer: RoleChoice?
     public let remoteControl: Bool
 
-    public init(mode: TaskMode, session: RoleChoice, implementer: RoleChoice?, remoteControl: Bool = false) {
+    public init(mode: TaskMode, session: RoleChoice, remoteControl: Bool = false) {
         self.mode = mode
         self.session = session
-        self.implementer = implementer
         self.remoteControl = remoteControl
     }
 
