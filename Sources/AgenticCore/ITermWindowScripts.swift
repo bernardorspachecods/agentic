@@ -13,23 +13,6 @@ public enum ITermWindowScripts {
         """
     }
 
-    public static func readBounds(windowID: Int) -> String {
-        """
-        tell application "iTerm"
-            set b to bounds of (first window whose id is \(windowID))
-            return (item 1 of b as text) & "," & (item 2 of b as text) & "," & (item 3 of b as text) & "," & (item 4 of b as text)
-        end tell
-        """
-    }
-
-    public static func setBounds(windowID: Int, _ bounds: WindowBounds) -> String {
-        """
-        tell application "iTerm"
-            set bounds of (first window whose id is \(windowID)) to {\(bounds.left), \(bounds.top), \(bounds.right), \(bounds.bottom)}
-        end tell
-        """
-    }
-
     public static func listTmuxWindows() -> String {
         """
         set sep to character id 9
@@ -178,10 +161,4 @@ public enum ITermWindowScripts {
         })
     }
 
-    public static func parseBounds(_ text: String) -> WindowBounds? {
-        let parts = text.split(separator: ",", omittingEmptySubsequences: false)
-        let values = parts.compactMap { Int($0.trimmingCharacters(in: .whitespacesAndNewlines)) }
-        guard parts.count == 4, values.count == 4 else { return nil }
-        return WindowBounds(left: values[0], top: values[1], right: values[2], bottom: values[3])
-    }
 }

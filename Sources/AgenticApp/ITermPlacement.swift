@@ -20,11 +20,7 @@ enum ITermPlacement {
         )
     }
 
-    static func attach(_ script: String, placement: WindowPlacement, area: ScreenArea?) async throws -> String? {
-        guard let area, placement != .system else {
-            try AppleScriptRunner.run(script)
-            return nil
-        }
+    static func attach(_ script: String, arrange: NewWindowArrange) async throws -> String? {
         let before: Set<Int>
         do {
             before = try windowIDs()
@@ -33,52 +29,41 @@ enum ITermPlacement {
             return message(for: error)
         }
         try AppleScriptRunner.run(script)
-        return await placeNewWindows(excluding: before, placement: placement, area: area)
+        return await arrangeAsWindowsAppear(excluding: before, arrange: arrange)
     }
 
-    private static func placeNewWindows(
-        excluding before: Set<Int>, placement: WindowPlacement, area: ScreenArea
-    ) async -> String? {
-        var placed: Set<Int> = []
+    private static func arrangeAsWindowsAppear(excluding before: Set<Int>, arrange: NewWindowArrange) async -> String? {
+        var fresh: Set<Int> = []
+        var arranged = false
         var problem: String?
         let start = ContinuousClock.now
         var lastNew = start
         while ContinuousClock.now - start < pollTimeout {
             try? await Task.sleep(for: pollInterval)
-            let fresh = ((try? windowIDs()) ?? []).subtracting(before).subtracting(placed)
-            for id in fresh.sorted() {
-                placed.insert(id)
+            let frames = tmuxWindows()
+            let found = Set(frames.map(\.windowID)).subtracting(before)
+            if found.count > fresh.count {
+                fresh = found
                 lastNew = ContinuousClock.now
-                problem = problem ?? placeReportingProblem(id, placement: placement, area: area)
+                if WindowGrid.arrangesNewWindows(
+                    fresh, among: frames, always: arrange.always, repoFolders: arrange.repoFolders
+                ) {
+                    arranged = true
+                    problem = problem ?? ITermGridArrange.arrange(grid: arrange.grid, repoFolders: arrange.repoFolders)
+                }
             }
-            if !placed.isEmpty && ContinuousClock.now - lastNew >= settleTime {
+            if !fresh.isEmpty && ContinuousClock.now - lastNew >= settleTime {
                 break
             }
         }
-        for id in placed.sorted() {
-            problem = problem ?? placeReportingProblem(id, placement: placement, area: area)
-        }
-        return problem
+        guard arranged else { return problem }
+        return problem ?? ITermGridArrange.arrange(grid: arrange.grid, repoFolders: arrange.repoFolders)
     }
 
-    private static func placeReportingProblem(_ id: Int, placement: WindowPlacement, area: ScreenArea) -> String? {
-        do {
-            try place(id, placement: placement, area: area)
-            return nil
-        } catch {
-            return message(for: error)
-        }
-    }
-
-    private static func place(_ id: Int, placement: WindowPlacement, area: ScreenArea) throws {
-        let text = try AppleScriptRunner.evaluate(ITermWindowScripts.readBounds(windowID: id))
-        guard let current = ITermWindowScripts.parseBounds(text) else {
-            throw AppleScriptFailure(number: nil, message: Strings.unreadableWindowBounds)
-        }
-        guard let target = placement.bounds(windowWidth: current.width, windowHeight: current.height, in: area) else {
-            return
-        }
-        try AppleScriptRunner.run(ITermWindowScripts.setBounds(windowID: id, target))
+    private static func tmuxWindows() -> [WindowFrame] {
+        ITermWindowScripts.parseWindowFrames(
+            (try? AppleScriptRunner.evaluate(ITermWindowScripts.listTmuxWindows())) ?? ""
+        )
     }
 
     private static func windowIDs() throws -> Set<Int> {

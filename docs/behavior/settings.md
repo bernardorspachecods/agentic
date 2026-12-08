@@ -58,8 +58,7 @@ It lists every menu shortcut that the app has, as a grouped form: Notes (New Not
 The tab is a grouped form in the system's style: each group has a title, and its explanation is the group's footer, not a row. The window's height follows the form, so nothing is cut off or scrolls.
 
 - **Columns** and **Rows**: a text field and a stepper for each. Typing is accepted only as a number inside the limits. Submitting a number outside them moves it to the nearest limit.
-- **Position**: a menu with "Let iTerm decide" (default), "Center", "Top left", "Top right", "Bottom left", "Bottom right" and "Custom". Custom shows **X** and **Y** fields, in points from the top-left corner of the screen the owner is using. They take the same typing rules as Columns and Rows, and a value is kept between 0 and 20000.
-- **Restore Defaults** sets the size, the position and the window grid back to their defaults.
+- **Restore Defaults** sets the size and the window grid back to their defaults.
 - The values are saved in the user's defaults, so they stay across launches.
 
 ## When the size applies
@@ -69,15 +68,11 @@ The tab is a grouped form in the system's style: each group has a title, and its
 
 ## Where the iTerm window appears
 
-- The position applies only to a **new** iTerm window that Agentic opens for a session, and only when that launch actually opens one. A tab added to a window that is already attached is never moved.
-- The screen is the one that contains the mouse pointer at the moment of the click (the main screen when none does). The position is measured on that screen, and a window that would not fit is moved back so it stays inside the screen's visible area (below the menu bar, above the Dock).
-- Corner and center positions keep a 24 point margin from the screen's edges. The window keeps the size that the columns and rows set.
-- The position is read at every launch, so a change applies to the next launch without a restart.
-- Agentic does not move, resize, raise or close any other window, and it never changes a window it did not just see appear.
+There is no position setting. A new session window either stays where iTerm opens it or is placed by the window grid; the rule is in [Window grid](/docs/behavior/window-grid.md#new-session-windows).
 
 ## The Window grid section
 
-The last section of the Terminal tab, "Window grid", holds the grid fields (Columns, Rows, Horizontal overlap and Vertical overlap, the last two in points) and the switch "Group by repository", each number with a stepper and clamped as the other fields are. They set the grid that the menu bar panel's "Arrange Windows" button places the iTerm windows in, and a change applies at the next click. The rules, the defaults and limits, and the known gaps are in [Window grid](/docs/behavior/window-grid.md); this tab only shows them.
+The last section of the Terminal tab, "Window grid", holds the grid fields (Columns, Rows, Horizontal overlap and Vertical overlap, the last two in points) and the switches "Group by repository" and "Always arrange new windows", each number with a stepper and clamped as the other fields are. They set the grid that the menu bar panel's "Arrange Windows" button places the iTerm windows in, and the grid new session windows join; a change applies at the next click or launch. The rules, the defaults and limits, and the known gaps are in [Window grid](/docs/behavior/window-grid.md); this tab only shows them.
 
 ## The Keep Awake tab
 
@@ -93,16 +88,13 @@ For contributors: a tab is one case in the `SettingsTab` enum (`SettingsView.swi
 
 ## Default and limits
 
-- Default: 140 columns by 40 rows. Default position: "Let iTerm decide".
-- Columns: 20 to 500. Rows: 5 to 200. Custom X and Y: 0 to 20000.
+- Default: 140 columns by 40 rows.
+- Columns: 20 to 500. Rows: 5 to 200.
 - Window grid: 3 columns and 2 rows by default, with the limits and the other defaults in [Window grid](/docs/behavior/window-grid.md#the-grid-settings).
-- The limits and the defaults are defined once in the app's core, `TerminalSize` and `WindowPlacement`. The Settings window and the launch path both use them, so an invalid size or position never reaches tmux or iTerm.
+- The limits and the defaults are defined once in the app's core, `TerminalSize` and `WindowGrid`. The Settings window and the launch path both use them, so an invalid size or grid never reaches tmux or iTerm.
 - The shortcut defaults and rules are defined once in the core, `ShortcutAction` and `ShortcutBinding`; the Shortcuts tab and the menus both read them through `ShortcutSettings`.
 
 ## Known gaps: iTerm
 
 - The owner's iTerm attaches to tmux in control mode. The window that shows the session is created by iTerm, after the attach. Whether iTerm takes the session's size when it attaches is not known and has not been checked. If iTerm opens its windows at another size, check the profile's size in iTerm Settings.
 - Only tmux's side is checked by the runner (the session has the size it was given). The iTerm window size is verified by hand only.
-- The window appears at iTerm's own position first and is then moved, and moved again once it has reached its final size, so it may jump briefly (twice).
-- Agentic looks for the new window for at most 5 seconds. If iTerm has not shown it by then, nothing is moved and no message is shown.
-- A window the owner opens by hand during those seconds, while the position is being applied, could be moved.

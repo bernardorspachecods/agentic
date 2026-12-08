@@ -4,14 +4,12 @@ import SwiftUI
 struct TerminalSettingsTab: View {
     @AppStorage(SettingsKeys.terminalColumns) private var columns = TerminalSize.default.columns
     @AppStorage(SettingsKeys.terminalRows) private var rows = TerminalSize.default.rows
-    @AppStorage(SettingsKeys.terminalPosition) private var position = WindowPlacement.system.storageValue
-    @AppStorage(SettingsKeys.terminalPositionX) private var positionX = WindowPlacement.customDefault
-    @AppStorage(SettingsKeys.terminalPositionY) private var positionY = WindowPlacement.customDefault
     @AppStorage(SettingsKeys.gridColumns) private var gridColumns = WindowGrid.default.columns
     @AppStorage(SettingsKeys.gridRows) private var gridRows = WindowGrid.default.rows
     @AppStorage(SettingsKeys.gridHorizontalOverlap) private var gridHorizontalOverlap = WindowGrid.default.horizontalOverlap
     @AppStorage(SettingsKeys.gridVerticalOverlap) private var gridVerticalOverlap = WindowGrid.default.verticalOverlap
     @AppStorage(SettingsKeys.gridGroupByRepo) private var gridGroupByRepo = WindowGrid.default.groupByRepo
+    @AppStorage(SettingsKeys.gridAlwaysForNewWindows) private var gridAlwaysForNewWindows = false
 
     var body: some View {
         Form {
@@ -32,35 +30,6 @@ struct TerminalSettingsTab: View {
                 Text(Strings.sizeSection)
             } footer: {
                 Text("\(Strings.settingsCaption) \(Strings.iTermSizeNote)")
-            }
-            Section {
-                Picker(Strings.positionLabel, selection: $position) {
-                    Text(Strings.positionSystem).tag(WindowPlacement.system.storageValue)
-                    Text(Strings.positionCenter).tag(WindowPlacement.anchor(.center).storageValue)
-                    Text(Strings.positionTopLeft).tag(WindowPlacement.anchor(.topLeft).storageValue)
-                    Text(Strings.positionTopRight).tag(WindowPlacement.anchor(.topRight).storageValue)
-                    Text(Strings.positionBottomLeft).tag(WindowPlacement.anchor(.bottomLeft).storageValue)
-                    Text(Strings.positionBottomRight).tag(WindowPlacement.anchor(.bottomRight).storageValue)
-                    Text(Strings.positionCustom).tag(WindowPlacement.customName)
-                }
-                if position == WindowPlacement.customName {
-                    TerminalDimensionRow(
-                        title: Strings.positionXLabel,
-                        value: $positionX,
-                        range: WindowPlacement.customRange,
-                        clamp: WindowPlacement.clampCustom
-                    )
-                    TerminalDimensionRow(
-                        title: Strings.positionYLabel,
-                        value: $positionY,
-                        range: WindowPlacement.customRange,
-                        clamp: WindowPlacement.clampCustom
-                    )
-                }
-            } header: {
-                Text(Strings.positionSection)
-            } footer: {
-                Text(Strings.positionCaption)
             }
             Section {
                 TerminalDimensionRow(
@@ -88,6 +57,7 @@ struct TerminalSettingsTab: View {
                     clamp: WindowGrid.clampOverlap
                 )
                 Toggle(Strings.gridGroupByRepoLabel, isOn: $gridGroupByRepo)
+                Toggle(Strings.gridAlwaysForNewWindowsLabel, isOn: $gridAlwaysForNewWindows)
             } header: {
                 Text(Strings.gridSection)
             } footer: {
@@ -97,14 +67,12 @@ struct TerminalSettingsTab: View {
                 Button(Strings.restoreDefaults) {
                     columns = TerminalSize.default.columns
                     rows = TerminalSize.default.rows
-                    position = WindowPlacement.system.storageValue
-                    positionX = WindowPlacement.customDefault
-                    positionY = WindowPlacement.customDefault
                     gridColumns = WindowGrid.default.columns
                     gridRows = WindowGrid.default.rows
                     gridHorizontalOverlap = WindowGrid.default.horizontalOverlap
                     gridVerticalOverlap = WindowGrid.default.verticalOverlap
                     gridGroupByRepo = WindowGrid.default.groupByRepo
+                    gridAlwaysForNewWindows = false
                 }
             }
         }

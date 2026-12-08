@@ -66,18 +66,17 @@ extension BoardModel {
 
     @discardableResult
     func runStart(_ target: StartTarget, options: TaskLaunchOptions, additionalText: String = "") async -> Bool {
-        let placement = TerminalSettings.placement()
-        let area = placement == .system ? nil : ITermPlacement.currentScreenArea()
+        let arrange = TerminalSettings.newWindowArrange(repoFolders: availableRepos.map(\.path))
         let size = TerminalSettings.current()
         return await launch(
             target, options: options, additionalText: additionalText, client: client,
-            size: size, placement: placement, area: area
+            size: size, arrange: arrange
         )
     }
 
     private func launch(
         _ target: StartTarget, options: TaskLaunchOptions, additionalText: String, client: BkfClient,
-        size: TerminalSize, placement: WindowPlacement, area: ScreenArea?
+        size: TerminalSize, arrange: NewWindowArrange
     ) async -> Bool {
         let outcome: BkfLaunchOutcome
         do {
@@ -94,7 +93,7 @@ extension BoardModel {
         }
         do {
             if let problem = try await RepoSessionFlow.attachWindow(
-                session: outcome.session, needsAttach: outcome.needsAttach, placement: placement, area: area
+                session: outcome.session, needsAttach: outcome.needsAttach, arrange: arrange
             ) {
                 report(problem)
             }

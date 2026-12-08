@@ -10,17 +10,6 @@ func iTermWindowScriptChecks() -> [Outcome] {
         return out
     end tell
     """
-    let readScript = """
-    tell application "iTerm"
-        set b to bounds of (first window whose id is 42)
-        return (item 1 of b as text) & "," & (item 2 of b as text) & "," & (item 3 of b as text) & "," & (item 4 of b as text)
-    end tell
-    """
-    let setScript = """
-    tell application "iTerm"
-        set bounds of (first window whose id is 42) to {120, 140, 690, 602}
-    end tell
-    """
     let visibleScript = """
     set sep to character id 9
     try
@@ -39,15 +28,11 @@ func iTermWindowScriptChecks() -> [Outcome] {
     end repeat
     return out
     """
-    let scripts = [ITermWindowScripts.listWindowIDs(), ITermWindowScripts.readBounds(windowID: 42),
-                   ITermWindowScripts.setBounds(windowID: 42, WindowBounds(left: 120, top: 140, right: 690, bottom: 602)),
+    let scripts = [ITermWindowScripts.listWindowIDs(),
                    ITermWindowScripts.listVisibleWindowFrames()]
     let forbidden = ["position", "size", "current window", "close", "delete", "select", "activate", "to quit"]
     var outcomes = [
         expectEqual("iterm window scripts: list script has the exact text", ITermWindowScripts.listWindowIDs(), listScript),
-        expectEqual("iterm window scripts: read script has the exact text", ITermWindowScripts.readBounds(windowID: 42), readScript),
-        expectEqual("iterm window scripts: set script has the exact text",
-                    ITermWindowScripts.setBounds(windowID: 42, WindowBounds(left: 120, top: 140, right: 690, bottom: 602)), setScript),
         expectEqual("iterm window scripts: visible windows script has the exact text",
                     ITermWindowScripts.listVisibleWindowFrames(), visibleScript),
         expectEqual("iterm window scripts: visible windows script asks iTerm once",
@@ -72,16 +57,6 @@ func iTermWindowScriptChecks() -> [Outcome] {
         expectEqual("iterm window ids: hostile text is ignored",
                     ITermWindowScripts.parseWindowIDs("1\"; do shell script \"rm\"; 2"), []),
         expectEqual("iterm window ids: a repeated id is one id", ITermWindowScripts.parseWindowIDs("3,3,3"), [3]),
-        expectEqual("iterm bounds: normal text",
-                    ITermWindowScripts.parseBounds("120,140,690,602"),
-                    WindowBounds(left: 120, top: 140, right: 690, bottom: 602)),
-        expectEqual("iterm bounds: spaces and a newline are tolerated",
-                    ITermWindowScripts.parseBounds(" 120 , 140,690,602\n"),
-                    WindowBounds(left: 120, top: 140, right: 690, bottom: 602)),
-        expectEqual("iterm bounds: three values are refused", ITermWindowScripts.parseBounds("1,2,3"), nil),
-        expectEqual("iterm bounds: five values are refused", ITermWindowScripts.parseBounds("1,2,3,4,5"), nil),
-        expectEqual("iterm bounds: empty text is refused", ITermWindowScripts.parseBounds(""), nil),
-        expectEqual("iterm bounds: text that is not numbers is refused", ITermWindowScripts.parseBounds("a,b,c,d"), nil),
     ]
     return outcomes
 }

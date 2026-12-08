@@ -136,7 +136,7 @@ final class BoardModel {
         } else {
             options = nil
         }
-        let removal = start.flatMap { selectionToRemove(description: body, removes: $0.removesSelection) }
+        let removal = start.flatMap { selectionToRemove(removes: $0.removesSelection) }
         let shownRemoval: Bool? = start.flatMap { offersSelectionToggle ? $0.removesSelection : nil }
         let folderURL = URL(fileURLWithPath: folder, isDirectory: true)
         isStarting = options != nil

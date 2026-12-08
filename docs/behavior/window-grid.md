@@ -1,12 +1,25 @@
 ---
 bkf: document
-description: "What Arrange Windows does: the menu bar panel's button that places the iTerm windows which show a tmux session in a grid (3 columns and 2 rows by default) on the screen under the pointer, the windows it touches, their order, grouping by repository and wrap-around, the Control+digit hotkeys that focus a grid cell's window by its number, the grid settings in the Terminal tab of Settings with their defaults and limits, and the known gaps."
+description: "What Arrange Windows does, and when a new session window arranges the grid: the menu bar panel's button that places the iTerm windows which show a tmux session in a grid (3 columns and 2 rows by default) on the screen under the pointer, the windows it touches, their order, grouping by repository and wrap-around, the Control+digit hotkeys that focus a grid cell's window by its number, the grid settings in the Terminal tab of Settings with their defaults and limits, and the known gaps."
 tags: [behavior, tmux, iterm, settings, menu-bar]
 ---
 
 # Window grid
 
 Arrange Windows is the menu bar panel's button, the last row of the panel. It places the owner's iTerm windows that show a tmux session in one grid on the screen under the pointer: the top row touches the menu bar, the bottom row stops just above the Dock, and neighbors overlap slightly so each one stays visible. The grid is set in the Terminal tab of [Settings](/docs/behavior/settings.md#the-window-grid-section). The panel itself is described in [Repositories](/docs/behavior/repos.md).
+
+## Navigation map
+
+| What you are looking for | Section |
+| --- | --- |
+| Which iTerm windows are moved and which are left alone | [Which windows it touches](#which-windows-it-touches) |
+| The steps and alerts of one Arrange Windows click | [What a click does](#what-a-click-does) |
+| The cell sizes and overlaps | [The grid](#the-grid) |
+| The cell order, grouping by repository and wrap-around | [Which cell each window takes](#which-cell-each-window-takes) |
+| Control+digit focus of a cell's window | [Number hotkeys](#number-hotkeys) |
+| Where a window that Agentic opens for a session goes | [New session windows](#new-session-windows) |
+| Defaults, limits and stored keys | [The grid settings](#the-grid-settings) |
+| What is not handled or checked | [Known gaps](#known-gaps) |
 
 ## Which windows it touches
 
@@ -60,6 +73,16 @@ Control plus a digit, 1 to 9, focuses the iTerm window in that grid cell. They a
 - The numbers are not shown on the windows: no title or badge changes.
 - There is no Settings toggle and no other modifier.
 
+## New session windows
+
+When Agentic opens a new iTerm window for a session (Open Claude, a board Start), it watches for the window to appear and decides whether to arrange the grid:
+
+- When another tmux window of the same repository is already open, the whole grid is arranged, as a click on Arrange Windows does, so the new window takes a free cell next to its repository's windows (with Group by repository on).
+- With **Always arrange new windows** on, the grid is arranged for every new window, whatever its repository.
+- Otherwise the window stays where iTerm opened it.
+
+A tab added to a window that is already attached opens no window, so nothing is arranged. The rule is one Core function, `WindowGrid.arrangesNewWindows`; the repository of a window is found as the grouping finds it. Agentic looks for the new tmux window about every 150 ms for at most 5 seconds and arranges the grid as soon as it sees one that qualifies. It arranges once more when no new window has appeared for 1.5 seconds, because iTerm resizes the window to the session's size after the attach. A problem is shown as the launch's message and never undoes the launch. There is no other window position setting.
+
 ## The grid settings
 
 The Terminal tab's last section is "Window grid". Each number is a field with a stepper, clamped as the other Terminal fields are.
@@ -71,6 +94,7 @@ The Terminal tab's last section is "Window grid". Each number is a field with a 
 | Horizontal overlap (points) | 20 | 0 to 200 | `gridHorizontalOverlap` |
 | Vertical overlap (points) | 20 | 0 to 200 | `gridVerticalOverlap` |
 | Group by repository | on | on or off | `gridGroupByRepo` |
+| Always arrange new windows | off | on or off | `gridAlwaysForNewWindows` |
 
 - A typed number outside the limits moves to the nearest limit when submitted. A stored value outside the limits is clamped when it is read, and a missing value gives the default.
 - The values are read at every click, so a change applies at once, without a restart. They survive relaunches, and Restore Defaults in the Terminal tab sets all of them back.
@@ -87,4 +111,4 @@ The Terminal tab's last section is "Window grid". Each number is a field with a 
 - The bounds are set in one script, which stops at the first window iTerm refuses (for example, one closed while the script runs). The windows set before it stay moved, and no message names the window that failed beyond the reason iTerm gives.
 - The number hotkeys read the windows and the screen at each keypress and run on the main thread, as Arrange Windows does; the AppleScript calls are not timed out separately.
 - The number hotkeys count every non-minimized iTerm window, tmux or not, so a plain iTerm window can take a cell and be focused by its number. Arrange Windows still places only the tmux windows.
-- The arrangement covers the windows open at the click only; a tmux window opened afterwards is not placed until the button is chosen again. A minimized window is not placed either, and is not restored.
+- The arrangement covers the windows open at the click only; a tmux window opened by hand afterwards is not placed until the button is chosen again (see [New session windows](#new-session-windows) for the ones Agentic opens). A minimized window is not placed either, and is not restored.

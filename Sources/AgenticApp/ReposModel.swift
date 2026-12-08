@@ -55,12 +55,11 @@ final class ReposModel {
         guard !isLaunching else { return nil }
         isLaunching = true
         let size = TerminalSettings.current()
-        let placement = TerminalSettings.placement()
-        let area = placement == .system ? nil : ITermPlacement.currentScreenArea()
+        let arrange = TerminalSettings.newWindowArrange(repoFolders: repos.map(\.path))
         let client = self.client
         let request = launch.request(folder: folder, size: size)
         return Task {
-            let result = await Self.runOpen(request, client: client, placement: placement, area: area)
+            let result = await Self.runOpen(request, client: client, arrange: arrange)
             isLaunching = false
             return result
         }
@@ -80,7 +79,7 @@ final class ReposModel {
     }
 
     private static func runOpen(
-        _ request: BkfLaunchRequest, client: BkfClient, placement: WindowPlacement, area: ScreenArea?
+        _ request: BkfLaunchRequest, client: BkfClient, arrange: NewWindowArrange
     ) async -> OpenSessionResult {
         let launched: BkfLaunchOutcome
         do {
@@ -92,7 +91,7 @@ final class ReposModel {
         }
         do {
             if let problem = try await RepoSessionFlow.attachWindow(
-                session: launched.session, needsAttach: launched.needsAttach, placement: placement, area: area
+                session: launched.session, needsAttach: launched.needsAttach, arrange: arrange
             ) {
                 return .openedWithMessage(problem)
             }

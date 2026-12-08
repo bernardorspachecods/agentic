@@ -4,14 +4,12 @@ import Foundation
 enum SettingsKeys {
     static let terminalColumns = "terminalColumns"
     static let terminalRows = "terminalRows"
-    static let terminalPosition = "terminalPosition"
-    static let terminalPositionX = "terminalPositionX"
-    static let terminalPositionY = "terminalPositionY"
     static let gridColumns = "gridColumns"
     static let gridRows = "gridRows"
     static let gridHorizontalOverlap = "gridHorizontalOverlap"
     static let gridVerticalOverlap = "gridVerticalOverlap"
     static let gridGroupByRepo = "gridGroupByRepo"
+    static let gridAlwaysForNewWindows = "gridAlwaysForNewWindows"
     static let selectedTab = "settingsSelectedTab"
     static let shortcutOverrides = "shortcutOverrides"
     static let keepAwakeMode = "keepAwakeMode"
@@ -65,11 +63,17 @@ enum TerminalSettings {
         )
     }
 
-    static func placement(_ defaults: UserDefaults = .standard) -> WindowPlacement {
-        WindowPlacement(
-            storage: defaults.string(forKey: SettingsKeys.terminalPosition),
-            customX: defaults.object(forKey: SettingsKeys.terminalPositionX) as? Int,
-            customY: defaults.object(forKey: SettingsKeys.terminalPositionY) as? Int
+    static func newWindowArrange(repoFolders: [String], _ defaults: UserDefaults = .standard) -> NewWindowArrange {
+        NewWindowArrange(
+            grid: windowGrid(defaults),
+            always: defaults.bool(forKey: SettingsKeys.gridAlwaysForNewWindows),
+            repoFolders: repoFolders
         )
     }
+}
+
+struct NewWindowArrange {
+    let grid: WindowGrid
+    let always: Bool
+    let repoFolders: [String]
 }

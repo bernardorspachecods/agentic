@@ -10,12 +10,12 @@ enum RepoSessionFlow {
     }
 
     static func attachWindow(
-        session: String, needsAttach: Bool, placement: WindowPlacement, area: ScreenArea?
+        session: String, needsAttach: Bool, arrange: NewWindowArrange
     ) async throws -> String? {
         guard needsAttach else { return nil }
         guard let tmux = TmuxLocator.find() else { throw LaunchFailure.tmuxNotFound }
         let script = try ITermAttach.script(tmux: tmux, session: session)
-        return try await ITermPlacement.attach(script, placement: placement, area: area)
+        return try await ITermPlacement.attach(script, arrange: arrange)
     }
 
     nonisolated static func displayedPanes(session: String) -> [Int]? {

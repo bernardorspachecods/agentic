@@ -71,10 +71,6 @@ struct BoardAddSheet: View {
                 Text(problem)
                     .textRole(.captionSecondary)
             }
-            if choice == .start, model.keepsSelectionText(description: details, removes: startValues.removesSelection) {
-                Text(Strings.selectionStaysInNote)
-                    .textRole(.captionSecondary)
-            }
             if choice == .session, !NoteRules.isBlank(details) {
                 Text(Strings.sessionIgnoresDescription())
                     .textRole(.captionSecondary)

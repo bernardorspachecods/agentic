@@ -17,17 +17,8 @@ extension BoardModel {
         addDraft?.selection != nil
     }
 
-    func selectionToRemove(description: String, removes: Bool) -> TaskSelection? {
-        guard let draft = addDraft, let selection = draft.selection,
-              SelectionRemoval.outcome(removes: removes, description: description, draftBody: draft.body) == .remove
-        else { return nil }
-        return selection
-    }
-
-    func keepsSelectionText(description: String, removes: Bool) -> Bool {
-        guard let draft = addDraft, draft.selection != nil else { return false }
-        return SelectionRemoval.outcome(removes: removes, description: description, draftBody: draft.body)
-            == .keptDescriptionChanged
+    func selectionToRemove(removes: Bool) -> TaskSelection? {
+        removes ? addDraft?.selection : nil
     }
 
     func removeStartedSelection(_ selection: TaskSelection) {
