@@ -144,7 +144,7 @@ final class BoardModel {
             do {
                 if let options {
                     rememberAdd(target, shownRemoval: shownRemoval)
-                    let launch = StartTarget(title: clean, body: body, folder: folder)
+                    let launch = StartTarget(name: clean, heading: nil, body: body, folder: folder)
                     if await runStart(launch, options: options), let removal { removeStartedSelection(removal) }
                 } else {
                     _ = try await Task.detached {

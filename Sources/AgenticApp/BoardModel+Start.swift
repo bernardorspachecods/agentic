@@ -7,7 +7,8 @@ extension BoardModel {
     }
 
     struct StartTarget: Sendable {
-        let title: String
+        let name: String
+        let heading: String?
         let body: String
         let folder: String
     }
@@ -106,9 +107,9 @@ extension BoardModel {
     nonisolated private static func target(for item: BoardItem) -> StartTarget {
         switch item {
         case .task(let task):
-            StartTarget(title: task.title, body: task.body, folder: task.repo)
+            StartTarget(name: task.title, heading: task.title, body: task.body, folder: task.repo)
         case .backlog(let path, let entry):
-            StartTarget(title: entry.heading, body: entry.body, folder: path)
+            StartTarget(name: entry.heading, heading: entry.heading, body: entry.body, folder: path)
         }
     }
 
@@ -117,7 +118,7 @@ extension BoardModel {
     ) throws -> BkfLaunchOutcome {
         let images = Self.promptImagePaths(in: target.body + "\n" + additionalText, folder: target.folder)
         let prompt = TaskPrompt.text(
-            title: target.title, body: target.body,
+            heading: target.heading, body: target.body,
             mode: options.mode,
             extraText: additionalText, images: images
         )
@@ -125,7 +126,7 @@ extension BoardModel {
             .appendingPathComponent("agentic-prompt-\(UUID().uuidString).md")
         try Data(prompt.utf8).write(to: promptFile)
         return try client.launch(BkfLaunchRequest(
-            agent: BkfAgent.agent(for: options.session.agent), dir: target.folder, title: target.title,
+            agent: BkfAgent.agent(for: options.session.agent), dir: target.folder, title: target.name,
             newWorktree: true, promptFile: promptFile.path, model: options.session.model,
             effort: options.session.effort, size: size, remoteControl: options.launchesWithRemoteControl
         ))
