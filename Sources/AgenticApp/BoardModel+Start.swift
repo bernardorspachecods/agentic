@@ -49,19 +49,13 @@ extension BoardModel {
         guard let item = startItem, !isStarting, let options = try? values.launchOptions() else { return }
         isStarting = true
         Task {
-            await runStart(item, options: options, additionalText: additionalText)
+            let started = await runStart(Self.target(for: item), options: options, additionalText: additionalText)
             isStarting = false
-            startItem = nil
+            if started { startItem = nil }
             await refreshAfterGesture()
         }
     }
 
-    @discardableResult
-    func runStart(_ item: BoardItem, options: TaskLaunchOptions, additionalText: String = "") async -> Bool {
-        await runStart(Self.target(for: item), options: options, additionalText: additionalText)
-    }
-
-    @discardableResult
     func runStart(_ target: StartTarget, options: TaskLaunchOptions, additionalText: String = "") async -> Bool {
         let arrange = TerminalSettings.newWindowArrange(repoFolders: availableRepos.map(\.path))
         let size = TerminalSettings.current()

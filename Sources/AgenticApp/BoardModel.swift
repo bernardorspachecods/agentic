@@ -140,14 +140,17 @@ final class BoardModel {
                 if let options {
                     rememberAdd(target, shownRemoval: shownRemoval)
                     let launch = StartTarget(name: clean, heading: nil, body: body, folder: folder)
-                    if await runStart(launch, options: options), let removal { removeStartedSelection(removal) }
+                    if await runStart(launch, options: options) {
+                        if let removal { removeStartedSelection(removal) }
+                        closeAddFormAfterLaunch()
+                    }
                 } else {
                     _ = try await Task.detached {
                         try BacklogWriter.append(repoRoot: folderURL, title: clean, body: body)
                     }.value
                     rememberAdd(target, shownRemoval: nil)
+                    closeAddFormAfterLaunch()
                 }
-                closeAddFormAfterLaunch()
             } catch {
                 message = BoardMessages.message(for: error)
             }
