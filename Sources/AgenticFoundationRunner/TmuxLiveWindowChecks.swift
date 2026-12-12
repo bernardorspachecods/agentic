@@ -90,7 +90,7 @@ private func boardLiveTaskChecks() -> [Outcome] {
         expectEqual("board live tasks: a failed task with a window needs no window read",
                     BoardLiveTasks.needsWindowCheck([boardTask("f", status: "failed", session: windowSession("@3"))]), false),
         expectEqual("board live tasks: no tasks need no window read", BoardLiveTasks.needsWindowCheck([]), false),
-    ] + sharedWindowReadChecks() + keepAwakeWindowChecks()
+    ] + sharedWindowReadChecks()
 }
 
 private func sharedWindowReadChecks() -> [Outcome] {
@@ -109,18 +109,5 @@ private func sharedWindowReadChecks() -> [Outcome] {
         expectEqual("shared window read: no read when no checked task records a window", skipped, []),
         expectEqual("shared window read: no tmux binary means no windows and no process", noTmux, []),
         expect("shared window read: nothing ran when no read was needed", unread.calls.isEmpty),
-    ]
-}
-
-private func keepAwakeWindowChecks() -> [Outcome] {
-    let open = boardTask("open", status: "working", session: windowSession("@3", tmuxSession: "agentic-a"))
-    let closed = boardTask("closed", status: "working", session: windowSession("@4", tmuxSession: "agentic-a"))
-    let none = boardTask("none", status: "working", session: windowSession(nil))
-    let windows = [LiveTmuxWindow(id: "@3", session: "agentic-a")]
-    return [
-        expectEqual("keep awake window rule: only the working task with an open window counts",
-                    KeepAwake.workingCount(BoardLiveTasks.listed([open, closed, none], windows: windows)), 1),
-        expectEqual("keep awake window rule: no open window means no working task counts",
-                    KeepAwake.workingCount(BoardLiveTasks.listed([open, closed, none], windows: [])), 0),
     ]
 }

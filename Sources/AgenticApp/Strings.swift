@@ -388,9 +388,9 @@ enum Strings {
     static let keepAwakeModeSection = "Keep the Mac awake"
     static let keepAwakeNever = "Never"
     static let keepAwakeAlways = "Always"
-    static let keepAwakeWhileWorking = "While a task is working"
+    static let keepAwakeWhileWorking = "While Claude is working"
     static func keepAwakeWhileWorkingCaption(seconds: Int) -> String {
-        "While a task is in Working on the Board, the Mac stays awake, and it sleeps normally again once none is. The Board is checked every \(seconds) seconds."
+        "While a Claude Code session is working or running a background command, the Mac stays awake, and it sleeps normally again once none is. Codex and Antigravity sessions do not count. Claude is checked every \(seconds) seconds."
     }
     static let scopeSection = "Scope"
     static let keepAwakeScopeLabel = "Keep awake"

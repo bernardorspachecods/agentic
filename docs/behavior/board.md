@@ -58,9 +58,7 @@ One card per window. A window holds one card: when several working or To be merg
 - A unit card is not compared with the others; it folds into its parent, or is placed by its own status.
 - A to-do has no window and is untouched.
 
-The rule is applied in the same filter as the window-alive check, so the board, its counts, and Keep Awake all see one card per window. Keep Awake therefore counts one working card for a window that several working tasks record.
-
-The same rule decides which working tasks keep the Mac awake in [Keep Awake](/docs/behavior/keep-awake.md), so the two agree.
+The rule is applied in the same filter as the window-alive check, so the board and its counts see one card per window.
 
 ## Sidebar and search
 
@@ -160,11 +158,11 @@ A preview refreshes with the watch, as above. The fixed height follows the font 
 
 ## Dormant: Claude live status
 
-The board used to poll Claude Code's `claude agents --json --all` on every tick, to show a Claude session that was waiting for input in a Needs you column and one that was idle in Working. The Needs you column was removed, so the board no longer polls that command and no longer shows either state. The reasons: the match between a session and its task was unreliable, and Remote Control already notifies the owner when a session waits. The code is kept, compiled and tested, but unused by the app: `Sources/AgenticCore/ClaudeSessionStatus.swift` (the command's parser and executable search), `Sources/AgenticCore/ClaudeBoardOverlay.swift` (the overlay on task copies), and their checks in `Sources/AgenticFoundationRunner/ClaudeSessionChecks.swift`. To resume it, the app would read the status again in `BoardModel`, pass it to the overlay, and show it on the card.
+The board used to poll Claude Code's `claude agents --json --all` on every tick, to show a Claude session that was waiting for input in a Needs you column and one that was idle in Working. The Needs you column was removed, so the board no longer polls that command and no longer shows either state. The reasons: the match between a session and its task was unreliable, and Remote Control already notifies the owner when a session waits. The code is kept, compiled and tested; the board does not use it, though [Keep Awake](/docs/behavior/keep-awake.md) runs the same command: `Sources/AgenticCore/ClaudeSessionStatus.swift` (the command's parser and executable search), `Sources/AgenticCore/ClaudeBoardOverlay.swift` (the overlay on task copies), and their checks in `Sources/AgenticFoundationRunner/ClaudeSessionChecks.swift`. To resume it, the app would read the status again in `BoardModel`, pass it to the overlay, and show it on the card.
 
 ## Known gaps
 
-- Working and To be merged are not shown while the pending plan "board-working-column" is open.
+- Working and To be merged are not shown: `bkf` dropped its task store.
 - Cards keep their derived order. Dragging cannot reorder them or export them to another app or folder. The system decides whether a drag that begins on a card button works or whether a drag over a scrolling column also scrolls it.
 - Show Window depends on an iTerm tab displaying the task's tmux window. A failed pane query is reported as a closed window. After a tmux server restart, an old window ID can point to a different window.
 - The drag areas are checked by hand only: the live width, the cursor and that a card drag is not taken by them. The widths and their rules are checked by the runner.

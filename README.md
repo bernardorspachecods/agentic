@@ -8,7 +8,7 @@
 - **Board**: each repository's to-dos, started as Claude or Codex sessions in tmux and iTerm.
 - **Windows**: arranges the iTerm windows in a grid and focuses them by number.
 - **Usage**: Claude and Codex usage in the menu bar.
-- **Keep Awake**: keeps the Mac awake, always or while a task is working.
+- **Keep Awake**: keeps the Mac awake, always or while Claude Code is working.
 
 It uses [bkf](https://github.com/bernardorspachecods/bkf) for tasks, sessions and the merge queue.
 

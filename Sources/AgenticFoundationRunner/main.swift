@@ -120,7 +120,7 @@ let groups: [(name: String, run: () async throws -> [Outcome])] = [
     ("keep awake decision", { keepAwakeDecisionChecks() }),
     ("keep awake mode", { keepAwakeModeChecks() }),
     ("keep awake scope", { keepAwakeScopeChecks() }),
-    ("keep awake working count", { keepAwakeWorkingCountChecks() }),
+    ("keep awake working count", { try keepAwakeWorkingCountChecks() }),
     ("menu bar action", { menuBarActionChecks() }),
     ("window grid", { windowGridChecks() }),
 ]

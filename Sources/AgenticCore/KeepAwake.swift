@@ -26,7 +26,7 @@ public enum KeepAwakeMode: String, CaseIterable, Equatable, Sendable {
 
     public var storageValue: String { rawValue }
 
-    public var readsTasks: Bool { self == .whileWorking }
+    public var readsSessions: Bool { self == .whileWorking }
 }
 
 public enum KeepAwake {
@@ -36,9 +36,5 @@ public enum KeepAwake {
         case .always: true
         case .whileWorking: workingCount >= 1
         }
-    }
-
-    public static func workingCount(_ tasks: [BkfTask]) -> Int {
-        tasks.reduce(0) { $0 + ($1.status == .working ? 1 : 0) }
     }
 }

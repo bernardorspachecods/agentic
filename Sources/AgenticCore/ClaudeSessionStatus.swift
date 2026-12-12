@@ -28,6 +28,14 @@ public struct ClaudeSessionStatuses: Sendable {
     }
 
     public func fetch() throws -> [String: ClaudeSessionStatus] {
+        try Self.parse(try output())
+    }
+
+    public func busyCount() throws -> Int {
+        try Self.rows(try output()).filter { ($0 as? [String: Any])?["status"] as? String == "busy" }.count
+    }
+
+    private func output() throws -> Data {
         guard let executable = locate(), ExecutableFile.isRunnable(executable) else {
             throw ClaudeSessionStatusError.cliNotFound
         }
@@ -44,7 +52,7 @@ public struct ClaudeSessionStatuses: Sendable {
             throw ClaudeSessionStatusError.cliNotFound
         }
         guard result.status == 0 else { throw ClaudeSessionStatusError.commandFailed }
-        return try Self.parse(Data(result.stdout.utf8))
+        return Data(result.stdout.utf8)
     }
 
     public static func findExecutable(path: String = LoginShellPath.value) -> URL? {
@@ -55,9 +63,7 @@ public struct ClaudeSessionStatuses: Sendable {
     }
 
     public static func parse(_ data: Data) throws -> [String: ClaudeSessionStatus] {
-        guard let rows = try JSONSerialization.jsonObject(with: data) as? [Any] else {
-            throw ClaudeSessionStatusError.unrecognizedFormat
-        }
+        let rows = try rows(data)
         var found: [String: ClaudeSessionStatus] = [:]
         var seen = Set<String>()
         var ambiguous = Set<String>()
@@ -72,6 +78,13 @@ public struct ClaudeSessionStatuses: Sendable {
         }
         for id in ambiguous { found.removeValue(forKey: id) }
         return found
+    }
+
+    private static func rows(_ data: Data) throws -> [Any] {
+        guard let rows = try JSONSerialization.jsonObject(with: data) as? [Any] else {
+            throw ClaudeSessionStatusError.unrecognizedFormat
+        }
+        return rows
     }
 }
 

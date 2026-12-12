@@ -76,7 +76,7 @@ The last section of the Terminal tab, "Window grid", holds the grid fields (Colu
 
 ## The Keep Awake tab
 
-A grouped form with two sections, in this order: "Keep the Mac awake", a radio group with "Never" (the default), "Always" and "While a task is working", whose footer explains the third option and, when the system refuses the hold, says "Could not keep the Mac awake."; then "Scope" ("Mac only" or "Mac and display"), whose footer states that closing the lid of a MacBook on battery still sleeps the Mac. The rule, the modes, the scope and the saved values are described in [Keep Awake](/docs/behavior/keep-awake.md); the tab only shows them.
+A grouped form with two sections, in this order: "Keep the Mac awake", a radio group with "Never" (the default), "Always" and "While Claude is working", whose footer explains the third option and, when the system refuses the hold, says "Could not keep the Mac awake."; then "Scope" ("Mac only" or "Mac and display"), whose footer states that closing the lid of a MacBook on battery still sleeps the Mac. The rule, the modes, the scope and the saved values are described in [Keep Awake](/docs/behavior/keep-awake.md); the tab only shows them.
 
 ## The Models tab
 

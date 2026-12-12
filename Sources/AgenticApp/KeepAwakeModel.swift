@@ -26,18 +26,18 @@ final class KeepAwakeModel {
     private(set) var workingCount = 0
     private(set) var holdFailed = false
 
-    private let client: BkfClient
+    private let sessions: ClaudeSessionStatuses
     private let defaults: UserDefaults
     private let assertion: KeepAwakeAssertion
     private var pollTask: Task<Void, Never>?
     private var terminateObserver: NSObjectProtocol?
 
     init(
-        client: BkfClient = BkfClient(),
+        sessions: ClaudeSessionStatuses = ClaudeSessionStatuses(),
         defaults: UserDefaults = .standard,
         assertion: KeepAwakeAssertion = KeepAwakeAssertion()
     ) {
-        self.client = client
+        self.sessions = sessions
         self.defaults = defaults
         self.assertion = assertion
         mode = KeepAwakeMode(stored: defaults.string(forKey: SettingsKeys.keepAwakeMode))
@@ -58,7 +58,7 @@ final class KeepAwakeModel {
     }
 
     func start() {
-        if mode.readsTasks {
+        if mode.readsSessions {
             startPolling()
         }
         apply()
@@ -67,7 +67,7 @@ final class KeepAwakeModel {
     private func modeChanged() {
         pollTask?.cancel()
         pollTask = nil
-        if mode.readsTasks {
+        if mode.readsSessions {
             startPolling()
         } else {
             workingCount = 0
@@ -86,20 +86,14 @@ final class KeepAwakeModel {
     }
 
     private func readWorkingCount() async {
-        guard mode.readsTasks else { return }
-        let client = client
+        guard mode.readsSessions else { return }
+        let sessions = sessions
         let count = await Task.detached(priority: .utility) {
-            Self.countWorking(client: client)
+            (try? sessions.busyCount()) ?? 0
         }.value
-        guard mode.readsTasks else { return }
+        guard mode.readsSessions else { return }
         workingCount = count
         apply()
-    }
-
-    nonisolated private static func countWorking(client: BkfClient) -> Int {
-        guard let tasks = try? client.list().tasks else { return 0 }
-        guard let windows = try? BoardLiveTasks.currentWindows(for: tasks, tmux: TmuxLocator.find()) else { return 0 }
-        return KeepAwake.workingCount(BoardLiveTasks.listed(tasks, windows: windows))
     }
 
     private func apply() {

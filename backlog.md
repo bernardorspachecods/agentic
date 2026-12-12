@@ -23,12 +23,6 @@ entry must stand alone: say what to do and why, without relying on the other ent
 
 ## Not a priority yet
 
-### Bring back a Working column of tmux windows
-
-**Result:** The board has a second column, Working, with one card per live tmux window (Show Window, Close Window with confirmation, a pane preview), Keep Awake counts those windows, and the unused `bkf` task and merge-queue code is deleted from the app.
-
-**Reason:** `bkf` dropped its task store, so the board was cut to To-do only on 2026-12-02 and the task code was left in place, unused. The plan, with draft briefs to revise first, is in `~/.plan-runs-pending/agentic/board-working-column/`.
-
 ### Hide a started backlog entry from To-do
 
 **Result:** A backlog entry that was started from the board leaves To-do while its session runs, with no store kept by the app.

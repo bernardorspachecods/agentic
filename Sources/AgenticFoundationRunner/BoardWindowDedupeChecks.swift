@@ -28,8 +28,6 @@ func boardWindowDedupeChecks() -> [Outcome] {
     return [
         expectEqual("one card per window: seven cards on three windows show three, the newest of each window",
                     kept(shape, windows), ["s-94-b", "s-96", "s-99"]),
-        expectEqual("one card per window: Keep Awake counts the same three working cards",
-                    KeepAwake.workingCount(BoardLiveTasks.listed(shape, windows: windows)), 3),
         expectEqual("one card per window: a handoff loses to the newer session cards on its window",
                     kept(shape.filter { $0.id.hasPrefix("h-94") || $0.id.hasPrefix("s-94") }, windows), ["s-94-b"]),
         expectEqual("one card per window: ties on the same time go to the smaller id",
@@ -98,10 +96,10 @@ func boardWindowDedupeChecks() -> [Outcome] {
                         boardTask("work-old", status: "working", updated: "2026-11-20T08:00:00Z", session: sessionOf("@80", "agentic-a")),
                     ], windows: [LiveTmuxWindow(id: "@80", session: "agentic-a")]).map(\.id),
                     ["review-new"]),
-        expectEqual("one card per window: the newer card counts once, whatever Claude reports",
-                    KeepAwake.workingCount(BoardLiveTasks.listed([
+        expectEqual("one card per window: the newer working card wins over an older one",
+                    kept([
                         boardTask("work-old", status: "working", updated: "2026-11-20T08:00:00Z", session: sessionOf("@81", "agentic-a")),
                         boardTask("work-live", status: "working", updated: "2026-11-20T12:00:00Z", session: sessionOf("@81", "agentic-a")),
-                    ], windows: [LiveTmuxWindow(id: "@81", session: "agentic-a")])), 1),
+                    ], [LiveTmuxWindow(id: "@81", session: "agentic-a")]), ["work-live"]),
     ]
 }
