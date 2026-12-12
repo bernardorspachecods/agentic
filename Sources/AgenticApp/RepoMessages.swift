@@ -40,7 +40,6 @@ enum RepoMessages {
         case .refused(let detail): return Strings.bkfRefused(detail)
         case .usage(let detail): return Strings.bkfUsage(detail)
         case .badOutput(let detail): return Strings.bkfBadOutput(detail)
-        case .unsupportedSchema(let schema): return Strings.bkfUnsupportedSchema(schema)
         case .timedOut: return Strings.bkfTimedOut
         }
     }

@@ -14,11 +14,7 @@ extension BoardModel {
     }
 
     var startTitle: String? {
-        switch startItem {
-        case .task(let task): task.title
-        case .backlog(_, let entry): entry.heading
-        case nil: nil
-        }
+        startItem?.title
     }
 
     func beginStart(_ item: BoardItem) {
@@ -105,12 +101,7 @@ extension BoardModel {
     }
 
     nonisolated private static func target(for item: BoardItem) -> StartTarget {
-        switch item {
-        case .task(let task):
-            StartTarget(name: task.title, heading: task.title, body: task.body, folder: task.repo)
-        case .backlog(let path, let entry):
-            StartTarget(name: entry.heading, heading: entry.heading, body: entry.body, folder: path)
-        }
+        StartTarget(name: item.title, heading: item.title, body: item.body, folder: item.repoPath)
     }
 
     nonisolated private static func launchTask(

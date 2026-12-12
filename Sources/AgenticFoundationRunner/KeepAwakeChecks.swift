@@ -64,15 +64,32 @@ func keepAwakeWorkingCountChecks() throws -> [Outcome] {
         let executable = root.appendingPathComponent("claude")
         try write(executable, "#!/bin/sh\nexit 0\n")
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: executable.path)
+        let recorder = BkfRecorder { _ in ProcessResult(status: 0, stdout: "[]", stderr: "") }
+        _ = try ClaudeSessions(
+            locate: { executable }, runner: recorder, timeout: 3,
+            path: { "/login/bin:/usr/bin" }, environment: { ["TMUX": "secret", "TMUX_PANE": "%2", "KEEP": "yes"] }
+        ).busyCount()
+        let call = recorder.calls.first
+        let secondBin = root.appendingPathComponent("second", isDirectory: true)
+        try FileManager.default.createDirectory(at: secondBin, withIntermediateDirectories: true)
+        let second = secondBin.appendingPathComponent("claude")
+        try write(second, "#!/bin/sh\nexit 0\n")
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: second.path)
         func count(_ output: String, status: Int32 = 0) -> Int? {
             let runner = BkfRecorder { _ in ProcessResult(status: status, stdout: output, stderr: "") }
-            return try? ClaudeSessionStatuses(
+            return try? ClaudeSessions(
                 locate: { executable }, runner: runner, path: { "/usr/bin" }, environment: { [:] }
             ).busyCount()
         }
         let quiet = #"{"kind":"interactive","status":"idle"}, {"kind":"interactive","status":"waiting"}, {"kind":"background","state":"done"}"#
         let busy = #"{"kind":"interactive","status":"busy"}, {"kind":"background","status":"busy"}"#
         return [
+            expectEqual("claude sessions: arguments", call?.arguments, ["agents", "--json", "--all"]),
+            expectEqual("claude sessions: timeout", call?.timeout, 3),
+            expectEqual("claude sessions: the login PATH and no tmux variables",
+                        call?.environment, ["PATH": "/login/bin:/usr/bin", "KEEP": "yes"]),
+            expectEqual("claude sessions: the first claude on the PATH is used",
+                        ClaudeSessions.findExecutable(path: "\(root.path):\(secondBin.path)"), executable),
             expectEqual("keep awake count: no sessions is zero", count("[]"), 0),
             expectEqual("keep awake count: idle, waiting and finished sessions do not count", count("[\(quiet)]"), 0),
             expectEqual("keep awake count: each busy session counts once, of any kind", count("[\(quiet), \(busy)]"), 2),

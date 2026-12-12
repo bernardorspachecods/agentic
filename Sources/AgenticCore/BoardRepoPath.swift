@@ -14,21 +14,3 @@ public enum BoardRepoPath {
         return name.isEmpty ? path : name
     }
 }
-
-public struct BoardListGate: Sendable {
-    private var forced = true
-
-    public init() {}
-
-    public mutating func force() {
-        forced = true
-    }
-
-    public mutating func shouldList(storeChanged: () -> Bool) -> Bool {
-        if forced {
-            forced = false
-            return true
-        }
-        return storeChanged()
-    }
-}

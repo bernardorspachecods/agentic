@@ -10,7 +10,7 @@
 - **Usage**: Claude and Codex usage in the menu bar.
 - **Keep Awake**: keeps the Mac awake, always or while Claude Code is working.
 
-It uses [bkf](https://github.com/bernardorspachecods/bkf) for tasks, sessions and the merge queue.
+It uses [bkf](https://github.com/bernardorspachecods/bkf) to open sessions in their own git worktrees.
 
 ## Build and run
 

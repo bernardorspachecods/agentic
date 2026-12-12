@@ -65,7 +65,7 @@ Steps, each one adds to the previous without rewriting it:
    `NSColor`.
 1. `agentic-server` plus a read-only iOS app: sessions per repository with their state.
 2. Notes: read and write.
-3. Actions: launch sessions and the board actions, through `bkf launch` and `bkf task`.
+3. Actions: launch sessions and the board actions, through `bkf launch`.
 4. Jump into a session: a Remote Control link if `bkf` or Claude exposes one (unknown),
    otherwise the `tmux attach` command for an SSH app.
 5. Push notifications when a task starts waiting for input.
@@ -82,4 +82,4 @@ Open questions and risks:
 - The HTTP server is either a minimal one on `Network.framework` or a dependency such as
   Hummingbird; the repository has one dependency today.
 - Start only after the board work in progress at the time of writing is committed,
-  since step 0 touches the same Core files (`BoardColumns`, `BoardCounts` and others).
+  since step 0 touches the same Core files.

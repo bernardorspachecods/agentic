@@ -70,7 +70,7 @@ func sidebarKeyRuleChecks() -> [Outcome] {
                                 SidebarKeyRule.allRepoIDs(direction: open, rows: []), []))
 
     let boardRows = SidebarRows.board(repos: [alpha, beta, empty],
-                                      counts: ["alpha": RepoCount(todo: 1, working: 0), "beta": RepoCount(todo: 0, working: 0)],
+                                      counts: ["alpha": 1],
                                       collapsed: ["alpha"])
     outcomes.append(expectEqual("sidebar key: a Board repo with cards opens and closes like a Notes repo",
                                 [SidebarKeyRule.repoIDs(selected: "alpha", direction: open, rows: boardRows),

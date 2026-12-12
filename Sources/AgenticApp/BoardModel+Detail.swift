@@ -21,34 +21,24 @@ extension BoardModel {
         return trimmed.isEmpty ? nil : trimmed
     }
 
-    func canEditDetail(_ item: BoardItem) -> Bool {
-        if case .backlog = item { return true }
-        return false
-    }
-
     func saveDetailEdit(item: BoardItem, title: String, body: String) async -> Bool {
-        switch item {
-        case .backlog(let path, let entry):
-            do {
-                let updated = try await Task.detached {
-                    try BacklogWriter.update(
-                        repoRoot: URL(fileURLWithPath: path, isDirectory: true), entry: entry, title: title, body: body
-                    )
-                }.value
-                detailItem = .backlog(repoPath: path, entry: updated)
-                await refreshAfterGesture()
-                return true
-            } catch BacklogWriteError.entryChanged {
-                report(Strings.backlogEntryChanged)
-            } catch BacklogWriteError.unsafeFile {
-                report(Strings.backlogEntryUnsafe)
-            } catch BacklogWriteError.invalidTitle {
-                report(Strings.backlogEntryInvalidTitle)
-            } catch {
-                report(Strings.backlogEditFailed)
-            }
-        case .task:
-            return false
+        do {
+            let updated = try await Task.detached {
+                try BacklogWriter.update(
+                    repoRoot: URL(fileURLWithPath: item.repoPath, isDirectory: true), entry: item.entry, title: title, body: body
+                )
+            }.value
+            detailItem = BoardItem(repoPath: item.repoPath, entry: updated)
+            await refreshAfterGesture()
+            return true
+        } catch BacklogWriteError.entryChanged {
+            report(Strings.backlogEntryChanged)
+        } catch BacklogWriteError.unsafeFile {
+            report(Strings.backlogEntryUnsafe)
+        } catch BacklogWriteError.invalidTitle {
+            report(Strings.backlogEntryInvalidTitle)
+        } catch {
+            report(Strings.backlogEditFailed)
         }
         return false
     }

@@ -163,12 +163,12 @@ func shortcutStoredChecks() -> [Outcome] {
 
 func shortcutCommandActionChecks() -> [Outcome] {
     let added: [ShortcutAction] = [
-        .cardOpenDetails, .cardStart, .cardShowWindow, .cardEnterMerge, .cardLeaveMerge, .cardDelete,
+        .cardOpenDetails, .cardStart,
         .expandAllRepositories, .collapseAllRepositories,
     ]
     let command = ShortcutBinding(key: "j", modifiers: .command)
     var outcomes: [Outcome] = [
-        expectEqual("shortcut command: the eight actions have no default",
+        expectEqual("shortcut command: the card and sidebar actions have no default",
                     added.compactMap(\.defaultBinding).count, 0),
         expectEqual("shortcut id: the existing ids keep their text",
                     [ShortcutAction.newNote, .addSelectionToBoard, .bold, .showNotes, .showBoard, .heading1]

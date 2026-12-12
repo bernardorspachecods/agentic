@@ -3,7 +3,7 @@ import Foundation
 public enum SidebarRowID: Hashable, Sendable {
     case repo(String)
     case note(NoteKey)
-    case column(repoID: String, kind: BoardColumnKind)
+    case todo(repoID: String)
 }
 
 public struct RepoRow: Equatable, Sendable {
@@ -27,13 +27,13 @@ public struct RepoRow: Equatable, Sendable {
 public enum SidebarRow: Equatable, Identifiable, Sendable {
     case repo(RepoRow)
     case note(NoteKey, title: String)
-    case column(repoID: String, kind: BoardColumnKind, count: Int)
+    case todo(repoID: String, count: Int)
 
     public var id: SidebarRowID {
         switch self {
         case .repo(let row): return .repo(row.repoID)
         case .note(let key, _): return .note(key)
-        case .column(let repoID, let kind, _): return .column(repoID: repoID, kind: kind)
+        case .todo(let repoID, _): return .todo(repoID: repoID)
         }
     }
 }
@@ -53,21 +53,15 @@ public enum SidebarRows {
         }
     }
 
-    public static func board(repos: [Repo], counts: [String: RepoCount], collapsed: Set<String>) -> [SidebarRow] {
+    public static func board(repos: [Repo], counts: [String: Int], collapsed: Set<String>) -> [SidebarRow] {
         repos.flatMap { repo -> [SidebarRow] in
-            let count = counts[repo.id] ?? .empty
+            let count = counts[repo.id] ?? 0
             let isExpanded = !collapsed.contains(repo.id)
-            let children = BoardColumnKind.allCases.compactMap { kind -> SidebarRow? in
-                let total = count.count(in: kind)
-                guard total > 0 else { return nil }
-                return .column(repoID: repo.id, kind: kind, count: total)
-            }
-            let hasChildren = !children.isEmpty
-            let row = SidebarRow.repo(RepoRow(repoID: repo.id, name: repo.name, count: count.open,
-                                              isExpanded: isExpanded, hasChildren: hasChildren,
-                                              canToggle: hasChildren))
-            guard isExpanded else { return [row] }
-            return [row] + children
+            let row = SidebarRow.repo(RepoRow(repoID: repo.id, name: repo.name, count: count,
+                                              isExpanded: isExpanded, hasChildren: count > 0,
+                                              canToggle: count > 0))
+            guard isExpanded, count > 0 else { return [row] }
+            return [row, .todo(repoID: repo.id, count: count)]
         }
     }
 }

@@ -25,11 +25,6 @@
     "sheetPrimaryButton": "The sheet's primary button: the default action while `isEnabled`, disabled otherwise. A default button keeps its blue fill while disabled, so it stops being the default, and looks like any other disabled button, when it cannot run.",
     "sheetFieldBox": "The outlined box of a multi-line field in a sheet, like the title field's: a separator outline.",
     "boardCardSelection": "The outline of a board card: the accent color while `isSelected`, nothing otherwise. The card's corners.",
-    "reportsDropFrame": "Reports the frame of the view as the drop target `target`, in the board's coordinate space.",
-    "boardCardDragged": "The card left in its column while it is dragged: faded.",
-    "boardGhost": "The copy of a card that follows the pointer while it is dragged: slightly larger and see-through, and it takes no clicks.",
-    "boardColumnTarget": "The highlight of a board column that a dragged card would drop on: the accent color while `isTarget`.",
-    "boardTrashZone": "The trash zone under the board's columns: a dashed, tinted box. Its fill is stronger while a card that Delete accepts hovers over it.",
     "devBadgeBackground": "The orange capsule behind the DEV label of a development build.",
     "barBackground": "The system bar material behind a strip that sits over content, such as the conflict banner."
   }

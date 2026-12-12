@@ -1,13 +1,4 @@
-import AgenticCore
 import SwiftUI
-
-struct BoardDropFramesKey: PreferenceKey {
-    static let defaultValue: [BoardDropTarget: CGRect] = [:]
-
-    static func reduce(value: inout [BoardDropTarget: CGRect], nextValue: () -> [BoardDropTarget: CGRect]) {
-        value.merge(nextValue()) { _, new in new }
-    }
-}
 
 extension View {
     func attentionColor(_ needsAttention: Bool) -> some View {
@@ -48,48 +39,6 @@ extension View {
         overlay(
             RoundedRectangle(cornerRadius: DesignSystem.boardCardCornerRadius, style: .continuous)
                 .strokeBorder(isSelected ? Color.accentColor : Color.clear, lineWidth: DesignSystem.boardCardSelectionWidth)
-        )
-    }
-
-    func reportsDropFrame(_ target: BoardDropTarget) -> some View {
-        background(
-            GeometryReader { proxy in
-                Color.clear.preference(
-                    key: BoardDropFramesKey.self,
-                    value: [target: proxy.frame(in: .named(DesignSystem.boardCoordinateSpace))]
-                )
-            }
-        )
-    }
-
-    func boardCardDragged(_ isDragged: Bool) -> some View {
-        opacity(isDragged ? DesignSystem.boardDraggedOpacity : 1)
-    }
-
-    func boardGhost() -> some View {
-        opacity(DesignSystem.boardGhostOpacity)
-            .scaleEffect(DesignSystem.boardGhostScale)
-            .allowsHitTesting(false)
-    }
-
-    func boardColumnTarget(_ isTarget: Bool) -> some View {
-        background(
-            RoundedRectangle(cornerRadius: DesignSystem.boardTargetCornerRadius, style: .continuous)
-                .fill(isTarget ? Color.accentColor.opacity(DesignSystem.boardTargetOpacity) : Color.clear)
-        )
-    }
-
-    func boardTrashZone(isTargeted: Bool) -> some View {
-        background(
-            RoundedRectangle(cornerRadius: DesignSystem.boardCardCornerRadius, style: .continuous)
-                .fill(DesignSystem.trashZoneColor.opacity(isTargeted ? DesignSystem.trashZoneTargetOpacity : DesignSystem.trashZoneIdleOpacity))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: DesignSystem.boardCardCornerRadius, style: .continuous)
-                .strokeBorder(
-                    DesignSystem.trashZoneColor,
-                    style: StrokeStyle(lineWidth: DesignSystem.trashZoneBorderWidth, dash: [DesignSystem.trashZoneDash])
-                )
         )
     }
 

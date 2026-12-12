@@ -209,13 +209,9 @@ enum Strings {
     static let requiredField = "Required"
     static let descriptionField = "Description"
     static let additionalTextField = "Additional text"
-    static func columnTitle(_ kind: BoardColumnKind) -> String {
-        switch kind {
-        case .todo: "To-do"
-        case .working: "Working"
-        case .toMerge: "To be merged"
-        }
-    }
+    static let todoList = "To-do"
+    static let detailSourceLabel = "Source"
+    static func detailBacklogSource(file: String) -> String { "Backlog, \(file)" }
     static let backlogLabel = "Backlog"
     static let editButton = "Edit"
     static let saveButton = "Save"
@@ -227,12 +223,6 @@ enum Strings {
     static let backlogEditFailed = "Could not save the backlog entry."
 
     static let showWindow = "Show Window"
-    static let addToMergeQueue = "Add to To be merged"
-    static let takeOutOfMergeQueue = "Take out of To be merged"
-    static let deleteTask = "Delete"
-    static let deleteTaskTitle = "Delete task?"
-    static let trashZone = "Drop here to delete"
-    static let taskWindowClosed = "The task's window is closed."
     static let blankTaskTitle = "The title is empty."
 
     static let startTask = "Start"
@@ -263,55 +253,16 @@ enum Strings {
         }
     }
 
-    static let kindHandoff = "Handoff"
-    static let kindUnit = "Unit"
-    static let attentionPrompt = "Waiting for input"
-    static let attentionQuota = "Quota reached"
-    static let attentionLaunchFailed = "Launch failed"
-    static let attentionEscalated = "Escalated"
-    static let attentionPaused = "Paused"
-    static let attentionMergeFailed = "Merge failed"
 
-    static func kindLabel(_ kind: BkfKind) -> String {
-        switch kind {
-        case .task: "Task"
-        case .handoff: kindHandoff
-        case .unit: kindUnit
-        case .other(let text): text
-        }
-    }
 
-    static func attentionLabel(_ reason: BkfAttentionReason) -> String {
-        switch reason {
-        case .prompt: attentionPrompt
-        case .quota: attentionQuota
-        case .launchFailed: attentionLaunchFailed
-        case .escalated: attentionEscalated
-        case .paused: attentionPaused
-        case .mergeFailed: attentionMergeFailed
-        case .other(let text): text
-        }
-    }
 
-    static func partOf(_ title: String) -> String {
-        "Part of: \(title)"
-    }
 
-    static func childTasks(_ count: Int) -> String {
-        count == 1 ? "1 child task" : "\(count) child tasks"
-    }
 
-    static func exitCode(_ code: Int) -> String {
-        "Exit code \(code)"
-    }
 
     static func backlogOrigin(file: String) -> String {
         "\(backlogLabel) · \(file)"
     }
 
-    static func deleteTaskMessage(title: String) -> String {
-        "\"\(title)\" will be deleted."
-    }
 
     static func boardActionFailed(_ detail: String) -> String {
         "Could not complete the action: \(detail)"
@@ -332,9 +283,6 @@ enum Strings {
         "bkf replied unexpectedly: \(detail)"
     }
 
-    static func bkfUnsupportedSchema(_ schema: Int) -> String {
-        "bkf writes a data format this app does not read (schema \(schema)). Update the app or bkf."
-    }
 
     static let terminalTab = "Terminal"
     static let repositoriesTab = "Repositories"

@@ -22,11 +22,7 @@ extension BoardModel {
     }
 
     var startFolder: String? {
-        switch startItem {
-        case .task(let task): task.repo
-        case .backlog(let path, _): path
-        case nil: nil
-        }
+        startItem?.repoPath
     }
 
     func pastedImageMarkdown(_ pasteboard: NSPasteboard, folder: String?) -> String? {
@@ -48,13 +44,7 @@ extension BoardModel {
     }
 
     func startImagePaths(additionalText: String) -> [String] {
-        switch startItem {
-        case .task(let task):
-            return Self.promptImagePaths(in: task.body + "\n" + additionalText, folder: task.repo)
-        case .backlog(let path, let entry):
-            return Self.promptImagePaths(in: entry.body + "\n" + additionalText, folder: path)
-        case nil:
-            return []
-        }
+        guard let item = startItem else { return [] }
+        return Self.promptImagePaths(in: item.body + "\n" + additionalText, folder: item.repoPath)
     }
 }

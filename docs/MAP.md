@@ -28,7 +28,7 @@ Before writing or revising a document here, follow [documentacao.md](/repo-libra
 <!-- BKF:GENERATED-MEMBER-INVENTORY:START -->
 | What it is | Document |
 | --- | --- |
-| The Board section's To-do column of backlog entries, the start, add and edit actions, repository filters and counts, gestures, refresh rules, and known gaps, including the Working and To be merged columns that are not shown. | [board.md](/docs/behavior/board.md) |
+| The Board section's To-do list of backlog entries, the start, add and edit actions, repository filters and counts, selection and keys, refresh rules, and known gaps. | [board.md](/docs/behavior/board.md) |
 | The Daily document in the Notes sidebar: one daily.md at the root of the agentic repository, the repository rule, the sidebar row and its selection, the empty and unreadable states, saving, outside changes and the conflict banner, images, the memory, and the known gaps. | [daily.md](/docs/behavior/daily.md) |
 | What Keep Awake does: one setting in the Keep Awake tab of Settings with three modes (never, always, while Claude is working), Never by default; the rule of each mode, the 10-second check of the Claude Code sessions in the working mode, the always mode being remembered across launches, the scope of the hold (Mac only or Mac and display), the lid-closed limit, the blue middle line of the menu bar and toolbar glyph while the Mac is held, and the known gaps. | [keep-awake.md](/docs/behavior/keep-awake.md) |
 | What the notes window does: which files are notes (the notes files in each repository's root), the sidebar by repository, creating, deleting and editing notes, when text is saved, and the known gaps. | [notes.md](/docs/behavior/notes.md) |

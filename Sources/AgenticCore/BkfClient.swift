@@ -22,75 +22,6 @@ public struct BkfClient: Sendable {
         self.baseEnvironment = environment
     }
 
-    public func list() throws -> BkfTaskListing {
-        let text = try run(["task", "list", "--json"])
-        return try parse(text, BkfTaskListing.decode)
-    }
-
-    public func create(
-        repoPath: String, title: String, body: String = "", source: String? = nil, kind: BkfKind? = nil
-    ) throws -> BkfTask {
-        let bodyFile = FileManager.default.temporaryDirectory
-            .appendingPathComponent("bkf-body-\(UUID().uuidString).md")
-        try Data(body.utf8).write(to: bodyFile)
-        defer { try? FileManager.default.removeItem(at: bodyFile) }
-        var arguments = ["task", "new", "--repo", repoPath, "--title", title, "--body-file", bodyFile.path]
-        if let source {
-            arguments += ["--source", source]
-        }
-        if let kind {
-            arguments += ["--kind", kind.wireName]
-        }
-        arguments += ["--no-parent", "--json"]
-        let text = try run(arguments)
-        return try parse(text) { data in
-            let task = try JSONDecoder().decode(BkfTask.self, from: data)
-            guard task.schema == BkfTaskListing.supportedSchema else { throw BkfError.unsupportedSchema(task.schema) }
-            return task
-        }
-    }
-
-    public func edit(id: String, title: String, body: String) throws -> BkfTask {
-        let bodyFile = FileManager.default.temporaryDirectory
-            .appendingPathComponent("bkf-body-\(UUID().uuidString).md")
-        try Data(body.utf8).write(to: bodyFile)
-        defer { try? FileManager.default.removeItem(at: bodyFile) }
-        let text = try run(["task", "edit", try Self.checkedID(id), "--title", title,
-                            "--body-file", bodyFile.path, "--json"])
-        return try parse(text) { data in
-            let task = try JSONDecoder().decode(BkfTask.self, from: data)
-            guard task.schema == BkfTaskListing.supportedSchema else { throw BkfError.unsupportedSchema(task.schema) }
-            return task
-        }
-    }
-
-    public func mergeStatus() throws -> BkfMergeStatus {
-        let text = try run(["merge", "status", "--json"])
-        return try parse(text, BkfMergeStatus.decode)
-    }
-
-    public func mergeLeave(id: String) throws {
-        _ = try run(["merge", "leave", "--task", try Self.checkedID(id)])
-    }
-
-    public func askToMerge(id: String) throws {
-        try send(id: id, text: MergeQueueText.asked)
-    }
-
-    public func leaveMergeAndTell(id: String) throws {
-        try mergeLeave(id: id)
-        try send(id: id, text: MergeQueueText.left)
-    }
-
-    public func send(id: String, text: String) throws {
-        guard !text.hasPrefix("-") else { throw BkfError.usage("message starts with a dash") }
-        _ = try run(["task", "send", "--text", text, try Self.checkedID(id)])
-    }
-
-    public func delete(id: String) throws {
-        _ = try run(["task", "delete", try Self.checkedID(id)])
-    }
-
     public func launch(_ request: BkfLaunchRequest) throws -> BkfLaunchOutcome {
         var arguments = ["launch", request.agent.rawValue, "--dir", request.dir]
         if let title = request.title {
@@ -156,15 +87,11 @@ public struct BkfClient: Sendable {
         let line = stderr.components(separatedBy: "\n")
             .map { $0.trimmingCharacters(in: .whitespaces) }
             .first { !$0.isEmpty } ?? ""
-        for prefix in ["bkf task: ", "bkf launch: "] where line.hasPrefix(prefix) {
+        let prefix = "bkf launch: "
+        if line.hasPrefix(prefix) {
             return String(line.dropFirst(prefix.count))
         }
         return line.isEmpty ? "bkf printed no message" : line
-    }
-
-    static func checkedID(_ id: String) throws -> String {
-        guard !id.isEmpty, !id.hasPrefix("-") else { throw BkfError.usage("task id is empty or starts with a dash") }
-        return id
     }
 
     func parse<T>(_ text: String, _ read: (Data) throws -> T) throws -> T {

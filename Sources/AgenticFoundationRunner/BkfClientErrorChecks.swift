@@ -17,68 +17,49 @@ func bkfClientErrorChecks() throws -> [Outcome] {
         func answering(_ status: Int32, _ stderr: String = "", stdout: String = "") -> BkfRecorder {
             BkfRecorder { _ in ProcessResult(status: status, stdout: stdout, stderr: stderr) }
         }
-        let refusedTask = bkfTestClient(answering(1, "bkf task: unknown task t-9\nmore\n"))
-        let refusedLaunch = bkfTestClient(answering(1, "bkf launch: no such repo\n"))
+        let prefixed = bkfTestClient(answering(1, "bkf launch: no such repo\nmore\n"))
         let plainRefusal = bkfTestClient(answering(1, "   plain refusal  \n"))
         let silentRefusal = bkfTestClient(answering(1, ""))
-        let usage = bkfTestClient(answering(2, "bkf task: bad option\n"))
+        let usage = bkfTestClient(answering(2, "bkf launch: bad option\n"))
         let unknownStatus = bkfTestClient(answering(3, "boom\n"))
         let timingOut = bkfTestClient(BkfRecorder { _ in throw ProcessTimedOut() }, timeout: 3)
-        let garbage = bkfTestClient(answering(0, stdout: "{"))
-        let unknownEnum = bkfTestClient(answering(0, stdout: bkfListingJSON(tasks: [bkfTaskJSON(status: "paused")])))
-        let foreignSchema = bkfTestClient(answering(0, stdout: bkfListingJSON(schema: 2, tasks: [])))
         let garbageLaunch = bkfTestClient(answering(0, stdout: "not a launch"))
         let emptySession = bkfTestClient(answering(0, stdout: "  \n"))
-        let refuseRecorder = BkfRecorder()
-        let refuseID = bkfTestClient(refuseRecorder)
+        func ask(_ client: BkfClient) throws -> String { try client.sessionName(forRepoAt: "/d") }
         return [
             expectError("bkf client errors: no executable is notInstalled", BkfError.notInstalled) {
-                try none.list()
+                try ask(none)
             },
             expectError("bkf client errors: a missing executable is notInstalled", BkfError.notInstalled) {
-                try missing.list()
+                try ask(missing)
             },
             expectError("bkf client errors: a folder is notInstalled", BkfError.notInstalled) {
-                try folderClient.list()
+                try ask(folderClient)
             },
             expectEqual("bkf client errors: nothing runs when the executable is missing",
                         missingRecorder.calls.count + noneRecorder.calls.count + folderRecorder.calls.count, 0),
             expectError("bkf client errors: a run that cannot start is notInstalled", BkfError.notInstalled) {
-                try started.list()
+                try ask(started)
             },
             expectError("bkf client errors: a timed-out run is timedOut", BkfError.timedOut) {
-                try timingOut.list()
+                try ask(timingOut)
             },
-            expectError("bkf client errors: exit 1 strips the task prefix", BkfError.refused("unknown task t-9")) {
-                try refusedTask.list()
-            },
-            expectError("bkf client errors: exit 1 strips the launch prefix", BkfError.refused("no such repo")) {
-                try refusedLaunch.list()
+            expectError("bkf client errors: exit 1 strips the launch prefix and keeps the first line",
+                        BkfError.refused("no such repo")) {
+                try ask(prefixed)
             },
             expectError("bkf client errors: exit 1 trims a line without a prefix", BkfError.refused("plain refusal")) {
-                try plainRefusal.list()
+                try ask(plainRefusal)
             },
             expectError("bkf client errors: exit 1 with no message says so", BkfError.refused("bkf printed no message")) {
-                try silentRefusal.list()
+                try ask(silentRefusal)
             },
             expectError("bkf client errors: exit 2 is usage", BkfError.usage("bad option")) {
-                try usage.list()
+                try ask(usage)
             },
             expectError("bkf client errors: another status is badOutput with the status",
                         BkfError.badOutput("bkf exited with status 3: boom")) {
-                try unknownStatus.list()
-            },
-            expectError("bkf client errors: unreadable listing is badOutput",
-                        BkfError.badOutput("bkf printed text that does not match the contract")) {
-                try garbage.list()
-            },
-            expectError("bkf client errors: unknown status is badOutput",
-                        BkfError.badOutput("bkf printed text that does not match the contract")) {
-                try unknownEnum.list()
-            },
-            expectError("bkf client errors: a listing with schema 2 is unsupportedSchema(2)",
-                        BkfError.unsupportedSchema(2)) {
-                try foreignSchema.list()
+                try ask(unknownStatus)
             },
             expectError("bkf client errors: unreadable launch output is badOutput",
                         BkfError.badOutput("bkf printed text that does not match the contract")) {
@@ -86,17 +67,8 @@ func bkfClientErrorChecks() throws -> [Outcome] {
             },
             expectError("bkf client errors: an empty session name is badOutput",
                         BkfError.badOutput("bkf printed no session name")) {
-                try emptySession.sessionName(forRepoAt: "/d")
+                try ask(emptySession)
             },
-            expectError("bkf client errors: an id that starts with a dash is a usage error, not run",
-                        BkfError.usage("task id is empty or starts with a dash")) {
-                try refuseID.askToMerge(id: "--all")
-            },
-            expectError("bkf client errors: an empty id is a usage error, not run",
-                        BkfError.usage("task id is empty or starts with a dash")) {
-                try refuseID.delete(id: "")
-            },
-            expectEqual("bkf client errors: refused ids start no process", refuseRecorder.calls.count, 0),
         ]
     }
 }

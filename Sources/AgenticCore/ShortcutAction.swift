@@ -9,10 +9,6 @@ public enum ShortcutAction: String, CaseIterable, Sendable {
     case heading3
     case cardOpenDetails
     case cardStart
-    case cardShowWindow
-    case cardEnterMerge
-    case cardLeaveMerge
-    case cardDelete
     case expandAllRepositories
     case collapseAllRepositories
 
@@ -26,7 +22,7 @@ public enum ShortcutAction: String, CaseIterable, Sendable {
         case .showNotes: ShortcutBinding(key: "1", modifiers: .command)
         case .showBoard: ShortcutBinding(key: "2", modifiers: .command)
         case .heading1, .heading2, .heading3: nil
-        case .cardOpenDetails, .cardStart, .cardShowWindow, .cardEnterMerge, .cardLeaveMerge, .cardDelete: nil
+        case .cardOpenDetails, .cardStart: nil
         case .expandAllRepositories, .collapseAllRepositories: nil
         }
     }

@@ -15,8 +15,8 @@ final class BoardModel {
     var query = "" {
         didSet { Task { await reload() } }
     }
-    private(set) var repoCounts: [String: RepoCount] = [:]
-    private(set) var columns: [BoardColumnFacts] = []
+    private(set) var repoCounts: [String: Int] = [:]
+    private(set) var cards: [BoardCardFacts] = []
     private(set) var message: String?
     private(set) var addPresentation: AddPresentation = .none
     var isAddPresented: Bool { addPresentation == .sheet }
@@ -27,17 +27,12 @@ final class BoardModel {
     private var addFormRequestCount = 0
     var noteLinks = BoardNoteLinks()
     var openSessionInFolder: @MainActor (SessionLaunch, String) -> Task<OpenSessionResult, Never>? = { _, _ in nil }
-    private(set) var pendingDeletion: BkfTask?
     var startItem: BoardItem?
     var detailItem: BoardItem?
     var isStarting = false
     private var pollTask: Task<Void, Never>?
     private var generation = 0
     var selectedCardID: String?
-    var draggingID: String?
-    var dragLocation: CGPoint?
-
-    var dropFrames: [BoardDropTarget: CGRect] = [:]
 
     init(repos: @escaping @MainActor () -> [Repo], client: BkfClient = BkfClient()) {
         reposProvider = repos
@@ -166,31 +161,6 @@ final class BoardModel {
         if let shownRemoval { BoardStartMemory.rememberRemoveSelection(shownRemoval) }
     }
 
-    func run(_ action: BoardAction, on item: BoardItem) {
-        switch (action, item) {
-        case (.start, _): beginStart(item)
-        case (.showWindow, .task(let task)): showWindow(task)
-        case (.enterMerge, .task(let task)): enterMerge(task)
-        case (.leaveMerge, .task(let task)): leaveMerge(task)
-        case (.delete, .task(let task)): delete(task)
-        default: break
-        }
-    }
-
-    func delete(_ task: BkfTask) {
-        pendingDeletion = task
-    }
-
-    func confirmDelete() {
-        guard let task = pendingDeletion else { return }
-        pendingDeletion = nil
-        perform { client in try client.delete(id: task.id) }
-    }
-
-    func cancelDelete() {
-        pendingDeletion = nil
-    }
-
     func dismissMessage() {
         message = nil
         if closesPanelOnDismiss { closeAddForm() }
@@ -227,45 +197,6 @@ final class BoardModel {
         message = nil
     }
 
-    func showWindow(_ task: BkfTask) {
-        guard let window = BoardActions.windowID(for: task) else {
-            message = Strings.taskWindowClosed
-            return
-        }
-        Task {
-            do {
-                let panes = try await Task.detached { try Self.panes(inWindow: window) }.value
-                guard let panes, !panes.isEmpty else {
-                    message = Strings.taskWindowClosed
-                    return
-                }
-                try AppleScriptRunner.run(ITermWindowScripts.selectTabShowingTmuxPanes(panes))
-            } catch {
-                message = BoardMessages.message(for: error)
-            }
-        }
-    }
-
-    func enterMerge(_ task: BkfTask) {
-        perform { client in try client.askToMerge(id: task.id) }
-    }
-
-    func leaveMerge(_ task: BkfTask) {
-        perform { client in try client.leaveMergeAndTell(id: task.id) }
-    }
-
-    private func perform(_ work: @escaping @Sendable (BkfClient) throws -> Void) {
-        let client = self.client
-        Task {
-            do {
-                try await Task.detached { try work(client) }.value
-            } catch {
-                report(BoardMessages.message(for: error))
-            }
-            await refreshAfterGesture()
-        }
-    }
-
     func refreshAfterGesture() async {
         await reload()
     }
@@ -279,35 +210,34 @@ final class BoardModel {
             selectedRepoID = nil
         }
         let scope = selectedRepoID
-        let reading = await Task.detached { Self.read(repos: available) }.value
+        let backlog = await Task.detached { Self.readBacklogs(of: available) }.value
         guard current == generation else { return }
-        publish(reading.backlog, scope: scope, list: list, available: available)
+        publish(backlog, scope: scope, list: list, available: available)
     }
 
     private func publish(_ backlog: [String: [BacklogEntry]], scope: String?, list: [Repo], available: [Repo]) {
-        let showRepoName = scope == nil
-        let board = BoardColumns.build(tasks: [], backlog: backlog)
-        let scopedBoard = scope.map { board.filtered(forRepoID: $0, in: list) } ?? board
-        let shownBoard = scopedBoard.filtered(matching: query)
-        let cards = shownBoard.items(in: .todo).map { item in
-            facts(item, showRepoName: showRepoName, repos: list)
+        let all = BoardItems.build(backlog: backlog)
+        let scoped = scope.map { BoardItems.inRepo($0, of: all, repos: list) } ?? all
+        let newCards = BoardItems.matching(query, in: scoped).map { item in
+            facts(item, showRepoName: scope == nil, repos: list)
         }
-        let newColumns = [BoardColumnFacts(kind: .todo, title: Strings.columnTitle(.todo), cards: cards)]
-        let counts = BoardCounts.perRepo(columns: board)
+        let counts = BoardItems.countByFolder(all)
         let newCounts = Dictionary(
             list.compactMap { repo in counts[Repo.canonicalPath(repo.path)].map { (repo.id, $0) } },
             uniquingKeysWith: { first, _ in first }
         )
-        keepSelection(in: newColumns)
-        if newColumns != columns { columns = newColumns }
+        keepSelection(in: newCards)
+        if newCards != cards { cards = newCards }
         if newCounts != repoCounts { repoCounts = newCounts }
         if list != repos { repos = list }
         if available != availableRepos { availableRepos = available }
     }
 
-    nonisolated private static func panes(inWindow window: String) throws -> [Int]? {
-        guard let tmux = TmuxLocator.find() else { throw LaunchFailure.tmuxNotFound }
-        return try? TmuxLauncher(tmux: tmux).paneNumbers(window: window)
+    nonisolated private static func readBacklogs(of repos: [Repo]) -> [String: [BacklogEntry]] {
+        var backlog: [String: [BacklogEntry]] = [:]
+        for repo in repos {
+            backlog[Repo.canonicalPath(repo.path)] = BacklogReader.entries(repoRoot: URL(fileURLWithPath: repo.path, isDirectory: true))
+        }
+        return backlog
     }
-
 }

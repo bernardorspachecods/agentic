@@ -12,38 +12,14 @@ func bkfLiveChecks() throws -> [Outcome] {
     return try withSandbox { base in
         let repo = base.appendingPathComponent("repo", isDirectory: true)
         try makeLiveRepo(repo)
-        let watch = BkfStoreWatch()
-        watch.observe(try client.list())
-
-        let created = try client.create(repoPath: repo.path, title: "Live check", body: "live body", kind: .task)
-        let changed = watch.changed()
-        let changedAgain = watch.changed()
-        let listed = try client.list().tasks.first { $0.id == created.id }
-        var outcomes = [
-            expectEqual("bkf live: create returns a todo task", created.status, .todo),
-            expect("bkf live: a write after a listing is seen by the store watch", changed, "changed() was false"),
-            expect("bkf live: a change is reported once", !changedAgain, "changed() was true again"),
-            expectEqual("bkf live: list decodes the new task", listed?.title, "Live check"),
-        ]
-
         let launched = try client.launch(BkfLaunchRequest(agent: .claude, dir: repo.path, title: "Live check",
                                                           newWorktree: true))
-        outcomes += [
+        let sessionName = try client.sessionName(forRepoAt: repo.path)
+        return [
             expect("bkf live: launch returns a session and a window",
                    !launched.session.isEmpty && !launched.window.isEmpty, "got \(launched)"),
-        ]
-
-        let sessionName = try client.sessionName(forRepoAt: repo.path)
-        outcomes += [
             expectEqual("bkf live: sessionName matches the launch's session", sessionName, launched.session),
         ]
-
-        try client.delete(id: created.id)
-        let stillListed = try client.list().tasks.contains { $0.id == created.id }
-        outcomes += [
-            expect("bkf live: delete removes the card", !stillListed, "the card is still listed"),
-        ]
-        return outcomes
     }
 }
 

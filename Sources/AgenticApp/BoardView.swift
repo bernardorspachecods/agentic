@@ -26,39 +26,17 @@ struct BoardView: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didUnhideNotification)) { _ in
             followVisibility()
         }
-        .alert(Strings.deleteTaskTitle, isPresented: deleteIsPresented) {
-            Button(Strings.deleteButton, role: .destructive) { model.confirmDelete() }
-            Button(Strings.cancelButton, role: .cancel) { model.cancelDelete() }
-        } message: {
-            if let pending = model.pendingDeletion {
-                Text(Strings.deleteTaskMessage(title: pending.title))
-            }
-        }
         .focusedSceneValue(\.boardModel, model)
     }
 
-    @ViewBuilder
-    private var dragGhost: some View {
-        if let id = model.draggingID, let point = model.dragLocation, let card = model.card(id: id) {
-            BoardCardView(card: card, isSelected: false, onSelect: {}, onOpen: {}, perform: { _ in })
-                .frame(width: DesignSystem.boardGhostWidth)
-                .boardGhost()
-                .position(point)
-        }
-    }
-
     private func boardKey(_ press: KeyPress) -> KeyPress.Result {
-        let backspace = press.characters == "\u{7F}" || press.characters == "\u{8}"
         switch press.key {
         case .upArrow: return model.pressArrow(.up) ? .handled : .ignored
         case .downArrow: return model.pressArrow(.down) ? .handled : .ignored
-        case .leftArrow: return model.pressArrow(.left) ? .handled : .ignored
-        case .rightArrow: return model.pressArrow(.right) ? .handled : .ignored
         case .space: return model.pressSpace() ? .handled : .ignored
         case .return: return model.pressReturn() ? .handled : .ignored
-        case .delete, .deleteForward: return model.pressDelete() ? .handled : .ignored
         case .escape: return model.pressEscape() ? .handled : .ignored
-        default: return backspace && model.pressDelete() ? .handled : .ignored
+        default: return .ignored
         }
     }
 
@@ -76,20 +54,11 @@ struct BoardView: View {
         if model.repos.isEmpty {
             QuietEmptyState(title: Strings.noRepos, detail: Strings.addReposInSettings)
         } else {
-            VStack(alignment: .leading, spacing: DesignSystem.Space.none) {
-                columnsRow
-                    .padding(DesignSystem.Space.lg)
-                .overlay(alignment: .bottom) {
-                    if model.draggingID != nil {
-                        BoardTrashZone(model: model)
-                            .padding(.horizontal, DesignSystem.Space.lg)
-                            .padding(.bottom, DesignSystem.Space.lg)
-                    }
-                }
+            BoardListView(model: model) { id in
+                model.select(card: id)
+                boardFocused = true
             }
-            .coordinateSpace(name: DesignSystem.boardCoordinateSpace)
-            .overlay { dragGhost }
-            .onPreferenceChange(BoardDropFramesKey.self) { model.dropFrames = $0 }
+            .padding(DesignSystem.Space.lg)
             .focusable()
             .focused($boardFocused)
             .onKeyPress { press in boardKey(press) }
@@ -104,18 +73,6 @@ struct BoardView: View {
         }
     }
 
-    private var columnsRow: some View {
-        HStack(alignment: .top, spacing: DesignSystem.Space.none) {
-            ForEach(model.columns, id: \.title) { column in
-                BoardColumnView(column: column, model: model) { id in
-                    model.select(card: id)
-                    boardFocused = true
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    }
-
     private var startIsPresented: Binding<Bool> {
         Binding(
             get: { model.startItem != nil },
@@ -127,13 +84,6 @@ struct BoardView: View {
         Binding(
             get: { model.detailItem != nil },
             set: { if !$0 { model.closeDetail() } }
-        )
-    }
-
-    private var deleteIsPresented: Binding<Bool> {
-        Binding(
-            get: { model.pendingDeletion != nil },
-            set: { if !$0 { model.cancelDelete() } }
         )
     }
 }

@@ -24,9 +24,9 @@ The chosen mode is saved in the user's defaults, so it stays across launches. Ch
 
 ## How the working mode reads the sessions
 
-Only in this mode, every 10 seconds and off the main actor, the app runs `claude agents --json --all` (the `claude` found on the login shell's `PATH`) and counts the rows whose status is `busy` (`ClaudeSessionStatuses.busyCount`). Claude Code reports a session with a live background command as `busy` there. In the other two modes nothing is run. A missing CLI, a failed or timed-out command and an unreadable answer count as zero.
+Only in this mode, every 10 seconds and off the main actor, the app runs `claude agents --json --all` (the `claude` found on the login shell's `PATH`) and counts the rows whose status is `busy`. Claude Code reports a session with a live background command as `busy` there. In the other two modes nothing is run. A missing CLI, a failed or timed-out command and an unreadable answer count as zero.
 
-The command is the source because `bkf` keeps no working state: it dropped its task store, and its per-pane state only says whether a pane can receive a message.
+The command is the source because `bkf` keeps no working state: its per-pane state only says whether a pane can receive a message.
 
 ## Scope
 

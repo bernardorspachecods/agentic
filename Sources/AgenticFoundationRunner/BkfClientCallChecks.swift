@@ -2,40 +2,6 @@ import Foundation
 import AgenticCore
 
 func bkfClientCallChecks() throws -> [Outcome] {
-    var outcomes = try bkfClientEditChecks()
-    let listRecorder = BkfRecorder { _ in ProcessResult(status: 0, stdout: bkfSampleListing, stderr: "") }
-    let listing = try bkfTestClient(listRecorder).list()
-    let listCall = listRecorder.calls.first
-
-    let bodySeen = BkfBox<String>()
-    let createRecorder = BkfRecorder { arguments in
-        if let index = arguments.firstIndex(of: "--body-file"),
-           let text = try? String(contentsOfFile: arguments[index + 1], encoding: .utf8) {
-            bodySeen.value = text
-        }
-        return ProcessResult(status: 0, stdout: bkfSampleNewTask, stderr: "")
-    }
-    let created = try bkfTestClient(createRecorder).create(
-        repoPath: "/Volumes/Sample/repo", title: "Sample title", body: "Body text\nline two",
-        source: "https://example.com/source", kind: .handoff
-    )
-    let createCall = createRecorder.calls.first
-    let bodyPath = createCall?.arguments.firstIndex(of: "--body-file").map { createCall!.arguments[$0 + 1] }
-    let bareRecorder = BkfRecorder { _ in ProcessResult(status: 0, stdout: bkfSampleNewTask, stderr: "") }
-    _ = try bkfTestClient(bareRecorder).create(repoPath: "/Volumes/Sample/repo", title: "Bare")
-    let bareArguments = bareRecorder.calls.first?.arguments ?? []
-
-    let askRecorder = BkfRecorder()
-    try bkfTestClient(askRecorder).askToMerge(id: "t-001")
-    let leaveRecorder = BkfRecorder()
-    try bkfTestClient(leaveRecorder).mergeLeave(id: "t-001")
-    let sendRecorder = BkfRecorder()
-    try bkfTestClient(sendRecorder).send(id: "t-001", text: "Merge now: run `bkf merge wait`.")
-    let statusRecorder = BkfRecorder { _ in ProcessResult(status: 0, stdout: bkfSampleMergeStatus, stderr: "") }
-    let mergeStatus = try bkfTestClient(statusRecorder).mergeStatus()
-    let deleteRecorder = BkfRecorder()
-    try bkfTestClient(deleteRecorder).delete(id: "t-001")
-
     let launchRecorder = BkfRecorder { _ in ProcessResult(status: 0, stdout: bkfSampleLaunchWithWorktree, stderr: "") }
     let launched = try bkfTestClient(launchRecorder).launch(BkfLaunchRequest(
         agent: .codex, dir: "/Volumes/Sample/repo", title: "Sample title", newWorktree: true,
@@ -55,43 +21,13 @@ func bkfClientCallChecks() throws -> [Outcome] {
     let name = try bkfTestClient(nameRecorder).sessionName(forRepoAt: "/Volumes/Sample/repo")
 
     let launchArguments = launchRecorder.calls.first?.arguments ?? []
-    let bodyFileGone = bodyPath.map { !exists(URL(fileURLWithPath: $0)) } ?? false
-    outcomes += [
-        expectEqual("bkf client: list runs exactly task list --json",
-                    listCall?.arguments, ["task", "list", "--json"]),
-        expectEqual("bkf client: list uses the configured executable", listCall?.executable.path, "/bin/sh"),
-        expectEqual("bkf client: list passes the 20 second timeout", listCall?.timeout, 20),
+    return [
+        expectEqual("bkf client: a call uses the configured executable", nameRecorder.calls.first?.executable.path, "/bin/sh"),
+        expectEqual("bkf client: a call passes the 20 second timeout", nameRecorder.calls.first?.timeout, 20),
         expectEqual("bkf client: the environment is the given one with the login PATH",
-                    listCall?.environment, bkfTestEnvironment),
+                    nameRecorder.calls.first?.environment, bkfTestEnvironment),
         expectEqual("bkf client: a launch never carries TMUX or TMUX_PANE, so bkf places the window by the repo's rule",
                     insideTmux.calls.first?.environment.keys.sorted(), ["HOME", "PATH", "TERM_PROGRAM"]),
-        expectEqual("bkf client: list decodes the listing", listing.generation, 7),
-        expectEqual("bkf client: create passes the title, repo, source, kind and no parent",
-                    Array(createCall?.arguments.prefix(6) ?? []),
-                    ["task", "new", "--repo", "/Volumes/Sample/repo", "--title", "Sample title"]),
-        expectEqual("bkf client: create passes the body file option", createCall?.arguments[6], "--body-file"),
-        expectEqual("bkf client: create passes source and kind after the body file",
-                    Array(createCall?.arguments.dropFirst(8) ?? []),
-                    ["--source", "https://example.com/source", "--kind", "handoff", "--no-parent", "--json"]),
-        expectEqual("bkf client: the body is in the temporary file while bkf runs", bodySeen.value, "Body text\nline two"),
-        expect("bkf client: the body file is removed after the call", bodyPath != nil && bodyFileGone,
-               "the body file is still there or was not passed"),
-        expectEqual("bkf client: create decodes the new task", created.id, "t-009"),
-        expectEqual("bkf client: create without options passes no source or kind",
-                    bareArguments.contains("--source") || bareArguments.contains("--kind"), false),
-        expectEqual("bkf client: create without options has ten arguments", bareArguments.count, 10),
-        expectEqual("bkf client: askToMerge types the merge message with task send, the id last", askRecorder.calls.first?.arguments,
-                    ["task", "send", "--text", MergeQueueText.asked, "t-001"]),
-        expectEqual("bkf client: mergeLeave runs merge leave --task with the id", leaveRecorder.calls.first?.arguments,
-                    ["merge", "leave", "--task", "t-001"]),
-        expectEqual("bkf client: send types the text with task send, the id last",
-                    sendRecorder.calls.first?.arguments, ["task", "send", "--text", "Merge now: run `bkf merge wait`.", "t-001"]),
-        expectEqual("bkf client: mergeStatus runs merge status --json", statusRecorder.calls.first?.arguments,
-                    ["merge", "status", "--json"]),
-        expectEqual("bkf client: mergeStatus decodes the queue's task position", mergeStatus.standing(ofTask: "t-001"),
-                    .waiting(ahead: 1)),
-        expectEqual("bkf client: delete runs task delete with the id", deleteRecorder.calls.first?.arguments,
-                    ["task", "delete", "t-001"]),
         expectEqual("bkf client: launch arguments with every option set", launchArguments, [
             "launch", "codex", "--dir", "/Volumes/Sample/repo", "--title", "Sample title", "--worktree", "new",
             "--prompt-file", "/Volumes/Sample/prompt.md", "--model", "gpt-5", "--effort", "high",
@@ -109,5 +45,4 @@ func bkfClientCallChecks() throws -> [Outcome] {
                     nameRecorder.calls.first?.arguments, ["launch", "--session-name", "--dir", "/Volumes/Sample/repo"]),
         expectEqual("bkf client: sessionName returns the trimmed name", name, "agentic-sample"),
     ]
-    return outcomes
 }

@@ -26,14 +26,14 @@ final class KeepAwakeModel {
     private(set) var workingCount = 0
     private(set) var holdFailed = false
 
-    private let sessions: ClaudeSessionStatuses
+    private let sessions: ClaudeSessions
     private let defaults: UserDefaults
     private let assertion: KeepAwakeAssertion
     private var pollTask: Task<Void, Never>?
     private var terminateObserver: NSObjectProtocol?
 
     init(
-        sessions: ClaudeSessionStatuses = ClaudeSessionStatuses(),
+        sessions: ClaudeSessions = ClaudeSessions(),
         defaults: UserDefaults = .standard,
         assertion: KeepAwakeAssertion = KeepAwakeAssertion()
     ) {

@@ -10,9 +10,7 @@ struct ShortcutSettingsTab: View {
     private static let groups: [(title: String, actions: [ShortcutAction])] = [
         (Strings.notesTitle, [.newNote, .addSelectionToBoard]),
         (Strings.formatMenu, [.bold] + ShortcutAction.headings),
-        (Strings.cardMenu, [
-            .cardOpenDetails, .cardStart, .cardShowWindow, .cardEnterMerge, .cardLeaveMerge, .cardDelete,
-        ]),
+        (Strings.cardMenu, [.cardOpenDetails, .cardStart]),
         (Strings.viewMenu, [.showNotes, .showBoard, .expandAllRepositories, .collapseAllRepositories]),
     ]
 

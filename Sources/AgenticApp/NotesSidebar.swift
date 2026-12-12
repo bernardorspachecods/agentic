@@ -34,7 +34,7 @@ struct NotesSidebar: View {
                                     model.requestDelete(key)
                                 }
                             }
-                    case .column:
+                    case .todo:
                         EmptyView()
                     }
                 }

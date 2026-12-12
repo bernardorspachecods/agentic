@@ -7,6 +7,3 @@ public enum TmuxError: Error, Equatable, Sendable {
     case unexpectedOutput(step: String, stdout: String)
 }
 
-public enum TaskWindowError: Error, Equatable, Sendable {
-    case invalidWindow(String)
-}

@@ -17,8 +17,8 @@ struct BoardSidebar: View {
                         .tag(repo.repoID)
                 case .note:
                     EmptyView()
-                case .column(_, let kind, let count):
-                    BoardColumnRow(title: Strings.columnTitle(kind), count: count)
+                case .todo(_, let count):
+                    BoardTodoRow(count: count)
                         .padding(.leading, DesignSystem.sidebarChildIndent)
                         .selectionDisabled()
                 }
@@ -36,7 +36,7 @@ struct BoardSidebar: View {
     }
 
     private func clearFilter() -> Bool {
-        guard model.draggingID == nil, model.selectedRepoID != nil else { return false }
+        guard model.selectedRepoID != nil else { return false }
         model.select(repo: nil)
         return true
     }
@@ -46,13 +46,12 @@ struct BoardSidebar: View {
     }
 }
 
-private struct BoardColumnRow: View {
-    let title: String
+private struct BoardTodoRow: View {
     let count: Int
 
     var body: some View {
         HStack {
-            Text(title)
+            Text(Strings.todoList)
                 .textRole(.body)
                 .lineLimit(1)
             Spacer()

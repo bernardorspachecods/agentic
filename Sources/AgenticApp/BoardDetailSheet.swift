@@ -26,14 +26,12 @@ struct BoardDetailSheet: View {
                     .textRole(.captionSecondary)
                     .textSelection(.enabled)
             }
-            ForEach(BoardDetail.facts(for: item), id: \.label) { fact in
-                HStack(alignment: .firstTextBaseline, spacing: DesignSystem.Space.sm) {
-                    Text(fact.label)
-                        .textRole(.captionSecondary)
-                    Text(fact.value)
-                        .textRole(.caption)
-                        .textSelection(.enabled)
-                }
+            HStack(alignment: .firstTextBaseline, spacing: DesignSystem.Space.sm) {
+                Text(Strings.detailSourceLabel)
+                    .textRole(.captionSecondary)
+                Text(Strings.detailBacklogSource(file: item.entry.file))
+                    .textRole(.caption)
+                    .textSelection(.enabled)
             }
             if isEditing {
                 TextField(Strings.titleField, text: $title)
@@ -73,13 +71,7 @@ struct BoardDetailSheet: View {
                     .keyboardShortcut(.return, modifiers: .command)
                     .disabled(isSaving || model.message != nil || title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 } else {
-                    if case .backlog = item {
-                        Button(Strings.editButton) { beginEdit() }
-                    } else if model.canEditDetail(item) {
-                        Button(Strings.editButton) {
-                            beginEdit()
-                        }
-                    }
+                    Button(Strings.editButton) { beginEdit() }
                     Button(Strings.closeButton) {
                         model.closeDetail()
                     }

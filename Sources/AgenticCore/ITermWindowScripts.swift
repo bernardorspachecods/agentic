@@ -113,31 +113,6 @@ public enum ITermWindowScripts {
         """
     }
 
-    public static func selectTabShowingTmuxPanes(_ paneNumbers: [Int]) -> String {
-        """
-        tell application "iTerm"
-            activate
-            set wanted to {\(wantedPanes(paneNumbers))}
-            repeat with w in windows
-                repeat with t in tabs of w
-                    repeat with s in sessions of t
-                        try
-                            tell s
-                                set p to (get variable named "tmuxWindowPane")
-                            end tell
-                            if wanted contains (p as text) then
-                                select t
-                                select w
-                                return
-                            end if
-                        end try
-                    end repeat
-                end repeat
-            end repeat
-        end tell
-        """
-    }
-
     public static func selectWindow(windowID: Int) -> String {
         """
         tell application "iTerm"
