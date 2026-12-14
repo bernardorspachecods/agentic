@@ -27,14 +27,6 @@ struct MenuBarPanel: View {
             separator
             actionSection
             separator
-            ForEach(action.otherActions, id: \.self) { other in
-                Button(Strings.menuBarButtonTitle(other)) {
-                    panelWindow.close()
-                    newTask.show(choice: other.choice)
-                }
-                .buttonStyle(MenuRowButtonStyle())
-                .disabled(!isEnabled(other, .button, folderAvailable: repos.hasAvailableRepo))
-            }
             Button(Strings.arrangeWindows) {
                 panelWindow.close()
                 arrangeWindows()
@@ -91,7 +83,7 @@ struct MenuBarPanel: View {
                         run(action, in: repo)
                     }
                     .buttonStyle(MenuRowButtonStyle())
-                    .disabled(!isEnabled(action, .repoRow, folderAvailable: repo.isAvailable))
+                    .disabled(!isEnabled(action, folderAvailable: repo.isAvailable))
                 }
             }
         }
@@ -108,9 +100,8 @@ struct MenuBarPanel: View {
         }
     }
 
-    private func isEnabled(_ action: MenuBarAction, _ control: MenuBarControl, folderAvailable: Bool) -> Bool {
+    private func isEnabled(_ action: MenuBarAction, folderAvailable: Bool) -> Bool {
         action.isEnabled(
-            at: control,
             repoFolderAvailable: folderAvailable,
             launching: repos.isLaunching,
             sheetOpen: board.addPresentation == .sheet,

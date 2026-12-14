@@ -33,7 +33,7 @@ The app's Settings window (Cmd+,) is a tabbed window in the system's style, with
 
 ## The Repositories tab
 
-Its first section is the picker **Menu bar action**, with three choices in this order: "Open Claude", "Start Task" and "New Note". The choice is the action a repo in the menu bar runs; the other two are buttons under the list. It is saved in the user's defaults under `menuBarAction` as `session`, `start` or `note`, and it defaults to "Start Task" (`start`). A missing or unknown stored value also reads as "Start Task". A change applies to the menu bar panel at once, without a restart. The action's meaning is defined once in the core, `MenuBarAction`.
+Its first section is the picker **Menu bar action**, with three choices in this order: "Open Claude", "Start Task" and "New Note". The choice is the action a repo in the menu bar runs. It is saved in the user's defaults under `menuBarAction` as `session`, `start` or `note`, and it defaults to "Start Task" (`start`). A missing or unknown stored value also reads as "Start Task". A change applies to the menu bar panel at once, without a restart. The action's meaning is defined once in the core, `MenuBarAction`.
 
 Its second section manages the list of repos that the menu bar panel shows; the list file and its rules are described in [repos](/docs/behavior/repos.md#the-list). It shows each repo's name and folder, and a repo whose folder is gone is dimmed with "Folder not found".
 

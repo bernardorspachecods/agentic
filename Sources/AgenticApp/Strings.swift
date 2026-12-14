@@ -43,7 +43,7 @@ enum Strings {
     static let noReposHint = "Use Add Repository to choose a folder."
     static let repositoriesCaption = "Repositories in this list appear in the menu bar. Removing one only removes it from this list; its folder is never touched."
     static let menuBarActionLabel = "Menu bar action"
-    static let menuBarActionCaption = "The action a repository in the menu bar runs. The other two are buttons under the list."
+    static let menuBarActionCaption = "The action a repository in the menu bar runs."
     static let addRepo = "Add Repository…"
     static let removeRepo = "Remove from list"
     static let folderNotFound = "Folder not found"
@@ -56,9 +56,6 @@ enum Strings {
         case .start: startTaskTitle
         case .note: newNote
         }
-    }
-    static func menuBarButtonTitle(_ action: MenuBarAction) -> String {
-        menuBarActionTitle(action) + "…"
     }
     static let importFailed = "Could not open the chosen folder."
     static let repoListSaveFailed = "Could not save the repository list."

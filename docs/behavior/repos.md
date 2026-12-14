@@ -19,7 +19,7 @@ Repositories are opened only from the menu bar panel and managed only in the Set
 
 ## Open Claude
 
-While the menu bar action is Open Claude (chosen in [Settings](/docs/behavior/settings.md#the-repositories-tab)), each repo in the list has one row in the menu bar panel, under the "Open Claude" header, labeled with the repo's name, and the row opens the repo's session. The other two actions use the same rows under their own headers, as [usage](/docs/behavior/usage.md) describes. With no repos the panel says to add them in Settings. The Open Claude row is disabled while the repo's folder is missing and while any launch runs, so a second launch cannot start.
+While the menu bar action is Open Claude (chosen in [Settings](/docs/behavior/settings.md#the-repositories-tab)), each repo in the list has one row in the menu bar panel, under the "Open Claude" header, labeled with the repo's name, and the row opens the repo's session. With no repos the panel says to add them in Settings. The Open Claude row is disabled while the repo's folder is missing and while any launch runs, so a second launch cannot start.
 
 The New To-do form's Claude choice, whose button is **Open**, opens the same session, with no prompt, in the folder its repository names: a repo of the list, or a folder picked through Other…. It uses the launch and the steps below, and a launch from either place refuses a second one while it runs. The rules of the form are in [board.md](/docs/behavior/board.md).
 

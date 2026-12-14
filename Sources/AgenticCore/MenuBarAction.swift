@@ -20,27 +20,14 @@ public enum MenuBarAction: String, CaseIterable, Equatable, Sendable {
         case .note: .note
         }
     }
-
-    public static let buttonOrder: [MenuBarAction] = [.start, .note, .session]
-
-    public var otherActions: [MenuBarAction] {
-        Self.buttonOrder.filter { $0 != self }
-    }
-}
-
-public enum MenuBarControl: Equatable, Sendable {
-    case repoRow
-    case button
 }
 
 extension MenuBarAction {
-    public func isEnabled(
-        at control: MenuBarControl, repoFolderAvailable: Bool, launching: Bool, sheetOpen: Bool, startRunning: Bool
-    ) -> Bool {
+    /// Whether a repo row of this action can be pressed. Open Claude's row waits for a running launch;
+    /// Start Task's and New Note's rows wait for the open form and a running start.
+    public func isEnabled(repoFolderAvailable: Bool, launching: Bool, sheetOpen: Bool, startRunning: Bool) -> Bool {
         guard repoFolderAvailable else { return false }
-        let waitsForForm = control == .button || self != .session
-        if waitsForForm && (sheetOpen || startRunning) { return false }
-        let waitsForLaunch = control == .repoRow && self == .session
-        return !(waitsForLaunch && launching)
+        if self != .session && (sheetOpen || startRunning) { return false }
+        return !(self == .session && launching)
     }
 }
