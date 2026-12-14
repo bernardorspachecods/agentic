@@ -1,96 +1,68 @@
 import Foundation
 import AgenticCore
 
-func utcDate(_ year: Int, _ month: Int, _ day: Int, _ hour: Int, _ minute: Int, _ second: Int) -> Date {
-    var calendar = Calendar(identifier: .gregorian)
-    calendar.timeZone = TimeZone(identifier: "UTC") ?? .current
-    return calendar.date(from: DateComponents(
-        year: year, month: month, day: day, hour: hour, minute: minute, second: second
-    )) ?? Date(timeIntervalSince1970: 0)
+func parsedUsage(_ sample: String, _ provider: UsageProvider) -> Result<ProviderUsage, CodexBarUsageError> {
+    UsageParser.parse(Data(sample.utf8), provider: provider)
 }
 
 func usageParserChecks() throws -> [Outcome] {
-    try usageSampleChecks() + usagePaceChecks() + usageMessyChecks() + usageRejectChecks()
+    let claude = try parsedUsage(claudeUsageSample, .claude).get()
+    let agy = try parsedUsage(antigravityUsageSample, .antigravity).get()
+    return [
+        expectEqual("usage Claude: session is the 5-hour window", claude.session?.usedPercent, 9),
+        expectEqual("usage Claude: weekly is the 7-day window, not the model-scoped one", claude.weekly?.usedPercent, 15),
+        expectEqual("usage Claude: the reset is read", claude.weekly?.resetsAt, usageDate("2026-12-19T15:00:00Z")),
+        expectEqual("usage Claude: the model-scoped window is extra", claude.extraWindows.map(\.title), ["Fable only"]),
+        expectEqual("usage Claude: percent-only data is not exact", claude.isExact, false),
+        expectEqual("usage Antigravity: session is Gemini's 5-hour window while primary is the weekly one",
+                    agy.session?.usedPercent, 2),
+        expectEqual("usage Antigravity: weekly is Gemini's 7-day window",
+                    agy.weekly.map { UsageFormat.percent($0.usedPercent) }, 100),
+        expectEqual("usage Antigravity: the windows of other models are extra, without a reset",
+                    agy.extraWindows.map(\.title), ["Claude/GPT 5-hour", "Claude/GPT weekly"]),
+    ] + usageShapeChecks() + usageRejectChecks()
 }
 
-private func usageSampleChecks() throws -> [Outcome] {
-    let providers = try UsageParser.parse(Data(sanitizedUsageSample.utf8))
-    let snapshot = UsageSnapshot(providers: providers, fetchedAt: Date(timeIntervalSince1970: 0))
-    let codex = providers.first { $0.provider == .codex }
-    let claude = providers.first { $0.provider == .claude }
+func usageDate(_ text: String) -> Date? {
+    ISO8601DateFormatter().date(from: text)
+}
+
+private func usageShapeChecks() -> [Outcome] {
+    let session = #"{"usedPercent":4,"windowMinutes":300,"resetsAt":"2026-12-14T18:50:00.250Z"}"#
+    let weekly = #"{"usedPercent":150,"windowMinutes":10080,"resetsAt":"2026-12-19T15:00:00Z"}"#
+    let swapped = try? parsedUsage(claudeSample(primary: weekly, secondary: session), .claude).get()
+    let idle = try? parsedUsage(
+        claudeSample(primary: #"{"usedPercent":0,"windowMinutes":300}"#, secondary: "null"), .claude).get()
+    let badDate = try? parsedUsage(
+        claudeSample(primary: #"{"usedPercent":7,"windowMinutes":300,"resetsAt":"soon"}"#, secondary: weekly), .claude).get()
     return [
-        expectEqual("usage sample: parser keeps the input order", providers.map(\.provider), [.codex, .claude]),
-        expectEqual("usage sample: snapshot puts Claude first", snapshot.providers.map(\.provider), [.claude, .codex]),
-        expectEqual("usage sample: Codex session percent", codex?.session?.usedPercent, 28),
-        expectEqual("usage sample: Codex session length", codex?.session?.windowMinutes, 300),
-        expectEqual("usage sample: Codex weekly reset", codex?.weekly?.resetsAt, utcDate(2026, 12, 5, 12, 30, 0)),
-        expectEqual("usage sample: Codex updatedAt", codex?.updatedAt, utcDate(2026, 11, 30, 4, 0, 0)),
-        expectEqual("usage sample: exact confidence for Codex", codex?.isExact, true),
-        expectEqual("usage sample: percent-only confidence for Claude", claude?.isExact, false),
-        expectEqual("usage sample: Claude session percent", claude?.session?.usedPercent, 0),
-        expectEqual("usage sample: Claude weekly percent", claude?.weekly?.usedPercent, 48),
-        expectEqual("usage sample: Claude extra window title", claude?.extraWindows.map(\.title), ["Invented only"]),
-        expectEqual("usage sample: extra window percent", claude?.extraWindows.first?.window.usedPercent, 2),
-        expectEqual("usage sample: extra window length", claude?.extraWindows.first?.window.windowMinutes, 10080),
-        expectEqual("usage sample: Codex has no extra windows", codex?.extraWindows.count, 0),
+        expectEqual("usage shape: swapped windows keep their session", swapped?.session?.usedPercent, 4),
+        expectEqual("usage shape: swapped windows keep their weekly, above 100 too", swapped?.weekly?.usedPercent, 150),
+        expect("usage shape: a reset with fractional seconds is read", swapped?.session?.resetsAt != nil),
+        expectEqual("usage shape: a window with no reset is still a window",
+                    idle?.session, UsageWindow(usedPercent: 0, resetsAt: nil, windowMinutes: 300)),
+        expect("usage shape: a missing window stays missing", idle != nil && idle?.weekly == nil),
+        expectEqual("usage shape: an unreadable reset keeps the percentage", badDate?.session?.usedPercent, 7),
+        expectEqual("usage shape: one bad element does not hide the good one",
+                    try? parsedUsage("[1,{\"provider\":\"claude\"}," + claudeUsageSample.dropFirst(), .claude).get().session?.usedPercent, 9),
     ]
 }
 
-private func usagePaceChecks() throws -> [Outcome] {
-    let providers = try UsageParser.parse(Data(sanitizedUsageSample.utf8))
-    let codex = providers.first { $0.provider == .codex }
-    let claude = providers.first { $0.provider == .claude }
+private func usageRejectChecks() -> [Outcome] {
+    let unknownLengths = claudeSample(
+        primary: #"{"usedPercent":4,"windowMinutes":60}"#, secondary: #"{"usedPercent":true,"windowMinutes":300}"#)
     return [
-        expectEqual("usage pace: Codex session in reserve (negative delta kept)", codex?.sessionPace?.deltaPercent, -12),
-        expectEqual("usage pace: Codex session expected percent", codex?.sessionPace?.expectedUsedPercent, 40),
-        expectEqual("usage pace: Codex session lasts to reset", codex?.sessionPace?.willLastToReset, true),
-        expectEqual("usage pace: Codex session has no eta", codex?.sessionPace?.etaSeconds, nil),
-        expectEqual("usage pace: Codex weekly in deficit (positive delta kept)", codex?.weeklyPace?.deltaPercent, 25),
-        expectEqual("usage pace: Codex weekly eta", codex?.weeklyPace?.etaSeconds, 90000),
-        expectEqual("usage pace: Codex weekly does not last", codex?.weeklyPace?.willLastToReset, false),
-        expectEqual("usage pace: Claude has no session pace", claude?.sessionPace, nil),
-        expectEqual("usage pace: Claude weekly reserve", claude?.weeklyPace?.deltaPercent, -16),
-        expectEqual("usage pace: Claude weekly lasts to reset", claude?.weeklyPace?.willLastToReset, true),
-    ]
-}
-
-private func usageMessyChecks() throws -> [Outcome] {
-    let providers = try UsageParser.parse(Data(messyUsageSample.utf8))
-    let claude = providers.first { $0.provider == .claude }
-    let codex = providers.first { $0.provider == .codex }
-    return [
-        expectEqual("usage messy: bad elements do not hide good ones", providers.map(\.provider), [.claude, .codex]),
-        expectEqual("usage messy: percent over 100 is kept", claude?.session?.usedPercent, 150),
-        expectEqual("usage messy: unparseable reset date gives a nil window", claude?.weekly, nil),
-        expectEqual("usage messy: pace missing deltaPercent is nil", claude?.weeklyPace, nil),
-        expectEqual("usage messy: pace missing willLastToReset is nil", codex?.sessionPace, nil),
-        expectEqual("usage messy: the window next to a bad pace is kept", codex?.session?.usedPercent, 4),
-        expectEqual("usage messy: missing windows stay nil", codex?.weekly, nil),
-        expectEqual("usage messy: no dataConfidence is not exact", codex?.isExact, false),
-    ]
-}
-
-private func usageRejectChecks() throws -> [Outcome] {
-    let emptyResult = try? UsageParser.parse(Data("[]".utf8))
-    return [
-        expectEqual("usage reject: empty array gives no providers", emptyResult?.count, 0),
-        expectError("usage reject: an object is not an array", CodexBarUsageError.unrecognizedFormat) {
-            try UsageParser.parse(Data("{\"provider\":\"codex\"}".utf8))
-        },
-        expectError("usage reject: null is not an array", CodexBarUsageError.unrecognizedFormat) {
-            try UsageParser.parse(Data("null".utf8))
-        },
-        expectError("usage reject: garbage bytes", CodexBarUsageError.unrecognizedFormat) {
-            try UsageParser.parse(Data([0xFF, 0x00, 0x7B, 0x81]))
-        },
-        expectError("usage reject: empty data", CodexBarUsageError.unrecognizedFormat) {
-            try UsageParser.parse(Data())
-        },
-        expectError("usage reject: only unknown providers", CodexBarUsageError.noKnownProvider) {
-            try UsageParser.parse(Data("[{\"provider\":\"invented-tool\",\"usage\":{}}]".utf8))
-        },
-        expectError("usage reject: a provider without a usage object", CodexBarUsageError.noKnownProvider) {
-            try UsageParser.parse(Data("[{\"provider\":\"claude\",\"usage\":\"text\"}]".utf8))
-        },
+        expectEqual("usage reject: an error entry is a failed provider", parsedUsage(codexExpiredSample, .codex), .failure(.providerFailed)),
+        expectEqual("usage reject: no entry is not configured", parsedUsage("[]", .claude), .failure(.notConfigured)),
+        expectEqual("usage reject: another provider's entry is not this one's",
+                    parsedUsage(claudeUsageSample, .codex), .failure(.notConfigured)),
+        expectEqual("usage reject: no 5-hour and no 7-day window", parsedUsage(unknownLengths, .claude), .failure(.unrecognizedFormat)),
+        expectEqual("usage reject: usage that is not an object",
+                    parsedUsage(#"[{"provider":"claude","usage":"text"}]"#, .claude), .failure(.unrecognizedFormat)),
+        expectEqual("usage reject: an object is not an array",
+                    parsedUsage(#"{"provider":"claude"}"#, .claude), .failure(.unrecognizedFormat)),
+        expectEqual("usage reject: empty output", parsedUsage("", .claude), .failure(.unrecognizedFormat)),
+        expectEqual("usage reject: garbage bytes",
+                    UsageParser.parse(Data([0xFF, 0x00, 0x7B, 0x81]), provider: .claude), .failure(.unrecognizedFormat)),
     ]
 }

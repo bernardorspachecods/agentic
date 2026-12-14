@@ -1,34 +1,21 @@
 import Foundation
 import AgenticCore
 
-private struct LeakingControl {
-    let accountEmail: String
-}
-
-private let personalTexts = [
-    "someone@example.invalid", "@", "Invented Plan", "invented-account", "invented-grant", "12345", "0.0.0-invented",
-]
+private let personalTexts = ["someone@example.invalid", "@", "Invented Plan", "401"]
 
 func usagePrivacyChecks() throws -> [Outcome] {
-    let providers = try UsageParser.parse(Data(sampleWithPersonalFields.utf8))
-    let snapshot = UsageSnapshot(providers: providers, fetchedAt: Date(timeIntervalSince1970: 0))
-    let described = String(describing: snapshot)
+    let usage = try parsedUsage(claudeUsageSample, .claude).get()
+    let described = String(describing: usage) + String(describing: parsedUsage(codexExpiredSample, .codex))
     let leaked = personalTexts.filter { described.contains($0) }
-    let control = String(describing: LeakingControl(accountEmail: "someone@example.invalid"))
+    let undetected = personalTexts.filter { !(claudeUsageSample + codexExpiredSample).contains($0) }
     return [
-        expect("usage privacy: no personal text in the snapshot",
-               leaked.isEmpty, "found \(leaked.joined(separator: ", "))"),
-        expect("usage privacy: the detector finds a stored e-mail",
-               control.contains("someone@example.invalid"), "the control was not detected"),
+        expect("usage privacy: no personal text in a result", leaked.isEmpty, "found \(leaked.joined(separator: ", "))"),
+        expect("usage privacy: the samples hold every personal text", undetected.isEmpty,
+               "missing \(undetected.joined(separator: ", "))"),
         expectEqual("usage privacy: ProviderUsage has only the agreed fields",
-                    fieldNames(of: providers[0]),
-                    ["provider", "session", "weekly", "extraWindows", "sessionPace", "weeklyPace", "isExact", "updatedAt"]),
-        expectEqual("usage privacy: UsageSnapshot has only the agreed fields",
-                    fieldNames(of: snapshot),
-                    ["providers", "failedProviders", "fetchedAt"]),
+                    fieldNames(of: usage), ["session", "weekly", "extraWindows", "isExact"]),
         expectEqual("usage privacy: UsageWindow has only the agreed fields",
-                    providers[0].session.map(fieldNames(of:)) ?? [],
-                    ["usedPercent", "resetsAt", "windowMinutes"]),
+                    usage.session.map(fieldNames(of:)) ?? [], ["usedPercent", "resetsAt", "windowMinutes"]),
     ]
 }
 

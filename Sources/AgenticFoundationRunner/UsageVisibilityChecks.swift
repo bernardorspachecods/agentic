@@ -40,21 +40,6 @@ func usageAgentVisibilityChecks() -> [Outcome] {
     ]
 }
 
-func usageFailedProviderChecks() throws -> [Outcome] {
-    let shell = URL(fileURLWithPath: "/bin/sh")
-    let partial = CodexBarRecorder { ProcessResult(status: 1, stdout: partialUsageSample, stderr: "") }
-    let snapshot = try CodexBarUsage(executable: shell, runner: partial).fetch()
-    let full = UsageSnapshot(providers: try UsageParser.parse(Data(sanitizedUsageSample.utf8)),
-                             failedProviders: [.codex], fetchedAt: Date(timeIntervalSince1970: 0))
-    return [
-        expectEqual("usage failed: an error entry is a failed provider",
-                    UsageParser.failedProviders(Data(partialUsageSample.utf8)), [.codex]),
-        expectEqual("usage failed: the fetch carries it", snapshot.failedProviders, [.codex]),
-        expectEqual("usage failed: a provider with usage is never failed", full.failedProviders, []),
-        expectEqual("usage failed: unreadable output gives none", UsageParser.failedProviders(Data("{".utf8)), []),
-    ]
-}
-
 func codexLoginChecks() -> [Outcome] {
     let script = CodexLogin.script(codex: URL(fileURLWithPath: "/opt/homebrew/bin/codex"))
     let quoted = CodexLogin.script(codex: URL(fileURLWithPath: "/tmp/it's \"here\"/codex"))

@@ -111,7 +111,6 @@ enum Strings {
     static let antigravityName = "Antigravity"
     static let codexBarMissing = "CodexBar not installed"
     static let openCodexBarSite = "Open the CodexBar website"
-    static let usageUnavailable = "Usage unavailable"
     static let usageLoading = "Reading usage…"
     static let notConfigured = "Not set up in CodexBar"
     static let refreshUsage = "Refresh"
@@ -121,14 +120,12 @@ enum Strings {
     static let estimateNote = "Estimate"
     static let usageTimedOut = "CodexBar did not respond in time."
     static let usageUnrecognized = "CodexBar returned a format the app does not recognize."
-    static let usageNoProvider = "CodexBar returned neither Claude nor Codex."
 
     static func providerName(_ provider: UsageProvider) -> String {
         switch provider {
         case .claude: claudeName
         case .codex: codexName
         case .antigravity: antigravityName
-        case .other(let name): name
         }
     }
 
@@ -145,6 +142,12 @@ enum Strings {
     }
 
     static let resetNow = "Resets now"
+    static let resetUnknown = "No reset time yet"
+
+    static func usageAge(_ duration: String) -> String {
+        "\(duration) ago"
+    }
+
     static let providerFailed = "CodexBar could not read it"
 
     static let modelsSettingsTab = "Models"

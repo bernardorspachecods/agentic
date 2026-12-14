@@ -47,13 +47,13 @@ struct MenuBarPanel: View {
         .frame(width: DesignSystem.menuPanelWidth, alignment: .leading)
         .background(MenuPanelWindowCapture(handle: panelWindow))
         .onAppear {
-            usage.panelOpened()
+            usage.refresh(.panelOpened)
         }
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { note in
             if let window = note.object as? NSWindow, window === panelWindow.window {
                 panelWindow.pinOrigin()
             }
-            usage.panelOpened()
+            usage.refresh(.panelOpened)
         }
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didResignKeyNotification)) { note in
             collapseIfPanel(note)

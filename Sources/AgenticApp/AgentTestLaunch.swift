@@ -1,9 +1,11 @@
 import AgenticCore
 import AppKit
+import SwiftUI
 
 @MainActor
 enum AgentTestLaunch {
     static let newTaskArgument = "--new-task"
+    static let menuPanelArgument = "--menu-panel"
     static let pasteNotification = Notification.Name("com.bernardopacheco.agentic.agenttest.paste")
 
     static func openNewTaskPanelIfRequested(_ panel: NewTaskPanelController) {
@@ -11,6 +13,18 @@ enum AgentTestLaunch {
         Task {
             try? await Task.sleep(for: .seconds(1))
             panel.show(choice: .start)
+        }
+    }
+
+    static func showMenuPanelIfRequested(_ panel: MenuBarPanel) {
+        guard !BuildChannel.current.takesForeground, CommandLine.arguments.contains(menuPanelArgument) else { return }
+        Task {
+            try? await Task.sleep(for: .seconds(1))
+            let window = NSWindow(contentViewController: NSHostingController(rootView: panel))
+            window.title = Strings.menuBarLabel
+            window.collectionBehavior.insert(.canJoinAllSpaces)
+            window.isReleasedWhenClosed = false
+            window.orderBack(nil)
         }
     }
 

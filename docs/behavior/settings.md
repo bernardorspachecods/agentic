@@ -80,7 +80,7 @@ A grouped form with two sections, in this order: "Keep the Mac awake", a radio g
 
 ## The Models tab
 
-A grouped form with two sections. "Agents" has one toggle per agent (Claude, Codex); its footer says that an agent turned off is left out of the usage panel and is not offered when starting a task. The last agent on cannot be turned off. "Codex sign-in" is shown only while Codex is on, with the buttons "Sign In to Codex Again…" and "Open CodexBar". The rules are in [Usage panel](/docs/behavior/usage.md#choosing-the-providers); the tab only shows them.
+A grouped form with two sections. "Agents" has one toggle per agent (Claude, Codex); its footer says that an agent turned off is left out of the usage panel and is not offered when starting a task. The last agent on cannot be turned off. An agent that is on and whose last usage read failed shows the reason under its toggle. "Codex sign-in" is shown only while Codex is on, with the buttons "Sign In to Codex Again…" and "Open CodexBar". The rules are in [Usage panel](/docs/behavior/usage.md#choosing-the-providers); the tab only shows them.
 
 ## Adding a tab
 

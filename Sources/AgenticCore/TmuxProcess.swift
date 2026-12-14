@@ -64,11 +64,17 @@ public struct FoundationProcessRunner: ProcessRunning {
             }
             throw ProcessTimedOut()
         }
-        if timeout == nil {
+        guard let timeout else {
             exited.wait()
+            readers.wait()
+            return result(process, outBox, errBox)
         }
-        readers.wait()
-        return ProcessResult(
+        guard readers.wait(timeout: .now() + timeout) == .success else { throw ProcessTimedOut() }
+        return result(process, outBox, errBox)
+    }
+
+    private func result(_ process: Process, _ outBox: DataBox, _ errBox: DataBox) -> ProcessResult {
+        ProcessResult(
             status: process.terminationStatus,
             stdout: String(decoding: outBox.data, as: UTF8.self),
             stderr: String(decoding: errBox.data, as: UTF8.self)

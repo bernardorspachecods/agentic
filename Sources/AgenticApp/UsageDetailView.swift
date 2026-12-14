@@ -3,34 +3,41 @@ import SwiftUI
 
 struct UsageDetailView: View {
     let model: UsageModel
-    let provider: UsageProvider?
+    let provider: UsageProvider
 
     var body: some View {
         VStack(alignment: .leading, spacing: DesignSystem.usageRowSpacing) {
-            if let reason = model.failureReason {
-                Text(reason)
+            if let failure = reading.failure {
+                Text(UsageMessages.reason(for: failure))
                     .textRole(.explanation)
             }
-            if let provider {
-                extraWindows(provider)
-            }
+            extraWindows
             Button(Strings.refreshUsage) {
-                model.refresh(manual: true)
+                model.refresh(.button)
             }
-            .disabled(model.isRefreshing)
+            .disabled(reading.isRunning)
         }
         .padding(DesignSystem.usageRowSpacing)
         .frame(width: DesignSystem.usagePopoverWidth, alignment: .leading)
     }
 
+    private var reading: UsageReading {
+        model.reading(for: provider)
+    }
+
     @ViewBuilder
-    private func extraWindows(_ provider: UsageProvider) -> some View {
-        if let usage = model.usage(for: provider) {
+    private var extraWindows: some View {
+        if let usage = reading.usage {
             ForEach(usage.extraWindows.indices, id: \.self) { index in
                 let extra = usage.extraWindows[index]
                 VStack(alignment: .leading, spacing: DesignSystem.usageLineSpacing) {
-                    Text(extra.title)
-                        .textRole(.subtitle)
+                    HStack {
+                        Text(extra.title)
+                        Spacer()
+                        Text(Strings.percent(UsageFormat.percent(extra.window.usedPercent)))
+                            .monospacedDigit()
+                    }
+                    .textRole(.subtitle)
                     UsageWindowDetails(window: extra.window)
                 }
             }

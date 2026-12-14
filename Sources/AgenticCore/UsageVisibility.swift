@@ -23,7 +23,7 @@ public struct UsageVisibility: Equatable, Sendable {
     }
 
     public var providers: [UsageProvider] {
-        UsageProvider.known.filter { shows($0) }
+        UsageProvider.allCases.filter { shows($0) }
     }
 
     public var implementers: [TaskImplementer] {
@@ -35,7 +35,6 @@ public struct UsageVisibility: Equatable, Sendable {
         case .claude: showsClaude
         case .codex: showsCodex
         case .antigravity: showsAntigravity
-        case .other: false
         }
     }
 
@@ -57,7 +56,6 @@ public struct UsageVisibility: Equatable, Sendable {
         case .claude: showsClaude = shown
         case .codex: showsCodex = shown
         case .antigravity: showsAntigravity = shown
-        case .other: break
         }
     }
 }

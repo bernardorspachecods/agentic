@@ -36,18 +36,15 @@ final class CodexBarRecorder: ProcessRunning, @unchecked Sendable {
 
 func codexBarClientChecks() throws -> [Outcome] {
     let shell = URL(fileURLWithPath: "/bin/sh")
-    let clock = Date(timeIntervalSince1970: 1_000)
-    let recorder = CodexBarRecorder { ProcessResult(status: 0, stdout: sanitizedUsageSample, stderr: "") }
-    let snapshot = try CodexBarUsage(executable: shell, runner: recorder, now: { clock }).fetch()
-    let calls = recorder.calls
+    let recorder = CodexBarRecorder { ProcessResult(status: 0, stdout: claudeUsageSample, stderr: "") }
+    let result = CodexBarUsage(executable: shell, runner: recorder).read(.claude)
     return [
-        expectEqual("codexbar client: exactly one call", calls.count, 1),
-        expectEqual("codexbar client: exact arguments",
-                    calls.first?.arguments, ["usage", "--provider", "both", "--json"]),
-        expectEqual("codexbar client: the given executable is run", calls.first?.executable, shell),
-        expectEqual("codexbar client: default timeout is 20 seconds", calls.first?.timeout, 20),
-        expectEqual("codexbar client: snapshot uses the injected clock", snapshot.fetchedAt, clock),
-        expectEqual("codexbar client: output is parsed", snapshot.providers.map(\.provider), [.claude, .codex]),
+        expectEqual("codexbar client: one call, for the one provider, with a 60 second timeout", recorder.calls, [
+            .init(executable: shell, arguments: ["usage", "--provider", "claude", "--json"], timeout: 60),
+        ]),
+        expectEqual("codexbar client: output is parsed", try? result.get().session?.usedPercent, 9),
+        expectEqual("codexbar client: every provider has its CodexBar name",
+                    UsageProvider.allCases.map { CodexBarUsage.arguments(for: $0)[2] }, ["claude", "codex", "antigravity"]),
     ]
 }
 
@@ -55,48 +52,32 @@ func codexBarErrorChecks() throws -> [Outcome] {
     try withSandbox { base in
         let folder = base.appendingPathComponent("a-folder", isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let missingRunner = CodexBarRecorder { ProcessResult(status: 0, stdout: "[]", stderr: "") }
         let shell = URL(fileURLWithPath: "/bin/sh")
-        let longStderr = "  " + String(repeating: "x", count: 500) + "  "
-        let failing = CodexBarRecorder { ProcessResult(status: 3, stdout: "", stderr: longStderr) }
-        let timingOut = CodexBarRecorder { throw ProcessTimedOut() }
-        let broken = CodexBarRecorder { throw CheckFailure(message: "could not start") }
-        let garbage = CodexBarRecorder { ProcessResult(status: 0, stdout: "{", stderr: "") }
-        let partial = CodexBarRecorder { ProcessResult(status: 1, stdout: partialUsageSample, stderr: "codex failed") }
-        let onlyErrors = CodexBarRecorder { ProcessResult(status: 1, stdout: codexErrorElement, stderr: "") }
-        let custom = CodexBarRecorder { ProcessResult(status: 0, stdout: "[]", stderr: "") }
-        _ = try? CodexBarUsage(executable: shell, runner: custom, timeout: 5).fetch()
+        let unused = CodexBarRecorder { ProcessResult(status: 0, stdout: "[]", stderr: "") }
+        func failure(
+            _ executable: URL = shell, _ provider: UsageProvider = .claude,
+            answer: @escaping @Sendable () throws -> ProcessResult
+        ) -> CodexBarUsageError? {
+            let result = CodexBarUsage(executable: executable, runner: CodexBarRecorder(answer: answer)).read(provider)
+            if case .failure(let error) = result { return error }
+            return nil
+        }
+        _ = CodexBarUsage(executable: base.appendingPathComponent("missing"), runner: unused).read(.claude)
         return [
-            expectError("codexbar errors: missing executable is cliNotFound", CodexBarUsageError.cliNotFound) {
-                try CodexBarUsage(executable: base.appendingPathComponent("missing"), runner: missingRunner).fetch()
-            },
-            expectError("codexbar errors: a folder is cliNotFound", CodexBarUsageError.cliNotFound) {
-                try CodexBarUsage(executable: folder, runner: missingRunner).fetch()
-            },
-            expectEqual("codexbar errors: nothing runs when the executable is missing",
-                        missingRunner.calls.count, 0),
-            expectError("codexbar errors: non-zero status keeps status and trimmed bounded stderr",
-                        CodexBarUsageError.commandFailed(status: 3, stderr: String(repeating: "x", count: 200))) {
-                try CodexBarUsage(executable: shell, runner: failing).fetch()
-            },
-            expectError("codexbar errors: a timed-out run is timedOut", CodexBarUsageError.timedOut) {
-                try CodexBarUsage(executable: shell, runner: timingOut).fetch()
-            },
-            expectError("codexbar errors: a run that cannot start is cliNotFound", CodexBarUsageError.cliNotFound) {
-                try CodexBarUsage(executable: shell, runner: broken).fetch()
-            },
-            expectError("codexbar errors: unparseable stdout is unrecognizedFormat", CodexBarUsageError.unrecognizedFormat) {
-                try CodexBarUsage(executable: shell, runner: garbage).fetch()
-            },
-            expectEqual("codexbar errors: non-zero status keeps the providers that succeeded",
-                        try CodexBarUsage(executable: shell, runner: partial).fetch().providers.map(\.provider),
-                        [.claude]),
-            expectError("codexbar errors: non-zero status with no usable provider is commandFailed",
-                        CodexBarUsageError.commandFailed(status: 1, stderr: "")) {
-                try CodexBarUsage(executable: shell, runner: onlyErrors).fetch()
-            },
-            expectEqual("codexbar errors: a custom timeout is passed through",
-                        custom.calls.last?.timeout, 5),
+            expectEqual("codexbar errors: nothing runs when the executable is missing", unused.calls.count, 0),
+            expectEqual("codexbar errors: a folder is cliNotFound",
+                        failure(folder) { ProcessResult(status: 0, stdout: "[]", stderr: "") }, .cliNotFound),
+            expectEqual("codexbar errors: a run that cannot start is cliNotFound",
+                        failure { throw CheckFailure(message: "could not start") }, .cliNotFound),
+            expectEqual("codexbar errors: a timed-out run is timedOut", failure { throw ProcessTimedOut() }, .timedOut),
+            expectEqual("codexbar errors: a non-zero status with no output is commandFailed",
+                        failure { ProcessResult(status: 3, stdout: "", stderr: "text") }, .commandFailed(status: 3)),
+            expectEqual("codexbar errors: unparseable output is unrecognizedFormat",
+                        failure { ProcessResult(status: 0, stdout: "{", stderr: "") }, .unrecognizedFormat),
+            expectEqual("codexbar errors: a non-zero status with an error entry is providerFailed",
+                        failure(shell, .codex) { ProcessResult(status: 1, stdout: codexExpiredSample, stderr: "") }, .providerFailed),
+            expectEqual("codexbar errors: a non-zero status with usage is a success",
+                        failure { ProcessResult(status: 1, stdout: claudeUsageSample, stderr: "") }, nil),
         ]
     }
 }

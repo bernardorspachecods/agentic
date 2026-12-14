@@ -9,14 +9,9 @@ struct ModelsSettingsTab: View {
         Form {
             Section {
                 ForEach(TaskImplementer.allCases, id: \.self) { agent in
-                    Toggle(Strings.implementerName(agent), isOn: shownBinding(agent))
-                        .disabled(!usage.visibility.canChange(agent.usageProvider))
+                    toggle(Strings.implementerName(agent), agent.usageProvider)
                 }
-                Toggle(Strings.antigravityName, isOn: Binding(
-                    get: { usage.visibility.shows(UsageProvider.antigravity) },
-                    set: { usage.setShown(.antigravity, $0) }
-                ))
-                .disabled(!usage.visibility.canChange(.antigravity))
+                toggle(Strings.antigravityName, .antigravity)
             } header: {
                 Text(Strings.agentsSection)
             } footer: {
@@ -52,10 +47,16 @@ struct ModelsSettingsTab: View {
 
     static let codexBarApp = URL(fileURLWithPath: "/Applications/CodexBar.app")
 
-    private func shownBinding(_ agent: TaskImplementer) -> Binding<Bool> {
-        Binding(
-            get: { usage.visibility.shows(agent) },
-            set: { usage.setShown(agent.usageProvider, $0) }
-        )
+    private func toggle(_ name: String, _ provider: UsageProvider) -> some View {
+        Toggle(isOn: Binding(
+            get: { usage.visibility.shows(provider) },
+            set: { usage.setShown(provider, $0) }
+        )) {
+            Text(name)
+            if usage.visibility.shows(provider), let failure = usage.reading(for: provider).failure {
+                Text(UsageMessages.reason(for: failure))
+            }
+        }
+        .disabled(!usage.visibility.canChange(provider))
     }
 }

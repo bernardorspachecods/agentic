@@ -45,7 +45,17 @@ func processTimeoutChecks() throws -> [Outcome] {
         let untimed = try runner.run(URL(fileURLWithPath: "/bin/echo"), arguments: ["plain"], environment: environment)
         let failing = try runner.run(shell, arguments: ["-c", "echo err 1>&2; exit 3"],
                                      environment: environment, timeout: 10)
+        let orphanStarted = Date()
+        var orphanTimedOut = false
+        do {
+            _ = try runner.run(shell, arguments: ["-c", "/bin/sleep 8 & echo done"], environment: environment, timeout: 0.5)
+        } catch is ProcessTimedOut {
+            orphanTimedOut = true
+        }
+        let orphanElapsed = Date().timeIntervalSince(orphanStarted)
         return [
+            expect("process timeout: a child that leaves a process holding its output does not block the call",
+                   orphanTimedOut && orphanElapsed < 5, "took \(orphanElapsed) seconds"),
             expect("process timeout: the slow child throws ProcessTimedOut", timedOut, "no timeout was thrown"),
             expect("process timeout: the call returns long before the child would finish",
                    elapsed < 10, "took \(elapsed) seconds"),

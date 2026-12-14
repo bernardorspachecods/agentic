@@ -14,7 +14,7 @@ struct UsageSection: View {
 
     @ViewBuilder
     private var content: some View {
-        if model.error == .cliNotFound {
+        if model.isCodexBarMissing {
             Text(Strings.codexBarMissing)
                 .textRole(.caption)
             Button(Strings.openCodexBarSite) {
@@ -22,20 +22,8 @@ struct UsageSection: View {
             }
             .controlSize(.small)
         } else {
-            if model.snapshot != nil {
-                ForEach(model.visibility.providers, id: \.self) { provider in
-                    UsageProviderRow(model: model, provider: provider, name: Strings.providerName(provider))
-                }
-            }
-            if model.error != nil {
-                UsageUnavailableLine(model: model)
-            } else if model.snapshot == nil {
-                HStack(spacing: DesignSystem.usageLineSpacing) {
-                    ProgressView()
-                        .controlSize(.small)
-                    Text(Strings.usageLoading)
-                        .textRole(.captionSecondary)
-                }
+            ForEach(UsageReading.rows(model.visibility.providers, reading: model.reading), id: \.self) { provider in
+                UsageProviderRow(model: model, provider: provider)
             }
         }
     }
@@ -44,46 +32,53 @@ struct UsageSection: View {
 private struct UsageProviderRow: View {
     let model: UsageModel
     let provider: UsageProvider
-    let name: String
     @State private var showsDetails = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: DesignSystem.usageLineSpacing) {
-            Button {
-                showsDetails.toggle()
-            } label: {
-                Text(name)
-                    .textRole(.groupTitle)
-            }
-            .buttonStyle(.plain)
-            .popover(isPresented: $showsDetails) {
-                UsageDetailView(model: model, provider: provider)
-            }
-            if let usage = model.usage(for: provider) {
-                UsageGauge(label: Strings.sessionWindow, window: usage.session, pace: usage.sessionPace)
-                UsageGauge(label: Strings.weeklyWindow, window: usage.weekly, pace: usage.weeklyPace)
-            } else {
-                Text(model.failed(provider) ? Strings.providerFailed : Strings.notConfigured)
-                    .textRole(.captionSecondary)
+        TimelineView(.everyMinute) { _ in
+            VStack(alignment: .leading, spacing: DesignSystem.usageLineSpacing) {
+                Button {
+                    showsDetails.toggle()
+                } label: {
+                    HStack {
+                        Text(Strings.providerName(provider))
+                            .textRole(.groupTitle)
+                        Spacer()
+                        if let age = reading.ageToShow(now: Date()) {
+                            Text(Strings.usageAge(UsageFormat.duration(seconds: age)))
+                                .textRole(.captionSecondary)
+                        }
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .popover(isPresented: $showsDetails) {
+                    UsageDetailView(model: model, provider: provider)
+                }
+                content
             }
         }
     }
-}
 
-private struct UsageUnavailableLine: View {
-    let model: UsageModel
-    @State private var showsDetails = false
+    private var reading: UsageReading {
+        model.reading(for: provider)
+    }
 
-    var body: some View {
-        Button {
-            showsDetails.toggle()
-        } label: {
-            Label(Strings.usageUnavailable, systemImage: "exclamationmark.circle")
+    @ViewBuilder
+    private var content: some View {
+        if let usage = reading.usage {
+            UsageGauge(label: Strings.sessionWindow, window: usage.session)
+            UsageGauge(label: Strings.weeklyWindow, window: usage.weekly)
+        } else if let failure = reading.failure {
+            Text(UsageMessages.reason(for: failure))
                 .textRole(.captionSecondary)
-        }
-        .buttonStyle(.plain)
-        .popover(isPresented: $showsDetails) {
-            UsageDetailView(model: model, provider: nil)
+        } else {
+            HStack(spacing: DesignSystem.usageLineSpacing) {
+                ProgressView()
+                    .controlSize(.small)
+                Text(Strings.usageLoading)
+                    .textRole(.captionSecondary)
+            }
         }
     }
 }
@@ -91,7 +86,6 @@ private struct UsageUnavailableLine: View {
 private struct UsageGauge: View {
     let label: String
     let window: UsageWindow?
-    let pace: UsagePace?
     @State private var isExpanded = false
 
     var body: some View {
@@ -131,6 +125,6 @@ private struct UsageGauge: View {
     }
 
     private var isLate: Bool {
-        pace.map { !$0.willLastToReset } ?? false
+        window?.runsOutBeforeReset(now: Date()) ?? false
     }
 }

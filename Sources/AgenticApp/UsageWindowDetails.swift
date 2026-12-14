@@ -11,7 +11,8 @@ struct UsageWindowDetails: View {
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    static func resetText(_ date: Date, now: Date = Date()) -> String {
+    static func resetText(_ date: Date?, now: Date = Date()) -> String {
+        guard let date else { return Strings.resetUnknown }
         let seconds = date.timeIntervalSince(now)
         let isSameDay = Calendar.current.isDate(date, inSameDayAs: now)
         switch ResetForm(secondsUntilReset: seconds, isSameDay: isSameDay) {

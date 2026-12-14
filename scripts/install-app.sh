@@ -5,6 +5,12 @@ set -euo pipefail
 repo_root="$(cd -- "$(dirname -- "$0")/.." && pwd)"
 source "$repo_root/scripts/app-common.sh"
 
+case "${1:-}" in
+    "") "$repo_root/scripts/install-guard.sh" "$repo_root" ;;
+    --force) print "[agentic] --force: the checkout is installed as it is" ;;
+    *) print -u2 "usage: $0 [--force]"; exit 2 ;;
+esac
+
 install_dir="${AGENTIC_INSTALL_DIR:-/Applications}"
 installed_app="$install_dir/Agentic.app"
 staging_app="$install_dir/.Agentic.app.installing"
@@ -43,9 +49,6 @@ branch="$(git -C "$repo_root" branch --show-current 2>/dev/null || true)"
 commit="$(git -C "$repo_root" rev-parse --short HEAD 2>/dev/null || true)"
 print "[agentic] branch: ${branch:-(detached)}"
 print "[agentic] commit: ${commit:-unknown}"
-if [[ -n "$(git -C "$repo_root" status --porcelain 2>/dev/null || true)" ]]; then
-    print "[agentic] the checkout has uncommitted changes; they are installed as they are"
-fi
 
 print "[agentic] building the release app…"
 build_log="$(mktemp)"

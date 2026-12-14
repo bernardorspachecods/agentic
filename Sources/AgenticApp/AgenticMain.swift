@@ -60,6 +60,9 @@ struct AgenticMain: App {
         Foreground.armAtLaunch()
         AgentTestLaunch.openNewTaskPanelIfRequested(newTaskPanel)
         AgentTestLaunch.pasteIntoPanelOnRequest()
+        AgentTestLaunch.showMenuPanelIfRequested(
+            MenuBarPanel(usage: usageModel, repos: repos, board: boardModel, newTask: taskPanel)
+        )
     }
 
     @MainActor

@@ -1,72 +1,37 @@
 import Foundation
 
-let sanitizedUsageSample = """
-[
-  { "provider": "codex",
-    "rateWindowLabels": { "primary": "Session", "secondary": "Weekly" },
-    "pace": { "primary":   { "deltaPercent": -12, "expectedUsedPercent": 40, "stage": "invented", "summary": "invented", "willLastToReset": true },
-              "secondary": { "deltaPercent": 25, "etaSeconds": 90000, "expectedUsedPercent": 30, "stage": "invented", "summary": "invented", "willLastToReset": false } },
-    "usage": { "dataConfidence": "exact",
-               "primary":   { "usedPercent": 28, "resetsAt": "2026-12-01T05:00:00Z", "windowMinutes": 300, "resetDescription": "invented" },
-               "secondary": { "usedPercent": 55, "resetsAt": "2026-12-05T12:30:00Z", "windowMinutes": 10080, "resetDescription": "invented" },
-               "tertiary": null,
-               "updatedAt": "2026-11-30T04:00:00Z" },
-    "someFutureKey": { "anything": [1, 2, 3] } },
-  { "provider": "claude",
-    "pace": { "secondary": { "deltaPercent": -16, "expectedUsedPercent": 64, "stage": "invented", "summary": "invented", "willLastToReset": true } },
-    "usage": { "dataConfidence": "percentOnly",
-               "extraRateWindows": [ { "id": "invented-window-id", "title": "Invented only",
-                                       "window": { "usedPercent": 2, "resetsAt": "2026-12-03T14:00:00Z", "windowMinutes": 10080 } } ],
-               "primary":   { "usedPercent": 0, "resetsAt": "2026-11-30T06:00:00Z", "windowMinutes": 300 },
-               "secondary": { "usedPercent": 48, "resetsAt": "2026-12-03T14:00:00Z", "windowMinutes": 10080 },
-               "tertiary": null,
-               "updatedAt": "2026-11-30T04:00:00Z" } }
-]
+let claudeUsageSample = """
+[{"provider":"claude","source":"claude","rateWindowLabels":{"primary":"Session","secondary":"Weekly"},
+  "pace":{"primary":{"willLastToReset":true,"expectedUsedPercent":27,"stage":"farBehind","deltaPercent":-18,"summary":"invented"}},
+  "usage":{"updatedAt":"2026-12-14T15:11:51Z","loginMethod":"Invented Plan","accountEmail":"someone@example.invalid",
+    "identity":{"providerID":"claude","accountEmail":"someone@example.invalid","loginMethod":"Invented Plan"},
+    "dataConfidence":"percentOnly",
+    "primary":{"resetDescription":"invented","resetsAt":"2026-12-14T18:50:00Z","usedPercent":9,"windowMinutes":300},
+    "secondary":{"resetDescription":"invented","resetsAt":"2026-12-19T15:00:00Z","usedPercent":15,"windowMinutes":10080},
+    "tertiary":null,
+    "extraRateWindows":[{"title":"Fable only","id":"claude-weekly-scoped-fable",
+      "window":{"resetDescription":"invented","resetsAt":"2026-12-19T15:00:00Z","usedPercent":3,"windowMinutes":10080}}]}}]
 """
 
-let sampleWithPersonalFields = """
-[
-  { "provider": "codex",
-    "account": { "accountEmail": "someone@example.invalid", "plan": "Invented Plan", "accountId": "invented-account" },
-    "credits": { "remaining": 12345, "grants": [ { "id": "invented-grant", "amount": 99 } ] },
-    "version": "0.0.0-invented",
-    "usage": { "dataConfidence": "exact",
-               "primary": { "usedPercent": 7, "resetsAt": "2026-12-01T05:00:00Z", "windowMinutes": 300, "resetDescription": "invented" },
-               "secondary": { "usedPercent": 9, "resetsAt": "2026-12-05T12:30:00Z", "windowMinutes": 10080, "resetDescription": "invented" },
-               "updatedAt": "2026-11-30T04:00:00Z" },
-    "pace": { "secondary": { "deltaPercent": -3, "expectedUsedPercent": 11, "willLastToReset": true } } }
-]
+let antigravityUsageSample = """
+[{"provider":"antigravity","source":"cli","rateWindowLabels":{"primary":"Gemini Models","secondary":"Claude and GPT"},
+  "usage":{"updatedAt":"2026-12-14T15:12:11Z","identity":{"providerID":"antigravity"},"tertiary":null,
+    "primary":{"resetDescription":"invented","resetsAt":"2026-12-14T17:19:46Z","usedPercent":99.72633665893227,"windowMinutes":10080},
+    "secondary":{"usedPercent":0,"windowMinutes":300},
+    "extraRateWindows":[
+      {"title":"Claude/GPT 5-hour","id":"antigravity-quota-summary-3p-5h","window":{"windowMinutes":300,"usedPercent":0}},
+      {"title":"Claude/GPT weekly","id":"antigravity-quota-summary-3p-weekly","window":{"windowMinutes":10080,"usedPercent":0}},
+      {"title":"Gemini 5-hour","id":"antigravity-quota-summary-gemini-5h",
+       "window":{"resetsAt":"2026-12-14T20:12:11Z","usedPercent":2,"windowMinutes":300}},
+      {"title":"Gemini weekly","id":"antigravity-quota-summary-gemini-weekly",
+       "window":{"resetDescription":"invented","resetsAt":"2026-12-14T17:19:46Z","usedPercent":99.72633665893227,"windowMinutes":10080}}]}}]
 """
 
-let messyUsageSample = """
-[
-  { "usage": { "primary": { "usedPercent": 1, "resetsAt": "2026-12-01T05:00:00Z", "windowMinutes": 300 } } },
-  "not an object",
-  { "provider": "codex" },
-  { "provider": "invented-tool",
-    "usage": { "primary": { "usedPercent": 3, "resetsAt": "2026-12-01T05:00:00Z", "windowMinutes": 300 } } },
-  { "provider": "claude",
-    "usage": { "dataConfidence": "exact",
-               "primary": { "usedPercent": 150, "resetsAt": "2026-12-01T05:00:00Z", "windowMinutes": 300 },
-               "secondary": { "usedPercent": 10, "resetsAt": "not a date", "windowMinutes": 10080 } },
-    "pace": { "secondary": { "expectedUsedPercent": 10, "willLastToReset": true } } },
-  { "provider": "codex",
-    "usage": { "primary": { "usedPercent": 4, "resetsAt": "2026-12-01T05:00:00Z", "windowMinutes": 300 } },
-    "pace": { "primary": { "deltaPercent": 5, "expectedUsedPercent": 10 } } }
-]
+let codexExpiredSample = """
+[{"provider":"codex","source":"auto","error":{"code":1,"kind":"provider",
+  "message":"Codex connection failed: 401 Unauthorized someone@example.invalid"}}]
 """
 
-let codexErrorElement = """
-[ { "provider": "codex", "source": "invented",
-    "error": { "kind": "provider", "code": 1, "message": "invented failure" } } ]
-"""
-
-let partialUsageSample = """
-[
-  { "provider": "codex", "source": "invented",
-    "error": { "kind": "provider", "code": 1, "message": "invented failure" } },
-  { "provider": "claude",
-    "usage": { "primary":   { "usedPercent": 10, "resetsAt": "2026-11-30T06:00:00Z", "windowMinutes": 300 },
-               "secondary": { "usedPercent": 20, "resetsAt": "2026-12-03T14:00:00Z", "windowMinutes": 10080 } } }
-]
-"""
+func claudeSample(primary: String, secondary: String) -> String {
+    #"[{"provider":"claude","usage":{"primary":\#(primary),"secondary":\#(secondary)}}]"#
+}
