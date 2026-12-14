@@ -32,7 +32,6 @@ Every check runs in a throwaway folder under the system temp directory. The dele
 5. `scripts/check-style.sh`: views name no style. It first runs its own fixtures (`scripts/style-fixtures`: one failing line per rule, and a clean file that must report nothing), then scans `Sources/AgenticApp` outside the `DesignSystem*.swift` files for fonts, colors, opacities and numeric spacing, sizes and radii, against the per-file baseline in `scripts/style-baseline.json`. The rules are in [technical architecture](/docs/technical/architecture.md#styles).
 6. `scripts/check-install-guard.sh`: which checkouts `install-app.sh` refuses, in a throwaway repository.
 7. `bkf validate .` at the repository root.
-8. `bkf validate .` inside `repo-library/`.
 
 Every structural limit and the style check have a baseline that can only go down, so a check cannot be passed by raising it. The roles of the targets are in [technical architecture](/docs/technical/architecture.md).
 

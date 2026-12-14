@@ -19,10 +19,6 @@ description: "Current Agentic documentation: technical architecture (one documen
 | Check how the Mac is kept awake (never, always, or while Claude is working) and its scope | [Keep Awake](/docs/behavior/keep-awake.md) |
 | Check the Daily document: the daily.md file at the root of the agentic repository, its saving and outside changes | [Daily](/docs/behavior/daily.md) |
 
-## Conventions
-
-Before writing or revising a document here, follow [documentacao.md](/repo-library/modules/documentacao.md) in the repo library.
-
 ## Member inventory
 
 <!-- BKF:GENERATED-MEMBER-INVENTORY:START -->
