@@ -23,8 +23,6 @@ public enum MenuBarAction: String, CaseIterable, Equatable, Sendable {
 }
 
 extension MenuBarAction {
-    /// Whether a repo row of this action can be pressed. Open Claude's row waits for a running launch;
-    /// Start Task's and New Note's rows wait for the open form and a running start.
     public func isEnabled(repoFolderAvailable: Bool, launching: Bool, sheetOpen: Bool, startRunning: Bool) -> Bool {
         guard repoFolderAvailable else { return false }
         if self != .session && (sheetOpen || startRunning) { return false }
