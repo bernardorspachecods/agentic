@@ -12,7 +12,6 @@ public enum TaskPrefill {
         return current == opening ? "" : current
     }
 
-    /// The part of the body that names the task: what follows the prefill, so tasks do not share its first line.
     public static func nameSource(body: String, prefill: String) -> String {
         let fixed = prefill.trimmingCharacters(in: .whitespacesAndNewlines)
         let text = body.trimmingCharacters(in: .whitespacesAndNewlines)
