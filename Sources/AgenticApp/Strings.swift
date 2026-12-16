@@ -153,14 +153,9 @@ enum Strings {
     static let taskPrefillCaption = "A new task's empty description starts with this text, with the cursor a paragraph below it."
     static let agentsSection = "Agents"
     static let agentsCaption = "An agent turned off is left out of the usage panel and is not offered when starting a task. At least one stays on."
-    static let codexSignInSection = "Codex sign-in"
-    static let codexSignIn = "Sign In to Codex Again…"
-    static let codexSignInCaption = "Runs codex login in a new iTerm window; finish the sign-in in the browser, then choose Refresh in the panel. When CodexBar reads Codex from the web dashboard instead, sign in again in CodexBar's own settings."
+    static let accountsSection = "Accounts"
+    static let accountsCaption = "Sign in to any account in CodexBar: open its menu bar icon, then Settings, Providers. Choose Refresh in the panel afterwards."
     static let openCodexBar = "Open CodexBar"
-    static let codexNotInstalled = "The Codex command line was not found in /opt/homebrew/bin or /usr/local/bin."
-    static func codexSignInFailed(_ reason: String) -> String {
-        "Couldn't open iTerm for the sign-in: \(reason)"
-    }
 
     static let menuBarLabel = "Agentic usage and sessions"
     static let menuNoRepos = "No repos yet. Add them in Settings."

@@ -67,7 +67,7 @@ Agentic is a small Mac app for one owner. It keeps notes and a backlog in their 
 - A warning color appears when a window would run out before its reset at the current rate. It is off below 5% spent, because early readings are noise. CodexBar reports a pace only for some providers, so the app applies this one rule to all of them.
 - Reads run on a timer whether or not the app is active, because the app is mostly a menu bar item and would otherwise go stale. After a failure, retries back off. Reads never overlap.
 - CodexBar's error text is never shown, because it may contain account details.
-- Codex sign-in: the app only starts `codex login` in a new iTerm window. It never reads or writes the sign-in.
+- Sign-in happens in CodexBar, for every provider. The app only opens it and has no sign-in flow of its own.
 - Gaps: the output format was verified against one CodexBar version only; a different one makes the read fail rather than guess. The numbers can be minutes old. A failing provider does not say why.
 
 ## Settings

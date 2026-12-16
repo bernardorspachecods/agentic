@@ -39,18 +39,3 @@ func usageAgentVisibilityChecks() -> [Outcome] {
         expectEqual("usage agents: the agent maps to its usage provider", TaskImplementer.codex.usageProvider, .codex),
     ]
 }
-
-func codexLoginChecks() -> [Outcome] {
-    let script = CodexLogin.script(codex: URL(fileURLWithPath: "/opt/homebrew/bin/codex"))
-    let quoted = CodexLogin.script(codex: URL(fileURLWithPath: "/tmp/it's \"here\"/codex"))
-    return [
-        expect("codex login: opens a window with the default profile",
-               script.contains("create window with default profile")),
-        expect("codex login: types the login command",
-               script.contains("write text \"'/opt/homebrew/bin/codex' login\"")),
-        expect("codex login: quotes and backslashes are escaped",
-               quoted.contains(#"write text "'/tmp/it'\\''s \"here\"/codex' login""#), quoted),
-        expectEqual("codex locator: default candidates in order",
-                    CodexLocator.candidates, ["/opt/homebrew/bin/codex", "/usr/local/bin/codex"]),
-    ]
-}
