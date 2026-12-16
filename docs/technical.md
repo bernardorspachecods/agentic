@@ -60,16 +60,6 @@ The repository map is [MAP.md](/MAP.md). The sources say what the code does; thi
 - Drive the app only through `scripts/agent-test-app.sh`, which builds a test copy with its own repo list. It never writes the owner's list and never takes the owner's windows. Drive only the actions a check needs.
 - `bkf visual` shows a visible change before and after it. It needs Screen Recording.
 
-## Accepted gaps
-
-Verified by hand only, by area:
-
-- **App behavior:** windows, views, menus, sheets, Settings, the paste hook, the app lifecycle, the menu bar panel, and icons and glyphs.
-- **Notes and Daily:** the Markdown engine's editing; Daily's save, poll and banner rules.
-- **Repos, board and sessions:** the iTerm window's opening, size, focus and grid; the Start and Add flows; real `bkf` launches.
-- **Usage and Keep Awake:** the panel's states, the real CodexBar output (checked against samples only), and the power assertion.
-- **Install:** only its guard is checked. **Style:** static only.
-
 ## Safety
 
 - Never kill a running copy of the app; quit it normally.
