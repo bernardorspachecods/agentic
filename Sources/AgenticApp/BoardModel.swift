@@ -21,7 +21,6 @@ final class BoardModel {
     private(set) var addPresentation: AddPresentation = .none
     var isAddPresented: Bool { addPresentation == .sheet }
     var showNewTaskPanel: @MainActor () -> Void = {}
-    private(set) var closesPanelOnDismiss = false
     private(set) var addDraft: TaskDraft?
     private(set) var addFormRequest: AddFormRequest?
     private var addFormRequestCount = 0
@@ -95,17 +94,7 @@ final class BoardModel {
         if addPresentation == .panel { message = nil }
         addDraft = nil
         addFormRequest = nil
-        closesPanelOnDismiss = false
         addPresentation = .none
-    }
-
-    func closeAddFormAfterLaunch() {
-        if addPresentation == .panel && message != nil {
-            closesPanelOnDismiss = true
-            addDraft = nil
-        } else {
-            closeAddForm()
-        }
     }
 
     func addTask(target: AddRepoTarget, title: String, body: String, start: BoardStartValues? = nil) {
@@ -142,14 +131,14 @@ final class BoardModel {
                     let launch = StartTarget(name: clean, heading: nil, body: body, folder: folder)
                     if await runStart(launch, options: options) {
                         if let removal { removeStartedSelection(removal) }
-                        closeAddFormAfterLaunch()
+                        closeAddForm()
                     }
                 } else {
                     _ = try await Task.detached {
                         try BacklogWriter.append(repoRoot: folderURL, title: clean, body: body)
                     }.value
                     rememberAdd(target, shownRemoval: nil)
-                    closeAddFormAfterLaunch()
+                    closeAddForm()
                 }
             } catch {
                 message = BoardMessages.message(for: error)
@@ -166,7 +155,6 @@ final class BoardModel {
 
     func dismissMessage() {
         message = nil
-        if closesPanelOnDismiss { closeAddForm() }
     }
 
     var isWatching: Bool { pollTask != nil }

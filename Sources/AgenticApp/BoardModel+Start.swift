@@ -69,29 +69,17 @@ extension BoardModel {
         _ target: StartTarget, options: TaskLaunchOptions, additionalText: String, client: BkfClient,
         size: TerminalSize, arrange: NewWindowArrange
     ) async -> Bool {
-        let outcome: BkfLaunchOutcome
         do {
             try Self.requireFolder(target.folder)
             BoardStartMemory.remember(options)
-            let session = try await Task.detached { try client.sessionName(forRepoAt: target.folder) }.value
-            await RepoSessionFlow.bringDisplayedWindowForward(session: session)
-            outcome = try await Task.detached {
+            _ = try await RepoSessionFlow.open(folder: target.folder, client: client, arrange: arrange) {
                 try Self.launchTask(target, options: options, additionalText: additionalText, client: client, size: size)
-            }.value
+            }
+            return true
         } catch {
             report(BoardMessages.message(for: error))
             return false
         }
-        do {
-            if let problem = try await RepoSessionFlow.attachWindow(
-                session: outcome.session, needsAttach: outcome.needsAttach, arrange: arrange
-            ) {
-                report(problem)
-            }
-        } catch {
-            report(BoardMessages.message(for: error))
-        }
-        return true
     }
 
     nonisolated private static func target(for item: BoardItem) -> StartTarget {

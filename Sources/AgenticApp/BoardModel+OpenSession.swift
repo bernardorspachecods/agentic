@@ -30,9 +30,6 @@ extension BoardModel {
         switch result {
         case .opened:
             closeAddForm()
-        case .openedWithMessage(let text):
-            report(text)
-            closeAddFormAfterLaunch()
         case .failed(let text):
             report(text)
         }

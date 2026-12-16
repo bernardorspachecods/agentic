@@ -81,23 +81,13 @@ final class ReposModel {
     private static func runOpen(
         _ request: BkfLaunchRequest, client: BkfClient, arrange: NewWindowArrange
     ) async -> OpenSessionResult {
-        let launched: BkfLaunchOutcome
         do {
-            let session = try await Task.detached { try client.sessionName(forRepoAt: request.dir) }.value
-            await RepoSessionFlow.bringDisplayedWindowForward(session: session)
-            launched = try await Task.detached { try client.launch(request) }.value
-        } catch {
-            return .failed(RepoMessages.message(for: error))
-        }
-        do {
-            if let problem = try await RepoSessionFlow.attachWindow(
-                session: launched.session, needsAttach: launched.needsAttach, arrange: arrange
-            ) {
-                return .openedWithMessage(problem)
+            _ = try await RepoSessionFlow.open(folder: request.dir, client: client, arrange: arrange) {
+                try client.launch(request)
             }
             return .opened
         } catch {
-            return .openedWithMessage(RepoMessages.message(for: error))
+            return .failed(RepoMessages.message(for: error))
         }
     }
 
@@ -114,13 +104,12 @@ final class ReposModel {
 
 enum OpenSessionResult: Equatable {
     case opened
-    case openedWithMessage(String)
     case failed(String)
 
     var message: String? {
         switch self {
         case .opened: nil
-        case .openedWithMessage(let message), .failed(let message): message
+        case .failed(let message): message
         }
     }
 }
