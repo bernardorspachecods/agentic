@@ -11,6 +11,8 @@ struct TerminalSettingsTab: View {
     @AppStorage(SettingsKeys.gridGroupByRepo) private var gridGroupByRepo = WindowGrid.default.groupByRepo
     @AppStorage(SettingsKeys.gridAlwaysForNewWindows) private var gridAlwaysForNewWindows = false
 
+    @AppStorage(SettingsKeys.gridAutoArrange) private var gridAutoArrange = false
+
     var body: some View {
         Form {
             Section {
@@ -58,6 +60,7 @@ struct TerminalSettingsTab: View {
                 )
                 Toggle(Strings.gridGroupByRepoLabel, isOn: $gridGroupByRepo)
                 Toggle(Strings.gridAlwaysForNewWindowsLabel, isOn: $gridAlwaysForNewWindows)
+                Toggle(Strings.gridAutoArrangeLabel, isOn: $gridAutoArrange)
             } header: {
                 Text(Strings.gridSection)
             } footer: {
@@ -73,6 +76,7 @@ struct TerminalSettingsTab: View {
                     gridVerticalOverlap = WindowGrid.default.verticalOverlap
                     gridGroupByRepo = WindowGrid.default.groupByRepo
                     gridAlwaysForNewWindows = false
+                    gridAutoArrange = false
                 }
             }
         }

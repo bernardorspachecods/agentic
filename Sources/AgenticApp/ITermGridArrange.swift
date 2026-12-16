@@ -3,16 +3,17 @@ import AppKit
 
 @MainActor
 enum ITermGridArrange {
-    static func arrange(grid: WindowGrid, repoFolders: [String]) -> String? {
+    static func arrange(
+        grid: WindowGrid, repoFolders: [String],
+        on screen: ([WindowFrame]) -> ScreenArea? = { _ in ITermPlacement.currentScreenArea() }
+    ) -> String? {
         guard !NSRunningApplication.runningApplications(withBundleIdentifier: ITermFocus.iTermBundleID).isEmpty else {
             return Strings.iTermNotRunning
-        }
-        guard let area = ITermPlacement.currentScreenArea() else {
-            return Strings.noScreenForGrid
         }
         do {
             let windows = try tmuxWindows()
             guard !windows.isEmpty else { return Strings.noTmuxWindows }
+            guard let area = screen(windows) else { return Strings.noScreenForGrid }
             let assignments = grid.assignWindows(windows, in: area, repoFolders: repoFolders)
             try AppleScriptRunner.run(ITermWindowScripts.setBounds(assignments))
             return nil

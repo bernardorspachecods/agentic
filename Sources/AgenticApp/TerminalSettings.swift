@@ -11,6 +11,7 @@ enum SettingsKeys {
     static let gridGroupByRepo = "gridGroupByRepo"
     static let gridAlwaysForNewWindows = "gridAlwaysForNewWindows"
     static let taskPrefill = "taskPrefill"
+    static let gridAutoArrange = "gridAutoArrange"
     static let selectedTab = "settingsSelectedTab"
     static let shortcutOverrides = "shortcutOverrides"
     static let keepAwakeMode = "keepAwakeMode"

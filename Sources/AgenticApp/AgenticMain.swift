@@ -21,6 +21,7 @@ struct AgenticMain: App {
     private let lifecycle: AppLifecycle
     private let panelLaunchAlert: PanelLaunchAlert
     private let newTaskPanel: NewTaskPanelController
+    private let gridAutoArrange: GridAutoArrange
 
     init() {
         let repos = ReposModel()
@@ -55,6 +56,8 @@ struct AgenticMain: App {
         windowNumberHotKeys = Self.registerWindowNumberHotKeys()
         lifecycle = AppLifecycle(notes: notes, daily: dailyModel)
         panelLaunchAlert = PanelLaunchAlert(repos: repos)
+        gridAutoArrange = GridAutoArrange(repos: repos)
+        gridAutoArrange.start()
         usageModel.start()
         keepAwakeModel.start()
         Foreground.armAtLaunch()

@@ -46,6 +46,7 @@ let groups: [(name: String, run: () async throws -> [Outcome])] = [
     ("tmux displayed panes", tmuxDisplayedPanesChecks),
     ("terminal size", { terminalSizeChecks() }),
     ("task prefill", { taskPrefillChecks() }),
+    ("window changes", { windowChangesChecks() }),
     ("tmux locator", tmuxLocatorChecks),
     ("iterm attach script", itermAttachChecks),
     ("window placement", { windowPlacementChecks() }),

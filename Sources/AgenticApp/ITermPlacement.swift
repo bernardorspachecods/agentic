@@ -9,10 +9,23 @@ enum ITermPlacement {
 
     static func currentScreenArea() -> ScreenArea? {
         let pointer = NSEvent.mouseLocation
-        guard let primary = NSScreen.screens.first,
-              let screen = NSScreen.screens.first(where: { $0.frame.contains(pointer) }) ?? NSScreen.main else {
-            return nil
+        return (NSScreen.screens.first(where: { $0.frame.contains(pointer) }) ?? NSScreen.main).flatMap(area(of:))
+    }
+
+    static func screenArea(holdingMostOf windows: [WindowFrame]) -> ScreenArea? {
+        let areas = NSScreen.screens.compactMap(area(of:))
+        func count(_ area: ScreenArea) -> Int {
+            windows.count { window in
+                let x = (window.bounds.left + window.bounds.right) / 2
+                let y = (window.bounds.top + window.bounds.bottom) / 2
+                return (area.x..<area.x + area.width).contains(x) && (area.y..<area.y + area.height).contains(y)
+            }
         }
+        return areas.max { count($0) < count($1) }
+    }
+
+    private static func area(of screen: NSScreen) -> ScreenArea? {
+        guard let primary = NSScreen.screens.first else { return nil }
         let frame = screen.visibleFrame
         return ScreenArea.fromAppKit(
             visibleFrame: (frame.minX, frame.minY, frame.width, frame.height),
