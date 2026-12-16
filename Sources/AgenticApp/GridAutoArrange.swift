@@ -30,17 +30,25 @@ final class GridAutoArrange {
     }
 
     private func check() {
-        guard UserDefaults.standard.bool(forKey: SettingsKeys.gridAutoArrange),
+        let wanted = Self.wantedChanges()
+        guard !wanted.isEmpty,
               let windows = Self.iTermWindows() else {
             changes.reset()
             return
         }
-        guard changes.closedOrMoved(windows, mouseDown: NSEvent.pressedMouseButtons != 0) else { return }
+        guard !wanted.isDisjoint(with: changes.observe(windows, mouseDown: NSEvent.pressedMouseButtons != 0)) else { return }
         _ = ITermGridArrange.arrange(
             grid: TerminalSettings.windowGrid(), repoFolders: repos.repos.map(\.path),
             on: ITermPlacement.screenArea(holdingMostOf:)
         )
         changes.reset()
+    }
+
+    private static func wantedChanges(_ defaults: UserDefaults = .standard) -> Set<WindowChange> {
+        var wanted: Set<WindowChange> = []
+        if defaults.bool(forKey: SettingsKeys.gridArrangeOnClose) { wanted.insert(.closed) }
+        if defaults.bool(forKey: SettingsKeys.gridArrangeOnMove) { wanted.insert(.moved) }
+        return wanted
     }
 
     private static func iTermWindows() -> [Int: WindowBounds]? {
