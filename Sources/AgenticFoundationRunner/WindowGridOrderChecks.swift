@@ -37,9 +37,6 @@ func windowGridOrderChecks() -> [Outcome] {
         expectEqual("window grid order: a center below and right of the area counts as the last cell",
                     grid.assign(windows: [outsideBottomRight, frame(2, cells[3])], in: area),
                     [result(2, cells[0]), result(1, cells[1])]),
-        expectEqual("window grid order: more windows than cells wrap around in id order",
-                    grid.assign(windows: [70, 10, 60, 20, 50, 30, 40].map { frame($0, cells[0]) }, in: area).map(\.bounds),
-                    [cells[0], cells[1], cells[2], cells[3], cells[4], cells[5], cells[0]]),
         expectEqual("window grid order: no windows gives no assignments", grid.assign(windows: [], in: area), []),
         expectEqual("window grid order: one window in a 1 by 1 grid takes the whole area",
                     WindowGrid.resolved(columns: 1, rows: 1)

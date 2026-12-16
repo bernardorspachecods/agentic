@@ -87,6 +87,7 @@ Agentic is a small Mac app for one owner. It keeps notes and a backlog in their 
 
 - Arrange Windows places the iTerm windows that show tmux sessions in a grid on the screen under the pointer. Minimized windows are left out. Other windows are not touched.
 - Windows of one repository are kept together by default.
+- Windows that exceed the grid's cells keep the cell size and float above it, centered where columns meet, in layers spaced evenly down the screen, so no window fully hides another. Control with a digit never reaches them.
 - A new session window is arranged automatically only when another window of the same repository is open, or when the owner has chosen to arrange every new window.
 - Control with a digit focuses the window in that cell. These keys are global and count every iTerm window, tmux or not.
 - Gaps: the screen look and a second display are checked by hand only. Full-screen windows are not handled. A script that fails partway leaves earlier windows moved.

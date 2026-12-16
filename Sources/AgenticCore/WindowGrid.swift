@@ -15,10 +15,12 @@ public struct WindowFrame: Equatable, Sendable {
 public struct WindowAssignment: Equatable, Sendable {
     public let windowID: Int
     public let bounds: WindowBounds
+    public let floats: Bool
 
-    public init(windowID: Int, bounds: WindowBounds) {
+    public init(windowID: Int, bounds: WindowBounds, floats: Bool = false) {
         self.windowID = windowID
         self.bounds = bounds
+        self.floats = floats
     }
 }
 
@@ -69,6 +71,7 @@ public struct WindowGrid: Equatable, Sendable {
         guard (1...(columns * rows)).contains(number) else { return nil }
         let spans = gridSpans(in: area)
         return windows.first { frame in
+            guard spans.floatingIndex(of: frame.bounds, windowCount: windows.count) == nil else { return false }
             let position = spans.position(of: frame.bounds)
             return position.column * rows + position.row + 1 == number
         }?.windowID
@@ -76,14 +79,18 @@ public struct WindowGrid: Equatable, Sendable {
 
     public func assign(windows: [WindowFrame], in area: ScreenArea) -> [WindowAssignment] {
         let spans = gridSpans(in: area)
-        let cellList = spans.cells()
+        let slots = spans.slots(for: windows.count)
+        func index(of frame: WindowFrame) -> Int {
+            spans.floatingIndex(of: frame.bounds, windowCount: windows.count)
+                .map { spans.cellCount + $0 } ?? spans.cellIndex(of: frame.bounds)
+        }
         let ordered = windows.sorted { lhs, rhs in
-            let lhsIndex = spans.cellIndex(of: lhs.bounds)
-            let rhsIndex = spans.cellIndex(of: rhs.bounds)
+            let lhsIndex = index(of: lhs)
+            let rhsIndex = index(of: rhs)
             return lhsIndex == rhsIndex ? lhs.windowID < rhs.windowID : lhsIndex < rhsIndex
         }
         return ordered.enumerated().map { index, frame in
-            WindowAssignment(windowID: frame.windowID, bounds: cellList[index % cellList.count])
+            WindowAssignment(windowID: frame.windowID, bounds: slots[index], floats: index >= spans.cellCount)
         }
     }
 

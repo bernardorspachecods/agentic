@@ -31,10 +31,18 @@ extension WindowGrid {
     public func assignWindows(_ windows: [WindowFrame], in area: ScreenArea, repoFolders: [String]) -> [WindowAssignment] {
         guard groupByRepo, !windows.isEmpty else { return assign(windows: windows, in: area) }
         let spans = gridSpans(in: area)
-        let cellList = spans.cells()
+        let slots = spans.slots(for: windows.count)
         return GroupedLayout(windows: windows, spans: spans, columns: columns, rows: rows, repoFolders: repoFolders)
             .bestPlacements()
-            .map { WindowAssignment(windowID: $0.windowID, bounds: cellList[$0.row * columns + $0.column]) }
+            .map { placement in
+                let slot = placement.column * rows + placement.row
+                let floats = slot >= spans.cellCount
+                return WindowAssignment(
+                    windowID: placement.windowID,
+                    bounds: slots[floats ? slot : placement.row * columns + placement.column],
+                    floats: floats
+                )
+            }
             .sorted { $0.windowID < $1.windowID }
     }
 }
@@ -67,13 +75,13 @@ struct GroupedLayout {
     let groups: [RepoGroup]
     let current: [Int: (column: Int, row: Int)]
 
-    var cellCount: Int { columns * rows }
-
     init(windows: [WindowFrame], spans: GridSpans, columns: Int, rows: Int, repoFolders: [String]) {
         var current: [Int: (column: Int, row: Int)] = [:]
         var keyed: [String: [GroupedWindow]] = [:]
         for frame in windows {
-            let position = spans.position(of: frame.bounds)
+            let position = spans.floatingIndex(of: frame.bounds, windowCount: windows.count)
+                .map { (column: (spans.cellCount + $0) / rows, row: (spans.cellCount + $0) % rows) }
+                ?? spans.position(of: frame.bounds)
             current[frame.windowID] = position
             let key = GroupedLayout.groupKey(for: frame, folders: repoFolders)
             keyed[key, default: []].append(GroupedWindow(frame: frame, column: position.column, row: position.row))
@@ -152,7 +160,7 @@ struct GroupedLayout {
                 let count = group.windows.count
                 let slots = separate
                     ? (0..<count).map { cursor * rows + $0 }
-                    : (0..<count).map { (cursor + $0) % cellCount }
+                    : (0..<count).map { cursor + $0 }
                 cursor += separate ? columnsNeeded(group) : count
                 result += place(group, slots: slots)
             }

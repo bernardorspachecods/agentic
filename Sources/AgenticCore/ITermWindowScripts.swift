@@ -89,7 +89,10 @@ public enum ITermWindowScripts {
             let b = assignment.bounds
             return "    set bounds of (first window whose id is \(assignment.windowID)) to {\(b.left), \(b.top), \(b.right), \(b.bottom)}"
         }
-        return (["tell application \"iTerm\""] + lines + ["end tell"]).joined(separator: "\n")
+        let raises = assignments.filter(\.floats)
+            .sorted { ($0.bounds.top, $0.bounds.left) < ($1.bounds.top, $1.bounds.left) }
+            .map { "    select window id \($0.windowID)" }
+        return (["tell application \"iTerm\""] + lines + raises + ["end tell"]).joined(separator: "\n")
     }
 
     public static func windowShowingTmuxPanes(_ paneNumbers: [Int]) -> String {
