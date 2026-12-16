@@ -10,6 +10,7 @@ enum SettingsKeys {
     static let gridVerticalOverlap = "gridVerticalOverlap"
     static let gridGroupByRepo = "gridGroupByRepo"
     static let gridAlwaysForNewWindows = "gridAlwaysForNewWindows"
+    static let taskPrefill = "taskPrefill"
     static let selectedTab = "settingsSelectedTab"
     static let shortcutOverrides = "shortcutOverrides"
     static let keepAwakeMode = "keepAwakeMode"
@@ -43,6 +44,12 @@ enum SectionKeys {
 
 enum SidebarKeys {
     static let collapsedRepos = "sidebarCollapsedRepos"
+}
+
+enum TaskSettings {
+    static func prefill(_ defaults: UserDefaults = .standard) -> String {
+        defaults.string(forKey: SettingsKeys.taskPrefill) ?? ""
+    }
 }
 
 enum TerminalSettings {

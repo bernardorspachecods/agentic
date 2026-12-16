@@ -47,6 +47,7 @@ struct PasteImageTextEditor: NSViewRepresentable {
             context.coordinator.lastFocusRequest = focusRequest
             DispatchQueue.main.async {
                 textView.window?.makeFirstResponder(textView)
+                textView.setSelectedRange(NSRange(location: (textView.string as NSString).length, length: 0))
             }
         }
     }

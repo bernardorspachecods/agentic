@@ -10,7 +10,8 @@ extension BoardModel {
     }
 
     nonisolated static func addedTitle(typed: String, body: String, start: BoardStartValues?) -> String? {
-        start == nil ? (try? TaskTitle.clean(typed)) : TaskTitle.fromSelection(body)
+        if start == nil { return try? TaskTitle.clean(typed) }
+        return TaskTitle.fromSelection(TaskPrefill.nameSource(body: body, prefill: TaskSettings.prefill()))
     }
 
     var offersSelectionToggle: Bool {

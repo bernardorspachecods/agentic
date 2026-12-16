@@ -102,11 +102,13 @@ struct BoardAddSheet: View {
             title = model.addDraft?.title ?? ""
             details = model.addDraft?.body ?? ""
             keepsDescription = choice == .note && !NoteRules.isBlank(details)
+            applyPrefill()
             if presentation == .panel {
                 if let request = model.addFormRequest { applyRequest(request) } else { focusField(for: choice) }
             }
         }
         .onChange(of: choice) { _, new in
+            applyPrefill()
             if new == .note { keepsDescription = !NoteRules.isBlank(details) }
             if new == .session { detailsFocusRequest = 0 }
         }
@@ -126,6 +128,13 @@ struct BoardAddSheet: View {
             isChoosingFolder = false
         }
         focusField(for: result.choice)
+    }
+
+    private func applyPrefill() {
+        let adjusted = TaskPrefill.description(details, for: choice, prefill: TaskSettings.prefill())
+        guard adjusted != details else { return }
+        details = adjusted
+        if choice == .start { detailsFocusRequest += 1 }
     }
 
     private func focusField(for choice: AddTaskChoice) {

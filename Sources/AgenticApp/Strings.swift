@@ -148,6 +148,9 @@ enum Strings {
     static let providerFailed = "CodexBar could not read it"
 
     static let modelsSettingsTab = "Models"
+    static let tasksTab = "Tasks"
+    static let taskPrefillSection = "Opening text"
+    static let taskPrefillCaption = "A new task's empty description starts with this text, with the cursor a paragraph below it."
     static let agentsSection = "Agents"
     static let agentsCaption = "An agent turned off is left out of the usage panel and is not offered when starting a task. At least one stays on."
     static let codexSignInSection = "Codex sign-in"

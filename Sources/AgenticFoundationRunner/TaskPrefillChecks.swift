@@ -1,0 +1,22 @@
+import AgenticCore
+
+func taskPrefillChecks() -> [Outcome] {
+    let prefill = "  Read the docs first.\n"
+    let opening = "Read the docs first.\n\n"
+    return [
+        expectEqual("task prefill: a blank description of a task opens a paragraph below the prefill",
+                    TaskPrefill.description("", for: .start, prefill: prefill), opening),
+        expectEqual("task prefill: a written description is kept",
+                    TaskPrefill.description("Fix it", for: .start, prefill: prefill), "Fix it"),
+        expectEqual("task prefill: a blank setting adds nothing",
+                    TaskPrefill.description("", for: .start, prefill: " \n"), ""),
+        expectEqual("task prefill: another choice drops an untouched prefill",
+                    TaskPrefill.description(opening, for: .note, prefill: prefill), ""),
+        expectEqual("task prefill: another choice keeps an edited description",
+                    TaskPrefill.description(opening + "Fix it", for: .add, prefill: prefill), opening + "Fix it"),
+        expectEqual("task prefill: the name comes from what follows the prefill",
+                    TaskTitle.fromSelection(TaskPrefill.nameSource(body: opening + "Fix it", prefill: prefill)), "Fix it"),
+        expectEqual("task prefill: a prefill alone still names the task",
+                    TaskPrefill.nameSource(body: opening, prefill: prefill), opening),
+    ]
+}

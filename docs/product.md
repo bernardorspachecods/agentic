@@ -74,6 +74,7 @@ Agentic is a small Mac app for one owner. It keeps notes and a backlog in their 
 
 - Shortcuts must hold Command or Control. macOS and text-editing keys are refused, and a shortcut already in use is refused. A plain key is never taken from typing.
 - A new terminal size never resizes an existing session.
+- The opening text for tasks fills only an empty Task description in the add form, and does not name the task unless nothing else is written.
 
 ## Keep Awake
 
