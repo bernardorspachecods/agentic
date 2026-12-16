@@ -59,7 +59,6 @@ let groups: [(name: String, run: () async throws -> [Outcome])] = [
     ("usage visibility", { usageVisibilityChecks() }),
     ("usage agent visibility", { usageAgentVisibilityChecks() }),
     ("antigravity visibility", { antigravityVisibilityChecks() }),
-    ("codex login", { codexLoginChecks() }),
     ("usage reading", { usageReadingChecks() }),
     ("usage pace", { usagePaceChecks() }),
     ("usage format", usageFormatChecks),

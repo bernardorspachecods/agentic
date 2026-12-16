@@ -17,26 +17,14 @@ struct ModelsSettingsTab: View {
             } footer: {
                 Text(Strings.agentsCaption)
             }
-            if usage.visibility.shows(TaskImplementer.codex) {
-                Section {
-                    HStack {
-                        Button(Strings.codexSignIn) {
-                            usage.signInToCodex()
-                        }
-                        Button(Strings.openCodexBar) {
-                            NSWorkspace.shared.open(ModelsSettingsTab.codexBarApp)
-                        }
-                    }
-                } header: {
-                    Text(Strings.codexSignInSection)
-                } footer: {
-                    VStack(alignment: .leading) {
-                        Text(Strings.codexSignInCaption)
-                        if let error = usage.codexSignInError {
-                            Text(error)
-                        }
-                    }
+            Section {
+                Button(Strings.openCodexBar) {
+                    openCodexBar()
                 }
+            } header: {
+                Text(Strings.accountsSection)
+            } footer: {
+                Text(Strings.accountsCaption)
             }
         }
         .formStyle(.grouped)
@@ -45,7 +33,10 @@ struct ModelsSettingsTab: View {
         .navigationTitle(SettingsTab.models.title)
     }
 
-    static let codexBarApp = URL(fileURLWithPath: "/Applications/CodexBar.app")
+    private func openCodexBar() {
+        let installed = NSWorkspace.shared.urlForApplication(withBundleIdentifier: UsageModel.codexBarBundleID)
+        NSWorkspace.shared.open(installed ?? UsageModel.siteURL)
+    }
 
     private func toggle(_ name: String, _ provider: UsageProvider) -> some View {
         Toggle(isOn: Binding(

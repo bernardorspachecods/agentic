@@ -6,10 +6,10 @@ import Observation
 @Observable
 final class UsageModel {
     static let siteURL = URL(string: "https://codexbar.app/")!
+    static let codexBarBundleID = "com.steipete.codexbar"
     static let timerInterval: Duration = .seconds(30)
 
     private(set) var visibility: UsageVisibility
-    private(set) var codexSignInError: String?
     private var readings: [UsageProvider: UsageReading] = [:]
 
     private let defaults: UserDefaults
@@ -41,21 +41,6 @@ final class UsageModel {
         defaults.set(visibility.showsCodex, forKey: SettingsKeys.usageShowsCodex)
         defaults.set(visibility.showsAntigravity, forKey: SettingsKeys.usageShowsAntigravity)
         refresh(.button)
-    }
-
-    func signInToCodex() {
-        guard let codex = CodexLocator.find() else {
-            codexSignInError = Strings.codexNotInstalled
-            return
-        }
-        do {
-            try AppleScriptRunner.run(CodexLogin.script(codex: codex))
-            codexSignInError = nil
-        } catch let failure as AppleScriptFailure {
-            codexSignInError = Strings.codexSignInFailed(failure.message)
-        } catch {
-            codexSignInError = Strings.codexSignInFailed(error.localizedDescription)
-        }
     }
 
     func start() {
