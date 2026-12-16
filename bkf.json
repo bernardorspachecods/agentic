@@ -1,9 +1,40 @@
 {
+  "worktree": {
+    "off": "sessions need no preparation: swift build fetches the pinned dependencies by itself"
+  },
+  "bridge": {
+    "off": "this repository has no pnpm scripts for a launched unit to run outside its sandbox"
+  },
+  "check": {
+    "version": 1,
+    "steps": {
+      "all": {
+        "run": "scripts/check.sh",
+        "inputs": [
+          "Package.swift",
+          "Package.resolved",
+          "Sources",
+          "Resources",
+          "scripts",
+          "docs",
+          "*.md",
+          "bkf.json"
+        ]
+      }
+    },
+    "ignore": [
+      ".gitignore",
+      "LICENSE"
+    ]
+  },
   "comments": {
     "skip": [
       "scripts/style-fixtures/**",
       "scripts/function-size-fixtures/**"
     ]
+  },
+  "security": {
+    "version": 1
   },
   "visual": {
     "version": 1,
@@ -13,5 +44,8 @@
         "scale": 1
       }
     }
+  },
+  "release": {
+    "off": "nothing is released from this repository: the app is installed locally by scripts/install-app.sh"
   }
 }
