@@ -1,0 +1,76 @@
+---
+bkf: document
+description: "Technical rules of the Agentic app: the Core and App boundary, saving, storage, sessions, refusals, verification and accepted gaps."
+tags: [architecture, verification, gaps]
+---
+
+# Technical
+
+The repository map is [MAP.md](/MAP.md). The sources say what the code does; this holds what they cannot.
+
+## Core and App
+
+- `Sources/AgenticCore/` holds logic that needs no UI framework. It imports no SwiftUI or AppKit and has no dependencies, so the runner checks it without a window. Core returns values; App models apply them.
+- There is no XCTest or Swift Testing target: the machine has Command Line Tools only. `AgenticFoundationRunner` is the test harness.
+
+## State and saving
+
+- Views send intents to main-actor models and render what they publish. Views never touch files, processes or AppleScript. Models live at app level, so the menu bar and usage work with no window open.
+- Outside changes are polled, not watched. File-system event APIs are out of scope by decision.
+- Text is saved 0.5 s after the last keystroke, and before the selection changes, a note is created or deleted, or the app resigns active or quits. A failed write keeps the selection, so no text is lost.
+- Sidebars are flat lists, never `DisclosureGroup` or `OutlineGroup`, which kept stale rows.
+
+## Storage
+
+- Files are the only source of truth for notes.
+- A note is one file in a repo's root, named by repo and id, because ids repeat across repos.
+- Note and image files are read and written only inside repo roots. Links leading outside a root are refused.
+- Deletion moves a note to the Trash after confirmation. Nothing else removes a note, except undoing a failed first write of a new note.
+- Images go in a hidden `.notes-assets/` folder in the repo root: a visible folder could collide with one the repo has, and a central folder would separate an image from its note.
+- Pasting is conservative: an image that comes with text (often HTML, from a web page) pastes as text, never guessed to be a picture.
+- The repo list is a JSON file under Application Support, because it describes the machine, not the notes. Adding or removing a repo never touches its folder. A corrupt list fails every operation and is never overwritten; the owner repairs it by hand.
+
+## Sessions
+
+- `bkf` makes worktrees, windows, sessions and merges. Core keeps no task store, launcher or merge queue.
+- Prompts name no folder, source file or command: a session starts in its own worktree.
+- The app drops `TMUX` and `TMUX_PANE` from `bkf`'s environment, so `bkf launch` cannot place a window beside the app's shell pane.
+- The app never creates, types into, sizes, kills or detaches a tmux session. It attaches an iTerm window only when `bkf` says one is needed.
+- iTerm windows are addressed by integer id, never as "the current window". Geometry changes only through `bounds`: `position`, `origin` and `size` fail on the owner's iTerm (3.7.6).
+- The attach opens one window on the owner's default profile; a named profile flashes unstyled. The attach never closes, selects or kills a window.
+- Sessions open through one queue. The caller gets the answer when `bkf launch` returns; the iTerm window is attached afterwards; the next launch waits for that attach, so no duplicate window appears.
+
+## Usage
+
+- Usage comes from the CodexBar command line, one call per provider. The app never copies CodexBar's providers or reads its credentials: integrations change often, so a copy goes stale.
+- The printed account identity, plan and credits are never decoded, stored, logged or put in a fixture. Commands run without a shell and with a timeout.
+
+## Look, shortcuts and builds
+
+- Views apply a text role, a modifier or a `DesignSystem` constant, never a raw font, color, opacity or number.
+- `Foreground` is the one place that activates the app, orders a window or sets a window level.
+- The installed and debug apps share a bundle id on purpose, so they share the owner's settings. Only the exact build channel `release` is the installed app.
+- The agent test copy has its own bundle id, never activates, and keeps its windows behind the owner's.
+- The Markdown engine is pinned by revision in `Package.swift` and `Package.resolved`; change both together.
+
+## Verification
+
+- `scripts/check.sh` runs the build, the runner, the size and style checks, the install-guard check and `bkf validate`, and stops at the first failure.
+- Every Core or coordination behavior change needs a runner check; view changes are exempt. Limits and baselines only go down.
+- Drive the app only through `scripts/agent-test-app.sh`, which builds a test copy with its own repo list. It never writes the owner's list and never takes the owner's windows. Drive only the actions a check needs.
+- `bkf visual` shows a visible change before and after it. It needs Screen Recording.
+
+## Accepted gaps
+
+Verified by hand only, by area:
+
+- **App behavior:** windows, views, menus, sheets, Settings, the paste hook, the app lifecycle, the menu bar panel, and icons and glyphs.
+- **Notes and Daily:** the Markdown engine's editing; Daily's save, poll and banner rules.
+- **Repos, board and sessions:** the iTerm window's opening, size, focus and grid; the Start and Add flows; real `bkf` launches.
+- **Usage and Keep Awake:** the panel's states, the real CodexBar output (checked against samples only), and the power assertion.
+- **Install:** only its guard is checked. **Style:** static only.
+
+## Safety
+
+- Never kill a running copy of the app; quit it normally.
+- Never overwrite a corrupt repo list. Delete notes only to the Trash.

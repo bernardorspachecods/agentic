@@ -8,7 +8,7 @@ tags: [agents, workflow]
 
 - Limit Swift files to 500 lines and functions to 150. Split by cohesion and define shared logic once.
 - Use roles and constants from `Sources/AgenticApp/DesignSystem*.swift` for fonts, colors, opacity, and spacing in views.
-- Reduce size and style baselines only. Run `scripts/check.sh` after code changes. See [verification](/docs/technical/verification.md) for coverage and gaps.
+- Reduce size and style baselines only. Run `scripts/check.sh` after code changes. See [technical](/docs/technical.md) for how to verify and the accepted gaps.
 - Add an `AgenticFoundationRunner` check for every behavior change in Core or coordination logic testable without real windows. View changes are exempt.
 - Use American English in UI text, Core messages, documentation, and identifiers.
 
