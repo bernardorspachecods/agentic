@@ -1,6 +1,6 @@
 ---
 bkf: document
-description: "Agent rules for this repository: structural rules for code, and the `scripts/restart-app.sh` step that ends a work round changing app use."
+description: "Agent rules for this repository: structural rules for code, and the `bkf open dev` step that ends a work round changing app use."
 tags: [agents, workflow]
 ---
 
@@ -14,4 +14,4 @@ tags: [agents, workflow]
 
 ## Finishing app changes
 
-At the end of a round that affects app use, run `./scripts/restart-app.sh`. Confirm it built and opened the app before handing off. Report failures and leave other agents' work alone. Commits and documentation-only changes do not require a restart.
+At the end of a round that affects app use, run `bkf open dev`. Confirm it built and opened the app before handing off. Report failures and leave other agents' work alone. Commits and documentation-only changes do not require a restart.

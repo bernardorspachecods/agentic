@@ -55,7 +55,7 @@ The repository map is [MAP.md](/MAP.md). The sources say what the code does; thi
 
 ## Verification
 
-- `scripts/check.sh` runs the build, the runner, the size and style checks, the install-guard check and `bkf validate`, and stops at the first failure.
+- `scripts/check.sh` runs the build, the runner, the size and style checks, the install-guard and restart checks and `bkf validate`, and stops at the first failure.
 - Every Core or coordination behavior change needs a runner check; view changes are exempt. Limits and baselines only go down.
 - Drive the app only through `scripts/agent-test-app.sh`, which builds a test copy with its own repo list. It never writes the owner's list and never takes the owner's windows. Drive only the actions a check needs.
 - `bkf visual` shows a visible change before and after it. It needs Screen Recording.

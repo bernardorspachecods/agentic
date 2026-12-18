@@ -19,7 +19,8 @@ Requires macOS 26 and Swift 6.2 (Command Line Tools are enough).
 ```sh
 swift build
 scripts/build-app.sh debug      # creates .build/debug/Agentic.app
-scripts/restart-app.sh          # closes old instances, rebuilds, opens the app
+bkf open dev                    # rebuilds and reopens this checkout's debug app
+bkf open install                # installs this checkout's release build in /Applications
 scripts/check.sh                # every check that runs on this machine
 ```
 

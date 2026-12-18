@@ -71,22 +71,7 @@ if [[ "$channel" != "release" ]]; then
 fi
 
 print "[agentic] closing running Agentic apps"
-running="$(agentic_running_processes)" || fail "could not read the list of running Agentic apps; nothing was closed or moved"
-if [[ -n "$running" ]]; then
-    for line in "${(@f)running}"; do
-        agentic_quit_pid "${line%% *}"
-    done
-    for _ in {1..50}; do
-        running="$(agentic_running_processes)" || fail "could not read the list of running Agentic apps; nothing was installed"
-        [[ -z "$running" ]] && break
-        sleep 0.2
-    done
-    if [[ -n "$running" ]]; then
-        print -u2 "[agentic] still running after 10 seconds:"
-        print -u2 -- "$running"
-        fail "an app did not quit (it may be refusing because a save failed); nothing was installed and nothing was killed"
-    fi
-fi
+agentic_quit_and_wait agentic_running_processes "nothing was installed" || exit 1
 
 print "[agentic] putting the new bundle in place"
 if [[ -e "$installed_app" || -L "$installed_app" ]]; then

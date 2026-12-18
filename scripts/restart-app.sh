@@ -2,35 +2,23 @@
 
 set -euo pipefail
 
-repo_root="$(cd -- "$(dirname -- "$0")/.." && pwd)"
+repo_root="$(cd -- "$(dirname -- "$0")/.." && pwd -P)"
 source "$repo_root/scripts/app-common.sh"
 app_bundle="$repo_root/.build/debug/Agentic.app"
 
-stop_running_app() {
-    osascript \
-        -e "tell application id \"$AGENTIC_BUNDLE_ID\" to quit" \
-        >/dev/null 2>&1 || true
-
-    local -a app_pids
-    app_pids=("${(@f)$(pgrep -f "$repo_root/.build/.*Agentic" 2>/dev/null || true)}")
-
-    for pid in "${app_pids[@]}"; do
-        kill -TERM "$pid" 2>/dev/null || true
-    done
-
-    if (( ${#app_pids[@]} > 0 )); then
-        sleep 0.2
-    fi
-
-    for pid in "${app_pids[@]}"; do
-        if kill -0 "$pid" 2>/dev/null; then
-            kill -KILL "$pid" 2>/dev/null || true
+checkout_processes() {
+    local listing line
+    listing="$(agentic_running_processes)" || return 1
+    for line in "${(@f)listing}"; do
+        if [[ "${line#* }" == "$repo_root/.build/"* ]]; then
+            print -r -- "$line"
         fi
     done
+    return 0
 }
 
-print "[agentic] closing old instances…"
-stop_running_app
+print "[agentic] closing this checkout's app…"
+agentic_quit_and_wait checkout_processes "nothing was built" || exit 1
 
 print "[agentic] building…"
 "$repo_root/scripts/build-app.sh" debug >/dev/null

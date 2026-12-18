@@ -46,6 +46,21 @@
     }
   },
   "release": {
-    "off": "nothing is released from this repository: the app is installed locally by scripts/install-app.sh"
+    "off": "nothing is released from this repository: the app is installed locally by bkf open install"
+  },
+  "open": {
+    "version": 1,
+    "targets": {
+      "install": {
+        "run": "scripts/install-app.sh",
+        "shows": "this checkout's release build installed in /Applications as the only Agentic running, behind your windows",
+        "kind": "task"
+      },
+      "dev": {
+        "run": "scripts/restart-app.sh",
+        "shows": "this checkout's debug build, rebuilt and reopened behind your windows; the installed app and other checkouts' builds keep running",
+        "kind": "task"
+      }
+    }
   }
 }
