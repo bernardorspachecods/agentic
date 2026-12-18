@@ -6,7 +6,7 @@ final class GridDragSwap {
     private enum Phase {
         case idle
         case pressed([Int: WindowBounds])
-        case dragging(windowID: Int, before: [Int: WindowBounds])
+        case dragging(windowID: Int, before: [Int: WindowBounds], listing: Task<String, Never>)
     }
 
     private let repos: ReposModel
@@ -46,7 +46,7 @@ final class GridDragSwap {
         if case .pressed(let before) = phase {
             guard let now = ITermPlacement.iTermWindowBounds(),
                   let windowID = GridDrag.movedWindow(before: before, now: now) else { return }
-            phase = .dragging(windowID: windowID, before: before)
+            phase = .dragging(windowID: windowID, before: before, listing: Task { await Self.listing() })
         }
         guard case .dragging = phase else { return }
         zone.update(cell: pointerCell())
@@ -56,10 +56,23 @@ final class GridDragSwap {
         let current = phase
         phase = .idle
         zone.update(cell: nil)
-        guard case .dragging(let windowID, let before) = current,
+        guard case .dragging(let windowID, let before, let listing) = current,
               let point = ITermPlacement.pointerTopLeft(),
               let area = ITermPlacement.currentScreenArea() else { return }
-        swapWindows(windowID, before: before, at: point, in: area)
+        Task {
+            let text = await listing.value
+            swapWindows(windowID, before: before, listed: text, at: point, in: area)
+        }
+    }
+
+    private nonisolated static func listing() async -> String {
+        await withCheckedContinuation { continuation in
+            DispatchQueue.global().async {
+                continuation.resume(returning: OsascriptListing.output(
+                    of: ITermWindowScripts.listTmuxWindows(), runner: FoundationProcessRunner()
+                ))
+            }
+        }
     }
 
     private func pointerCell() -> WindowBounds? {
@@ -68,11 +81,9 @@ final class GridDragSwap {
         return TerminalSettings.windowGrid().cell(at: point, in: area)
     }
 
-    private func swapWindows(_ windowID: Int, before: [Int: WindowBounds],
+    private func swapWindows(_ windowID: Int, before: [Int: WindowBounds], listed text: String,
                              at point: (x: Int, y: Int), in area: ScreenArea) {
-        let listed = ITermWindowScripts.parseWindowFrames(
-            (try? AppleScriptRunner.evaluate(ITermWindowScripts.listTmuxWindows())) ?? ""
-        )
+        let listed = ITermWindowScripts.parseWindowFrames(text)
         let snapshot = listed.compactMap { frame in
             before[frame.windowID].map { WindowFrame(windowID: frame.windowID, bounds: $0, path: frame.path) }
         }

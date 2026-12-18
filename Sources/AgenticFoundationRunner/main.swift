@@ -52,6 +52,7 @@ let groups: [(name: String, run: () async throws -> [Outcome])] = [
     ("window placement", { windowPlacementChecks() }),
     ("iterm window scripts", { iTermWindowScriptChecks() }),
     ("iterm focus scripts", { iTermFocusScriptChecks() }),
+    ("osascript listing", { osascriptListingChecks() }),
     ("process timeout", processTimeoutChecks),
     ("usage parser", usageParserChecks),
     ("usage privacy", usagePrivacyChecks),
