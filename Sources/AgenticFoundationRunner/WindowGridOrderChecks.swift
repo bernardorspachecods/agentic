@@ -42,12 +42,8 @@ func windowGridOrderChecks() -> [Outcome] {
                     WindowGrid.resolved(columns: 1, rows: 1)
                         .assign(windows: [frame(4, cells[3])], in: area).map(\.bounds),
                     [WindowBounds(left: 0, top: 25, right: 1728, bottom: 1025)]),
-        expectEqual("window grid script: the tmux list reads each window's bounds",
-                    ITermWindowScripts.listTmuxWindows().contains("set b to bounds of w"), true),
-        expectEqual("window grid script: the tmux list checks the tmuxWindowPane variable",
-                    ITermWindowScripts.listTmuxWindows().contains("tmuxWindowPane"), true),
-        expectEqual("window grid script: the tmux list skips minimized windows",
-                    ITermWindowScripts.listTmuxWindows().contains("miniaturized of w is false"), true),
+        expectEqual("window grid script: the lookup checks the tmuxWindowPane variable",
+                    ITermWindowScripts.lookupWindows([1]).contains("tmuxWindowPane"), true),
         expectEqual("window grid parse: entries become frames with their bounds",
                     ITermWindowScripts.parseWindowFrames("3\t0\t25\t589\t535\n11\t-1896\t-74\t-1596\t126\n"),
                     [frame(3, WindowBounds(left: 0, top: 25, right: 589, bottom: 535)),
@@ -65,5 +61,23 @@ func windowGridOrderChecks() -> [Outcome] {
         expectEqual("window grid script: one set script covers all windows in one tell block",
                     ITermWindowScripts.setBounds([result(42, cells[0]), result(7, cells[1])])
                         .components(separatedBy: "tell application").count - 1, 1),
+        expectEqual("window grid raise: floating windows are raised top first, then left",
+                    ITermWindowScripts.raiseOrder([
+                        WindowAssignment(windowID: 5, bounds: WindowBounds(left: 0, top: 300, right: 10, bottom: 310), floats: true),
+                        WindowAssignment(windowID: 9, bounds: WindowBounds(left: 50, top: 100, right: 60, bottom: 110), floats: true),
+                        WindowAssignment(windowID: 2, bounds: WindowBounds(left: 0, top: 0, right: 10, bottom: 10)),
+                        WindowAssignment(windowID: 4, bounds: WindowBounds(left: 10, top: 100, right: 20, bottom: 110), floats: true),
+                    ]).map(\.windowID),
+                    [4, 9, 5]),
+        expect("window grid raise: the set script selects floating windows in the raise order",
+               ITermWindowScripts.setBounds([
+                   WindowAssignment(windowID: 5, bounds: cells[0], floats: true),
+                   WindowAssignment(windowID: 9, bounds: cells[1], floats: true),
+               ]).components(separatedBy: "select window id 9").count == 2
+                   && ITermWindowScripts.setBounds([
+                       WindowAssignment(windowID: 5, bounds: cells[0], floats: true),
+                       WindowAssignment(windowID: 9, bounds: cells[1], floats: true),
+                   ]).contains("select window id 9"),
+               "the raise lines are missing"),
     ]
 }

@@ -1,9 +1,5 @@
+import AgenticCore
 import AppKit
-
-struct AppleScriptFailure: Error, Sendable {
-    let number: Int?
-    let message: String
-}
 
 enum AppleScriptRunner {
     @MainActor

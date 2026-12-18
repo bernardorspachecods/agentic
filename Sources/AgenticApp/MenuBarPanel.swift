@@ -110,8 +110,12 @@ struct MenuBarPanel: View {
     }
 
     private func arrangeWindows() {
-        let folders = repos.repos.map(\.path)
-        guard let message = ITermGridArrange.arrange(grid: TerminalSettings.windowGrid(), repoFolders: folders) else { return }
-        PanelLaunchAlert.present(message)
+        let request = ArrangeRequest(
+            grid: TerminalSettings.windowGrid(), repoFolders: repos.repos.map(\.path), screen: .pointer
+        )
+        Task {
+            guard let message = await WindowArranger.shared.submit(.arrange(request)) else { return }
+            PanelLaunchAlert.present(message)
+        }
     }
 }

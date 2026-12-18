@@ -3,7 +3,7 @@ import AppKit
 
 @MainActor
 enum ITermFocus {
-    static let iTermBundleID = "com.googlecode.iterm2"
+    nonisolated static let iTermBundleID = "com.googlecode.iterm2"
     static let settleTime = Duration.milliseconds(250)
 
     static func bringForward(panes paneNumbers: [Int]) async {

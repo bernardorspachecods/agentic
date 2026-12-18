@@ -327,8 +327,10 @@ enum Strings {
         "Couldn't arrange the iTerm windows: \(reason)"
     }
 
-    static func placementFailed(_ reason: String) -> String {
-        "Couldn't position the iTerm window: \(reason)"
+    static let windowNotListed = "Accessibility can't find that iTerm window to move."
+
+    static func windowMoveRefused(_ code: Int32) -> String {
+        "iTerm refused the window move (Accessibility error \(code))."
     }
 
     static let keepAwakeFailed = "Could not keep the Mac awake."

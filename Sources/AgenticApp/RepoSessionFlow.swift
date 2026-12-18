@@ -46,7 +46,7 @@ enum RepoSessionFlow {
         guard needsAttach else { return nil }
         guard let tmux = TmuxLocator.find() else { throw LaunchFailure.tmuxNotFound }
         let script = try ITermAttach.script(tmux: tmux, session: session)
-        return try await ITermPlacement.attach(script, arrange: arrange)
+        return try await WindowArranger.shared.attach(script, arrange: arrange)
     }
 
     nonisolated static func displayedPanes(session: String) -> [Int]? {

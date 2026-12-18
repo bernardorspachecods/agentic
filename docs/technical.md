@@ -36,7 +36,9 @@ The repository map is [MAP.md](/MAP.md). The sources say what the code does; thi
 - Prompts name no folder, source file or command: a session starts in its own worktree.
 - The app drops `TMUX` and `TMUX_PANE` from `bkf`'s environment, so `bkf launch` cannot place a window beside the app's shell pane.
 - The app never creates, types into, sizes, kills or detaches a tmux session. It attaches an iTerm window only when `bkf` says one is needed.
-- iTerm windows are addressed by integer id, never as "the current window". Geometry changes only through `bounds`: `position`, `origin` and `size` fail on the owner's iTerm (3.7.6).
+- iTerm windows are addressed by integer id, never as "the current window". Geometry changes through Accessibility (size, position, size again, then raise) when the app is trusted, and otherwise only through AppleScript `bounds`: `position`, `origin` and `size` fail on the owner's iTerm (3.7.6).
+- Window arrangements run one at a time in `WindowArranger`. A request that arrives while one runs replaces the waiting one, so a burst runs at most the current and the latest. Windows are listed from the CoreGraphics on-screen list, so only the current Space is arranged. AppleScript is asked only for the tmux pane of a window id not yet classified. A window that is not tmux is asked again for 10 seconds after it first appears, then not again until it leaves the screen.
+- The arrangement, auto-arrange and drag-swap flows never run AppleScript, `osascript` or a wait on the main thread. Main reads only `NSScreen` and `NSEvent`.
 - The attach opens one window on the owner's default profile; a named profile flashes unstyled. The attach never closes, selects or kills a window.
 - Sessions open through one queue. The caller gets the answer when `bkf launch` returns; the iTerm window is attached afterwards; the next launch waits for that attach, so no duplicate window appears.
 

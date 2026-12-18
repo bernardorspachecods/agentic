@@ -69,16 +69,10 @@ func windowGridRepoChecks() -> [Outcome] {
                     ITermWindowScripts.parseWindowFrames("4\t1\t2\t3\t4").first?.path, ""),
         expectEqual("window repo: malformed listing lines are skipped",
                     ITermWindowScripts.parseWindowFrames("x\t1\t2\t3\t4\n5\t1\t2\n").count, 0),
-        expect("window repo script: the listing reads each window's path variable",
-               ITermWindowScripts.listTmuxWindows().contains("\"path\""), "the path variable is not read"),
+        expect("window repo script: the lookup reads each window's path variable",
+               ITermWindowScripts.lookupWindows([1]).contains("\"path\""), "the path variable is not read"),
         expectEqual("window group: grouping is on by default", WindowGrid.default.groupByRepo, true),
         expectEqual("window group: a stored false stays off", WindowGrid.resolved(groupByRepo: false).groupByRepo, false),
         expectEqual("window group: nothing stored turns it on", WindowGrid.resolved().groupByRepo, true),
-        expect("window repo script: the listing skips minimized windows",
-               ITermWindowScripts.listTmuxWindows().contains("miniaturized of w is false"), "minimized windows are not skipped"),
-        expect("window repo script: fields are split by a real tab character, not the iTerm tab class",
-               ITermWindowScripts.listTmuxWindows().contains("set sep to character id 9")
-                   && !ITermWindowScripts.listTmuxWindows().contains("& tab &"),
-               "inside tell iTerm, tab names the tab class"),
     ]
 }

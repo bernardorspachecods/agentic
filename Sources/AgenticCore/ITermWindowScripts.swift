@@ -1,53 +1,60 @@
 import Foundation
 
 public enum ITermWindowScripts {
-    public static func listWindowIDs() -> String {
-        """
+    public static func lookupWindows(_ windowIDs: [Int]) -> String {
+        let wanted = Set(windowIDs).sorted().map(String.init).joined(separator: ", ")
+        return """
+        set sep to character id 9
+        set wanted to {\(wanted)}
         tell application "iTerm"
             set out to ""
             repeat with w in windows
-                set out to out & (id of w as text) & ","
+                set wid to id of w
+                if wanted contains wid then
+                    set showsTmux to false
+                    set panePath to ""
+                    repeat with t in tabs of w
+                        repeat with s in sessions of t
+                            try
+                                tell s
+                                    set p to (get variable named "tmuxWindowPane")
+                                end tell
+                                if (p as text) is not "" then
+                                    set showsTmux to true
+                                    set pv to ""
+                                    try
+                                        tell s
+                                            set pv to (get variable named "path") as text
+                                        end tell
+                                    end try
+                                    if panePath is "" then set panePath to pv
+                                end if
+                            end try
+                        end repeat
+                    end repeat
+                    set out to out & (wid as text) & sep & (showsTmux as text) & sep & panePath & linefeed
+                end if
             end repeat
             return out
         end tell
         """
     }
 
-    public static func listTmuxWindows() -> String {
-        """
-        set sep to character id 9
-        tell application "iTerm"
-            set out to ""
-            repeat with w in windows
-                set showsTmux to false
-                set panePath to ""
-                repeat with t in tabs of w
-                    repeat with s in sessions of t
-                        try
-                            tell s
-                                set p to (get variable named "tmuxWindowPane")
-                            end tell
-                            if (p as text) is not "" then
-                                set showsTmux to true
-                                set pv to ""
-                                try
-                                    tell s
-                                        set pv to (get variable named "path") as text
-                                    end tell
-                                end try
-                                if panePath is "" then set panePath to pv
-                            end if
-                        end try
-                    end repeat
-                end repeat
-                if showsTmux and (miniaturized of w is false) then
-                    set b to bounds of w
-                    set out to out & (id of w as text) & sep & (item 1 of b as text) & sep & (item 2 of b as text) & sep & (item 3 of b as text) & sep & (item 4 of b as text) & sep & panePath & linefeed
-                end if
-            end repeat
-            return out
-        end tell
-        """
+    public static func lookups(for windowIDs: [Int], runner: any ProcessRunning) -> [WindowLookup] {
+        guard !windowIDs.isEmpty else { return [] }
+        return parseWindowLookups(OsascriptListing.output(of: lookupWindows(windowIDs), runner: runner))
+    }
+
+    public static func parseWindowLookups(_ text: String) -> [WindowLookup] {
+        text.split(whereSeparator: \.isNewline).compactMap { line in
+            let parts = line.split(separator: "\t", maxSplits: 2, omittingEmptySubsequences: false).map(String.init)
+            guard parts.count == 3, let id = Int(parts[0].trimmingCharacters(in: .whitespaces)) else { return nil }
+            switch parts[1] {
+            case "true": return WindowLookup(windowID: id, kind: .tmux(path: parts[2]))
+            case "false": return WindowLookup(windowID: id, kind: .other)
+            default: return nil
+            }
+        }
     }
 
     public static func listVisibleWindowFrames() -> String {
@@ -84,14 +91,17 @@ public enum ITermWindowScripts {
         }
     }
 
+    public static func raiseOrder(_ assignments: [WindowAssignment]) -> [WindowAssignment] {
+        assignments.filter(\.floats)
+            .sorted { ($0.bounds.top, $0.bounds.left) < ($1.bounds.top, $1.bounds.left) }
+    }
+
     public static func setBounds(_ assignments: [WindowAssignment]) -> String {
         let lines = assignments.map { assignment in
             let b = assignment.bounds
             return "    set bounds of (first window whose id is \(assignment.windowID)) to {\(b.left), \(b.top), \(b.right), \(b.bottom)}"
         }
-        let raises = assignments.filter(\.floats)
-            .sorted { ($0.bounds.top, $0.bounds.left) < ($1.bounds.top, $1.bounds.left) }
-            .map { "    select window id \($0.windowID)" }
+        let raises = raiseOrder(assignments).map { "    select window id \($0.windowID)" }
         return (["tell application \"iTerm\""] + lines + raises + ["end tell"]).joined(separator: "\n")
     }
 
@@ -132,11 +142,4 @@ public enum ITermWindowScripts {
     public static func parseWindowID(_ text: String) -> Int? {
         Int(text.trimmingCharacters(in: .whitespacesAndNewlines))
     }
-
-    public static func parseWindowIDs(_ text: String) -> Set<Int> {
-        Set(text.split(separator: ",").compactMap {
-            Int($0.trimmingCharacters(in: .whitespacesAndNewlines))
-        })
-    }
-
 }
