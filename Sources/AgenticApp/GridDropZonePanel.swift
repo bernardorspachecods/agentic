@@ -73,8 +73,7 @@ final class GridDropZonePanel {
 
 struct GridDropZoneView: View {
     var body: some View {
-        Rectangle()
-            .fill(DesignSystem.gridDropZoneFill)
+        RoundedRectangle(cornerRadius: DesignSystem.gridDropZoneCornerRadius)
             .strokeBorder(DesignSystem.gridDropZoneBorder, lineWidth: DesignSystem.gridDropZoneBorderWidth)
     }
 }
