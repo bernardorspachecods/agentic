@@ -13,6 +13,7 @@ struct TerminalSettingsTab: View {
 
     @AppStorage(SettingsKeys.gridArrangeOnClose) private var gridArrangeOnClose = false
     @AppStorage(SettingsKeys.gridArrangeOnMove) private var gridArrangeOnMove = false
+    @AppStorage(SettingsKeys.gridSwapOnDrag) private var gridSwapOnDrag = TerminalSettings.swapOnDragDefault
 
     var body: some View {
         Form {
@@ -60,6 +61,7 @@ struct TerminalSettingsTab: View {
                     clamp: WindowGrid.clampOverlap
                 )
                 Toggle(Strings.gridGroupByRepoLabel, isOn: $gridGroupByRepo)
+                Toggle(Strings.gridSwapOnDragLabel, isOn: $gridSwapOnDrag)
                 Toggle(Strings.gridAlwaysForNewWindowsLabel, isOn: $gridAlwaysForNewWindows)
                 Toggle(Strings.gridArrangeOnCloseLabel, isOn: $gridArrangeOnClose)
                 Toggle(Strings.gridArrangeOnMoveLabel, isOn: $gridArrangeOnMove)
@@ -80,6 +82,7 @@ struct TerminalSettingsTab: View {
                     gridAlwaysForNewWindows = false
                     gridArrangeOnClose = false
                     gridArrangeOnMove = false
+                    gridSwapOnDrag = TerminalSettings.swapOnDragDefault
                 }
             }
         }

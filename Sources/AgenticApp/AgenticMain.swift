@@ -22,6 +22,7 @@ struct AgenticMain: App {
     private let panelLaunchAlert: PanelLaunchAlert
     private let newTaskPanel: NewTaskPanelController
     private let gridAutoArrange: GridAutoArrange
+    private let gridDragSwap: GridDragSwap
 
     init() {
         let repos = ReposModel()
@@ -58,6 +59,8 @@ struct AgenticMain: App {
         panelLaunchAlert = PanelLaunchAlert(repos: repos)
         gridAutoArrange = GridAutoArrange(repos: repos)
         gridAutoArrange.start()
+        gridDragSwap = GridDragSwap(repos: repos)
+        gridDragSwap.start()
         usageModel.start()
         keepAwakeModel.start()
         Foreground.armAtLaunch()

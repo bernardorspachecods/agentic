@@ -4,7 +4,6 @@ import AppKit
 @MainActor
 final class GridAutoArrange {
     private static let pollInterval = Duration.milliseconds(400)
-    private static let smallestWindow = CGSize(width: 200, height: 100)
 
     private let repos: ReposModel
     private var changes = WindowChanges()
@@ -32,7 +31,7 @@ final class GridAutoArrange {
     private func check() {
         let wanted = Self.wantedChanges()
         guard !wanted.isEmpty,
-              let windows = Self.iTermWindows() else {
+              let windows = ITermPlacement.iTermWindowBounds() else {
             changes.reset()
             return
         }
@@ -49,24 +48,5 @@ final class GridAutoArrange {
         if defaults.bool(forKey: SettingsKeys.gridArrangeOnClose) { wanted.insert(.closed) }
         if defaults.bool(forKey: SettingsKeys.gridArrangeOnMove) { wanted.insert(.moved) }
         return wanted
-    }
-
-    private static func iTermWindows() -> [Int: WindowBounds]? {
-        guard let iTerm = NSRunningApplication.runningApplications(withBundleIdentifier: ITermFocus.iTermBundleID).first,
-              let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
-                as? [[String: Any]] else { return nil }
-        var windows: [Int: WindowBounds] = [:]
-        for info in list {
-            guard info[kCGWindowOwnerPID as String] as? pid_t == iTerm.processIdentifier,
-                  info[kCGWindowLayer as String] as? Int == 0,
-                  let number = info[kCGWindowNumber as String] as? Int,
-                  let dictionary = info[kCGWindowBounds as String] as? NSDictionary,
-                  let rect = CGRect(dictionaryRepresentation: dictionary),
-                  rect.width >= smallestWindow.width, rect.height >= smallestWindow.height else { continue }
-            windows[number] = WindowBounds(
-                left: Int(rect.minX), top: Int(rect.minY), right: Int(rect.maxX), bottom: Int(rect.maxY)
-            )
-        }
-        return windows
     }
 }

@@ -1,7 +1,7 @@
 import AgenticCore
 
 func windowGridChecks() -> [Outcome] {
-    windowGridGeometryChecks() + windowGridOrderChecks() + windowGridRepoChecks() + windowNumberChecks() + windowGridOverflowChecks()
+    windowGridGeometryChecks() + windowGridOrderChecks() + windowGridRepoChecks() + windowNumberChecks() + windowGridOverflowChecks() + windowGridDropChecks()
 }
 
 func windowGridGeometryChecks() -> [Outcome] {

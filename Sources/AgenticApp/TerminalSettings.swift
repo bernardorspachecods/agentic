@@ -13,6 +13,7 @@ enum SettingsKeys {
     static let taskPrefill = "taskPrefill"
     static let gridArrangeOnClose = "gridArrangeOnClose"
     static let gridArrangeOnMove = "gridArrangeOnMove"
+    static let gridSwapOnDrag = "gridSwapOnDrag"
     static let selectedTab = "settingsSelectedTab"
     static let shortcutOverrides = "shortcutOverrides"
     static let keepAwakeMode = "keepAwakeMode"
@@ -70,6 +71,12 @@ enum TerminalSettings {
             verticalOverlap: defaults.object(forKey: SettingsKeys.gridVerticalOverlap) as? Int,
             groupByRepo: defaults.object(forKey: SettingsKeys.gridGroupByRepo) as? Bool
         )
+    }
+
+    static let swapOnDragDefault = true
+
+    static func swapsOnDrag(_ defaults: UserDefaults = .standard) -> Bool {
+        defaults.object(forKey: SettingsKeys.gridSwapOnDrag) as? Bool ?? swapOnDragDefault
     }
 
     static func newWindowArrange(repoFolders: [String], _ defaults: UserDefaults = .standard) -> NewWindowArrange {

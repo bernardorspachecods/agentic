@@ -45,6 +45,14 @@ enum Foreground {
         }
     }
 
+    static func showOverlay(_ panel: NSPanel) {
+        if BuildChannel.current.takesForeground {
+            panel.orderFrontRegardless()
+        } else {
+            panel.orderBack(nil)
+        }
+    }
+
     static func hide(_ window: NSWindow) {
         window.orderOut(nil)
     }

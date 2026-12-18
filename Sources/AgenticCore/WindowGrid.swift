@@ -71,8 +71,7 @@ public struct WindowGrid: Equatable, Sendable {
         guard (1...(columns * rows)).contains(number) else { return nil }
         let spans = gridSpans(in: area)
         return windows.first { frame in
-            guard spans.floatingIndex(of: frame.bounds, windowCount: windows.count) == nil else { return false }
-            let position = spans.position(of: frame.bounds)
+            guard let position = spans.cellPosition(of: frame.bounds, windowCount: windows.count) else { return false }
             return position.column * rows + position.row + 1 == number
         }?.windowID
     }

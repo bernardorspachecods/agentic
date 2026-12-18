@@ -119,7 +119,7 @@ struct GroupedLayout {
         }
     }
 
-    private static func groupKey(for frame: WindowFrame, folders: [String]) -> String {
+    static func groupKey(for frame: WindowFrame, folders: [String]) -> String {
         RepoFolder.key(for: frame.path, folders: folders).map { "repo:" + $0 } ?? "window:\(frame.windowID)"
     }
 

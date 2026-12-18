@@ -82,4 +82,9 @@ enum DesignSystem {
     static let settingsRepoListHeight: CGFloat = 450
 
     static let settingsShortcutListHeight: CGFloat = 460
+
+    static let gridDropZoneCornerRadius: CGFloat = Space.sm
+    static let gridDropZoneOpacity: Double = 0.25
+    static let gridDropZoneFill: Color = Color.accentColor.opacity(gridDropZoneOpacity)
+    static let gridDropZoneDuration: TimeInterval = 0.15
 }
