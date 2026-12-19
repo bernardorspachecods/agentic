@@ -11,6 +11,10 @@ public enum DailyLocation {
         }
     }
 
+    public static func availableFile(in repos: [Repo]) -> URL? {
+        agenticRepo(in: repos).flatMap { $0.isAvailable ? fileURL(for: $0) : nil }
+    }
+
     public static func fileURL(for repo: Repo) -> URL {
         URL(fileURLWithPath: repo.path, isDirectory: true).appendingPathComponent(fileName)
     }

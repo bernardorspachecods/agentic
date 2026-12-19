@@ -1,6 +1,6 @@
 import Foundation
 
-public struct DailyFile: Sendable {
+public struct TextFile: Sendable {
     public let url: URL
 
     public init(url: URL) {

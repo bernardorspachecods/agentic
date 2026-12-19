@@ -4,7 +4,7 @@ import SwiftUI
 
 struct NotesView: View {
     @Bindable var model: NotesModel
-    let daily: DailyModel
+    let daily: TextFileModel
     let board: BoardModel
 
     var body: some View {
@@ -39,7 +39,7 @@ struct NotesView: View {
     @ViewBuilder
     private var detail: some View {
         if model.showsDaily {
-            DailyView(model: daily, onSelectionAction: addSelection)
+            TextFileView(model: daily, documentId: DailyLocation.fileName, onSelectionAction: addSelection)
         } else {
             NoteDetailView(model: model, onSelectionAction: addSelection)
         }

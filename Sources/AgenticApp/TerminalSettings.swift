@@ -27,6 +27,9 @@ enum SettingsKeys {
     static let lidClosedBatteryLimit = "lidClosedBatteryLimit"
     static let lidClosedWake = "lidClosedWake"
     static let lidClosedEngaged = "lidClosedEngaged"
+    static let sidePanelEnabled = "sidePanelEnabled"
+    static let sidePanelAdded = "sidePanelAdded"
+    static let sidePanelSelected = "sidePanelSelected"
 }
 
 enum StartTaskKeys {

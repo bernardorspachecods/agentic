@@ -10,7 +10,7 @@ final class NotesModel {
     private static let pollInterval: Duration = .seconds(1)
 
     let reposProvider: @MainActor () -> [Repo]
-    let daily: DailyModel
+    let daily: TextFileModel
     private(set) var library: RepoNotesLibrary
     private(set) var sections: [RepoSection] = []
     private(set) var availableRepos: [Repo] = []
@@ -45,7 +45,7 @@ final class NotesModel {
     private var pollTask: Task<Void, Never>?
     private var snapshot: [NoteKey: Date] = [:]
 
-    init(repos: @escaping @MainActor () -> [Repo], daily: DailyModel) {
+    init(repos: @escaping @MainActor () -> [Repo], daily: TextFileModel) {
         self.daily = daily
         reposProvider = repos
         library = RepoNotesLibrary(repos: repos())
@@ -198,15 +198,37 @@ final class NotesModel {
     func flushPendingSave() -> Bool {
         debounce?.cancel()
         debounce = nil
-        guard conflictKey == nil, let key = loadedKey, let loadedText, editorText != loadedText else { return true }
+        guard conflictKey == nil, let key = loadedKey else { return true }
         do {
-            try library.folder(for: key.repoID).write(key.noteID, text: editorText)
-            self.loadedText = editorText
-            refresh()
+            let folder = try library.folder(for: key.repoID)
+            switch NoteSync.save(loaded: loadedText, editor: editorText, disk: try diskText(folder, key.noteID), recreatesMissing: false) {
+            case .unchanged:
+                break
+            case .converged:
+                loadedText = editorText
+            case .write:
+                try folder.write(key.noteID, text: editorText)
+                loadedText = editorText
+                refresh()
+            case .conflict:
+                conflictKey = key
+                return false
+            case .gone:
+                handleMissingOpenNote()
+                return loadedKey != key
+            }
             return true
         } catch {
             errorMessage = Strings.saveFailed
             return false
+        }
+    }
+
+    private func diskText(_ folder: NotesFolder, _ id: String) throws -> String? {
+        do {
+            return try folder.read(id)
+        } catch NotesError.unknownNote(_) {
+            return nil
         }
     }
 

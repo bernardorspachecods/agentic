@@ -7,6 +7,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     case shortcuts
     case keepAwake
     case models
+    case sidePanel
 
     var id: String { rawValue }
 
@@ -18,6 +19,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .shortcuts: Strings.shortcutsTab
         case .keepAwake: Strings.keepAwakeTab
         case .models: Strings.modelsSettingsTab
+        case .sidePanel: Strings.sidePanelTab
         }
     }
 
@@ -29,6 +31,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .shortcuts: "keyboard"
         case .keepAwake: "cup.and.saucer"
         case .models: "cpu"
+        case .sidePanel: "sidebar.trailing"
         }
     }
 
@@ -40,6 +43,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .shortcuts: ShortcutSettingsTab()
         case .keepAwake: KeepAwakeSettingsTab()
         case .models: ModelsSettingsTab()
+        case .sidePanel: SidePanelSettingsTab()
         }
     }
 

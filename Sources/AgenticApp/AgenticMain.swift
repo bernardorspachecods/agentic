@@ -13,13 +13,15 @@ struct AgenticMain: App {
     @State private var usage: UsageModel
     @State private var board: BoardModel
     @State private var sections: SectionModel
-    @State private var daily: DailyModel
+    @State private var daily: TextFileModel
+    @State private var sidePanel: SidePanelModel
     @State private var expansion: RepoExpansion
     @State private var shortcuts: ShortcutSettingsModel
     @State private var keepAwake: KeepAwakeModel
     @State private var lidClosed: LidClosedModel
     private let windowNumberHotKeys: [GlobalHotKey]
     private let lifecycle: AppLifecycle
+    private let sidePanelController: SidePanelController
     private let panelLaunchAlert: PanelLaunchAlert
     private let newTaskPanel: NewTaskPanelController
     private let gridAutoArrange: GridAutoArrange
@@ -27,7 +29,12 @@ struct AgenticMain: App {
 
     init() {
         let repos = ReposModel()
-        let dailyModel = DailyModel(repos: { repos.repos })
+        let dailyModel = TextFileModel(
+            locate: { DailyLocation.availableFile(in: repos.repos) },
+            repos: { repos.repos },
+            recreatesMissing: true
+        )
+        let sideModel = SidePanelModel(daily: dailyModel, repos: { repos.repos })
         let notes = NotesModel(repos: { repos.repos }, daily: dailyModel)
         let usageModel = UsageModel()
         _model = State(initialValue: notes)
@@ -52,13 +59,18 @@ struct AgenticMain: App {
         _sections = State(initialValue: sectionModel)
         _daily = State(initialValue: dailyModel)
         _expansion = State(initialValue: RepoExpansion())
-        _shortcuts = State(initialValue: ShortcutSettingsModel())
+        let shortcutsModel = ShortcutSettingsModel()
+        _shortcuts = State(initialValue: shortcutsModel)
         let keepAwakeModel = KeepAwakeModel()
         _keepAwake = State(initialValue: keepAwakeModel)
         let lidClosedModel = LidClosedModel()
         _lidClosed = State(initialValue: lidClosedModel)
         windowNumberHotKeys = Self.registerWindowNumberHotKeys()
-        lifecycle = AppLifecycle(notes: notes, daily: dailyModel)
+        _sidePanel = State(initialValue: sideModel)
+        let sideController = SidePanelController(side: sideModel, shortcuts: shortcutsModel)
+        sideController.start()
+        sidePanelController = sideController
+        lifecycle = AppLifecycle(notes: notes, side: sideModel)
         panelLaunchAlert = PanelLaunchAlert(repos: repos)
         gridAutoArrange = GridAutoArrange(repos: repos)
         gridAutoArrange.start()
@@ -70,6 +82,7 @@ struct AgenticMain: App {
         Foreground.armAtLaunch()
         AgentTestLaunch.openNewTaskPanelIfRequested(newTaskPanel)
         AgentTestLaunch.pasteIntoPanelOnRequest()
+        AgentTestLaunch.openSidePanelIfRequested(sideController)
         AgentTestLaunch.showMenuPanelIfRequested(
             MenuBarPanel(usage: usageModel, repos: repos, board: boardModel, newTask: taskPanel)
         )
@@ -110,6 +123,7 @@ struct AgenticMain: App {
                 .environment(keepAwake)
                 .environment(lidClosed)
                 .environment(usage)
+                .environment(sidePanel)
         }
     }
 }

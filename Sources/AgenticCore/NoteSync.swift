@@ -16,4 +16,20 @@ public enum NoteSync {
         if editor == loaded { return .reload }
         return .conflict
     }
+
+    public enum SaveAction: Equatable, Sendable {
+        case unchanged
+        case write
+        case converged
+        case gone
+        case conflict
+    }
+
+    public static func save(loaded: String?, editor: String, disk: String?, recreatesMissing: Bool) -> SaveAction {
+        guard editor != (loaded ?? "") else { return .unchanged }
+        guard let disk else { return recreatesMissing ? .write : .gone }
+        if disk == loaded { return .write }
+        if disk == editor { return .converged }
+        return .conflict
+    }
 }

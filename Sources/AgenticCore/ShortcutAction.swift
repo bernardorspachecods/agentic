@@ -11,6 +11,7 @@ public enum ShortcutAction: String, CaseIterable, Sendable {
     case cardStart
     case expandAllRepositories
     case collapseAllRepositories
+    case toggleSidePanel
 
     public static let headings: [ShortcutAction] = [.heading1, .heading2, .heading3]
 
@@ -24,6 +25,7 @@ public enum ShortcutAction: String, CaseIterable, Sendable {
         case .heading1, .heading2, .heading3: nil
         case .cardOpenDetails, .cardStart: nil
         case .expandAllRepositories, .collapseAllRepositories: nil
+        case .toggleSidePanel: ShortcutBinding(key: "n", modifiers: [.control, .option])
         }
     }
 }

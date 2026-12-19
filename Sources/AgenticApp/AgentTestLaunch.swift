@@ -6,6 +6,7 @@ import SwiftUI
 enum AgentTestLaunch {
     static let newTaskArgument = "--new-task"
     static let menuPanelArgument = "--menu-panel"
+    static let sidePanelArgument = "--side-panel"
     static let pasteNotification = Notification.Name("com.bernardopacheco.agentic.agenttest.paste")
 
     static func openNewTaskPanelIfRequested(_ panel: NewTaskPanelController) {
@@ -13,6 +14,14 @@ enum AgentTestLaunch {
         Task {
             try? await Task.sleep(for: .seconds(1))
             panel.show(choice: .start)
+        }
+    }
+
+    static func openSidePanelIfRequested(_ controller: SidePanelController) {
+        guard !BuildChannel.current.takesForeground, CommandLine.arguments.contains(sidePanelArgument) else { return }
+        Task {
+            try? await Task.sleep(for: .seconds(1))
+            controller.openPinnedForTest()
         }
     }
 

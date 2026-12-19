@@ -60,6 +60,9 @@ func shortcutChecks() -> [Outcome] {
                     ShortcutBinding(key: "1", modifiers: .command)),
         expectEqual("shortcut default: Board is Command 2", ShortcutAction.showBoard.defaultBinding,
                     ShortcutBinding(key: "2", modifiers: .command)),
+        expectEqual("shortcut default: the side panel is Control Option N",
+                    ShortcutAction.toggleSidePanel.defaultBinding,
+                    ShortcutBinding(key: "n", modifiers: [.control, .option])),
         expectEqual("shortcut default: Heading 1 has none", ShortcutAction.heading1.defaultBinding, nil),
         expectEqual("shortcut default: Heading 2 has none", ShortcutAction.heading2.defaultBinding, nil),
         expectEqual("shortcut default: Heading 3 has none", ShortcutAction.heading3.defaultBinding, nil),
@@ -94,6 +97,24 @@ func shortcutChecks() -> [Outcome] {
     ]
 
     return outcomes
+}
+
+func keyCodeLookupChecks() -> [Outcome] {
+    let layout: (UInt16, Bool) -> Character? = { code, shift in
+        switch (code, shift) {
+        case (45, false): "n"
+        case (45, true): "N"
+        case (18, false): "1"
+        case (18, true): "!"
+        default: nil
+        }
+    }
+    return [
+        expectEqual("key code: a letter", KeyCodeLookup.keyCode(for: "n", translate: layout), 45),
+        expectEqual("key code: a digit", KeyCodeLookup.keyCode(for: "1", translate: layout), 18),
+        expectEqual("key code: a character typed with Shift", KeyCodeLookup.keyCode(for: "!", translate: layout), 18),
+        expectEqual("key code: a character the layout lacks", KeyCodeLookup.keyCode(for: "ç", translate: layout), nil),
+    ]
 }
 
 func shortcutAssignChecks() -> [Outcome] {

@@ -1,0 +1,231 @@
+import AgenticCore
+import AppKit
+import Observation
+import SwiftUI
+
+@MainActor
+final class SidePanelController {
+    private let side: SidePanelModel
+    private let tab = SidePanelTabWindow()
+    private let panel = SidePanelWindow()
+    private var panelFrame = NSRect.zero
+    private let shortcuts: ShortcutSettingsModel
+    private var hotKey: GlobalHotKey?
+    private var hotKeyShortcut: ShortcutBinding?
+    private var monitors: [Any] = []
+    private var pointerHasEntered = false
+    private var menuOpen = false
+
+    init(side: SidePanelModel, shortcuts: ShortcutSettingsModel) {
+        self.side = side
+        self.shortcuts = shortcuts
+        let host = NSHostingView(rootView: SidePanelView(side: side))
+        host.sizingOptions = []
+        panel.contentView = host
+        panel.onEscape = { [weak self] in self?.escape() }
+    }
+
+    func start() {
+        observeSettings()
+        observeWindows()
+        NotificationCenter.default.addObserver(
+            forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.screenChanged() }
+        }
+        applyEnabled()
+    }
+
+    func openPinnedForTest() {
+        side.pinned = true
+        open(takesFocus: false)
+    }
+
+    private func applyEnabled() {
+        if side.isEnabled {
+            enable()
+        } else {
+            disable()
+        }
+        updateHotKey()
+    }
+
+    private func enable() {
+        guard monitors.isEmpty else { return }
+        placeTab()
+        Foreground.showSidePanel(tab, takesFocus: false)
+        let global = NSEvent.addGlobalMonitorForEvents(matching: .mouseMoved) { [weak self] _ in
+            MainActor.assumeIsolated { self?.pointerMoved() }
+        }
+        let local = NSEvent.addLocalMonitorForEvents(matching: .mouseMoved) { [weak self] event in
+            MainActor.assumeIsolated { self?.pointerMoved() }
+            return event
+        }
+        monitors = [global, local].compactMap { $0 }
+    }
+
+    private func disable() {
+        closePanel()
+        Foreground.hide(tab)
+        monitors.forEach { NSEvent.removeMonitor($0) }
+        monitors = []
+    }
+
+    private func updateHotKey() {
+        guard BuildChannel.current.takesForeground else { return }
+        let wanted = side.isEnabled ? shortcuts.binding(for: .toggleSidePanel) : nil
+        guard wanted != hotKeyShortcut else { return }
+        hotKeyShortcut = wanted
+        hotKey = nil
+        side.hotKeyFailed = false
+        guard let wanted else { return }
+        guard let binding = GlobalHotKey.Binding(wanted) else {
+            side.hotKeyFailed = true
+            return
+        }
+        let key = GlobalHotKey(binding: binding) { [weak self] in self?.toggleFromHotKey() }
+        do {
+            try key.register()
+            hotKey = key
+        } catch {
+            side.hotKeyFailed = true
+        }
+    }
+
+    private func open(takesFocus: Bool) {
+        guard !panel.isVisible, let area = Self.screenArea else { return }
+        let target = Self.panelFrame(in: area)
+        panelFrame = target
+        pointerHasEntered = false
+        panel.setFrame(target.offsetBy(dx: target.width, dy: 0), display: false)
+        Foreground.showSidePanel(panel, takesFocus: takesFocus)
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = DesignSystem.sidePanelSlideDuration
+            panel.animator().setFrame(target, display: true)
+        }
+        if takesFocus {
+            side.focusRequest += 1
+        }
+        reevaluate()
+    }
+
+    private func closePanel() {
+        guard panel.isVisible else { return }
+        side.flushAll()
+        Foreground.hide(panel)
+    }
+
+    private func escape() {
+        guard SidePanelRules.escapeCloses(facts) else { return }
+        closePanel()
+    }
+
+    private func toggleFromHotKey() {
+        switch SidePanelRules.hotKeyAction(isOpen: panel.isVisible) {
+        case .open: open(takesFocus: true)
+        case .close: closePanel()
+        }
+    }
+
+    private func pointerMoved() {
+        if !panel.isVisible, side.isEnabled, tab.frame.contains(NSEvent.mouseLocation) {
+            open(takesFocus: false)
+        }
+        reevaluate()
+    }
+
+    private func reevaluate() {
+        if facts.pointerInside {
+            pointerHasEntered = true
+        }
+        if SidePanelRules.shouldClose(facts) {
+            closePanel()
+        }
+    }
+
+    private var facts: SidePanelFacts {
+        SidePanelFacts(
+            isOpen: panel.isVisible,
+            pinned: side.pinned,
+            pointerInside: panel.isVisible && panelFrame.contains(NSEvent.mouseLocation),
+            hasKeyboardFocus: panel.isKeyWindow,
+            menuOrSheetOpen: menuOpen || panel.attachedSheet != nil || NSApp.modalWindow != nil,
+            pointerHasEntered: pointerHasEntered
+        )
+    }
+
+    private func settingsChanged() {
+        applyEnabled()
+        reevaluate()
+    }
+
+    private func screenChanged() {
+        placeTab()
+        if panel.isVisible, let area = Self.screenArea {
+            panelFrame = Self.panelFrame(in: area)
+            panel.setFrame(panelFrame, display: true)
+        }
+        reevaluate()
+    }
+
+    private func placeTab() {
+        guard let area = Self.screenArea else { return }
+        let width = DesignSystem.sidePanelTabWidth
+        let height = DesignSystem.sidePanelTabHeight
+        tab.setFrame(
+            NSRect(x: area.maxX - width, y: area.midY - height / 2, width: width, height: height),
+            display: true
+        )
+    }
+
+    private static var screenArea: NSRect? {
+        NSScreen.screens.first?.visibleFrame
+    }
+
+    private static func panelFrame(in area: NSRect) -> NSRect {
+        NSRect(
+            x: area.maxX - DesignSystem.sidePanelWidth,
+            y: area.minY,
+            width: DesignSystem.sidePanelWidth,
+            height: area.height
+        )
+    }
+
+    private func observeSettings() {
+        withObservationTracking {
+            _ = side.isEnabled
+            _ = side.pinned
+            _ = shortcuts.binding(for: .toggleSidePanel)
+        } onChange: { [weak self] in
+            Task { @MainActor in
+                self?.settingsChanged()
+                self?.observeSettings()
+            }
+        }
+    }
+
+    private func observeWindows() {
+        let center = NotificationCenter.default
+        center.addObserver(forName: NSWindow.didBecomeKeyNotification, object: panel, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.reevaluate() }
+        }
+        center.addObserver(forName: NSWindow.didResignKeyNotification, object: panel, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.side.flushAll()
+                self?.reevaluate()
+            }
+        }
+        center.addObserver(forName: NSMenu.didBeginTrackingNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.menuOpen = true
+                self?.reevaluate()
+            }
+        }
+        center.addObserver(forName: NSMenu.didEndTrackingNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.menuOpen = false
+                self?.reevaluate()
+            }
+        }
+    }
+}

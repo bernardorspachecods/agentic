@@ -52,6 +52,7 @@ extension ShortcutAction {
         case .cardStart: Strings.startTask
         case .expandAllRepositories: Strings.expandAllRepositories
         case .collapseAllRepositories: Strings.collapseAllRepositories
+        case .toggleSidePanel: Strings.toggleSidePanel
         }
     }
 }

@@ -13,6 +13,11 @@ final class AgenticAppDelegate: NSObject, NSApplicationDelegate {
         applyDockBadge()
     }
 
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        MainWindowOpener.open?()
+        return true
+    }
+
     func applicationDidBecomeActive(_ notification: Notification) {
         applyDockBadge()
         Foreground.appBecameActive()
@@ -27,15 +32,20 @@ final class AgenticAppDelegate: NSObject, NSApplicationDelegate {
 }
 
 @MainActor
+enum MainWindowOpener {
+    static var open: (() -> Void)?
+}
+
+@MainActor
 final class AppLifecycle {
     private var subscriptions: Set<AnyCancellable> = []
 
-    init(notes: NotesModel, daily: DailyModel) {
+    init(notes: NotesModel, side: SidePanelModel) {
         NotificationCenter.default.publisher(for: NSApplication.willResignActiveNotification)
             .sink { _ in
                 MainActor.assumeIsolated {
                     _ = notes.flushPendingSave()
-                    daily.flush()
+                    side.flushAll()
                 }
             }
             .store(in: &subscriptions)
@@ -43,7 +53,7 @@ final class AppLifecycle {
             .sink { _ in
                 MainActor.assumeIsolated {
                     notes.prepareToQuit()
-                    daily.flush()
+                    side.flushAll()
                 }
             }
             .store(in: &subscriptions)

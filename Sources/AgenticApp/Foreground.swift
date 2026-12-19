@@ -45,6 +45,20 @@ enum Foreground {
         }
     }
 
+    static func showSidePanel(_ panel: NSPanel, takesFocus: Bool) {
+        if BuildChannel.current.takesForeground {
+            setLevel(.floating, of: panel)
+            if takesFocus {
+                panel.makeKeyAndOrderFront(nil)
+            } else {
+                panel.orderFrontRegardless()
+            }
+        } else {
+            setLevel(behindLevel, of: panel)
+            panel.orderBack(nil)
+        }
+    }
+
     static func showOverlay(_ panel: NSPanel) {
         if BuildChannel.current.takesForeground {
             panel.orderFrontRegardless()

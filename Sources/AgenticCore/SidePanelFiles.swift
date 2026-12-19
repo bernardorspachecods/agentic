@@ -1,0 +1,40 @@
+import Foundation
+
+public enum SidePanelFiles {
+    public static func canonical(_ url: URL) -> URL {
+        url.resolvingSymlinksInPath().standardizedFileURL
+    }
+
+    public static func list(daily: URL?, added: [URL]) -> [URL] {
+        var seen = Set<String>()
+        var listed = [URL]()
+        for url in ([daily].compactMap { $0 } + added) {
+            let path = canonical(url)
+            guard seen.insert(path.path).inserted else { continue }
+            listed.append(path)
+        }
+        return listed
+    }
+
+    public static func selected(stored: URL?, listed: [URL]) -> URL? {
+        if let stored {
+            let path = canonical(stored)
+            if let match = listed.first(where: { $0.path == path.path }) { return match }
+        }
+        return listed.first
+    }
+
+    public static func menuTitles(for urls: [URL]) -> [String] {
+        let names = urls.map(\.lastPathComponent)
+        return urls.indices.map { index in
+            guard names.filter({ $0 == names[index] }).count > 1 else { return names[index] }
+            let parent = urls[index].deletingLastPathComponent().lastPathComponent
+            return "\(parent)/\(names[index])"
+        }
+    }
+
+    public static func repoRoot(for file: URL, in repos: [Repo]) -> Repo? {
+        let folder = canonical(file).deletingLastPathComponent().path
+        return repos.first { canonical(URL(fileURLWithPath: $0.path, isDirectory: true)).path == folder }
+    }
+}

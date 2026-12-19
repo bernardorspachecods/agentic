@@ -5,10 +5,14 @@ import SwiftUI
 struct UsageMenuLabel: View {
     let keepAwake: KeepAwakeModel
     let lidClosed: LidClosedModel
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         MenuBarIcon.glyph(holding: keepAwake.isHolding, lidClosed: lidClosed.isOn)
             .accessibilityLabel(Strings.menuBarLabel)
+            .onAppear {
+                MainWindowOpener.open = { openWindow(id: AgenticWindow.main) }
+            }
     }
 }
 

@@ -17,7 +17,8 @@ struct NoteEditorView: View {
         isFocused: Binding<Bool>,
         imageFolder: NotesFolder?,
         onPasteImage: @escaping @MainActor (NSPasteboard) -> String?,
-        onSelectionAction: ((AddTaskChoice, String, NSRange) -> Void)? = nil
+        onSelectionAction: ((AddTaskChoice, String, NSRange) -> Void)? = nil,
+        takesMenuCommands: Bool = true
     ) {
         _text = text
         self.documentId = documentId
@@ -25,7 +26,7 @@ struct NoteEditorView: View {
         self.imageFolder = imageFolder
         self.onPasteImage = onPasteImage
         self.onSelectionAction = onSelectionAction
-        configuration = Self.makeConfiguration(imageFolder: imageFolder)
+        configuration = Self.makeConfiguration(imageFolder: imageFolder, takesMenuCommands: takesMenuCommands)
     }
 
     var body: some View {
@@ -53,18 +54,18 @@ struct NoteEditorView: View {
         }
     }
 
-    private static func makeConfiguration(imageFolder: NotesFolder?) -> MarkdownEditorConfiguration {
+    private static func makeConfiguration(imageFolder: NotesFolder?, takesMenuCommands: Bool) -> MarkdownEditorConfiguration {
         var configuration = MarkdownEditorConfiguration.default
         configuration.textInsets = TextInsets(
             horizontal: DesignSystem.editorHorizontalInset,
             vertical: DesignSystem.editorVerticalInset
         )
-        let bus = MarkdownEditorBus(
+        let bus = takesMenuCommands ? MarkdownEditorBus(
             applyBoldRequest: FormatRequest.bold,
             applyHeadingRequest: FormatRequest.heading,
             findClearHighlights: FindRequest.clear,
             findQuery: FindRequest.query
-        )
+        ) : MarkdownEditorBus()
         if let imageFolder {
             configuration.services = MarkdownEditorServices(images: NoteImageProvider(folder: imageFolder), bus: bus)
         } else {

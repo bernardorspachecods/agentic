@@ -18,13 +18,15 @@ The repository map is [MAP.md](/MAP.md). The sources say what the code does; thi
 - Views send intents to main-actor models and render what they publish. Views never touch files, processes or AppleScript. Models live at app level, so the menu bar and usage work with no window open.
 - Outside changes are polled, not watched. File-system event APIs are out of scope by decision.
 - Text is saved 0.5 s after the last keystroke, and before the selection changes, a note is created or deleted, or the app resigns active or quits. A failed write keeps the selection, so no text is lost.
+- One model and one view edit every single text file (`TextFileModel`, `TextFileView`): Daily and the side panel's files. Notes have their own model because each note is one of many files. Every save first compares the disk text with the last loaded text: a change made outside is never overwritten. `NoteSync.save` decides what a save does, for both models.
+- The side panel's open and close rules, the file list and the file selection are pure functions in Core (`SidePanelRules`, `SidePanelFiles`). The windows stay in the app.
 - Sidebars are flat lists, never `DisclosureGroup` or `OutlineGroup`, which kept stale rows.
 
 ## Storage
 
 - Files are the only source of truth for notes.
 - A note is one file in a repo's root, named by repo and id, because ids repeat across repos.
-- Note and image files are read and written only inside repo roots. Links leading outside a root are refused.
+- Note and image files are read and written only inside repo roots. Links leading outside a root are refused. The one exception is the files the owner picks for the side panel, which are resolved through their symlinks when chosen and written only where they are.
 - Deletion moves a note to the Trash after confirmation. Nothing else removes a note, except undoing a failed first write of a new note.
 - Images go in a hidden `.notes-assets/` folder in the repo root: a visible folder could collide with one the repo has, and a central folder would separate an image from its note.
 - Pasting is conservative: an image that comes with text (often HTML, from a web page) pastes as text, never guessed to be a picture.

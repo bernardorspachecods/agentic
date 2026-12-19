@@ -5,7 +5,7 @@ struct ContentView: View {
     @Bindable var model: NotesModel
     @Bindable var board: BoardModel
     @Bindable var sections: SectionModel
-    let daily: DailyModel
+    let daily: TextFileModel
     let expansion: RepoExpansion
     let keepAwake: KeepAwakeModel
     let lidClosed: LidClosedModel

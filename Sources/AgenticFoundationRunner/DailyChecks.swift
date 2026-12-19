@@ -31,11 +31,11 @@ func dailyLocationChecks() -> [Outcome] {
     return outcomes
 }
 
-func dailyFileChecks() throws -> [Outcome] {
+func textFileChecks() throws -> [Outcome] {
     try withSandbox { base in
         let root = base.appendingPathComponent("agentic", isDirectory: true)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-        let file = DailyFile(url: root.appendingPathComponent(DailyLocation.fileName))
+        let file = TextFile(url: root.appendingPathComponent(DailyLocation.fileName))
         var outcomes = [Outcome]()
 
         outcomes.append(expectEqual("daily file: a missing file reads as nil", try file.read(), nil))
@@ -55,7 +55,7 @@ func dailyFileChecks() throws -> [Outcome] {
         outcomes.append(expectEqual("daily file: a second write replaces the text",
                                     try file.read(), "# Tuesday\n"))
 
-        let missingFolder = DailyFile(url: base.appendingPathComponent("never-created/daily.md"))
+        let missingFolder = TextFile(url: base.appendingPathComponent("never-created/daily.md"))
         do {
             try missingFolder.write("lost\n")
             outcomes.append(Outcome(name: "daily file: a write without its folder fails", failure: "write succeeded"))

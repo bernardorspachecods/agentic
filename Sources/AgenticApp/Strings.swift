@@ -163,9 +163,20 @@ enum Strings {
     static let dailyTitle = "Daily"
     static let repositoriesTitle = "Repositories"
 
-    static let dailyUnreadable = "daily.md could not be read as text."
-    static let dailySaveFailed = "Could not save daily.md. The text stays in the editor."
-    static let dailyLoadFailed = "Could not open daily.md."
+    static let fileUnreadable = "The file could not be read as text."
+    static let fileNotFound = "File not found"
+    static let fileSaveFailed = "Could not save the file. The text stays in the editor."
+    static let fileLoadFailed = "Could not open the file."
+    static let sidePanelTab = "Side Panel"
+    static let sidePanelEnable = "Show side panel"
+    static let sidePanelFiles = "Files"
+    static let toggleSidePanel = "Show or hide side panel"
+    static let shortcutNotRegistered = "macOS would not register this shortcut. Choose another."
+    static let sidePanelAddFile = "Add File…"
+    static let sidePanelRemoveFile = "Remove from list"
+    static let sidePanelPin = "Keep open"
+    static let sidePanelUnpin = "Let it close"
+    static let sidePanelNoFiles = "No files"
 
     static let repositoryLabel = "Repository"
     static let otherFolderItem = "Other…"
@@ -344,6 +355,10 @@ enum Strings {
     static let lidClosedWorksOnBattery = "Work on battery"
     static let lidClosedLimitLabel = "Stop at battery level"
     static let lidClosedLimitNever = "Never"
+    static func sidePanelAddFailed(_ reason: String) -> String {
+        "Could not add the file. \(reason)"
+    }
+
     static func lidClosedLimitPercent(_ value: Int) -> String {
         "\(value)%"
     }

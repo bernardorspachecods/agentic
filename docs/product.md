@@ -43,6 +43,15 @@ Agentic is a small Mac app for one owner. It keeps notes and a backlog in their 
 - A `daily.md` that is not UTF-8 text is shown as unreadable and is never overwritten.
 - Gap: "Use the disk version" discards the editor's unsaved text, because Daily has no second place to keep it.
 
+## Side panel
+
+- A thin tab sits on the right edge of the primary screen, centered vertically. Pointing at it opens a panel of the full visible height, over any app and any Space, without taking keyboard focus. Clicking in the panel gives it focus.
+- Unpinned, the panel closes as soon as the pointer leaves it, even while typing, unless a menu or sheet is open. Opened by the hotkey with the pointer elsewhere, it stays until the pointer has entered and left, or it loses keyboard focus. Escape closes it unless it is pinned. A global shortcut, Control-Option-N unless changed in Settings, Shortcuts, toggles it, pinned or not, and gives it focus when it opens.
+- It shows daily.md (the same text as the main window's Daily) or a Markdown or plain-text file the owner adds in Settings, Side Panel. The header switches files and pins the panel. Removing a file from the list never touches it.
+- A file that no longer exists shows "File not found" and is never created again. Image paste works only for a file at the root of an added repository.
+- Settings turns the panel off, which also unregisters its global shortcut. It is on by default.
+- Gap: the panel has no board actions, no resizing and no other screen edge.
+
 ## Board
 
 - The board is one To-do list: the `###` entries of `backlog.md` or `plans/backlog.md` in each repository, in file order.

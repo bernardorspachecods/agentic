@@ -51,7 +51,7 @@ enum DesignSystem {
     static let menuRowSpacing: CGFloat = Space.none
     static let menuSeparatorInset: CGFloat = 6
 
-    static let settingsWidth: CGFloat = 420
+    static let settingsWidth: CGFloat = 580
     static let settingsFieldWidth: CGFloat = 64
     static let settingsFieldSpacing: CGFloat = Space.sm
     static let boardCardPadding: CGFloat = Space.sm
@@ -84,6 +84,14 @@ enum DesignSystem {
 
     static let settingsShortcutListHeight: CGFloat = 460
 
+    static let sidePanelWidth: CGFloat = 380
+    static let sidePanelTabWidth: CGFloat = 8
+    static let sidePanelTabHeight: CGFloat = 96
+    static let sidePanelTabCornerRadius: CGFloat = Space.xs
+    static let sidePanelTabColor: NSColor = .systemGray
+    static let sidePanelBackground: Color = Color(nsColor: .windowBackgroundColor)
+    static let sidePanelSlideDuration: TimeInterval = 0.15
+    static let sidePanelHeaderPadding: CGFloat = Space.sm
     static let gridDropZoneCornerRadius: CGFloat = Space.sm
     static let gridDropZoneBorderWidth: CGFloat = Space.hairline
     static let gridDropZoneBorder: Color = .accentColor

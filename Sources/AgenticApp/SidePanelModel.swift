@@ -1,0 +1,94 @@
+import AgenticCore
+import Foundation
+import Observation
+
+@MainActor
+@Observable
+final class SidePanelModel {
+    let daily: TextFileModel
+    private let repos: @MainActor () -> [Repo]
+    private let defaults: UserDefaults
+    @ObservationIgnored private var editors: [String: TextFileModel] = [:]
+    private(set) var added: [URL]
+    private var storedSelection: String?
+    var isEnabled: Bool {
+        didSet { defaults.set(isEnabled, forKey: SettingsKeys.sidePanelEnabled) }
+    }
+    var pinned = false
+    var focusRequest = 0
+    var hotKeyFailed = false
+    var errorMessage: String?
+
+    init(daily: TextFileModel, repos: @escaping @MainActor () -> [Repo], defaults: UserDefaults = .standard) {
+        self.daily = daily
+        self.repos = repos
+        self.defaults = defaults
+        isEnabled = defaults.object(forKey: SettingsKeys.sidePanelEnabled) == nil
+            ? true
+            : defaults.bool(forKey: SettingsKeys.sidePanelEnabled)
+        added = (defaults.stringArray(forKey: SettingsKeys.sidePanelAdded) ?? [])
+            .map { SidePanelFiles.canonical(URL(fileURLWithPath: $0)) }
+        storedSelection = defaults.string(forKey: SettingsKeys.sidePanelSelected)
+    }
+
+    var files: [URL] {
+        SidePanelFiles.list(daily: daily.url, added: added)
+    }
+
+    var selectedURL: URL? {
+        SidePanelFiles.selected(stored: storedSelection.map { URL(fileURLWithPath: $0) }, listed: files)
+    }
+
+    var selectedEditor: TextFileModel? {
+        selectedURL.map(editor(for:))
+    }
+
+    func canRemove(_ url: URL) -> Bool {
+        added.contains { $0.path == SidePanelFiles.canonical(url).path }
+    }
+
+    func select(_ url: URL) {
+        selectedEditor?.flush()
+        let path = SidePanelFiles.canonical(url).path
+        storedSelection = path
+        defaults.set(path, forKey: SettingsKeys.sidePanelSelected)
+    }
+
+    func add(_ url: URL) {
+        let file = SidePanelFiles.canonical(url)
+        guard !files.contains(file) else { return }
+        added.append(file)
+        persistAdded()
+    }
+
+    func remove(_ url: URL) {
+        let path = SidePanelFiles.canonical(url).path
+        guard canRemove(url) else { return }
+        added.removeAll { $0.path == path }
+        persistAdded()
+        if storedSelection == path {
+            storedSelection = nil
+            defaults.removeObject(forKey: SettingsKeys.sidePanelSelected)
+        }
+    }
+
+    func editor(for url: URL) -> TextFileModel {
+        let file = SidePanelFiles.canonical(url)
+        if file == daily.url { return daily }
+        if let existing = editors[file.path] { return existing }
+        let model = TextFileModel(locate: { file }, repos: repos, recreatesMissing: false)
+        editors[file.path] = model
+        return model
+    }
+
+    func flushAll() {
+        daily.flush()
+        for model in editors.values {
+            model.flush()
+        }
+    }
+
+    private func persistAdded() {
+        defaults.set(added.map(\.path), forKey: SettingsKeys.sidePanelAdded)
+    }
+}

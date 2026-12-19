@@ -2,24 +2,24 @@ import AgenticCore
 import AppKit
 import SwiftUI
 
-struct DailyView: View {
-    @Bindable var model: DailyModel
-    let onSelectionAction: (AddTaskChoice, String, NSRange) -> Void
-    @State private var isEditorFocused = false
+struct TextFileView: View {
+    @Bindable var model: TextFileModel
+    let documentId: String
+    var focusRequest = 0
+    var takesMenuCommands = true
+    var onSelectionAction: ((AddTaskChoice, String, NSRange) -> Void)?
+    @State private var isFocused = false
 
     var body: some View {
         content
             .onAppear {
-                model.resumeWatch()
+                model.startWatching()
             }
             .onDisappear {
-                model.pauseWatch()
+                model.stopWatching()
             }
-            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-                model.resumeWatch()
-            }
-            .onReceive(NotificationCenter.default.publisher(for: NSApplication.willResignActiveNotification)) { _ in
-                model.pauseWatch()
+            .onChange(of: focusRequest, initial: true) {
+                if focusRequest > 0 { isFocused = true }
             }
             .alert(Strings.errorTitle, isPresented: errorIsPresented) {
                 Button(Strings.okButton) { model.errorMessage = nil }
@@ -34,11 +34,12 @@ struct DailyView: View {
         case .ready:
             NoteEditorView(
                 text: Binding(get: { model.editorText }, set: { model.editorTextChanged($0) }),
-                documentId: DailyLocation.fileName,
-                isFocused: $isEditorFocused,
+                documentId: documentId,
+                isFocused: $isFocused,
                 imageFolder: model.imageFolder,
                 onPasteImage: model.markdownForPastedImage,
-                onSelectionAction: onSelectionAction
+                onSelectionAction: onSelectionAction,
+                takesMenuCommands: takesMenuCommands
             )
             .safeAreaInset(edge: .top) {
                 if model.conflict {
@@ -48,10 +49,12 @@ struct DailyView: View {
                     )
                 }
             }
-        case .noRepo:
+        case .noFile:
             EmptyView()
+        case .missing:
+            QuietEmptyState(title: Strings.fileNotFound)
         case .unreadable:
-            QuietEmptyState(title: Strings.dailyUnreadable)
+            QuietEmptyState(title: Strings.fileUnreadable)
         }
     }
 

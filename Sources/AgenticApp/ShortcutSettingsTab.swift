@@ -4,6 +4,7 @@ import SwiftUI
 
 struct ShortcutSettingsTab: View {
     @Environment(ShortcutSettingsModel.self) private var shortcuts
+    @Environment(SidePanelModel.self) private var side
     @State private var recording: ShortcutAction?
     @State private var notice: ShortcutNotice?
 
@@ -12,6 +13,7 @@ struct ShortcutSettingsTab: View {
         (Strings.formatMenu, [.bold] + ShortcutAction.headings),
         (Strings.cardMenu, [.cardOpenDetails, .cardStart]),
         (Strings.viewMenu, [.showNotes, .showBoard, .expandAllRepositories, .collapseAllRepositories]),
+        (Strings.sidePanelTab, [.toggleSidePanel]),
     ]
 
     var body: some View {
@@ -43,10 +45,14 @@ struct ShortcutSettingsTab: View {
             title: action.title,
             binding: shortcuts.binding(for: action),
             isRecording: recording == action,
-            notice: notice?.action == action ? notice?.text : nil,
+            notice: notice?.action == action ? notice?.text : failure(of: action),
             onRecord: { startRecording(action) },
             onKeyDown: { event in handle(event, for: action) }
         )
+    }
+
+    private func failure(of action: ShortcutAction) -> String? {
+        action == .toggleSidePanel && side.hotKeyFailed ? Strings.shortcutNotRegistered : nil
     }
 
     private func startRecording(_ action: ShortcutAction) {
