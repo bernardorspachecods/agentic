@@ -86,7 +86,7 @@ Agentic is a small Mac app for one owner. It keeps notes and a backlog in their 
 
 ## Lid Closed
 
-- Lid Closed is independent of Keep Awake. Its switch is only in Settings, under Lid Closed; the menu bar panel has no control.
+- Lid Closed is independent of Keep Awake. Its switch is only in Settings, under Keep Awake; the menu bar panel has no control.
 - While the switch is on, the Mac keeps working with the lid closed and with no monitor or charger, until the owner turns it off.
 - Turning the switch on asks for the owner's password once.
 - Options: Work on battery, on by default; Stop at battery level, Never, 10%, 20% by default, or 30%, which never applies on the charger; Stay awake, Until I turn it off by default, or Only while Claude is working, which lets the Mac sleep after 60 seconds with no busy Claude session. Codex and Antigravity sessions do not count.

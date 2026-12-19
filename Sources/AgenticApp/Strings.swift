@@ -347,10 +347,10 @@ enum Strings {
     static let keepAwakeScopeLabel = "Keep awake"
     static let keepAwakeScopeMacOnly = "Mac only"
     static let keepAwakeScopeMacAndDisplay = "Mac and display"
-    static let keepAwakeScopeCaption = "Mac only lets the display sleep. Mac and display keeps the display on too. To keep working with the lid closed, use the Lid Closed tab."
+    static let keepAwakeScopeCaption = "Mac only lets the display sleep. Mac and display keeps the display on too. These settings do not cover a closed lid."
     static let keepAwakeAssertionName = "Agentic Keep Awake"
 
-    static let lidClosedTab = "Lid Closed"
+    static let lidClosedSection = "With the lid closed"
     static let lidClosedToggle = "Keep working with the lid closed"
     static let lidClosedFooter = "The Mac keeps working with the lid closed, with no monitor or charger, until you turn this off. The limits below can pause it. While it is active, the Mac will not sleep at all, not even from the Apple menu. It needs your password once. A closed Mac in a bag or a hot car can overheat."
     static let lidClosedFailed = "Could not change the sleep setting."

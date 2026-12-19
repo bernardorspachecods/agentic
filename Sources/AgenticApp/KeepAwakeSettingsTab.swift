@@ -35,6 +35,7 @@ struct KeepAwakeSettingsTab: View {
             } footer: {
                 Text(Strings.keepAwakeScopeCaption)
             }
+            LidClosedSettingsSections()
         }
         .formStyle(.grouped)
         .scrollDisabled(true)
