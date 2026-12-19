@@ -28,6 +28,13 @@ public struct ClaudeSessions: Sendable {
         return rows.filter { ($0 as? [String: Any])?["status"] as? String == "busy" }.count
     }
 
+    public func busyCountInBackground() async -> Int {
+        let sessions = self
+        return await Task.detached(priority: .utility) {
+            (try? sessions.busyCount()) ?? 0
+        }.value
+    }
+
     private func output() throws -> Data {
         guard let executable = locate(), ExecutableFile.isRunnable(executable) else {
             throw ClaudeSessionsError.cliNotFound

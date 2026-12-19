@@ -347,6 +347,27 @@ enum Strings {
     static let keepAwakeScopeLabel = "Keep awake"
     static let keepAwakeScopeMacOnly = "Mac only"
     static let keepAwakeScopeMacAndDisplay = "Mac and display"
-    static let keepAwakeScopeCaption = "Mac only lets the display sleep. Mac and display keeps the display on too. Closing the lid of a MacBook on battery still puts it to sleep: Keep Awake prevents idle sleep only."
+    static let keepAwakeScopeCaption = "Mac only lets the display sleep. Mac and display keeps the display on too. To keep working with the lid closed, use the Lid Closed tab."
     static let keepAwakeAssertionName = "Agentic Keep Awake"
+
+    static let lidClosedTab = "Lid Closed"
+    static let lidClosedToggle = "Keep working with the lid closed"
+    static let lidClosedFooter = "The Mac keeps working with the lid closed, with no monitor or charger, until you turn this off. The limits below can pause it. While it is active, the Mac will not sleep at all, not even from the Apple menu. It needs your password once. A closed Mac in a bag or a hot car can overheat."
+    static let lidClosedFailed = "Could not change the sleep setting."
+    static let lidClosedPasswordPrompt = "Agentic needs your password once to keep the Mac working with the lid closed."
+    static let lidClosedWorksOnBattery = "Work on battery"
+    static let lidClosedLimitLabel = "Stop at battery level"
+    static let lidClosedLimitNever = "Never"
+    static func lidClosedLimitPercent(_ value: Int) -> String {
+        "\(value)%"
+    }
+    static let lidClosedWakeLabel = "Stay awake"
+    static let lidClosedWakeUntilOff = "Until I turn it off"
+    static let lidClosedWakeWhileWorking = "Only while Claude is working"
+    static func lidClosedWakeCaption(seconds: Int) -> String {
+        "Only while Claude is working lets the Mac sleep after \(seconds) seconds with no busy Claude session. Codex and Antigravity do not count."
+    }
+    static let lidClosedPausedOnBattery = "Paused: on battery, and Work on battery is off."
+    static let lidClosedPausedLowBattery = "Paused: the battery is at or below the limit."
+    static let lidClosedPausedNotWorking = "Paused: no Claude session is busy."
 }

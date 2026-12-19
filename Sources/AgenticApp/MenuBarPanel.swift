@@ -4,9 +4,10 @@ import SwiftUI
 
 struct UsageMenuLabel: View {
     let keepAwake: KeepAwakeModel
+    let lidClosed: LidClosedModel
 
     var body: some View {
-        MenuBarIcon.glyph(holding: keepAwake.isHolding)
+        MenuBarIcon.glyph(holding: keepAwake.isHolding, lidClosed: lidClosed.isOn)
             .accessibilityLabel(Strings.menuBarLabel)
     }
 }

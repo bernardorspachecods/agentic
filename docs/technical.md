@@ -47,6 +47,12 @@ The repository map is [MAP.md](/MAP.md). The sources say what the code does; thi
 - Usage comes from the CodexBar command line, one call per provider. The app never copies CodexBar's providers or reads its credentials: integrations change often, so a copy goes stale.
 - The printed account identity, plan and credits are never decoded, stored, logged or put in a fixture. Commands run without a shell and with a timeout.
 
+## Lid Closed
+
+- Lid Closed needs one sudoers file, `/etc/sudoers.d/agentic-lid-closed`, that lets the owner's user run `pmset -a disablesleep 0` and `pmset -a disablesleep 1` without a password. It is written once through the administrator password dialog. Remove it with `sudo rm /etc/sudoers.d/agentic-lid-closed`.
+- The dialog is shown only by turning the switch on. Nothing else in the app or the checks installs the file or asks for a password.
+- The `lidClosedEngaged` default is the marker that this app disabled sleep and must restore it. It is read once at launch and held in memory after that, so a second running copy that shares the defaults does not undo the first. The marker is written before sleep is disabled, so a crash in between is repaired at the next launch.
+
 ## Look, shortcuts and builds
 
 - Views apply a text role, a modifier or a `DesignSystem` constant, never a raw font, color, opacity or number.

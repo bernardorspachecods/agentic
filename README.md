@@ -9,6 +9,7 @@
 - **Windows**: arranges the iTerm windows in a grid and focuses them by number.
 - **Usage**: Claude and Codex usage in the menu bar.
 - **Keep Awake**: keeps the Mac awake, always or while Claude Code is working.
+- **Lid Closed**: keeps the Mac working with the lid closed and no monitor or charger, until you turn it off.
 
 It uses [bkf](https://github.com/bernardorspachecods/bkf) to open sessions in their own git worktrees.
 

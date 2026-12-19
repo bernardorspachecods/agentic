@@ -87,10 +87,7 @@ final class KeepAwakeModel {
 
     private func readWorkingCount() async {
         guard mode.readsSessions else { return }
-        let sessions = sessions
-        let count = await Task.detached(priority: .utility) {
-            (try? sessions.busyCount()) ?? 0
-        }.value
+        let count = await sessions.busyCountInBackground()
         guard mode.readsSessions else { return }
         workingCount = count
         apply()

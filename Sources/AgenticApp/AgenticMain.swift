@@ -17,6 +17,7 @@ struct AgenticMain: App {
     @State private var expansion: RepoExpansion
     @State private var shortcuts: ShortcutSettingsModel
     @State private var keepAwake: KeepAwakeModel
+    @State private var lidClosed: LidClosedModel
     private let windowNumberHotKeys: [GlobalHotKey]
     private let lifecycle: AppLifecycle
     private let panelLaunchAlert: PanelLaunchAlert
@@ -54,6 +55,8 @@ struct AgenticMain: App {
         _shortcuts = State(initialValue: ShortcutSettingsModel())
         let keepAwakeModel = KeepAwakeModel()
         _keepAwake = State(initialValue: keepAwakeModel)
+        let lidClosedModel = LidClosedModel()
+        _lidClosed = State(initialValue: lidClosedModel)
         windowNumberHotKeys = Self.registerWindowNumberHotKeys()
         lifecycle = AppLifecycle(notes: notes, daily: dailyModel)
         panelLaunchAlert = PanelLaunchAlert(repos: repos)
@@ -63,6 +66,7 @@ struct AgenticMain: App {
         gridDragSwap.start()
         usageModel.start()
         keepAwakeModel.start()
+        lidClosedModel.start()
         Foreground.armAtLaunch()
         AgentTestLaunch.openNewTaskPanelIfRequested(newTaskPanel)
         AgentTestLaunch.pasteIntoPanelOnRequest()
@@ -84,7 +88,7 @@ struct AgenticMain: App {
     var body: some Scene {
         Window(AgenticInfo.appName, id: AgenticWindow.main) {
             ContentView(model: model, board: board, sections: sections, daily: daily,
-                        expansion: expansion, keepAwake: keepAwake, repos: reposModel)
+                        expansion: expansion, keepAwake: keepAwake, lidClosed: lidClosed, repos: reposModel)
         }
         .commands {
             NotesCommands(model: model, board: board, sections: sections, shortcuts: shortcuts)
@@ -95,7 +99,7 @@ struct AgenticMain: App {
         MenuBarExtra {
             MenuBarPanel(usage: usage, repos: reposModel, board: board, newTask: newTaskPanel)
         } label: {
-            UsageMenuLabel(keepAwake: keepAwake)
+            UsageMenuLabel(keepAwake: keepAwake, lidClosed: lidClosed)
         }
         .menuBarExtraStyle(.window)
 
@@ -104,6 +108,7 @@ struct AgenticMain: App {
                 .environment(reposModel)
                 .environment(shortcuts)
                 .environment(keepAwake)
+                .environment(lidClosed)
                 .environment(usage)
         }
     }

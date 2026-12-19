@@ -8,6 +8,7 @@ struct ContentView: View {
     let daily: DailyModel
     let expansion: RepoExpansion
     let keepAwake: KeepAwakeModel
+    let lidClosed: LidClosedModel
     let repos: ReposModel
 
     var body: some View {
@@ -73,7 +74,7 @@ struct ContentView: View {
 
     private var appIcon: some View {
         HStack(spacing: DesignSystem.Space.sm) {
-            MenuBarIcon.glyph(holding: keepAwake.isHolding)
+            MenuBarIcon.glyph(holding: keepAwake.isHolding, lidClosed: lidClosed.isOn)
                 .resizable()
                 .aspectRatio(contentMode: .fit)
                 .frame(width: DesignSystem.toolbarIconSize, height: DesignSystem.toolbarIconSize)

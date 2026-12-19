@@ -22,6 +22,11 @@ enum SettingsKeys {
     static let usageShowsClaude = "usageShowsClaude"
     static let usageShowsCodex = "usageShowsCodex"
     static let usageShowsAntigravity = "usageShowsAntigravity"
+    static let lidClosedOn = "lidClosedOn"
+    static let lidClosedOnBattery = "lidClosedOnBattery"
+    static let lidClosedBatteryLimit = "lidClosedBatteryLimit"
+    static let lidClosedWake = "lidClosedWake"
+    static let lidClosedEngaged = "lidClosedEngaged"
 }
 
 enum StartTaskKeys {

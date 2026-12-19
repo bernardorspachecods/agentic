@@ -14,19 +14,22 @@ enum MenuBarIcon {
         return image
     }()
 
-    private static let held: NSImage? = {
+    private static let heldImage = tinted(DesignSystem.menuBarHoldColor)
+    private static let lidClosedImage = tinted(DesignSystem.menuBarLidColor)
+
+    private static func tinted(_ middle: NSColor) -> NSImage? {
         guard coloredImage(outer: DesignSystem.menuBarOuterLightHex, middle: DesignSystem.menuBarOuterLightHex) != nil
         else { return nil }
         let size = NSSize(width: DesignSystem.menuBarIconSize, height: DesignSystem.menuBarIconSize)
         let result = NSImage(size: size, flipped: false) { rect in
             let isDark = NSAppearance.currentDrawing().bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
             let outer = isDark ? DesignSystem.menuBarOuterDarkHex : DesignSystem.menuBarOuterLightHex
-            coloredImage(outer: outer, middle: hex(DesignSystem.menuBarHoldColor) ?? outer)?.draw(in: rect)
+            coloredImage(outer: outer, middle: hex(middle) ?? outer)?.draw(in: rect)
             return true
         }
         result.isTemplate = false
         return result
-    }()
+    }
 
     private static func hex(_ color: NSColor) -> String? {
         guard let rgb = color.usingColorSpace(.sRGB) else { return nil }
@@ -35,8 +38,8 @@ enum MenuBarIcon {
         return "#" + channels.map { String(format: "%02X", $0) }.joined()
     }
 
-    static func glyph(holding: Bool) -> Image {
-        if let image = (holding ? held : nil) ?? image {
+    static func glyph(holding: Bool, lidClosed: Bool) -> Image {
+        if let image = (lidClosed ? lidClosedImage : nil) ?? (holding ? heldImage : nil) ?? image {
             return Image(nsImage: image)
         }
         return Image(systemName: "gauge.with.dots.needle.50percent")

@@ -1,6 +1,6 @@
 ---
 bkf: document
-description: "What Agentic is for and the intent, boundaries, decided rules, refusals and open gaps of its notes, board, sessions, usage, Keep Awake, settings and window grid."
+description: "What Agentic is for and the intent, boundaries, decided rules, refusals and open gaps of its notes, board, sessions, usage, Keep Awake, Lid Closed, settings and window grid."
 tags: [product, intent, notes, board, sessions, usage]
 ---
 
@@ -80,9 +80,19 @@ Agentic is a small Mac app for one owner. It keeps notes and a backlog in their 
 
 - Modes are Never (the default), Always, and While Claude is working. Always is remembered across launches and holds the Mac even when no agent runs; nothing reminds the owner that it is on.
 - The working mode counts Claude sessions that are busy, including background commands they left running. The app reads Claude's own status because `bkf` keeps no working state.
-- Closing the lid of a MacBook on battery still sleeps the Mac.
+- Keep Awake does not cover a closed lid: on battery, closing the lid still sleeps the Mac unless Lid Closed is on.
 - If the system refuses the hold, Settings says so.
 - Gaps: Codex and Antigravity sessions never count. A background command that never ends, such as a dev server, keeps the Mac awake with no time limit.
+
+## Lid Closed
+
+- Lid Closed is independent of Keep Awake. Its switch is only in Settings, under Lid Closed; the menu bar panel has no control.
+- While the switch is on, the Mac keeps working with the lid closed and with no monitor or charger, until the owner turns it off.
+- Turning the switch on asks for the owner's password once.
+- Options: Work on battery, on by default; Stop at battery level, Never, 10%, 20% by default, or 30%, which never applies on the charger; Stay awake, Until I turn it off by default, or Only while Claude is working, which lets the Mac sleep after 60 seconds with no busy Claude session. Codex and Antigravity sessions do not count.
+- A pause leaves the switch on: on battery with Work on battery off, a battery at or below the limit, or, while working, no busy Claude session. The Mac sleeps normally until the pause ends.
+- The switch and its options are remembered across launches.
+- Gaps: a closed Mac in a bag or a hot car can overheat. After a kill or a crash, sleep stays disabled until the app opens again. Quitting or restarting the app restores sleep. While the switch is active, the Mac does not sleep, not even from the Apple menu.
 
 ## Window grid
 

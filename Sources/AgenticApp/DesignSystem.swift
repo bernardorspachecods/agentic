@@ -36,6 +36,7 @@ enum DesignSystem {
 
     static let menuBarIconSize: CGFloat = 18
     static let menuBarHoldColor: NSColor = .controlAccentColor
+    static let menuBarLidColor: NSColor = .systemOrange
     static let menuBarOuterLightHex = "#000000"
     static let menuBarOuterDarkHex = "#FFFFFF"
 
@@ -50,7 +51,7 @@ enum DesignSystem {
     static let menuRowSpacing: CGFloat = Space.none
     static let menuSeparatorInset: CGFloat = 6
 
-    static let settingsWidth: CGFloat = 420
+    static let settingsWidth: CGFloat = 540
     static let settingsFieldWidth: CGFloat = 64
     static let settingsFieldSpacing: CGFloat = Space.sm
     static let boardCardPadding: CGFloat = Space.sm

@@ -98,3 +98,23 @@ func keepAwakeWorkingCountChecks() throws -> [Outcome] {
         ]
     }
 }
+
+func keepAwakeBackgroundCountChecks() async -> [Outcome] {
+    let quiet = #"{"kind":"interactive","status":"idle"}"#
+    let busy = #"{"kind":"background","status":"busy"}"#
+    func count(_ output: String, status: Int32 = 0) async -> Int {
+        let runner = BkfRecorder { _ in ProcessResult(status: status, stdout: output, stderr: "") }
+        let sessions = ClaudeSessions(
+            locate: { URL(fileURLWithPath: "/bin/sh") }, runner: runner, path: { "/usr/bin" }, environment: { [:] }
+        )
+        return await sessions.busyCountInBackground()
+    }
+    let mixed = await count("[\(quiet), \(busy)]")
+    let failed = await count("[\(busy)]", status: 1)
+    let unreadable = await count("{}")
+    return [
+        expectEqual("keep awake count in background: busy sessions are counted", mixed, 1),
+        expectEqual("keep awake count in background: a failed command counts as zero", failed, 0),
+        expectEqual("keep awake count in background: an unreadable answer counts as zero", unreadable, 0),
+    ]
+}
