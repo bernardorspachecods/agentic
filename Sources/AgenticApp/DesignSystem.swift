@@ -90,7 +90,6 @@ enum DesignSystem {
     static let sidePanelTabCornerRadius: CGFloat = Space.xs
     static let sidePanelTabColor: NSColor = .systemGray
     static let sidePanelBackground: Color = Color(nsColor: .windowBackgroundColor)
-    static let sidePanelSlideDuration: TimeInterval = 0.15
     static let sidePanelHeaderPadding: CGFloat = Space.sm
     static let gridDropZoneCornerRadius: CGFloat = Space.sm
     static let gridDropZoneBorderWidth: CGFloat = Space.hairline

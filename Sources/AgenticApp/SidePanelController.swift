@@ -97,12 +97,8 @@ final class SidePanelController {
         let target = Self.panelFrame(on: screen)
         panelFrame = target
         pointerHasEntered = false
-        panel.setFrame(target.offsetBy(dx: target.width, dy: 0), display: false)
+        panel.setFrame(target, display: false)
         Foreground.showSidePanel(panel, takesFocus: takesFocus)
-        NSAnimationContext.runAnimationGroup { context in
-            context.duration = DesignSystem.sidePanelSlideDuration
-            panel.animator().setFrame(target, display: true)
-        }
         if takesFocus {
             side.focusRequest += 1
         }
