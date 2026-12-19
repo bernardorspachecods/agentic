@@ -69,6 +69,7 @@ final class GridDragSwap {
             guard let now = await Background.run({ ITermPlacement.iTermWindowBounds() }),
                   let windowID = GridDrag.movedWindow(before: before, now: now) else { return }
             phase = .dragging(windowID: windowID, before: before)
+            Task { await WindowChangeWatch.shared.suspend() }
         }
         guard case .dragging = phase else { return }
         zone.update(cell: pointerCell())
@@ -78,14 +79,25 @@ final class GridDragSwap {
         let current = phase
         phase = .idle
         zone.update(cell: nil)
-        guard case .dragging(let windowID, let before) = current,
-              let point = ITermPlacement.pointerTopLeft(),
-              let area = ITermPlacement.currentScreenArea() else { return }
+        guard case .dragging(let windowID, let before) = current else { return }
+        guard let point = ITermPlacement.pointerTopLeft(),
+              let area = ITermPlacement.currentScreenArea() else {
+            Task { await WindowChangeWatch.shared.resume(swapped: false) }
+            return
+        }
+        let swapped = TerminalSettings.windowGrid().cell(at: point, in: area) != nil
+        guard swapped else {
+            Task { await WindowChangeWatch.shared.resume(swapped: false) }
+            return
+        }
         let request = SwapRequest(
             windowID: windowID, before: before, point: point, area: area,
             grid: TerminalSettings.windowGrid(), repoFolders: repos.repos.map(\.path)
         )
-        Task { _ = await WindowArranger.shared.submit(.swap(request)) }
+        Task {
+            _ = await WindowArranger.shared.submit(.swap(request))
+            await WindowChangeWatch.shared.resume(swapped: true)
+        }
     }
 
     private func pointerCell() -> WindowBounds? {

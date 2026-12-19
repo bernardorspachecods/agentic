@@ -10,6 +10,18 @@ func windowChangesChecks() -> [Outcome] {
         return steps.map { changes.observe($0.0, mouseDown: $0.1) }
     }
 
+    func suspendedRun(swapped: Bool) -> [Set<WindowChange>] {
+        var changes = WindowChanges()
+        var out: [Set<WindowChange>] = []
+        out.append(changes.observe([1: a], mouseDown: false))
+        changes.suspend()
+        out.append(changes.observe([1: moved], mouseDown: true))
+        out.append(changes.observe([1: moved], mouseDown: false))
+        changes.resume(swapped: swapped)
+        out.append(changes.observe([1: moved], mouseDown: false))
+        return out
+    }
+
     var reset = WindowChanges()
     _ = reset.observe([1: a], mouseDown: false)
     reset.reset()
@@ -29,6 +41,12 @@ func windowChangesChecks() -> [Outcome] {
                     [[], [], [], []]),
         expect("window changes: after a reset the current windows are the starting point",
                reset.observe([1: moved], mouseDown: false).isEmpty && reset.observe([1: moved], mouseDown: false).isEmpty),
+        expectEqual("window changes: a drag that a grid swap handles is not reported as a move",
+                    suspendedRun(swapped: true),
+                    [[], [], [], []]),
+        expectEqual("window changes: a drag ending outside the grid is still reported as a move",
+                    suspendedRun(swapped: false),
+                    [[], [], [], [.moved]]),
         expectEqual("window changes: a close and a move in the same step are both reported",
                     run([([1: a, 2: b], false), ([1: moved], false), ([1: moved], false)]),
                     [[], [], [.closed, .moved]]),
