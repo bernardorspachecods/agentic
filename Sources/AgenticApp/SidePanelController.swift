@@ -14,6 +14,8 @@ final class SidePanelController {
     private var hotKeyShortcut: ShortcutBinding?
     private var monitors: [Any] = []
     private var pointerHasEntered = false
+    private var pointerWasInside = false
+    private var hoverFocus: PriorFocus?
     private var menuOpen = false
 
     init(side: SidePanelModel, shortcuts: ShortcutSettingsModel) {
@@ -109,6 +111,7 @@ final class SidePanelController {
         guard panel.isVisible else { return }
         side.flushAll()
         Foreground.hide(panel)
+        returnHoverFocus()
     }
 
     private func escape() {
@@ -131,11 +134,40 @@ final class SidePanelController {
     }
 
     private func reevaluate() {
-        if facts.pointerInside {
+        let inside = facts.pointerInside
+        if inside {
             pointerHasEntered = true
         }
+        if SidePanelHoverFocus.shouldTakeFocus(panelVisible: panel.isVisible, pointerInside: inside,
+                                               wasInside: pointerWasInside, panelIsKey: panel.isKeyWindow) {
+            takeHoverFocus()
+        }
+        if SidePanelHoverFocus.shouldReturnFocus(pointerInside: inside, wasInside: pointerWasInside,
+                                                 tookFocusOnHover: hoverFocus != nil) {
+            returnHoverFocus()
+        }
+        pointerWasInside = inside
         if SidePanelRules.shouldClose(facts) {
             closePanel()
+        }
+    }
+
+    private func takeHoverFocus() {
+        let app = NSWorkspace.shared.frontmostApplication
+        let ownApp = app?.processIdentifier == ProcessInfo.processInfo.processIdentifier
+        hoverFocus = PriorFocus(app: ownApp ? nil : app, window: NSApp.keyWindow)
+        panel.makeKeyAndOrderFront(nil)
+        side.focusRequest += 1
+    }
+
+    private func returnHoverFocus() {
+        guard let prior = hoverFocus else { return }
+        hoverFocus = nil
+        guard panel.isKeyWindow || !panel.isVisible else { return }
+        if let window = prior.window, window.isVisible {
+            window.makeKeyAndOrderFront(nil)
+        } else {
+            prior.app?.activate(options: [])
         }
     }
 
@@ -224,4 +256,9 @@ final class SidePanelController {
             }
         }
     }
+}
+
+private struct PriorFocus {
+    let app: NSRunningApplication?
+    let window: NSWindow?
 }
