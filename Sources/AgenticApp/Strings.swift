@@ -41,9 +41,7 @@ enum Strings {
 
     static let noRepos = "No repositories"
     static let noReposHint = "Use Add Repository to choose a folder."
-    static let repositoriesCaption = "Repositories in this list appear in the menu bar. Removing one only removes it from this list; its folder is never touched."
     static let menuBarActionLabel = "Menu bar action"
-    static let menuBarActionCaption = "The action a repository in the menu bar runs."
     static let addRepo = "Add Repository…"
     static let removeRepo = "Remove from list"
     static let folderNotFound = "Folder not found"
@@ -150,11 +148,8 @@ enum Strings {
     static let modelsSettingsTab = "Models"
     static let tasksTab = "Tasks"
     static let taskPrefillSection = "Opening text"
-    static let taskPrefillCaption = "A new task's empty description starts with this text, with the cursor a paragraph below it."
     static let agentsSection = "Agents"
-    static let agentsCaption = "An agent turned off is left out of the usage panel and is not offered when starting a task. At least one stays on."
     static let accountsSection = "Accounts"
-    static let accountsCaption = "Sign in to any account in CodexBar: open its menu bar icon, then Settings, Providers. Choose Refresh in the panel afterwards."
     static let openCodexBar = "Open CodexBar"
 
     static let menuBarLabel = "Agentic usage and sessions"
@@ -287,12 +282,9 @@ enum Strings {
     static let sizeSection = "Size"
     static let columnsLabel = "Columns"
     static let rowsLabel = "Rows"
-    static let settingsCaption = "Applies to new Claude sessions. Sessions that are already open keep their size."
-    static let iTermSizeNote = "If iTerm opens its windows at a different size, check the profile's size in iTerm Settings."
     static let restoreDefaults = "Restore Defaults"
 
     static let shortcutsTab = "Shortcuts"
-    static let shortcutsCaption = "Click a shortcut, then press the new keys. Escape cancels; Delete removes the shortcut."
     static let typeShortcut = "Type shortcut…"
     static let noShortcut = "None"
     static let viewMenu = "View"
@@ -318,7 +310,6 @@ enum Strings {
     static let gridAlwaysForNewWindowsLabel = "Always arrange new windows"
     static let gridArrangeOnCloseLabel = "Rearrange when a window is closed"
     static let gridArrangeOnMoveLabel = "Rearrange when a window is moved or resized"
-    static let gridCaption = "Arrange Windows places iTerm windows that show a tmux session in this grid on the screen under the pointer, between the menu bar and the Dock. Group by repository keeps the windows of one repository together. A new session window arranges the grid when its repository already has a window open, or always with Always arrange new windows; otherwise it stays where iTerm opens it. Rearranging after a close or a move uses the screen that holds most of the windows. Swap windows by dragging highlights the cell under the pointer while you drag an iTerm window, and releasing it swaps the two windows. With Group by repository, when each column holds one repository's windows, dropping onto another repository's window trades the two repositories' columns."
     static let iTermNotRunning = "iTerm is not running."
     static let noTmuxWindows = "No iTerm windows show a tmux session."
     static let noScreenForGrid = "Couldn't find the screen under the pointer."
@@ -340,19 +331,14 @@ enum Strings {
     static let keepAwakeNever = "Never"
     static let keepAwakeAlways = "Always"
     static let keepAwakeWhileWorking = "While Claude is working"
-    static func keepAwakeWhileWorkingCaption(seconds: Int) -> String {
-        "While a Claude Code session is working or running a background command, the Mac stays awake, and it sleeps normally again once none is. Codex and Antigravity sessions do not count. Claude is checked every \(seconds) seconds."
-    }
     static let scopeSection = "Scope"
     static let keepAwakeScopeLabel = "Keep awake"
     static let keepAwakeScopeMacOnly = "Mac only"
     static let keepAwakeScopeMacAndDisplay = "Mac and display"
-    static let keepAwakeScopeCaption = "Mac only lets the display sleep. Mac and display keeps the display on too. These settings do not cover a closed lid."
     static let keepAwakeAssertionName = "Agentic Keep Awake"
 
     static let lidClosedSection = "With the lid closed"
     static let lidClosedToggle = "Keep working with the lid closed"
-    static let lidClosedFooter = "The Mac keeps working with the lid closed, with no monitor or charger, until you turn this off. The limits below can pause it. While it is active, the Mac will not sleep at all, not even from the Apple menu. It needs your password once. A closed Mac in a bag or a hot car can overheat."
     static let lidClosedFailed = "Could not change the sleep setting."
     static let lidClosedPasswordPrompt = "Agentic needs your password once to keep the Mac working with the lid closed."
     static let lidClosedWorksOnBattery = "Work on battery"
@@ -364,9 +350,6 @@ enum Strings {
     static let lidClosedWakeLabel = "Stay awake"
     static let lidClosedWakeUntilOff = "Until I turn it off"
     static let lidClosedWakeWhileWorking = "Only while Claude is working"
-    static func lidClosedWakeCaption(seconds: Int) -> String {
-        "Only while Claude is working lets the Mac sleep after \(seconds) seconds with no busy Claude session. Codex and Antigravity do not count."
-    }
     static let lidClosedPausedOnBattery = "Paused: on battery, and Work on battery is off."
     static let lidClosedPausedLowBattery = "Paused: the battery is at or below the limit."
     static let lidClosedPausedNotWorking = "Paused: no Claude session is busy."

@@ -12,13 +12,10 @@ struct LidClosedSettingsSections: View {
         } header: {
             Text(Strings.lidClosedSection)
         } footer: {
-            VStack(alignment: .leading) {
-                Text(Strings.lidClosedFooter)
-                if lidClosed.failed || lidClosed.setupFailed {
-                    Text(Strings.lidClosedFailed)
-                } else if case .paused(let pause) = lidClosed.decision {
-                    Text(Self.pauseText(pause))
-                }
+            if lidClosed.failed || lidClosed.setupFailed {
+                Text(Strings.lidClosedFailed)
+            } else if case .paused(let pause) = lidClosed.decision {
+                Text(Self.pauseText(pause))
             }
         }
         Section {
@@ -33,8 +30,6 @@ struct LidClosedSettingsSections: View {
                 Text(Strings.lidClosedWakeWhileWorking).tag(LidClosedWake.whileWorking)
             }
             .pickerStyle(.radioGroup)
-        } footer: {
-            Text(Strings.lidClosedWakeCaption(seconds: Int(LidClosed.idleGrace)))
         }
     }
 

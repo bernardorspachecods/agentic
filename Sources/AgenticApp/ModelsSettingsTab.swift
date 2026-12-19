@@ -14,8 +14,6 @@ struct ModelsSettingsTab: View {
                 toggle(Strings.antigravityName, .antigravity)
             } header: {
                 Text(Strings.agentsSection)
-            } footer: {
-                Text(Strings.agentsCaption)
             }
             Section {
                 Button(Strings.openCodexBar) {
@@ -23,8 +21,6 @@ struct ModelsSettingsTab: View {
                 }
             } header: {
                 Text(Strings.accountsSection)
-            } footer: {
-                Text(Strings.accountsCaption)
             }
         }
         .formStyle(.grouped)

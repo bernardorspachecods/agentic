@@ -18,11 +18,8 @@ struct KeepAwakeSettingsTab: View {
             } header: {
                 Text(Strings.keepAwakeModeSection)
             } footer: {
-                VStack(alignment: .leading) {
-                    Text(Strings.keepAwakeWhileWorkingCaption(seconds: KeepAwakeModel.pollSeconds))
-                    if keepAwake.holdFailed {
-                        Text(Strings.keepAwakeFailed)
-                    }
+                if keepAwake.holdFailed {
+                    Text(Strings.keepAwakeFailed)
                 }
             }
             Section {
@@ -32,8 +29,6 @@ struct KeepAwakeSettingsTab: View {
                 }
             } header: {
                 Text(Strings.scopeSection)
-            } footer: {
-                Text(Strings.keepAwakeScopeCaption)
             }
             LidClosedSettingsSections()
         }

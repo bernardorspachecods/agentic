@@ -19,15 +19,11 @@ struct RepositoriesSettingsTab: View {
                         Text(Strings.menuBarActionTitle(action)).tag(action)
                     }
                 }
-            } footer: {
-                Text(Strings.menuBarActionCaption)
             }
             Section {
                 Button(Strings.addRepo, systemImage: "plus") {
                     isImporting = true
                 }
-            } footer: {
-                Text(Strings.repositoriesCaption)
             }
             Section {
                 ForEach(model.repos) { repo in

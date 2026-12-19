@@ -31,8 +31,6 @@ struct ShortcutSettingsTab: View {
                     recording = nil
                     notice = nil
                 }
-            } footer: {
-                Text(Strings.shortcutsCaption)
             }
         }
         .formStyle(.grouped)

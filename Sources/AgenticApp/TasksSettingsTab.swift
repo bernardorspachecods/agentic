@@ -13,8 +13,6 @@ struct TasksSettingsTab: View {
                     .accessibilityLabel(Strings.taskPrefillSection)
             } header: {
                 Text(Strings.taskPrefillSection)
-            } footer: {
-                Text(Strings.taskPrefillCaption)
             }
         }
         .formStyle(.grouped)

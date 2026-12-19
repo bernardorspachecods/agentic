@@ -32,8 +32,6 @@ struct TerminalSettingsTab: View {
                 )
             } header: {
                 Text(Strings.sizeSection)
-            } footer: {
-                Text("\(Strings.settingsCaption) \(Strings.iTermSizeNote)")
             }
             Section {
                 TerminalDimensionRow(
@@ -67,8 +65,6 @@ struct TerminalSettingsTab: View {
                 Toggle(Strings.gridArrangeOnMoveLabel, isOn: $gridArrangeOnMove)
             } header: {
                 Text(Strings.gridSection)
-            } footer: {
-                Text(Strings.gridCaption)
             }
             Section {
                 Button(Strings.restoreDefaults) {
