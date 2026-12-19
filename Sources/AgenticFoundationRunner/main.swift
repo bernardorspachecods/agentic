@@ -41,6 +41,7 @@ let groups: [(name: String, run: () async throws -> [Outcome])] = [
     ("side panel titles", { sidePanelTitleChecks() }),
     ("side panel root", sidePanelRootChecks),
     ("side panel rules", { sidePanelRuleChecks() }),
+    ("side panel geometry", { sidePanelGeometryChecks() }),
     ("key code lookup", { keyCodeLookupChecks() }),
     ("note search selection", { noteSearchSelectionChecks() }),
     ("repo add", repoAddChecks),

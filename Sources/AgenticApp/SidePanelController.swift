@@ -93,8 +93,8 @@ final class SidePanelController {
     }
 
     private func open(takesFocus: Bool) {
-        guard !panel.isVisible, let area = Self.screenArea else { return }
-        let target = Self.panelFrame(in: area)
+        guard !panel.isVisible, let screen = NSScreen.screens.first else { return }
+        let target = Self.panelFrame(on: screen)
         panelFrame = target
         pointerHasEntered = false
         panel.setFrame(target.offsetBy(dx: target.width, dy: 0), display: false)
@@ -161,8 +161,8 @@ final class SidePanelController {
 
     private func screenChanged() {
         placeTab()
-        if panel.isVisible, let area = Self.screenArea {
-            panelFrame = Self.panelFrame(in: area)
+        if panel.isVisible, let screen = NSScreen.screens.first {
+            panelFrame = Self.panelFrame(on: screen)
             panel.setFrame(panelFrame, display: true)
         }
         reevaluate()
@@ -182,13 +182,13 @@ final class SidePanelController {
         NSScreen.screens.first?.visibleFrame
     }
 
-    private static func panelFrame(in area: NSRect) -> NSRect {
-        NSRect(
-            x: area.maxX - DesignSystem.sidePanelWidth,
-            y: area.minY,
-            width: DesignSystem.sidePanelWidth,
-            height: area.height
+    private static func panelFrame(on screen: NSScreen) -> NSRect {
+        let placed = SidePanelGeometry.placement(
+            width: Double(DesignSystem.sidePanelWidth), screenMinY: Double(screen.frame.minY),
+            visibleMinY: Double(screen.visibleFrame.minY), visibleMaxX: Double(screen.visibleFrame.maxX),
+            visibleHeight: Double(screen.visibleFrame.height)
         )
+        return NSRect(x: placed.x, y: placed.y, width: DesignSystem.sidePanelWidth, height: placed.height)
     }
 
     private func observeSettings() {
