@@ -14,10 +14,10 @@ func windowChangesChecks() -> [Outcome] {
         var changes = WindowChanges()
         var out: [Set<WindowChange>] = []
         out.append(changes.observe([1: a], mouseDown: false))
-        changes.suspend()
+        changes.pauseForDrag()
         out.append(changes.observe([1: moved], mouseDown: true))
         out.append(changes.observe([1: moved], mouseDown: false))
-        changes.resume(swapped: swapped)
+        changes.endDrag(swappedInGrid: swapped)
         out.append(changes.observe([1: moved], mouseDown: false))
         return out
     }

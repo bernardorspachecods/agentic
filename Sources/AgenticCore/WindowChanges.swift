@@ -36,16 +36,12 @@ public struct WindowChanges: Sendable {
         settled = nil
     }
 
-    /// Ignores what happens while a drag is in progress. The baseline stays
-    /// where it was before the drag, so a drop outside the grid is still seen.
-    public mutating func suspend() {
+    public mutating func pauseForDrag() {
         suspended = true
     }
 
-    /// Ends a suspension. When the drop was handled by a swap in the grid, the
-    /// windows after the swap become the new baseline, so the swap is not undone.
-    public mutating func resume(swapped: Bool) {
+    public mutating func endDrag(swappedInGrid: Bool) {
         suspended = false
-        if swapped { reset() }
+        if swappedInGrid { reset() }
     }
 }

@@ -16,12 +16,12 @@ actor WindowChangeWatch {
         changes.reset()
     }
 
-    func suspend() {
-        changes.suspend()
+    func pauseForDrag() {
+        changes.pauseForDrag()
     }
 
-    func resume(swapped: Bool) {
-        changes.resume(swapped: swapped)
+    func endDrag(swappedInGrid: Bool) {
+        changes.endDrag(swappedInGrid: swappedInGrid)
     }
 }
 
