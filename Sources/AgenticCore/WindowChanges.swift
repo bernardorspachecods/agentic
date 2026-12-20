@@ -8,15 +8,10 @@ public enum WindowChange: Sendable {
 public struct WindowChanges: Sendable {
     private var settled: [Int: WindowBounds]?
     private var latest: [Int: WindowBounds] = [:]
-    private var suspended = false
 
     public init() {}
 
     public mutating func observe(_ windows: [Int: WindowBounds], mouseDown: Bool) -> Set<WindowChange> {
-        guard !suspended else {
-            latest = windows
-            return []
-        }
         guard let before = settled else {
             settled = windows
             latest = windows
@@ -34,14 +29,5 @@ public struct WindowChanges: Sendable {
 
     public mutating func reset() {
         settled = nil
-    }
-
-    public mutating func pauseForDrag() {
-        suspended = true
-    }
-
-    public mutating func endDrag(swappedInGrid: Bool) {
-        suspended = false
-        if swappedInGrid { reset() }
     }
 }

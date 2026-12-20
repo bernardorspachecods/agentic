@@ -4,8 +4,6 @@ import AppKit
 private let autoArrangePollInterval = Duration.milliseconds(400)
 
 actor WindowChangeWatch {
-    static let shared = WindowChangeWatch()
-
     private var changes = WindowChanges()
 
     func observe(_ windows: [Int: WindowBounds], mouseDown: Bool, wanted: Set<WindowChange>) -> Bool {
@@ -15,20 +13,12 @@ actor WindowChangeWatch {
     func reset() {
         changes.reset()
     }
-
-    func pauseForDrag() {
-        changes.pauseForDrag()
-    }
-
-    func endDrag(swappedInGrid: Bool) {
-        changes.endDrag(swappedInGrid: swappedInGrid)
-    }
 }
 
 @MainActor
 final class GridAutoArrange {
     private let repos: ReposModel
-    private let watch = WindowChangeWatch.shared
+    private let watch = WindowChangeWatch()
     private var spaceObserver: NSObjectProtocol?
 
     init(repos: ReposModel) {
