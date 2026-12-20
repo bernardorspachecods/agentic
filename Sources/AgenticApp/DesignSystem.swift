@@ -71,6 +71,7 @@ enum DesignSystem {
     static let textEditorTextInset: CGFloat = 5
     static let boardSheetFieldCornerRadius: CGFloat = 6
     static let newTaskPanelCornerRadius: CGFloat = 12
+    static let newTaskPanelHandleHeight: CGFloat = 48
     static let newTaskPanelBackground: Color = Color(nsColor: .windowBackgroundColor)
     static let searchHighlight: Color = Color(nsColor: .findHighlightColor)
     static let searchHighlightText: Color = .black

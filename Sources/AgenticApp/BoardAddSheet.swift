@@ -153,10 +153,6 @@ struct BoardAddSheet: View {
     private var heading: some View {
         Text(headingName)
             .textRole(.captionSecondary)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
-            .gesture(WindowDragGesture())
-            .allowsWindowActivationEvents(true)
     }
 
     private var headingName: String {

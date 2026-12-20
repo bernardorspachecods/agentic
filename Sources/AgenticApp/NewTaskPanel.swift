@@ -59,6 +59,17 @@ final class NewTaskPanel: NSPanel {
         return (NSScreen.screens.first { $0.frame.contains(pointer) } ?? NSScreen.main)?.visibleFrame
     }
 
+    override func sendEvent(_ event: NSEvent) {
+        guard event.type == .leftMouseDown, attachedSheet == nil, PanelPlacement.isInHandle(
+            event.locationInWindow, of: frame.size, height: DesignSystem.newTaskPanelHandleHeight
+        ) else {
+            super.sendEvent(event)
+            return
+        }
+        makeKey()
+        performDrag(with: event)
+    }
+
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
 

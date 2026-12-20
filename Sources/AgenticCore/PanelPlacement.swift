@@ -12,6 +12,10 @@ public enum PanelPlacement {
         return abs(now.x - anchor.x) > 1 || abs(now.y - anchor.y) > 1
     }
 
+    public static func isInHandle(_ point: CGPoint, of size: CGSize, height: CGFloat) -> Bool {
+        point.x >= 0 && point.x <= size.width && point.y >= size.height - height && point.y <= size.height
+    }
+
     public static func centered(_ size: CGSize, in area: CGRect) -> CGRect {
         CGRect(x: area.midX - size.width / 2, y: area.midY - size.height / 2, width: size.width, height: size.height)
     }
