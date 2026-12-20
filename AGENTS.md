@@ -1,6 +1,6 @@
 ---
 bkf: document
-description: "Agent rules for this repository: structural rules for code, and the `bkf open install` step that ends a work round changing app use."
+description: "Agent rules for this repository: structural rules for code, and the `bkf open install` step that follows merging a change to app use."
 tags: [agents, workflow]
 ---
 
@@ -14,4 +14,4 @@ tags: [agents, workflow]
 
 ## Finishing app changes
 
-At the end of a round that affects app use, run `bkf open install`. Confirm it built, installed and opened the app before handing off. Report failures and leave other agents' work alone. Commits and documentation-only changes do not require a restart.
+After merging a change that affects app use, run `bkf open install` from the main checkout, never from an unmerged branch. Confirm it built, installed and opened the app before handing off. Report failures and leave other agents' work alone. Commits and documentation-only changes do not require a restart.
