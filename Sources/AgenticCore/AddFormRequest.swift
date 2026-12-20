@@ -15,7 +15,6 @@ public struct AddFormRequest: Equatable, Sendable {
         self.serial = serial
     }
 
-    /// What the form holds is never replaced: new text goes after it.
     public func description(after typed: String) -> String {
         if NoteRules.isBlank(body) { return typed }
         return NoteRules.isBlank(typed) ? body : "\(typed)\n\n\(body)"

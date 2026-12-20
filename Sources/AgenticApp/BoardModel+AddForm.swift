@@ -24,7 +24,6 @@ extension BoardModel {
 
     func removeStartedSelection(_ selection: TaskSelection) {
         if noteLinks.removeSelectedText(selection) { return }
-        // A quick form drops its message when it closes, so it needs an alert of its own.
         if addPresentation == .quick {
             PanelLaunchAlert.present(Strings.selectionNotRemoved)
         } else {

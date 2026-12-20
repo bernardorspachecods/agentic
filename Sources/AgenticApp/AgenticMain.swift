@@ -44,7 +44,6 @@ struct AgenticMain: App {
         let sectionModel = SectionModel()
         boardModel.noteLinks = BoardNoteLinks(
             removeSelectedText: { [notes, sideModel] selection in
-                // `editor(for:)` returns the Daily model for daily.md.
                 if case .file(let url) = selection.place {
                     return sideModel.editor(for: url).removeSelection(selection, in: url)
                 }

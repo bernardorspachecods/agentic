@@ -33,7 +33,6 @@ public enum SidePanelFiles {
         }
     }
 
-    /// The deepest repository that holds the file, at any depth.
     public static func containingRepo(for file: URL, in repos: [Repo]) -> Repo? {
         let path = canonical(file).path
         func root(_ repo: Repo) -> String { canonical(URL(fileURLWithPath: repo.path, isDirectory: true)).path }

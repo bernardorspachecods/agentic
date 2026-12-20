@@ -73,7 +73,6 @@ final class NewTaskPanel: NSPanel {
 
     override func resignKey() {
         super.resignKey()
-        // Stays above the main window while the app is in front.
         guard attachedSheet == nil, !NSApp.isActive else { return }
         Foreground.demotePanel(self)
     }

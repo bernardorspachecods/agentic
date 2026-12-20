@@ -25,7 +25,6 @@ struct TaskSelection: Equatable {
 }
 
 extension TaskDraft {
-    /// Nil when there is no text to make a task from.
     static func fromSelection(
         _ text: String, root: URL, repoID: String?, source: String, choice: AddTaskChoice?, removable: TaskSelection?
     ) -> TaskDraft? {
@@ -37,7 +36,6 @@ extension TaskDraft {
 }
 
 extension TaskSelection {
-    /// Nil unless the editor still holds the text where it was selected.
     init?(place: Place, text: String, range: NSRange, in editor: String) {
         guard SelectionRemoval.holds(text, at: range, in: editor) else { return nil }
         self.init(place: place, text: text, range: range)

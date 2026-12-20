@@ -1,9 +1,6 @@
-/// Where the open add form came from. It is always the same floating window.
 public enum AddPresentation: Equatable, Sendable {
     case none
-    /// Opened from the main window.
     case window
-    /// Opened from the menu bar or the side panel, where the main window may be closed.
     case quick
 
     public enum Request: Equatable, Sendable {
