@@ -8,6 +8,23 @@ tags: [product, intent, notes, board, sessions, usage]
 
 Agentic is a small Mac app for one owner. It keeps notes and a backlog in their repositories, starts agent sessions for them in tmux and iTerm, and shows how much agent usage is left. The files it works on are the source of truth. The app keeps only its own settings and the repository list.
 
+## Navigation map
+
+| Looking for | Section |
+| --- | --- |
+| What the app leaves to other tools and never does | [Boundaries](#boundaries) |
+| Repositories | [Repositories](#repositories) |
+| Notes | [Notes](#notes) |
+| Daily | [Daily](#daily) |
+| Side panel | [Side panel](#side-panel) |
+| To-do list and backlog entries | [Board](#board) |
+| Starting sessions and the New form | [Starting sessions](#starting-sessions) |
+| Usage | [Usage](#usage) |
+| Settings | [Settings](#settings) |
+| Keep Awake | [Keep Awake](#keep-awake) |
+| Lid Closed | [Lid Closed](#lid-closed) |
+| Arranging and swapping iTerm windows | [Window grid](#window-grid) |
+
 ## Boundaries
 
 - Worktrees, branches, the merge queue and agent launches belong to `bkf`. The app asks `bkf` to start work and does not do it itself.
