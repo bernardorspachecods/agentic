@@ -19,7 +19,6 @@ final class BoardModel {
     private(set) var cards: [BoardCardFacts] = []
     private(set) var message: String?
     private(set) var addPresentation: AddPresentation = .none
-    var isAddPresented: Bool { addPresentation == .sheet }
     var showNewTaskPanel: @MainActor () -> Void = {}
     private(set) var addDraft: TaskDraft?
     private(set) var addFormRequest: AddFormRequest?
@@ -45,38 +44,47 @@ final class BoardModel {
     }
 
     func beginAddTask(_ draft: TaskDraft? = nil) {
-        switch addPresentation.outcome(for: .sheet, isStarting: isStarting) {
-        case .openSheet:
+        presentAddForm(.window, draft: draft)
+    }
+
+    func beginQuickAdd(choice: AddTaskChoice, repoID: String? = nil) {
+        presentAddForm(.quick, choice: choice, repoID: repoID)
+    }
+
+    func beginQuickAdd(_ draft: TaskDraft) {
+        presentAddForm(.quick, draft: draft)
+    }
+
+    private func presentAddForm(
+        _ origin: AddPresentation.Request, draft: TaskDraft? = nil, choice: AddTaskChoice? = nil, repoID: String? = nil
+    ) {
+        switch addPresentation.outcome(for: origin, isStarting: isStarting) {
+        case .open(let presentation):
             refreshAvailableRepos()
             addDraft = draft
-            addPresentation = .sheet
-        case .showPanel:
-            showNewTaskPanel()
-        case .openPanel, .ignore:
-            break
+            addFormRequest = choice.map { nextAddFormRequest(choice: $0, repoID: repoID) }
+            addPresentation = presentation
+        case .show:
+            refreshAvailableRepos()
+            if let draft {
+                addDraft = draft
+                addFormRequest = nextAddFormRequest(
+                    choice: draft.choice, repoID: draft.repoID, title: draft.title, body: draft.body
+                )
+            } else if let choice {
+                addFormRequest = nextAddFormRequest(choice: choice, repoID: repoID)
+            }
+        case .ignore:
+            return
         }
+        showNewTaskPanel()
     }
 
-    func beginAddTaskInPanel(choice: AddTaskChoice, repoID: String? = nil) {
-        switch addPresentation.outcome(for: .panel, isStarting: isStarting) {
-        case .openPanel:
-            refreshAvailableRepos()
-            addDraft = nil
-            addFormRequest = nextAddFormRequest(choice: choice, repoID: repoID)
-            addPresentation = .panel
-            showNewTaskPanel()
-        case .showPanel:
-            refreshAvailableRepos()
-            addFormRequest = nextAddFormRequest(choice: choice, repoID: repoID)
-            showNewTaskPanel()
-        case .openSheet, .ignore:
-            break
-        }
-    }
-
-    private func nextAddFormRequest(choice: AddTaskChoice, repoID: String?) -> AddFormRequest {
+    private func nextAddFormRequest(
+        choice: AddTaskChoice?, repoID: String?, title: String = "", body: String = ""
+    ) -> AddFormRequest {
         addFormRequestCount += 1
-        return AddFormRequest(choice: choice, repoID: repoID, serial: addFormRequestCount)
+        return AddFormRequest(choice: choice, repoID: repoID, serial: addFormRequestCount, title: title, body: body)
     }
 
     private func refreshAvailableRepos() {
@@ -91,7 +99,7 @@ final class BoardModel {
     }
 
     func closeAddForm() {
-        if addPresentation == .panel { message = nil }
+        if addPresentation == .quick { message = nil }
         addDraft = nil
         addFormRequest = nil
         addPresentation = .none

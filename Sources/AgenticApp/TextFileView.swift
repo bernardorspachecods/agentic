@@ -7,7 +7,7 @@ struct TextFileView: View {
     let documentId: String
     var focusRequest = 0
     var takesMenuCommands = true
-    var onSelectionAction: ((AddTaskChoice, String, NSRange) -> Void)?
+    let onSelectionAction: (AddTaskChoice, String, NSRange) -> Void
     @State private var isFocused = false
 
     var body: some View {

@@ -25,10 +25,10 @@ func menuBarActionChecks() -> [Outcome] {
 
 private func menuBarEnablementChecks() -> [Outcome] {
     func enabled(
-        _ action: MenuBarAction, folder: Bool = true, launching: Bool = false, sheet: Bool = false, start: Bool = false
+        _ action: MenuBarAction, folder: Bool = true, launching: Bool = false, start: Bool = false
     ) -> Bool {
         action.isEnabled(
-            repoFolderAvailable: folder, launching: launching, sheetOpen: sheet, startRunning: start
+            repoFolderAvailable: folder, launching: launching, startRunning: start
         )
     }
     return [
@@ -38,12 +38,10 @@ private func menuBarEnablementChecks() -> [Outcome] {
                     MenuBarAction.allCases.map { enabled($0, folder: false) }, [false, false, false]),
         expectEqual("menu bar enabled: Open Claude's row is disabled while a launch runs",
                     enabled(.session, launching: true), false),
-        expectEqual("menu bar enabled: Open Claude's row ignores an open sheet and a running start",
-                    enabled(.session, sheet: true, start: true), true),
+        expectEqual("menu bar enabled: Open Claude's row ignores a running start",
+                    enabled(.session, start: true), true),
         expectEqual("menu bar enabled: Start Task's row ignores a launch",
                     enabled(.start, launching: true), true),
-        expectEqual("menu bar enabled: Start Task's row is disabled while the sheet is open",
-                    enabled(.start, sheet: true), false),
         expectEqual("menu bar enabled: New Note's row is disabled while a start runs",
                     enabled(.note, start: true), false),
     ]

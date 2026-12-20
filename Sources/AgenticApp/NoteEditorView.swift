@@ -8,7 +8,7 @@ struct NoteEditorView: View {
     @Binding var isFocused: Bool
     let imageFolder: NotesFolder?
     let onPasteImage: @MainActor (NSPasteboard) -> String?
-    let onSelectionAction: ((AddTaskChoice, String, NSRange) -> Void)?
+    let onSelectionAction: (AddTaskChoice, String, NSRange) -> Void
     private let configuration: MarkdownEditorConfiguration
 
     init(
@@ -17,7 +17,7 @@ struct NoteEditorView: View {
         isFocused: Binding<Bool>,
         imageFolder: NotesFolder?,
         onPasteImage: @escaping @MainActor (NSPasteboard) -> String?,
-        onSelectionAction: ((AddTaskChoice, String, NSRange) -> Void)? = nil,
+        onSelectionAction: @escaping (AddTaskChoice, String, NSRange) -> Void,
         takesMenuCommands: Bool = true
     ) {
         _text = text
@@ -43,8 +43,8 @@ struct NoteEditorView: View {
         )
     }
 
-    private var contextMenu: ((NSMenu, NSRange) -> NSMenu)? {
-        guard let onSelectionAction else { return nil }
+    private var contextMenu: (NSMenu, NSRange) -> NSMenu {
+        let onSelectionAction = onSelectionAction
         let binding = $text
         return { menu, range in
             let text = binding.wrappedValue as NSString

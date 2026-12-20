@@ -16,7 +16,15 @@ func addFormRequestChecks() -> [Outcome] {
     let repeated = AddFormRequest(choice: .add, repoID: "b", serial: 6)
     let once = repeated.applied(to: open, available: available)
 
+    let text = AddFormRequest(choice: nil, repoID: nil, serial: 9, title: "New", body: "new")
+
     return [
+        expectEqual("add form request: text goes after what the form holds", text.description(after: "typed"), "typed\n\nnew"),
+        expectEqual("add form request: text fills a blank description", text.description(after: " "), "new"),
+        expectEqual("add form request: a request with no text keeps the description",
+                    AddFormRequest(choice: .add, repoID: nil, serial: 10).description(after: "typed"), "typed"),
+        expectEqual("add form request: a typed title is kept", text.title(after: "typed"), "typed"),
+        expectEqual("add form request: a blank title takes the request's", text.title(after: ""), "New"),
         expectEqual("add form request: a choice switches the form to it",
                     switched.choice, .note),
         expectEqual("add form request: a choice keeps the repo the form has",

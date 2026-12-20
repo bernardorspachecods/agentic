@@ -18,6 +18,7 @@ final class SidePanelModel {
     var focusRequest = 0
     var hotKeyFailed = false
     var errorMessage: String?
+    @ObservationIgnored var openDraft: @MainActor (TaskDraft) -> Void = { _ in }
 
     init(daily: TextFileModel, repos: @escaping @MainActor () -> [Repo], defaults: UserDefaults = .standard) {
         self.daily = daily
@@ -79,6 +80,23 @@ final class SidePanelModel {
         let model = TextFileModel(locate: { file }, repos: repos, recreatesMissing: false)
         editors[file.path] = model
         return model
+    }
+
+    func addSelection(in url: URL, choice: AddTaskChoice, text: String, range: NSRange) {
+        let file = SidePanelFiles.canonical(url)
+        let model = editor(for: file)
+        let isDaily = file == daily.url
+        let repo = isDaily ? DailyLocation.agenticRepo(in: repos()) : SidePanelFiles.containingRepo(for: file, in: repos())
+        let root = isDaily ? repo.map { URL(fileURLWithPath: $0.path) } : file.deletingLastPathComponent()
+        guard let root, let draft = TaskDraft.fromSelection(
+            text, root: root, repoID: isDaily ? nil : repo?.id, source: isDaily ? DailyLocation.source : file.path,
+            choice: choice,
+            removable: TaskSelection(place: .file(file), text: text, range: range, in: model.editorText)
+        ) else {
+            model.errorMessage = Strings.selectTextFirst
+            return
+        }
+        openDraft(draft)
     }
 
     func flushAll() {

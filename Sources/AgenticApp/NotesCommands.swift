@@ -27,7 +27,7 @@ struct NotesCommands: Commands {
                 model.newNoteInCurrentRepo(board)
             }
             .shortcut(.newNote, shortcuts)
-            .disabled(!notesShown || model.availableRepos.isEmpty || board.isAddPresented)
+            .disabled(!notesShown || model.availableRepos.isEmpty)
 
             Button(Strings.deleteNote) {
                 model.deleteSelected()

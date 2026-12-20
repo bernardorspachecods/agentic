@@ -101,6 +101,7 @@ let groups: [(name: String, run: () async throws -> [Outcome])] = [
     ("board repo path", { boardRepoPathChecks() }),
     ("board navigation", { boardNavigationChecks() }),
     ("add presentation", { addPresentationChecks() }),
+    ("panel placement", { panelPlacementChecks() }),
     ("add task choice", { addTaskChoiceChecks() }),
     ("add panel note", { addPanelNoteChecks() }),
     ("add repo choice", { addRepoChoiceChecks() }),

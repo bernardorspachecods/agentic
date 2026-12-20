@@ -14,7 +14,7 @@ final class NewTaskPanelController {
     }
 
     func show(choice: AddTaskChoice, repoID: String? = nil) {
-        board.beginAddTaskInPanel(choice: choice, repoID: repoID)
+        board.beginQuickAdd(choice: choice, repoID: repoID)
     }
 
     func present() {
@@ -25,7 +25,7 @@ final class NewTaskPanelController {
             return
         }
         let shape = RoundedRectangle(cornerRadius: DesignSystem.newTaskPanelCornerRadius, style: .continuous)
-        let form = BoardAddSheet(model: board, presentation: .panel)
+        let form = BoardAddSheet(model: board, presentation: board.addPresentation)
             .fixedSize()
             .background(DesignSystem.newTaskPanelBackground, in: shape)
             .clipShape(shape)
@@ -34,7 +34,7 @@ final class NewTaskPanelController {
             }
         let host = NSHostingController(rootView: form)
         panel.contentViewController = host
-        Foreground.placePanel(panel)
+        panel.recenter()
         Foreground.showPanel(panel)
     }
 
@@ -56,7 +56,7 @@ final class NewTaskPanelController {
     }
 
     private func placeChanged() {
-        guard board.addPresentation != .panel, let panel else { return }
+        guard !board.addPresentation.isOpen, let panel else { return }
         Foreground.hide(panel)
     }
 }

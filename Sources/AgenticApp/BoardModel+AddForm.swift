@@ -23,12 +23,18 @@ extension BoardModel {
     }
 
     func removeStartedSelection(_ selection: TaskSelection) {
-        if !noteLinks.removeSelectedText(selection) { reportBelow(Strings.selectionNotRemoved) }
+        if noteLinks.removeSelectedText(selection) { return }
+        // A quick form drops its message when it closes, so it needs an alert of its own.
+        if addPresentation == .quick {
+            PanelLaunchAlert.present(Strings.selectionNotRemoved)
+        } else {
+            reportBelow(Strings.selectionNotRemoved)
+        }
     }
 
     func createNote(repoID: String, text: String) {
         guard !isStarting else { return }
-        let failure = addPresentation == .panel
+        let failure = addPresentation == .quick
             ? noteLinks.createNoteFromPanel(repoID, text)
             : noteLinks.createNote(repoID, text)
         if let failure {

@@ -79,14 +79,6 @@ enum Foreground {
         setLevel(BuildChannel.current.takesForeground ? .floating : behindLevel, of: panel)
     }
 
-    static func placePanel(_ panel: NSPanel) {
-        let pointer = NSEvent.mouseLocation
-        guard let area = (NSScreen.screens.first { $0.frame.contains(pointer) } ?? NSScreen.main)?.visibleFrame else {
-            return
-        }
-        panel.setFrameOrigin(NSPoint(x: area.midX - panel.frame.width / 2, y: area.midY - panel.frame.height / 2))
-    }
-
     static func prepare(_ window: NSWindow) {
         if !BuildChannel.current.takesForeground {
             window.collectionBehavior.insert(.canJoinAllSpaces)

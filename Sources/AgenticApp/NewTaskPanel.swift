@@ -1,8 +1,10 @@
+import AgenticCore
 import AppKit
 
 @MainActor
 final class NewTaskPanel: NSPanel {
     var onCancel: (() -> Void)?
+    private var centeredAt: CGPoint?
 
     init() {
         super.init(
@@ -21,14 +23,40 @@ final class NewTaskPanel: NSPanel {
         becomesKeyOnlyIfNeeded = false
         isReleasedWhenClosed = false
         collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
-        NotificationCenter.default.addObserver(
-            self, selector: #selector(contentResized), name: NSWindow.didResizeNotification, object: self
-        )
+        let center = NotificationCenter.default
+        center.addObserver(self, selector: #selector(appResigned), name: NSApplication.didResignActiveNotification, object: nil)
+        center.addObserver(self, selector: #selector(appActivated), name: NSApplication.didBecomeActiveNotification, object: nil)
     }
 
     func fitContent(to size: CGSize) {
         guard size.width > 0, size.height > 0, contentLayoutRect.size != size else { return }
         setContentSize(size)
+    }
+
+    func recenter() {
+        let target = PanelPlacement.centered(frame.size, in: Self.pointerArea ?? frame)
+        centeredAt = PanelPlacement.topCenter(target)
+        super.setFrame(target, display: false)
+    }
+
+    override func setFrame(_ frameRect: NSRect, display flag: Bool) {
+        guard frameRect.size != frame.size else {
+            super.setFrame(frameRect, display: flag)
+            return
+        }
+        let target: NSRect
+        if PanelPlacement.isMoved(frame, from: centeredAt) {
+            target = PanelPlacement.resized(frame, to: frameRect.size, in: screen?.visibleFrame ?? frameRect)
+        } else {
+            target = PanelPlacement.centered(frameRect.size, in: Self.pointerArea ?? frameRect)
+            centeredAt = PanelPlacement.topCenter(target)
+        }
+        super.setFrame(target, display: flag)
+    }
+
+    private static var pointerArea: NSRect? {
+        let pointer = NSEvent.mouseLocation
+        return (NSScreen.screens.first { $0.frame.contains(pointer) } ?? NSScreen.main)?.visibleFrame
     }
 
     override var canBecomeKey: Bool { true }
@@ -45,11 +73,17 @@ final class NewTaskPanel: NSPanel {
 
     override func resignKey() {
         super.resignKey()
+        // Stays above the main window while the app is in front.
+        guard attachedSheet == nil, !NSApp.isActive else { return }
+        Foreground.demotePanel(self)
+    }
+
+    @objc private func appResigned() {
         guard attachedSheet == nil else { return }
         Foreground.demotePanel(self)
     }
 
-    @objc private func contentResized() {
-        Foreground.placePanel(self)
+    @objc private func appActivated() {
+        Foreground.floatPanel(self)
     }
 }

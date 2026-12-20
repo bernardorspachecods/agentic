@@ -43,7 +43,13 @@ struct AgenticMain: App {
         let boardModel = BoardModel(repos: { repos.repos })
         let sectionModel = SectionModel()
         boardModel.noteLinks = BoardNoteLinks(
-            removeSelectedText: { [notes] in notes.removeStartedSelection($0) },
+            removeSelectedText: { [notes, sideModel] selection in
+                // `editor(for:)` returns the Daily model for daily.md.
+                if case .file(let url) = selection.place {
+                    return sideModel.editor(for: url).removeSelection(selection, in: url)
+                }
+                return notes.removeStartedSelection(selection)
+            },
             createNote: { [notes, sectionModel] repoID, text in
                 let failure = notes.createNoteFromBoard(in: repoID, text: text)
                 if failure == nil { sectionModel.select(.notes) }
@@ -53,6 +59,12 @@ struct AgenticMain: App {
         )
         boardModel.openSessionInFolder = { [repos] launch, folder in repos.openSession(launch, folder: folder) }
         _board = State(initialValue: boardModel)
+        sideModel.openDraft = { draft in
+            Task {
+                await boardModel.reload()
+                boardModel.beginQuickAdd(draft)
+            }
+        }
         let taskPanel = NewTaskPanelController(board: boardModel)
         boardModel.showNewTaskPanel = { [weak taskPanel] in taskPanel?.present() }
         newTaskPanel = taskPanel

@@ -163,7 +163,7 @@ final class SidePanelController {
     private func returnHoverFocus() {
         guard let prior = hoverFocus else { return }
         hoverFocus = nil
-        guard panel.isKeyWindow || !panel.isVisible else { return }
+        guard panel.isKeyWindow || (!panel.isVisible && !(NSApp.keyWindow is NewTaskPanel)) else { return }
         if let window = prior.window, window.isVisible {
             window.makeKeyAndOrderFront(nil)
         } else {

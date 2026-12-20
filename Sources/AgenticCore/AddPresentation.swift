@@ -1,17 +1,19 @@
+/// Where the open add form came from. It is always the same floating window.
 public enum AddPresentation: Equatable, Sendable {
     case none
-    case sheet
-    case panel
+    /// Opened from the main window.
+    case window
+    /// Opened from the menu bar or the side panel, where the main window may be closed.
+    case quick
 
     public enum Request: Equatable, Sendable {
-        case sheet
-        case panel
+        case window
+        case quick
     }
 
     public enum Outcome: Equatable, Sendable {
-        case openSheet
-        case openPanel
-        case showPanel
+        case open(AddPresentation)
+        case show
         case ignore
     }
 
@@ -22,9 +24,8 @@ public enum AddPresentation: Equatable, Sendable {
     public func outcome(for request: Request, isStarting: Bool) -> Outcome {
         if isStarting { return .ignore }
         switch self {
-        case .none: return request == .sheet ? .openSheet : .openPanel
-        case .panel: return .showPanel
-        case .sheet: return .ignore
+        case .none: return .open(request == .window ? .window : .quick)
+        case .window, .quick: return .show
         }
     }
 
@@ -35,23 +36,23 @@ public enum AddPresentation: Equatable, Sendable {
     public var offeredChoices: [AddTaskChoice] {
         switch self {
         case .none: []
-        case .sheet, .panel: [.note, .add, .start, .session]
+        case .window, .quick: [.note, .add, .start, .session]
         }
     }
 
     public func canSubmitNote(hasRepository: Bool, text: String) -> Bool {
         switch self {
         case .none: false
-        case .sheet: hasRepository
-        case .panel: hasRepository && !NoteRules.isBlank(text)
+        case .window: hasRepository
+        case .quick: hasRepository && !NoteRules.isBlank(text)
         }
     }
 
     public func showsNoteDescription(kept: Bool) -> Bool {
         switch self {
         case .none: false
-        case .sheet: kept
-        case .panel: true
+        case .window: kept
+        case .quick: true
         }
     }
 

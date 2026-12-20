@@ -103,9 +103,7 @@ struct BoardAddSheet: View {
             details = model.addDraft?.body ?? ""
             keepsDescription = choice == .note && !NoteRules.isBlank(details)
             applyPrefill()
-            if presentation == .panel {
-                if let request = model.addFormRequest { applyRequest(request) } else { focusField(for: choice) }
-            }
+            if let request = model.addFormRequest { applyRequest(request) } else { focusField(for: choice) }
         }
         .onChange(of: choice) { _, new in
             applyPrefill()
@@ -113,7 +111,7 @@ struct BoardAddSheet: View {
             if new == .session { detailsFocusRequest = 0 }
         }
         .onChange(of: model.addFormRequest) { _, request in
-            if presentation == .panel, let request { applyRequest(request) }
+            if let request { applyRequest(request) }
         }
     }
 
@@ -123,6 +121,8 @@ struct BoardAddSheet: View {
         )
         choice = result.choice
         repoSelection = result.repoSelection
+        title = request.title(after: title)
+        details = request.description(after: details)
         if request.repoID != nil {
             folderPickGeneration += 1
             isChoosingFolder = false
@@ -153,6 +153,10 @@ struct BoardAddSheet: View {
     private var heading: some View {
         Text(headingName)
             .textRole(.captionSecondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .gesture(WindowDragGesture())
+            .allowsWindowActivationEvents(true)
     }
 
     private var headingName: String {
@@ -181,7 +185,7 @@ struct BoardAddSheet: View {
     }
 
     private var descriptionRequired: Bool {
-        choice == .start || (choice == .note && presentation == .panel)
+        choice == .start || (choice == .note && presentation == .quick)
     }
 
     private var isSubmittable: Bool {

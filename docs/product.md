@@ -50,7 +50,8 @@ Agentic is a small Mac app for one owner. It keeps notes and a backlog in their 
 - It shows daily.md (the same text as the main window's Daily) or a Markdown or plain-text file the owner adds in Settings, Side Panel. The header switches files and pins the panel. Removing a file from the list never touches it.
 - A file that no longer exists shows "File not found" and is never created again. Image paste works only for a file at the root of an added repository.
 - Settings turns the panel off, which also unregisters its global shortcut. It is on by default.
-- Gap: the panel has no board actions, no resizing and no other screen edge.
+- Right-clicking selected text offers New To-do and Start Task, as in the main window.
+- Gap: the panel has no resizing and no other screen edge.
 
 ## Board
 
@@ -62,6 +63,7 @@ Agentic is a small Mac app for one owner. It keeps notes and a backlog in their 
 
 ## Starting sessions
 
+- The New and Start form is one floating window, wherever it is opened from. It opens centered and stays where the owner drags it. It stays above the main window while the app is in front. Text sent to an open form is added after what it already holds.
 - Starting a task runs through `bkf`. Its prompt carries the entry's text and any extra text the owner adds. The prompt names no implementer.
 - The form closes as soon as the session exists. Attaching and placing the iTerm window come afterwards. A problem there shows in an alert, because the session is already running and a retry would open another one.
 - A launch that fails before the session exists keeps the form open with everything typed and the error shown inside it.

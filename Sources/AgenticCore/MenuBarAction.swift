@@ -23,9 +23,9 @@ public enum MenuBarAction: String, CaseIterable, Equatable, Sendable {
 }
 
 extension MenuBarAction {
-    public func isEnabled(repoFolderAvailable: Bool, launching: Bool, sheetOpen: Bool, startRunning: Bool) -> Bool {
+    public func isEnabled(repoFolderAvailable: Bool, launching: Bool, startRunning: Bool) -> Bool {
         guard repoFolderAvailable else { return false }
-        if self != .session && (sheetOpen || startRunning) { return false }
+        if self != .session && startRunning { return false }
         return !(self == .session && launching)
     }
 }

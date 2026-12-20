@@ -109,7 +109,6 @@ struct MenuBarPanel: View {
         action.isEnabled(
             repoFolderAvailable: folderAvailable,
             launching: repos.isLaunching,
-            sheetOpen: board.addPresentation == .sheet,
             startRunning: board.isStarting
         )
     }

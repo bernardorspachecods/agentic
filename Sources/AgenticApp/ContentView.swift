@@ -62,9 +62,6 @@ struct ContentView: View {
         .onChange(of: sections.selected) { old, _ in
             if old == .notes { daily.flush() }
         }
-        .sheet(isPresented: addIsPresented) {
-            BoardAddSheet(model: board, presentation: .sheet)
-        }
         .alert(Strings.errorTitle, isPresented: messageIsPresented) {
             Button(Strings.okButton) { board.dismissMessage() }
         } message: {
@@ -127,13 +124,6 @@ struct ContentView: View {
 
     private var sectionBinding: Binding<AppSection> {
         Binding(get: { sections.selected }, set: { sections.select($0) })
-    }
-
-    private var addIsPresented: Binding<Bool> {
-        Binding(
-            get: { board.isAddPresented },
-            set: { if !$0 { board.cancelAddTask() } }
-        )
     }
 
     private var messageIsPresented: Binding<Bool> {
