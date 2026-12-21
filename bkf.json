@@ -6,10 +6,47 @@
     "off": "this repository has no pnpm scripts for a launched unit to run outside its sandbox"
   },
   "check": {
-    "version": 1,
+    "version": 2,
+    "budgets": {
+      "fast": 60,
+      "full": 120
+    },
+    "tests": {
+      "max_files": 5,
+      "kinds": {
+        "runner": {
+          "files": [
+            "Sources/AgenticFoundationRunner/*.swift"
+          ],
+          "run": "swift build && swift run AgenticFoundationRunner {files}"
+        }
+      }
+    },
     "steps": {
-      "all": {
-        "run": "scripts/check.sh",
+      "swift": {
+        "kind": "runner",
+        "inputs": [
+          "Package.swift",
+          "Package.resolved",
+          "Sources",
+          "Resources"
+        ]
+      },
+      "limits": {
+        "run": "scripts/check-file-size.sh && scripts/check-function-size.sh && scripts/check-style.sh",
+        "inputs": [
+          "Sources",
+          "scripts"
+        ]
+      },
+      "scripts": {
+        "run": "scripts/check-install-guard.sh && scripts/check-restart.sh",
+        "inputs": [
+          "scripts"
+        ]
+      },
+      "documents": {
+        "run": "bkf validate .",
         "inputs": [
           "Package.swift",
           "Package.resolved",

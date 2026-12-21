@@ -23,7 +23,7 @@ swift build
 scripts/build-app.sh debug      # creates .build/debug/Agentic.app
 bkf open dev                    # rebuilds and reopens this checkout's debug app
 bkf open install                # installs this checkout's release build in /Applications
-scripts/check.sh                # every check that runs on this machine
+bkf check                       # every check that runs on this machine
 ```
 
 Repository conventions and the document map start at [MAP.md](MAP.md).

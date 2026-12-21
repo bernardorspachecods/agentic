@@ -77,7 +77,7 @@ Open questions and risks:
 - What happens when the same note is edited on the phone and on the Mac at once must be
   checked against the current "Changes made outside the app" rule in
   [product.md](/docs/product.md), not assumed.
-- An iOS app needs an Xcode project or a generator such as XcodeGen; `scripts/check.sh`
+- An iOS app needs an Xcode project or a generator such as XcodeGen; `bkf check`
   covers macOS only, so shared logic stays checked by the runner on the Mac.
 - The HTTP server is either a minimal one on `Network.framework` or a dependency such as
   Hummingbird; the repository has one dependency today.
