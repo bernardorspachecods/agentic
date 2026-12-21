@@ -10,6 +10,8 @@ final class SidePanelModel {
     private let defaults: UserDefaults
     @ObservationIgnored private var editors: [String: TextFileModel] = [:]
     private(set) var added: [URL]
+    private(set) var sections: [RepoSection] = []
+    @ObservationIgnored private var noteFiles: [NoteKey: URL] = [:]
     private var storedSelection: String?
     var isEnabled: Bool {
         didSet { defaults.set(isEnabled, forKey: SettingsKeys.sidePanelEnabled) }
@@ -30,6 +32,7 @@ final class SidePanelModel {
         added = (defaults.stringArray(forKey: SettingsKeys.sidePanelAdded) ?? [])
             .map { SidePanelFiles.canonical(URL(fileURLWithPath: $0)) }
         storedSelection = defaults.string(forKey: SettingsKeys.sidePanelSelected)
+        refreshNotes()
     }
 
     var files: [URL] {
@@ -37,7 +40,41 @@ final class SidePanelModel {
     }
 
     var selectedURL: URL? {
-        SidePanelFiles.selected(stored: storedSelection.map { URL(fileURLWithPath: $0) }, listed: files)
+        SidePanelFiles.selected(stored: storedSelection.map { URL(fileURLWithPath: $0) },
+                                listed: files + Array(noteFiles.values))
+    }
+
+    func noteFile(_ key: NoteKey) -> URL? {
+        noteFiles[key]
+    }
+
+    func refreshNotes() {
+        let library = RepoNotesLibrary(repos: repos())
+        sections = library.sections(matching: "")
+        noteFiles = [:]
+        for section in sections {
+            guard let folder = try? library.folder(for: section.repo.id) else { continue }
+            for note in section.notes {
+                let file = SidePanelFiles.canonical(folder.fileURL(for: note.id))
+                noteFiles[NoteKey(repoID: section.repo.id, noteID: note.id)] = file
+            }
+        }
+    }
+
+    func newNote() {
+        let repos = repos()
+        guard let repoID = SidePanelFiles.newNoteRepoID(selected: selectedURL, repos: repos) else {
+            errorMessage = Strings.createFailed
+            return
+        }
+        do {
+            let folder = try RepoNotesLibrary(repos: repos).folder(for: repoID)
+            let file = SidePanelFiles.canonical(folder.fileURL(for: try folder.create()))
+            refreshNotes()
+            select(file)
+        } catch {
+            errorMessage = Strings.createFailed
+        }
     }
 
     var selectedEditor: TextFileModel? {

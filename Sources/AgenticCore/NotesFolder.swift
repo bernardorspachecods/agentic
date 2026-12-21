@@ -79,7 +79,7 @@ public struct NotesFolder: Sendable {
         }
     }
 
-    func fileURL(for id: String) -> URL {
+    public func fileURL(for id: String) -> URL {
         root.appendingPathComponent("\(id).\(NoteRules.noteExtension)")
     }
 

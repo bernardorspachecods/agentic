@@ -100,6 +100,7 @@ final class SidePanelController {
         panelFrame = target
         pointerHasEntered = false
         panel.setFrame(target, display: false)
+        side.refreshNotes()
         Foreground.showSidePanel(panel, takesFocus: takesFocus)
         if takesFocus {
             side.focusRequest += 1

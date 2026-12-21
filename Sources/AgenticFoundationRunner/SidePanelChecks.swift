@@ -134,3 +134,36 @@ func noteSaveChecks() -> [Outcome] {
                     Sync.save(loaded: nil, editor: "", disk: nil, recreatesMissing: true), .unchanged),
     ]
 }
+
+func sidePanelNewNoteChecks() throws -> [Outcome] {
+    try withSandbox { base in
+        let agentic = base.appendingPathComponent("agentic", isDirectory: true)
+        let docs = base.appendingPathComponent("docs", isDirectory: true)
+        try FileManager.default.createDirectory(at: agentic, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: docs, withIntermediateDirectories: true)
+        let agenticRepo = Repo(id: "agentic", name: "agentic", path: agentic.path)
+        let docsRepo = Repo(id: "docs", name: "docs", path: docs.path)
+        let missing = Repo(id: "missing", name: "missing", path: base.appendingPathComponent("missing").path)
+        let loose = base.appendingPathComponent("loose.md")
+        let inDocs = docs.appendingPathComponent("notes.md")
+
+        var outcomes = [Outcome]()
+        outcomes.append(expectEqual("side panel new note: a selected file inside a repo picks that repo",
+                                    SidePanelFiles.newNoteRepoID(selected: inDocs, repos: [agenticRepo, docsRepo]), "docs"))
+        outcomes.append(expectEqual("side panel new note: a selected file outside every repo picks the agentic repo",
+                                    SidePanelFiles.newNoteRepoID(selected: loose, repos: [docsRepo, agenticRepo]), "agentic"))
+        outcomes.append(expectEqual("side panel new note: no selection picks the agentic repo",
+                                    SidePanelFiles.newNoteRepoID(selected: nil, repos: [docsRepo, agenticRepo]), "agentic"))
+        outcomes.append(expectEqual("side panel new note: no agentic repo picks the first available repo",
+                                    SidePanelFiles.newNoteRepoID(selected: loose, repos: [missing, docsRepo]), "docs"))
+        outcomes.append(expectEqual("side panel new note: no available repo gives nil",
+                                    SidePanelFiles.newNoteRepoID(selected: inDocs, repos: [missing]), nil))
+
+        let folder = NotesFolder(root: docs, scheme: .repoNotes)
+        let id = try folder.create()
+        outcomes.append(expect("side panel new note: a created note exists at its fileURL(for:)",
+                               FileManager.default.fileExists(atPath: folder.fileURL(for: id).path),
+                               "no file at \(folder.fileURL(for: id).path)"))
+        return outcomes
+    }
+}

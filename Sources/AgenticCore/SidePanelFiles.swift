@@ -39,6 +39,17 @@ public enum SidePanelFiles {
         return repos.filter { path.hasPrefix(root($0) + "/") }.max { root($0).count < root($1).count }
     }
 
+    public static func newNoteRepoID(selected: URL?, repos: [Repo]) -> String? {
+        let available = repos.filter(\.isAvailable)
+        if let selected, let repo = containingRepo(for: selected, in: available) {
+            return repo.id
+        }
+        if let agentic = DailyLocation.agenticRepo(in: available) {
+            return agentic.id
+        }
+        return available.first?.id
+    }
+
     public static func repoRoot(for file: URL, in repos: [Repo]) -> Repo? {
         let folder = canonical(file).deletingLastPathComponent().path
         return repos.first { canonical(URL(fileURLWithPath: $0.path, isDirectory: true)).path == folder }

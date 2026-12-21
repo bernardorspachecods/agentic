@@ -92,6 +92,8 @@ enum DesignSystem {
     static let sidePanelTabColor: NSColor = .systemGray
     static let sidePanelBackground: Color = Color(nsColor: .windowBackgroundColor)
     static let sidePanelHeaderPadding: CGFloat = Space.sm
+    static let sidePanelLogoSize: CGFloat = 20
+    static let sidePanelSidebarHeight: CGFloat = 240
     static let gridDropZoneCornerRadius: CGFloat = Space.sm
     static let gridDropZoneBorderWidth: CGFloat = Space.hairline
     static let gridDropZoneBorder: Color = .accentColor

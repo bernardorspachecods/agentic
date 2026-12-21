@@ -3,10 +3,12 @@ import SwiftUI
 
 struct SidePanelView: View {
     @Bindable var side: SidePanelModel
+    @State private var expansion = RepoExpansion()
 
     var body: some View {
         VStack(spacing: DesignSystem.Space.none) {
             header
+            SidePanelSidebar(side: side, expansion: expansion)
             Divider()
             content
         }
@@ -31,7 +33,16 @@ struct SidePanelView: View {
 
     private var header: some View {
         HStack(spacing: DesignSystem.Space.sm) {
-            fileMenu
+            Image(nsImage: NSApp.applicationIconImage)
+                .resizable()
+                .frame(width: DesignSystem.sidePanelLogoSize, height: DesignSystem.sidePanelLogoSize)
+                .accessibilityHidden(true)
+            Button(Strings.newNote, systemImage: "plus") {
+                side.newNote()
+            }
+            .labelStyle(.iconOnly)
+            .buttonStyle(.borderless)
+            .help(Strings.newNote)
             Spacer()
             Button(pinTitle, systemImage: side.pinned ? "pin.fill" : "pin") {
                 side.pinned.toggle()
@@ -41,27 +52,6 @@ struct SidePanelView: View {
             .help(pinTitle)
         }
         .padding(DesignSystem.sidePanelHeaderPadding)
-    }
-
-    private var fileMenu: some View {
-        let urls = side.files
-        let titles = SidePanelFiles.menuTitles(for: urls)
-        return Menu {
-            ForEach(urls.indices, id: \.self) { index in
-                Button(titles[index]) { side.select(urls[index]) }
-            }
-        } label: {
-            Text(selectedTitle(urls: urls, titles: titles))
-        }
-        .menuStyle(.borderlessButton)
-        .fixedSize()
-    }
-
-    private func selectedTitle(urls: [URL], titles: [String]) -> String {
-        guard let selected = side.selectedURL, let index = urls.firstIndex(of: selected) else {
-            return Strings.sidePanelNoFiles
-        }
-        return titles[index]
     }
 
     private var pinTitle: String {

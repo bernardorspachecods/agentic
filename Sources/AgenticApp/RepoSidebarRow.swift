@@ -6,6 +6,7 @@ struct RepoSidebarRow: View {
     let isExpanded: Bool
     let hasChildren: Bool
     var toggle: (() -> Void)?
+    var showsCount = true
 
     private var chevron: some View {
         Button {
@@ -34,9 +35,11 @@ struct RepoSidebarRow: View {
             Text(title)
                 .textRole(.body)
                 .lineLimit(1)
-            Spacer()
-            Text("\(count)")
-                .textRole(.captionSecondary)
+            if showsCount {
+                Spacer()
+                Text("\(count)")
+                    .textRole(.captionSecondary)
+            }
         }
     }
 }

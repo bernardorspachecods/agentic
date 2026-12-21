@@ -37,6 +37,7 @@ let groups: [(name: String, run: () async throws -> [Outcome])] = [
     ("note sync decision", noteSyncChecks),
     ("note save decision", { noteSaveChecks() }),
     ("side panel list", sidePanelListChecks),
+    ("side panel new note", sidePanelNewNoteChecks),
     ("side panel selection", { sidePanelSelectionChecks() }),
     ("side panel titles", { sidePanelTitleChecks() }),
     ("side panel root", sidePanelRootChecks),

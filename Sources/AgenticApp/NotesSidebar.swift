@@ -80,7 +80,7 @@ struct NotesSidebar: View {
     }
 }
 
-private struct DailyRow: View {
+struct DailyRow: View {
     var body: some View {
         HStack(spacing: DesignSystem.repoRowSpacing) {
             Image(systemName: "chevron.right")
@@ -96,7 +96,7 @@ private struct DailyRow: View {
     }
 }
 
-private struct NoteRow: View {
+struct NoteRow: View {
     let title: String
 
     var body: some View {
