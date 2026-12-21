@@ -61,20 +61,11 @@ final class SidePanelModel {
         }
     }
 
-    func newNote() {
-        let repos = repos()
-        guard let repoID = SidePanelFiles.newNoteRepoID(selected: selectedURL, repos: repos) else {
-            errorMessage = Strings.createFailed
-            return
-        }
-        do {
-            let folder = try RepoNotesLibrary(repos: repos).folder(for: repoID)
-            let file = SidePanelFiles.canonical(folder.fileURL(for: try folder.create()))
-            refreshNotes()
-            select(file)
-        } catch {
-            errorMessage = Strings.createFailed
-        }
+    func beginNewNote() {
+        let repoID = SidePanelFiles.newNoteRepoID(selected: selectedURL, repos: repos())
+        openDraft(TaskDraft(
+            repoID: repoID, title: "", body: "", source: TaskDraft.manualSource, choice: .note
+        ))
     }
 
     var selectedEditor: TextFileModel? {

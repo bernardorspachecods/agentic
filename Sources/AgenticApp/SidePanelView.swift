@@ -41,7 +41,7 @@ struct SidePanelView: View {
                 .frame(width: DesignSystem.sidePanelLogoSize, height: DesignSystem.sidePanelLogoSize)
                 .accessibilityHidden(true)
             Button(Strings.newNote, systemImage: "plus") {
-                side.newNote()
+                side.beginNewNote()
             }
             .labelStyle(.iconOnly)
             .buttonStyle(.borderless)
