@@ -40,7 +40,9 @@ struct SidePanelSidebar: View {
                 }
             }
         }
-        .frame(height: DesignSystem.sidePanelSidebarHeight)
+        .listStyle(.sidebar)
+        .frame(width: DesignSystem.sidePanelSidebarWidth)
+        .frame(maxHeight: .infinity)
     }
 
     private var rows: [SidebarRow] {

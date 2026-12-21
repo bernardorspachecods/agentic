@@ -8,9 +8,11 @@ struct SidePanelView: View {
     var body: some View {
         VStack(spacing: DesignSystem.Space.none) {
             header
-            SidePanelSidebar(side: side, expansion: expansion)
-            Divider()
-            content
+            HStack(spacing: DesignSystem.Space.none) {
+                SidePanelSidebar(side: side, expansion: expansion)
+                Divider()
+                content
+            }
         }
         .frame(width: DesignSystem.sidePanelWidth)
         .frame(maxHeight: .infinity)
@@ -25,9 +27,10 @@ struct SidePanelView: View {
                          takesMenuCommands: false,
                          onSelectionAction: { side.addSelection(in: url, choice: $0, text: $1, range: $2) })
                 .id(url)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             QuietEmptyState(title: Strings.sidePanelNoFiles)
-                .frame(maxHeight: .infinity)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 

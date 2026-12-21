@@ -85,7 +85,7 @@ enum DesignSystem {
 
     static let settingsShortcutListHeight: CGFloat = 460
 
-    static let sidePanelWidth: CGFloat = 380
+    static let sidePanelWidth: CGFloat = 600
     static let sidePanelTabWidth: CGFloat = 8
     static let sidePanelTabHeight: CGFloat = 96
     static let sidePanelTabCornerRadius: CGFloat = Space.xs
@@ -93,7 +93,7 @@ enum DesignSystem {
     static let sidePanelBackground: Color = Color(nsColor: .windowBackgroundColor)
     static let sidePanelHeaderPadding: CGFloat = Space.sm
     static let sidePanelLogoSize: CGFloat = 20
-    static let sidePanelSidebarHeight: CGFloat = 240
+    static let sidePanelSidebarWidth: CGFloat = 170
     static let gridDropZoneCornerRadius: CGFloat = Space.sm
     static let gridDropZoneBorderWidth: CGFloat = Space.hairline
     static let gridDropZoneBorder: Color = .accentColor
