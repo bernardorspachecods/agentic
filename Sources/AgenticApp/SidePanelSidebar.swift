@@ -41,6 +41,7 @@ struct SidePanelSidebar: View {
             }
         }
         .listStyle(.sidebar)
+        .contentMargins(.top, DesignSystem.sidePanelSidebarTopInset, for: .scrollContent)
         .frame(width: DesignSystem.sidePanelSidebarWidth)
         .frame(maxHeight: .infinity)
     }

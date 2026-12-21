@@ -94,6 +94,7 @@ enum DesignSystem {
     static let sidePanelHeaderPadding: CGFloat = Space.sm
     static let sidePanelLogoSize: CGFloat = 20
     static let sidePanelSidebarWidth: CGFloat = 170
+    static let sidePanelSidebarTopInset: CGFloat = Space.lg
     static let gridDropZoneCornerRadius: CGFloat = Space.sm
     static let gridDropZoneBorderWidth: CGFloat = Space.hairline
     static let gridDropZoneBorder: Color = .accentColor

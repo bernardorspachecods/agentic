@@ -6,10 +6,11 @@ struct SidePanelView: View {
     @State private var expansion = RepoExpansion()
 
     var body: some View {
-        VStack(spacing: DesignSystem.Space.none) {
-            header
-            HStack(spacing: DesignSystem.Space.none) {
-                SidePanelSidebar(side: side, expansion: expansion)
+        HStack(spacing: DesignSystem.Space.none) {
+            SidePanelSidebar(side: side, expansion: expansion)
+            Divider()
+            VStack(spacing: DesignSystem.Space.none) {
+                header
                 Divider()
                 content
             }
@@ -40,13 +41,13 @@ struct SidePanelView: View {
                 .resizable()
                 .frame(width: DesignSystem.sidePanelLogoSize, height: DesignSystem.sidePanelLogoSize)
                 .accessibilityHidden(true)
+            Spacer()
             Button(Strings.newNote, systemImage: "plus") {
                 side.beginNewNote()
             }
             .labelStyle(.iconOnly)
             .buttonStyle(.borderless)
             .help(Strings.newNote)
-            Spacer()
             Button(pinTitle, systemImage: side.pinned ? "pin.fill" : "pin") {
                 side.pinned.toggle()
             }
