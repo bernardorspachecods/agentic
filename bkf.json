@@ -2,9 +2,6 @@
   "worktree": {
     "off": "sessions need no preparation: swift build fetches the pinned dependencies by itself"
   },
-  "bridge": {
-    "off": "this repository has no pnpm scripts for a launched unit to run outside its sandbox"
-  },
   "check": {
     "version": 2,
     "budgets": {
