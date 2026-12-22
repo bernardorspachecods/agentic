@@ -32,9 +32,9 @@ func repoNotesSectionChecks() throws -> [Outcome] {
     try withSandbox { base in
         let fixture = try LibraryFixture(base: base)
         let library = fixture.library
-        let sections = library.sections(matching: "")
-        var outcomes = [
-            expectEqual("a blank query shows every available repo, also one with no notes, in list order",
+        let sections = library.sections()
+        return [
+            expectEqual("every available repo has a section, also one with no notes, in list order",
                         sections.map(\.repo.id), ["b2", "e3", "a1"]),
             expectEqual("a repo with no notes has an empty section", sections.first { $0.repo.id == "e3" }?.notes, []),
             expect("a repo whose folder is gone has no section", !sections.contains { $0.repo.id == "g4" }),
@@ -44,21 +44,6 @@ func repoNotesSectionChecks() throws -> [Outcome] {
             expectEqual("available repos keep list order and leave out the gone one",
                         library.availableRepos.map(\.id), ["b2", "e3", "a1"]),
         ]
-        let second = library.sections(matching: "second")
-        outcomes.append(expectEqual("a query that matches one repo hides the other sections",
-                                    second.map(\.repo.id), ["a1"]))
-        outcomes.append(expectEqual("a query keeps only the matching notes of a section",
-                                    second.first?.notes.map(\.id), ["notes2"]))
-        outcomes.append(expectEqual("a query matches across repos", library.sections(matching: "plan").map(\.repo.id),
-                                    ["b2", "a1"]))
-        outcomes.append(expect("a query with no match gives no sections", library.sections(matching: "zzz").isEmpty))
-        outcomes.append(expectEqual("a whitespace-only query is a blank query",
-                                    library.sections(matching: " \t ").map(\.repo.id), ["b2", "e3", "a1"]))
-        outcomes.append(expect("a non-blank query hides a repo with no notes",
-                               !library.sections(matching: "plan").contains { $0.repo.id == "e3" }))
-        outcomes.append(expectEqual("a query can match a note name",
-                                    library.sections(matching: "NOTES2").map(\.repo.id), ["a1"]))
-        return outcomes
     }
 }
 
@@ -109,38 +94,9 @@ func repoNotesUnreadableChecks() throws -> [Outcome] {
         let library = fixture.library
         return [
             expectEqual("an unreadable repo gets no section and the others stay",
-                        library.sections(matching: "").map(\.repo.id), ["b2", "e3"]),
+                        library.sections().map(\.repo.id), ["b2", "e3"]),
             expectEqual("an unreadable repo gives no stamps and the others stay",
                         Set(library.stamps().keys.map(\.repoID)), Set(["b2"])),
-            expectEqual("a query still works with an unreadable repo",
-                        library.sections(matching: "plan").map(\.repo.id), ["b2"]),
-        ]
-    }
-}
-
-func repoNotesNewNoteChecks() throws -> [Outcome] {
-    try withSandbox { base in
-        let fixture = try LibraryFixture(base: base)
-        let library = fixture.library
-        let inBeta = NoteKey(repoID: "b2", noteID: "notes")
-        let inGone = NoteKey(repoID: "g4", noteID: "notes")
-        let inUnknown = NoteKey(repoID: "zz", noteID: "notes")
-        let one = RepoNotesLibrary(repos: [fixture.alpha, fixture.gone])
-        let none = RepoNotesLibrary(repos: [fixture.gone])
-        return [
-            expectEqual("new note goes to the selection's repo", library.repoIDForNewNote(selection: inBeta), "b2"),
-            expectEqual("new note with no selection and several repos has no target",
-                        library.repoIDForNewNote(selection: nil), nil),
-            expectEqual("new note with a selection in a repo that is gone has no target among several",
-                        library.repoIDForNewNote(selection: inGone), nil),
-            expectEqual("new note with a selection in an unknown repo has no target among several",
-                        library.repoIDForNewNote(selection: inUnknown), nil),
-            expectEqual("new note goes to the only available repo", one.repoIDForNewNote(selection: nil), "a1"),
-            expectEqual("new note goes to the only available repo when the selection's repo is gone",
-                        one.repoIDForNewNote(selection: inGone), "a1"),
-            expectEqual("new note with no available repo has no target", none.repoIDForNewNote(selection: nil), nil),
-            expectEqual("new note with no repos at all has no target",
-                        RepoNotesLibrary(repos: []).repoIDForNewNote(selection: inBeta), nil),
         ]
     }
 }

@@ -1,12 +1,6 @@
 public enum AddPresentation: Equatable, Sendable {
     case none
-    case window
     case quick
-
-    public enum Request: Equatable, Sendable {
-        case window
-        case quick
-    }
 
     public enum Outcome: Equatable, Sendable {
         case open(AddPresentation)
@@ -18,39 +12,27 @@ public enum AddPresentation: Equatable, Sendable {
         self != .none
     }
 
-    public func outcome(for request: Request, isStarting: Bool) -> Outcome {
+    public func outcome(isStarting: Bool) -> Outcome {
         if isStarting { return .ignore }
         switch self {
-        case .none: return .open(request == .window ? .window : .quick)
-        case .window, .quick: return .show
+        case .none: return .open(.quick)
+        case .quick: return .show
         }
-    }
-
-    public func showsMessageInWindow(hasMessage: Bool, boardSheetOpen: Bool) -> Bool {
-        hasMessage && self == .none && !boardSheetOpen
     }
 
     public var offeredChoices: [AddTaskChoice] {
         switch self {
         case .none: []
-        case .window, .quick: [.note, .add, .start, .session]
+        case .quick: [.note, .add, .start, .session]
         }
     }
 
     public func canSubmitNote(hasRepository: Bool, text: String) -> Bool {
-        switch self {
-        case .none: false
-        case .window: hasRepository
-        case .quick: hasRepository && !NoteRules.isBlank(text)
-        }
+        self == .quick && hasRepository && !NoteRules.isBlank(text)
     }
 
-    public func showsNoteDescription(kept: Bool) -> Bool {
-        switch self {
-        case .none: false
-        case .window: kept
-        case .quick: true
-        }
+    public var showsNoteDescription: Bool {
+        self == .quick
     }
 
     public func openingChoice(requested: AddTaskChoice?, remembered: AddTaskChoice?) -> AddTaskChoice {

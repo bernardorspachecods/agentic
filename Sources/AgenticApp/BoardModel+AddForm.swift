@@ -4,8 +4,7 @@ import Foundation
 extension BoardModel {
     func openingAddRepoID(for draft: TaskDraft?) -> String? {
         AddRepoChoice.defaultRepoID(
-            draft: draft?.repoID, selected: selectedRepoID, remembered: BoardStartMemory.addRepoID(),
-            available: availableRepos.map(\.id)
+            draft: draft?.repoID, remembered: BoardStartMemory.addRepoID(), available: availableRepos.map(\.id)
         )
     }
 
@@ -24,11 +23,7 @@ extension BoardModel {
 
     func removeStartedSelection(_ selection: TaskSelection) {
         if noteLinks.removeSelectedText(selection) { return }
-        if addPresentation == .quick {
-            PanelLaunchAlert.present(Strings.selectionNotRemoved)
-        } else {
-            reportBelow(Strings.selectionNotRemoved)
-        }
+        PanelLaunchAlert.present(Strings.selectionNotRemoved)
     }
 
     func createNote(repoID: String, text: String) {

@@ -3,7 +3,7 @@ import AppKit
 
 @MainActor
 enum Foreground {
-    private static let stayBehind = StayBehind(channel: BuildChannel.current, arguments: CommandLine.arguments)
+    private static let stayBehind = StayBehind(channel: BuildChannel.current)
     private static let behindLevel = NSWindow.Level(rawValue: StayBehind.behindLevel)
 
     static func armAtLaunch() {

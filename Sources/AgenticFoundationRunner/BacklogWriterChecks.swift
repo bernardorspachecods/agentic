@@ -7,7 +7,7 @@ func backlogWriterChecks() throws -> [Outcome] {
         let file = root.appendingPathComponent("backlog.md")
         let source = "# Intro\nKeep this byte for byte.\n\n### First\nfirst body\n\n## Group\nstays too\n\n### Last\nlast body\n"
         try write(file, source)
-        let entries = BacklogReader.entries(repoRoot: root)
+        let entries = try parsedEntries(file)
         var outcomes = [Outcome]()
 
         let first = try BacklogWriter.update(repoRoot: root, entry: entries[0], title: "Renamed", body: "first body")
@@ -16,12 +16,12 @@ func backlogWriterChecks() throws -> [Outcome] {
         outcomes.append(expectEqual("backlog writer: title only preserves the rest", afterTitle,
                                    "# Intro\nKeep this byte for byte.\n\n### Renamed\n\nfirst body\n\n## Group\nstays too\n\n### Last\nlast body\n"))
 
-        let current = BacklogReader.entries(repoRoot: root)
+        let current = try parsedEntries(file)
         _ = try BacklogWriter.update(repoRoot: root, entry: current[0], title: "Renamed", body: "updated body")
         let afterBody = try String(contentsOf: file, encoding: .utf8)
         outcomes.append(expectEqual("backlog writer: body only changes selected body", afterBody.contains("### Renamed\n\nupdated body"), true))
 
-        let last = BacklogReader.entries(repoRoot: root)[1]
+        let last = try parsedEntries(file)[1]
         _ = try BacklogWriter.update(repoRoot: root, entry: last, title: "Tail", body: "tail changed")
         let afterBoth = try String(contentsOf: file, encoding: .utf8)
         outcomes.append(expectEqual("backlog writer: last entry title and body update", afterBoth.hasSuffix("### Tail\n\ntail changed\n\n"), true))
@@ -65,4 +65,8 @@ func backlogWriterChecks() throws -> [Outcome] {
                                    try String(contentsOf: target, encoding: .utf8), "### Linked\n"))
         return outcomes
     }
+}
+
+private func parsedEntries(_ file: URL) throws -> [BacklogEntry] {
+    BacklogParser.entries(markdown: try String(contentsOf: file, encoding: .utf8), file: "backlog.md")
 }

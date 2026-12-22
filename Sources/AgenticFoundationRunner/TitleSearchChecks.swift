@@ -15,35 +15,6 @@ func titleChecks() throws -> [Outcome] {
     ]
 }
 
-func searchChecks() throws -> [Outcome] {
-    try withSandbox { base in
-        let folder = NotesFolder(root: base, now: fixedClock(localDate(2026, 1, 2, 3, 4)))
-        try folder.write(try writeNamed(folder, "reuniao"), text: "# Reunião de ação\nPauta: orçamento\n")
-        try folder.write(try writeNamed(folder, "ideias"), text: "# Ideias\nlista de compras\n")
-        try folder.write(try writeNamed(folder, "diario"), text: "# Diário\nhoje fui à praia\n")
-
-        let all = try folder.list().map(\.id)
-        return [
-            expectEqual("search is case-insensitive", try folder.search("ACAO").map(\.id), ["reuniao"]),
-            expectEqual("search ignores diacritics in the query", try folder.search("Reunião").map(\.id), ["reuniao"]),
-            expectEqual("search matches accented text by plain letters", try folder.search("praia").map(\.id), ["diario"]),
-            expectEqual("search needs every word, in any order",
-                        try folder.search("orcamento acao").map(\.id), ["reuniao"]),
-            expectEqual("search with words from two notes finds nothing",
-                        try folder.search("orcamento compras").map(\.id), []),
-            expectEqual("search matches the id", try folder.search("ideias").map(\.id), ["ideias"]),
-            expectEqual("blank query returns list()", try folder.search("   ").map(\.id), all),
-            expectEqual("empty query returns list()", try folder.search("").map(\.id), all),
-            expectEqual("search with no match is empty", try folder.search("inexistente").map(\.id), []),
-        ]
-    }
-}
-
-private func writeNamed(_ folder: NotesFolder, _ id: String) throws -> String {
-    try Data().write(to: folder.root.appendingPathComponent("\(id).md"))
-    return id
-}
-
 func titleMarkerChecks() throws -> [Outcome] {
     let untitled = NoteRules.untitledTitle
     return [

@@ -66,12 +66,6 @@ public enum NoteRules {
         text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
     }
 
-    public static func matches(_ query: String, text: String) -> Bool {
-        let words = fold(query).split(whereSeparator: { $0.isWhitespace }).map(String.init)
-        let haystack = fold(text)
-        return words.allSatisfy { haystack.contains($0) }
-    }
-
     static func imageExtension(_ raw: String) throws -> String {
         let cleaned = fold(raw).filter { $0.isASCII && ($0.isLetter || $0.isNumber) }
         guard !cleaned.isEmpty else {

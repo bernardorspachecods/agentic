@@ -67,8 +67,6 @@ func repoNotesListChecks() throws -> [Outcome] {
         ]
         outcomes.append(expectEqual("the refused operations left the other files as they were",
                                     contents(root.appendingPathComponent("todo.md")), "todo"))
-        outcomes.append(expectEqual("repo search matches text", try folder.search("second").map(\.id), ["notes2"]))
-        outcomes.append(expectEqual("repo search matches the name", try folder.search("NOTES2").map(\.id), ["notes2"]))
 
         let timestamped = NotesFolder(root: root)
         outcomes.append(expect("the default scheme still lists every md file",

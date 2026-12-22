@@ -84,7 +84,7 @@ expect "a restart succeeds" 0 "$result"
 expect "only this checkout's app is asked to quit" "$own_app" "$(read_log quit)"
 expect "the quit job is removed" "1" "$(read_log booted | wc -l | tr -d ' ')"
 expect "the debug app is built" "debug" "$(read_log built)"
-expect "this checkout's debug app opens behind" "-g -na $checkout/.build/debug/Agentic.app --args --behind" "$(read_log opened)"
+expect "this checkout's debug app opens in the background" "-g -na $checkout/.build/debug/Agentic.app" "$(read_log opened)"
 
 start
 touch "$fixture/refuses"

@@ -153,7 +153,7 @@ final class SidePanelModel {
     }
 
     private func apply(_ library: RepoNotesLibrary) {
-        sections = library.sections(matching: "")
+        sections = library.sections()
         notesState = NotesState(library)
         noteFiles = [:]
         for section in sections {

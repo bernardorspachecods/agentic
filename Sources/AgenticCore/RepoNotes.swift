@@ -43,10 +43,9 @@ public struct RepoNotesLibrary: Sendable {
         return Self.folder(of: repo)
     }
 
-    public func sections(matching query: String) -> [RepoSection] {
-        let showEmpty = NoteRules.isBlank(query)
-        return availableRepos.compactMap { repo in
-            guard let notes = try? Self.folder(of: repo).search(query), showEmpty || !notes.isEmpty else { return nil }
+    public func sections() -> [RepoSection] {
+        availableRepos.compactMap { repo in
+            guard let notes = try? Self.folder(of: repo).list() else { return nil }
             return RepoSection(repo: repo, notes: notes)
         }
     }
@@ -60,14 +59,6 @@ public struct RepoNotesLibrary: Sendable {
             }
         }
         return result
-    }
-
-    public func repoIDForNewNote(selection: NoteKey?) -> String? {
-        let available = availableRepos
-        if let selection, available.contains(where: { $0.id == selection.repoID }) {
-            return selection.repoID
-        }
-        return available.count == 1 ? available[0].id : nil
     }
 
     private static func folder(of repo: Repo) -> NotesFolder {

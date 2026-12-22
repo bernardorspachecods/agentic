@@ -117,5 +117,5 @@ agentic_quit_and_wait() {
 }
 
 agentic_open_background() {
-    env -u TMUX -u TMUX_PANE open -g -na "$1" --args --behind
+    env -u TMUX -u TMUX_PANE open -g -na "$1"
 }

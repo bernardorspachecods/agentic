@@ -21,10 +21,6 @@ extension BoardModel {
         }
     }
 
-    var startFolder: String? {
-        startItem?.repoPath
-    }
-
     func pastedImageMarkdown(_ pasteboard: NSPasteboard, folder: String?) -> String? {
         guard let folder else { return nil }
         let root = URL(fileURLWithPath: folder, isDirectory: true)
@@ -41,10 +37,5 @@ extension BoardModel {
     func addImagePaths(details: String, target: AddRepoTarget?) -> [String] {
         guard let folder = folderPath(for: target) else { return [] }
         return Self.promptImagePaths(in: details, folder: folder)
-    }
-
-    func startImagePaths(additionalText: String) -> [String] {
-        guard let item = startItem else { return [] }
-        return Self.promptImagePaths(in: item.body + "\n" + additionalText, folder: item.repoPath)
     }
 }

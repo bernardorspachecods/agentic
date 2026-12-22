@@ -39,8 +39,6 @@ struct SidePanelSidebar: View {
                                     }
                                 }
                         }
-                    case .todo:
-                        EmptyView()
                     }
                 }
             }
@@ -52,7 +50,7 @@ struct SidePanelSidebar: View {
     }
 
     private var rows: [SidebarRow] {
-        SidebarRows.notes(sections: side.sections, collapsed: expansion.collapsed, searching: false)
+        SidebarRows.notes(sections: side.sections, collapsed: expansion.collapsed)
     }
 
     private var dailyURL: URL? {

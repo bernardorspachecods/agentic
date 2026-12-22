@@ -15,7 +15,6 @@ struct BoardAddSheet: View {
     @State private var detailsFocusRequest = 0
     @State private var folderPickGeneration = 0
     @State private var folderPickStarted = 0
-    @State private var keepsDescription = false
 
     init(model: BoardModel, presentation: AddPresentation) {
         self.model = model
@@ -101,13 +100,11 @@ struct BoardAddSheet: View {
             repoSelection = AddRepoSelection(repoID: model.openingAddRepoID(for: model.addDraft))
             title = model.addDraft?.title ?? ""
             details = model.addDraft?.body ?? ""
-            keepsDescription = choice == .note && !NoteRules.isBlank(details)
             applyPrefill()
             if let request = model.addFormRequest { applyRequest(request) } else { focusField(for: choice) }
         }
         .onChange(of: choice) { _, new in
             applyPrefill()
-            if new == .note { keepsDescription = !NoteRules.isBlank(details) }
             if new == .session { detailsFocusRequest = 0 }
         }
         .onChange(of: model.addFormRequest) { _, request in
@@ -166,7 +163,7 @@ struct BoardAddSheet: View {
 
     private var showsDescriptionEditor: Bool {
         switch choice {
-        case .note: presentation.showsNoteDescription(kept: keepsDescription)
+        case .note: presentation.showsNoteDescription
         case .add, .start: true
         case .session: false
         }
@@ -181,7 +178,7 @@ struct BoardAddSheet: View {
     }
 
     private var descriptionRequired: Bool {
-        choice == .start || (choice == .note && presentation == .quick)
+        choice == .start || choice == .note
     }
 
     private var isSubmittable: Bool {

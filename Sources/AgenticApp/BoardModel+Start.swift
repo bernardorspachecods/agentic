@@ -13,25 +13,6 @@ extension BoardModel {
         let folder: String
     }
 
-    var startTitle: String? {
-        startItem?.title
-    }
-
-    func beginStart(_ item: BoardItem) {
-        guard !isStarting else { return }
-        startItem = item
-    }
-
-    func cancelStart() {
-        guard !isStarting else { return }
-        if startItem != nil { clearMessage() }
-        startItem = nil
-    }
-
-    func startValues(visibility: UsageVisibility) -> BoardStartValues {
-        BoardStartMemory.values(visibility: visibility)
-    }
-
     func startSlot(_ slot: StartSlot, agent: TaskImplementer) -> RoleSlot {
         BoardStartMemory.slot(slot, agent: agent)
     }
@@ -45,35 +26,23 @@ extension BoardModel {
         }
     }
 
-    func start(_ values: BoardStartValues, additionalText: String) {
-        guard let item = startItem, !isStarting, let options = try? values.launchOptions() else { return }
-        isStarting = true
-        Task {
-            let started = await runStart(Self.target(for: item), options: options, additionalText: additionalText)
-            isStarting = false
-            if started { startItem = nil }
-            await refreshAfterGesture()
-        }
-    }
-
-    func runStart(_ target: StartTarget, options: TaskLaunchOptions, additionalText: String = "") async -> Bool {
+    func runStart(_ target: StartTarget, options: TaskLaunchOptions) async -> Bool {
         let arrange = TerminalSettings.newWindowArrange(repoFolders: availableRepos.map(\.path))
         let size = TerminalSettings.current()
         return await launch(
-            target, options: options, additionalText: additionalText, client: client,
-            size: size, arrange: arrange
+            target, options: options, client: client, size: size, arrange: arrange
         )
     }
 
     private func launch(
-        _ target: StartTarget, options: TaskLaunchOptions, additionalText: String, client: BkfClient,
+        _ target: StartTarget, options: TaskLaunchOptions, client: BkfClient,
         size: TerminalSize, arrange: NewWindowArrange
     ) async -> Bool {
         do {
             try Self.requireFolder(target.folder)
             BoardStartMemory.remember(options)
             _ = try await RepoSessionFlow.open(folder: target.folder, client: client, arrange: arrange) {
-                try Self.launchTask(target, options: options, additionalText: additionalText, client: client, size: size)
+                try Self.launchTask(target, options: options, client: client, size: size)
             }
             return true
         } catch {
@@ -82,18 +51,13 @@ extension BoardModel {
         }
     }
 
-    nonisolated private static func target(for item: BoardItem) -> StartTarget {
-        StartTarget(name: item.title, heading: item.title, body: item.body, folder: item.repoPath)
-    }
-
     nonisolated private static func launchTask(
-        _ target: StartTarget, options: TaskLaunchOptions, additionalText: String, client: BkfClient, size: TerminalSize
+        _ target: StartTarget, options: TaskLaunchOptions, client: BkfClient, size: TerminalSize
     ) throws -> BkfLaunchOutcome {
-        let images = Self.promptImagePaths(in: target.body + "\n" + additionalText, folder: target.folder)
+        let images = Self.promptImagePaths(in: target.body, folder: target.folder)
         let prompt = TaskPrompt.text(
             heading: target.heading, body: target.body,
-            mode: options.mode,
-            extraText: additionalText, images: images
+            mode: options.mode, images: images
         )
         let promptFile = FileManager.default.temporaryDirectory
             .appendingPathComponent("agentic-prompt-\(UUID().uuidString).md")

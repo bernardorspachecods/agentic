@@ -8,7 +8,7 @@ func taskPromptChecks() -> [Outcome] {
     outcomes.append(expect("task prompt: the body follows the heading", text.contains("\n\nFirst line.\n\nSecond line.\n")))
     outcomes.append(expect("task prompt: no Source line", !text.contains("Source:")))
     outcomes.append(expect("task prompt: no Implementer line is ever written",
-                           !TaskPrompt.text(heading: "T", body: "B", extraText: "E", images: ["/work/a.png"]).contains("Implementer")))
+                           !TaskPrompt.text(heading: "T", body: "B", images: ["/work/a.png"]).contains("Implementer")))
     outcomes.append(expect("task prompt: no independent implementer wording is ever written",
                            !TaskPrompt.text(heading: "T", body: "B").lowercased().contains("independent")))
     outcomes.append(expectEqual("task prompt: the body is trimmed",
@@ -36,16 +36,6 @@ func taskPromptChecks() -> [Outcome] {
     outcomes.append(expectEqual("task prompt: a heading alone is the whole prompt",
                                 TaskPrompt.text(heading: "T", body: ""),
                                 "T\n"))
-    let extra = TaskPrompt.text(heading: "T", body: "B", extraText: "  Extra line.  ")
-    outcomes.append(expectEqual("task prompt: extra text follows the body, trimmed",
-                                extra,
-                                "T\n\nB\n\nExtra line.\n"))
-    outcomes.append(expectEqual("task prompt: extra text follows the heading when there is no body",
-                                TaskPrompt.text(heading: "T", body: "", extraText: "Extra"),
-                                "T\n\nExtra\n"))
-    outcomes.append(expectEqual("task prompt: blank extra text adds nothing",
-                                TaskPrompt.text(heading: "T", body: "B", extraText: " \n\t "),
-                                TaskPrompt.text(heading: "T", body: "B")))
     outcomes.append(expectEqual("task prompt: free adds no prefix",
                                 TaskPrompt.text(heading: "T", body: "", mode: .free),
                                 "T\n"))
@@ -54,9 +44,9 @@ func taskPromptChecks() -> [Outcome] {
     outcomes.append(expect("task prompt: talk starts with t:",
                            TaskPrompt.text(heading: "T", body: "", mode: .talk).hasPrefix("t: T\n")))
     let imagePaths = ["/work/a.png", "/work/b.png"]
-    outcomes.append(expectEqual("task prompt: image paths are listed after the extra text",
-                                TaskPrompt.text(heading: "T", body: "B", extraText: "E", images: imagePaths),
-                                "T\n\nB\n\nE\n\nImages (open each file to see it):\n- /work/a.png\n- /work/b.png\n"))
+    outcomes.append(expectEqual("task prompt: image paths are listed after the body",
+                                TaskPrompt.text(heading: "T", body: "B", images: imagePaths),
+                                "T\n\nB\n\nImages (open each file to see it):\n- /work/a.png\n- /work/b.png\n"))
     outcomes.append(expectEqual("task prompt: no images adds no section",
                                 TaskPrompt.text(heading: "T", body: "B", images: []),
                                 TaskPrompt.text(heading: "T", body: "B")))
