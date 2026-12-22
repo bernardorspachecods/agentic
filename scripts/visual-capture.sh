@@ -59,7 +59,8 @@ capture_panel() {
         print -u2 "[agentic] the agent test copy has no window for $panel"
         exit 1
     fi
-    sleep 1.5
+    sleep 3
+    window_id="$(main_window_id)"
 
     screencapture -x -o -l "$window_id" "$out_dir/$panel.png"
     quit_test_copy
