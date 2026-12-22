@@ -46,6 +46,18 @@ public struct RepoNotesLibrary: Sendable {
         }
     }
 
+    public func noteFiles(in sections: [RepoSection]) -> [NoteKey: URL] {
+        var result: [NoteKey: URL] = [:]
+        for section in sections {
+            let folder = Self.folder(of: section.repo)
+            for note in section.notes {
+                let file = SidePanelFiles.canonical(folder.fileURL(for: note.id))
+                result[NoteKey(repoID: section.repo.id, noteID: note.id)] = file
+            }
+        }
+        return result
+    }
+
     public func stamps() -> [NoteKey: Date] {
         var result: [NoteKey: Date] = [:]
         for repo in availableRepos {

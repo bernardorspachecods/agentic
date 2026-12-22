@@ -13,6 +13,9 @@ enum Strings {
     static let deleteButton = "Delete"
     static let cancelButton = "Cancel"
     static let closeButton = "Close"
+    static let quitUnsavedTitle = "Quit with unsaved text?"
+    static let quitUnsavedMessage = "Some text could not be saved or copied. Quitting discards it."
+    static let quitAnywayButton = "Quit Anyway"
     static func deleteNoteMessage(note: String, repo: String) -> String {
         "\"\(note)\" in \(repo) will be moved to the Trash."
     }

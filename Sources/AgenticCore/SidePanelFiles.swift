@@ -16,6 +16,12 @@ public enum SidePanelFiles {
         return listed
     }
 
+    public static func all(files: [URL], sections: [RepoSection], noteFiles: [NoteKey: URL]) -> [URL] {
+        files + sections.flatMap { section in
+            section.notes.compactMap { noteFiles[NoteKey(repoID: section.repo.id, noteID: $0.id)] }
+        }
+    }
+
     public static func selected(stored: URL?, listed: [URL]) -> URL? {
         if let stored {
             let path = canonical(stored)

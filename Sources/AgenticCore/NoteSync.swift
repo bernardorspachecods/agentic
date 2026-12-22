@@ -29,6 +29,18 @@ public enum NoteSync {
         isRepoNote && editor != (loaded ?? "")
     }
 
+    public static func holdsUnsaved(loaded: String?, editor: String, edited: Bool) -> Bool {
+        edited && editor != (loaded ?? "")
+    }
+
+    public static func savesCopy(discarded: String, keeping: String?, copied: String?, isRepoNote: Bool) -> Bool {
+        isRepoNote && !NoteRules.isBlank(discarded) && discarded != keeping && discarded != copied
+    }
+
+    public static func holdsSelection(saved: Bool, fileExists: Bool) -> Bool {
+        !saved && fileExists
+    }
+
     public static func save(loaded: String?, editor: String, disk: String?, recreatesMissing: Bool) -> SaveAction {
         guard editor != (loaded ?? "") else { return .unchanged }
         guard let disk else { return recreatesMissing ? .write : .gone }

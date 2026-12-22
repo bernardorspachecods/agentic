@@ -22,10 +22,15 @@ final class TextFileModel {
     private(set) var url: URL?
     private(set) var status = Status.noFile
     private(set) var editorText = ""
-    private(set) var conflict = false
+    private(set) var conflict = false {
+        didSet {
+            if !conflict { copiedDiskText = nil }
+        }
+    }
     var errorMessage: String?
     private var loadedText: String?
     private var edited = false
+    private var copiedDiskText: String?
     private var stamp: Date?
     private var debounce: Task<Void, Never>?
     private var pollTask: Task<Void, Never>?
@@ -40,6 +45,14 @@ final class TextFileModel {
 
     isolated deinit {
         pollTask?.cancel()
+    }
+
+    var holdsUnsavedText: Bool {
+        NoteSync.holdsUnsaved(loaded: loadedText, editor: editorText, edited: edited)
+    }
+
+    var fileExists: Bool {
+        url.map { TextFile(url: $0).stamp() != nil } ?? false
     }
 
     var imageFolder: NotesFolder? {
@@ -94,7 +107,24 @@ final class TextFileModel {
 
     func keepEditorVersion() {
         guard conflict, let url else { return }
-        guard write(editorText, to: TextFile(url: url)) else { return }
+        let file = TextFile(url: url)
+        let disk: String?
+        do {
+            disk = try file.read()
+        } catch {
+            errorMessage = Strings.fileLoadFailed
+            return
+        }
+        if disk == nil, !recreatesMissing {
+            check()
+            return
+        }
+        if let disk, NoteSync.savesCopy(discarded: disk, keeping: editorText, copied: copiedDiskText,
+                                        isRepoNote: isRepoNote) {
+            guard saveAsNewNote(disk) else { return }
+            copiedDiskText = disk
+        }
+        guard write(editorText, to: file) else { return }
         conflict = false
     }
 
@@ -102,7 +132,8 @@ final class TextFileModel {
         guard conflict, let url else { return }
         do {
             let disk = try TextFile(url: url).read()
-            if isRepoNote, !saveAsNewNote(editorText) { return }
+            if NoteSync.savesCopy(discarded: editorText, keeping: disk, copied: nil, isRepoNote: isRepoNote),
+               !saveAsNewNote(editorText) { return }
             loadedText = disk
             editorText = disk ?? ""
             edited = false
@@ -111,6 +142,19 @@ final class TextFileModel {
         } catch {
             errorMessage = Strings.fileLoadFailed
         }
+    }
+
+    @discardableResult
+    func syncAndSave() -> Bool {
+        check()
+        flush()
+        return !holdsUnsavedText
+    }
+
+    func keepText() -> Bool {
+        syncAndSave()
+        if conflict, isRepoNote { useDiskVersion() }
+        return !holdsUnsavedText
     }
 
     func startWatching() {
@@ -158,10 +202,18 @@ final class TextFileModel {
 
     private func noteVanished() -> Bool {
         guard status != .missing else { return true }
+        if holdsUnsavedText, let url, SidePanelFiles.repoRoot(for: url, in: repos())?.isAvailable == false {
+            errorMessage = Strings.saveFailed
+            return false
+        }
         if NoteSync.savesCopyWhenGone(loaded: loadedText, editor: editorText, isRepoNote: isRepoNote) {
             guard saveAsNewNote(editorText) else { return false }
             edited = false
-            cancelSave()
+        }
+        cancelSave()
+        if !holdsUnsavedText {
+            editorText = ""
+            edited = false
         }
         status = .missing
         loadedText = nil
@@ -198,7 +250,8 @@ final class TextFileModel {
     private func follow() {
         let next = locate().map { SidePanelFiles.canonical($0) }
         guard next != url else { return }
-        guard flush(), !conflict else { return }
+        flush()
+        guard !conflict, !holdsUnsavedText else { return }
         url = next
         load()
     }
@@ -259,7 +312,7 @@ final class TextFileModel {
         status = .ready
         switch NoteSync.decide(loaded: loadedText ?? "", editor: editorText, disk: disk) {
         case .unchanged, .missing:
-            return
+            loadedText = disk
         case .reload, .converged:
             loadedText = disk
             editorText = disk

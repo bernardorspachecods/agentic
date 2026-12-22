@@ -4,9 +4,10 @@ import SwiftUI
 struct SidePanelSidebar: View {
     @Bindable var side: SidePanelModel
     let expansion: RepoExpansion
+    @State private var highlighted: URL?
 
     var body: some View {
-        List(selection: selectionBinding) {
+        List(selection: $highlighted) {
             Section(Strings.dailyTitle) {
                 if let dailyURL {
                     DailyRow()
@@ -44,6 +45,8 @@ struct SidePanelSidebar: View {
             }
         }
         .listStyle(.sidebar)
+        .onChange(of: side.selectedURL, initial: true) { highlighted = side.selectedURL }
+        .onChange(of: highlighted) { selectHighlighted() }
         .contentMargins(.top, DesignSystem.sidePanelSidebarTopInset, for: .scrollContent)
         .frame(width: DesignSystem.sidePanelSidebarWidth)
         .frame(maxHeight: .infinity)
@@ -57,13 +60,9 @@ struct SidePanelSidebar: View {
         side.daily.url.map(SidePanelFiles.canonical)
     }
 
-    private var selectionBinding: Binding<URL?> {
-        Binding(
-            get: { side.selectedURL },
-            set: { url in
-                if let url { side.select(url) }
-            }
-        )
+    private func selectHighlighted() {
+        if let highlighted, highlighted != side.selectedURL { side.select(highlighted) }
+        highlighted = side.selectedURL
     }
 }
 

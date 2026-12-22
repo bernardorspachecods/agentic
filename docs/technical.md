@@ -17,7 +17,7 @@ The repository map is [MAP.md](/MAP.md). The sources say what the code does; thi
 
 - Views send intents to main-actor models and render what they publish. Views never touch files, processes or AppleScript. Models live at app level, so the menu bar and usage work with no window open.
 - Outside changes are polled, not watched. File-system event APIs are out of scope by decision.
-- Text is saved 0.5 s after the last keystroke, and before the selected file changes, a note is deleted, the panel closes or loses focus, or the app resigns active or quits. A failed write keeps the text in its editor, and the next save tries again.
+- Text is saved 0.5 s after the last keystroke, and before the selected file changes, a note is deleted, the panel closes or loses focus, or the app resigns active or quits. A failed write keeps the text in its editor, and the next save tries again. Quit is decided in `applicationShouldTerminate`, which can still ask; `willTerminate` is too late for it.
 - One model and one view edit every text file, notes included (`TextFileModel`, `TextFileView`). Every save first compares the disk text with the last loaded text: a change made outside is never overwritten. `NoteSync.save` decides what a save does.
 - The side panel's open and close rules, the file list and the file selection are pure functions in Core (`SidePanelRules`, `SidePanelFiles`). The windows stay in the app.
 - Sidebars are flat lists, never `DisclosureGroup` or `OutlineGroup`, which kept stale rows.

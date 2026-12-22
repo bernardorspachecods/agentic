@@ -30,7 +30,7 @@ final class SidePanelModel {
     @ObservationIgnored private var editors: [String: TextFileModel] = [:]
     private(set) var added: [URL]
     private(set) var sections: [RepoSection] = []
-    @ObservationIgnored private var noteFiles: [NoteKey: URL] = [:]
+    private var noteFiles: [NoteKey: URL] = [:]
     @ObservationIgnored private var notesState: NotesState?
     @ObservationIgnored private var pollTask: Task<Void, Never>?
     private var storedSelection: String?
@@ -64,7 +64,7 @@ final class SidePanelModel {
 
     var selectedURL: URL? {
         SidePanelFiles.selected(stored: storedSelection.map { URL(fileURLWithPath: $0) },
-                                listed: files + Array(noteFiles.values))
+                                listed: SidePanelFiles.all(files: files, sections: sections, noteFiles: noteFiles))
     }
 
     func noteFile(_ key: NoteKey) -> URL? {
@@ -85,7 +85,7 @@ final class SidePanelModel {
         }
         refreshNotes()
         if let file = noteFile(NoteKey(repoID: repoID, noteID: id)) {
-            editors[file.path] = nil
+            if editors[file.path]?.keepText() == true { editors[file.path] = nil }
             select(file)
         }
         return nil
@@ -153,16 +153,19 @@ final class SidePanelModel {
     }
 
     private func apply(_ library: RepoNotesLibrary) {
-        sections = library.sections()
-        notesState = NotesState(library)
-        noteFiles = [:]
-        for section in sections {
-            guard let folder = try? library.folder(for: section.repo.id) else { continue }
-            for note in section.notes {
-                let file = SidePanelFiles.canonical(folder.fileURL(for: note.id))
-                noteFiles[NoteKey(repoID: section.repo.id, noteID: note.id)] = file
+        var listed = library.sections()
+        var files = library.noteFiles(in: listed)
+        let dropped = Set(noteFiles.values).subtracting(files.values).compactMap { editors[$0.path] }
+        if !dropped.isEmpty {
+            for model in dropped where !model.syncAndSave() && !model.conflict {
+                panelErrorMessage = Strings.saveFailed
             }
+            listed = library.sections()
+            files = library.noteFiles(in: listed)
         }
+        sections = listed
+        noteFiles = files
+        notesState = NotesState(library)
     }
 
     private func selectedNoteID(in repoID: String) -> String? {
@@ -186,7 +189,8 @@ final class SidePanelModel {
     }
 
     func select(_ url: URL) {
-        selectedEditor?.flush()
+        if let editor = selectedEditor,
+           NoteSync.holdsSelection(saved: editor.flush(), fileExists: editor.fileExists) { return }
         let path = SidePanelFiles.canonical(url).path
         storedSelection = path
         defaults.set(path, forKey: SettingsKeys.sidePanelSelected)
@@ -228,8 +232,10 @@ final class SidePanelModel {
         let isDaily = file == daily.url
         let repo = isDaily ? DailyLocation.agenticRepo(in: repos()) : SidePanelFiles.containingRepo(for: file, in: repos())
         let root = isDaily ? repo.map { URL(fileURLWithPath: $0.path) } : file.deletingLastPathComponent()
+        let named = HeadingRepo.match(in: model.editorText, at: range.location, repos: repos().filter(\.isAvailable))
+        let repoID = named?.id ?? (isDaily ? nil : repo?.id)
         guard let root, let draft = TaskDraft.fromSelection(
-            text, root: root, repoID: isDaily ? nil : repo?.id, source: isDaily ? DailyLocation.source : file.path,
+            text, root: root, repoID: repoID, source: isDaily ? DailyLocation.source : file.path,
             choice: choice,
             removable: TaskSelection(place: .file(file), text: text, range: range, in: model.editorText)
         ) else {
@@ -237,6 +243,10 @@ final class SidePanelModel {
             return
         }
         openDraft(draft)
+    }
+
+    func keepAllText() -> Bool {
+        ([daily] + editors.values).map { $0.keepText() }.allSatisfy { $0 }
     }
 
     func flushAll() {

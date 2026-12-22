@@ -13,6 +13,22 @@ final class AgenticAppDelegate: NSObject, NSApplicationDelegate {
         WindowOpener.reopen?()
         return false
     }
+
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        if QuitGuard.keepText?() != false { return .terminateNow }
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = Strings.quitUnsavedTitle
+        alert.informativeText = Strings.quitUnsavedMessage
+        alert.addButton(withTitle: Strings.cancelButton)
+        alert.addButton(withTitle: Strings.quitAnywayButton).hasDestructiveAction = true
+        return Foreground.runAlert(alert) == .alertSecondButtonReturn ? .terminateNow : .terminateCancel
+    }
+}
+
+@MainActor
+enum QuitGuard {
+    static var keepText: (() -> Bool)?
 }
 
 @MainActor
@@ -30,10 +46,6 @@ final class AppLifecycle {
                 MainActor.assumeIsolated { side.flushAll() }
             }
             .store(in: &subscriptions)
-        NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)
-            .sink { _ in
-                MainActor.assumeIsolated { side.flushAll() }
-            }
-            .store(in: &subscriptions)
+        QuitGuard.keepText = { side.keepAllText() }
     }
 }

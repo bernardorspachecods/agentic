@@ -45,14 +45,14 @@ It has no main window and no Dock icon, on purpose: the owner uses only the side
 
 - A note is a file in a repository's root named `notes`, `notes2`, `notes3`, and so on. Any other Markdown file, a subfolder or a link out of the repository is not a note.
 - A new note takes the first free name, so it never overwrites a file. The app never deletes a note on its own. Deleting asks first and moves the note to the Trash.
-- Edits are saved without asking, shortly after typing and before the selection changes.
-- Outside changes are followed by comparing text. If the owner has unsaved text when a change arrives, nothing is overwritten: the owner picks one version, and the other is kept as a new note. Unsaved text of a note that disappears from disk is kept as a new note too.
+- Edits are saved without asking, shortly after typing and before the selection changes. While saving a file that still exists fails, the selection stays on it.
+- Outside changes are followed by comparing text. If the owner has unsaved text when a change arrives, nothing is overwritten: the owner picks one version, and the other, unless blank, is kept as a new note. Unsaved text of a note that disappears from disk is kept as a new note too.
+- Quitting saves or copies unsaved text, and asks before dropping any that it could not.
 - Pasted images go to `.notes-assets/` in the repository and are never removed automatically.
 - Gaps:
   - Notes carry no privacy marker, and nothing stops an agent from reading them. A committed note is visible to anyone with the repository.
   - Outside changes arrive about a second late; two changes within that second show only the last.
   - There is no merge and no undo of a removed selection.
-  - A note whose save fails, or whose repository folder goes away, can be left with its text unsaved. Quitting then drops that text without asking.
   - An image copied in Finder that fails to save may still paste its file name as text.
 
 ## Daily
@@ -67,7 +67,7 @@ It has no main window and no Dock icon, on purpose: the owner uses only the side
 - A thin tab sits on the right edge of the primary screen, centered vertically. Pointing at it opens a panel of the full visible height, over any app and any Space, without taking keyboard focus. Clicking in the panel gives it focus.
 - Unpinned, the panel closes as soon as the pointer leaves it, even while typing, unless a menu or sheet is open. Opened by the hotkey with the pointer elsewhere, it stays until the pointer has entered and left, or it loses keyboard focus. Escape closes it unless it is pinned. A global shortcut, Control-Option-N unless changed in Settings, Shortcuts, toggles it, pinned or not, and gives it focus when it opens.
 - The sidebar runs the full height of the panel; the header above the editor holds the app logo, a New Note button and the pin. A list in the panel selects daily.md, the Markdown or plain-text files the owner adds in Settings, Side Panel, and the notes of each repository; the selected file is shown and edited beside the list. New Note opens the New form, with Note chosen and the repository of the selected file preselected, or agentic when the file is outside every repository. Removing a file from the list never touches it.
-- A file that no longer exists shows "File not found" and is never created again. Image paste works only for a file at the root of an added repository.
+- An added file that no longer exists stays listed, shows "File not found" and is never created again. Image paste works only for a file at the root of an added repository.
 - Settings turns the panel off, which also unregisters its global shortcut. It is on by default.
 - Right-clicking selected text offers Start Task.
 - Gap: the panel has no resizing and no other screen edge.
@@ -80,6 +80,7 @@ It has no main window and no Dock icon, on purpose: the owner uses only the side
 - A launch that fails before the session exists keeps the form open with everything typed and the error shown inside it.
 - Launches run one after another, so a second request cannot open a duplicate window while one is still opening.
 - A task started from a note selection may remove that selected text from the note, only after a successful launch and only while the removal option is on. The text is not removed when it occurs more than once, and the file is never deleted.
+- A task started from a selection opens the form on the repository that the headings above the selection name, the deepest first, because the owner files tasks under a repository's name. A heading names a repository by its full name, or by its first word when only one repository starts with it; without a match the choice of repository is unaffected.
 - Open Claude opens a repository's session with no prompt. If iTerm already shows that session, the new window joins it as a tab.
 - Gaps: this depends on `bkf`, tmux and claude being on the login PATH. The tab join needs an iTerm setting the app does not set. A session shown only by another tmux client is not found.
 

@@ -20,9 +20,10 @@ enum Foreground {
         NSApplication.shared.activate()
     }
 
-    static func runAlert(_ alert: NSAlert) {
+    @discardableResult
+    static func runAlert(_ alert: NSAlert) -> NSApplication.ModalResponse {
         activateApp()
-        alert.runModal()
+        return alert.runModal()
     }
 
     static func showPanel(_ panel: NSPanel) {
