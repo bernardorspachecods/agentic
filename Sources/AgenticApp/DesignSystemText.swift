@@ -8,35 +8,22 @@ enum TextRole {
     case captionSecondary
     case groupTitle
     case subtitle
-    case sheetTitle
     case explanation
     case menuRow
     case menuRowDisabled
     case menuRowHighlighted
-    case cardTitle
-    case cardMeta
-    case cardBody
-    case devBadge
     case placeholder
 
     var font: Font {
         switch self {
         case .body, .bodySecondary, .menuRow, .menuRowDisabled, .menuRowHighlighted, .placeholder:
             return .body
-        case .caption, .captionSecondary, .cardBody:
+        case .caption, .captionSecondary:
             return .caption
-        case .cardTitle:
-            return .headline
-        case .cardMeta:
-            return .caption2
         case .groupTitle:
             return .caption.weight(.semibold)
-        case .devBadge:
-            return .caption.weight(.heavy)
         case .subtitle:
             return .subheadline.weight(.semibold)
-        case .sheetTitle:
-            return .title2.weight(.semibold)
         case .explanation:
             return .callout
         }
@@ -44,17 +31,15 @@ enum TextRole {
 
     var style: AnyShapeStyle {
         switch self {
-        case .body, .caption, .subtitle, .sheetTitle, .cardTitle:
+        case .body, .caption, .subtitle:
             return AnyShapeStyle(HierarchicalShapeStyle.primary)
-        case .cardBody:
-            return AnyShapeStyle(HierarchicalShapeStyle.tertiary)
-        case .bodySecondary, .captionSecondary, .groupTitle, .explanation, .cardMeta:
+        case .bodySecondary, .captionSecondary, .groupTitle, .explanation:
             return AnyShapeStyle(HierarchicalShapeStyle.secondary)
         case .menuRow:
             return AnyShapeStyle(Color.primary)
         case .menuRowDisabled:
             return AnyShapeStyle(Color.secondary)
-        case .menuRowHighlighted, .devBadge:
+        case .menuRowHighlighted:
             return AnyShapeStyle(Color.white)
         case .placeholder:
             return AnyShapeStyle(Color(nsColor: .placeholderTextColor))

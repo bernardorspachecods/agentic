@@ -15,7 +15,7 @@ final class NewTaskModel {
     let client: BkfClient
     private(set) var availableRepos: [Repo] = []
     private(set) var message: String?
-    private(set) var addPresentation: AddPresentation = .none
+    private(set) var isAddFormOpen = false
     var showNewTaskPanel: @MainActor () -> Void = {}
     private(set) var addDraft: TaskDraft?
     private(set) var addFormRequest: AddFormRequest?
@@ -38,12 +38,12 @@ final class NewTaskModel {
     }
 
     private func presentAddForm(draft: TaskDraft? = nil, choice: AddTaskChoice? = nil, repoID: String? = nil) {
-        switch addPresentation.outcome(isStarting: isStarting) {
-        case .open(let presentation):
+        switch AddFormRules.request(isOpen: isAddFormOpen, isStarting: isStarting) {
+        case .open:
             refreshAvailableRepos()
             addDraft = draft
             addFormRequest = choice.map { nextAddFormRequest(choice: $0, repoID: repoID) }
-            addPresentation = presentation
+            isAddFormOpen = true
         case .show:
             refreshAvailableRepos()
             if let draft {
@@ -74,15 +74,14 @@ final class NewTaskModel {
 
     func cancelAddTask() {
         guard !isStarting else { return }
-        if addPresentation.isOpen { message = nil }
         closeAddForm()
     }
 
     func closeAddForm() {
-        if addPresentation == .quick { message = nil }
+        if isAddFormOpen { message = nil }
         addDraft = nil
         addFormRequest = nil
-        addPresentation = .none
+        isAddFormOpen = false
     }
 
     func addTask(target: AddRepoTarget, body: String, start: NewTaskStartValues) {

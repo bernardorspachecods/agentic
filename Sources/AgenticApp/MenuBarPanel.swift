@@ -29,7 +29,7 @@ struct UsageMenuLabel: View {
 struct MenuBarPanel: View {
     let usage: UsageModel
     let repos: ReposModel
-    let board: NewTaskModel
+    let newTaskModel: NewTaskModel
     let newTask: NewTaskPanelController
     @State private var panelWindow = MenuPanelWindow()
     @Environment(\.openSettings) private var openSettings
@@ -131,7 +131,7 @@ struct MenuBarPanel: View {
         action.isEnabled(
             repoFolderAvailable: folderAvailable,
             launching: repos.isLaunching,
-            startRunning: board.isStarting
+            startRunning: newTaskModel.isStarting
         )
     }
 

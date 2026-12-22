@@ -27,9 +27,9 @@ extension TaskDraft {
     static func fromSelection(
         _ text: String, root: URL, repoID: String?, source: String, choice: AddTaskChoice?, removable: TaskSelection?
     ) -> TaskDraft? {
-        guard let made = SelectionDraft.make(selection: text, root: root) else { return nil }
+        guard let body = SelectionDraft.make(selection: text, root: root) else { return nil }
         return TaskDraft(
-            repoID: repoID, body: made.body, source: source, choice: choice, selection: removable
+            repoID: repoID, body: body, source: source, choice: choice, selection: removable
         )
     }
 }

@@ -6,26 +6,17 @@
     "captionSecondary": "Caption font, secondary color. A small supporting line: resets, paths in a row, settings footnotes.",
     "groupTitle": "Caption font, semibold, secondary (gray) color. The title of a group of rows, in the menu bar panel and in a window alike: \"Claude\", \"Codex\", \"Open Claude\". The one role for it, so two titles cannot look different.",
     "subtitle": "Subheadline font, semibold, primary color. The title of a block inside a popover.",
-    "sheetTitle": "Title2 font, semibold, primary color. The most prominent line of a sheet: the title of the task being started.",
     "explanation": "Callout font, secondary color. A sentence that explains a state, such as a failure reason.",
     "menuRow": "Body font, primary color. The label of a menu bar panel row at rest.",
     "menuRowDisabled": "Body font, secondary color. The label of a disabled menu bar panel row.",
     "menuRowHighlighted": "Body font, white. The label of a menu bar panel row under the pointer, on the highlight.",
-    "cardTitle": "Headline font, primary color. The title of a board card: the most prominent line of the card.",
-    "cardMeta": "Caption2 font, secondary color. A card's repo, kind, parent, child count, units, branch and note lines.",
-    "cardBody": "Caption font, tertiary color. The first lines of a board card's body: the quietest line of the card.",
-    "devBadge": "Caption font, heavy, white. The DEV label on the orange pill of a development build.",
     "placeholder": "Body font, the system placeholder color. The hint inside an empty field, such as \"Required\", drawn the way a text field draws its prompt."
   },
   "modifiers": {
     "attentionColor": "The primary color, or the warning color when `needsAttention`: a value or symbol that will not last until its reset. Sets no font, so it suits a symbol or a value inside a sized line.",
     "usageGaugeTint": "The tint of a usage gauge: the accent color, or the warning color when `isLate`.",
     "menuRowBackground": "The highlight behind a menu bar panel row: the accent color at a menu-like opacity while `isHighlighted`, nothing otherwise. Its corners are `menuRowCornerRadius`.",
-    "boardCardBackground": "The background of a board card: the system's control background, with the card's corners.",
     "sheetPrimaryButton": "The sheet's primary button: the default action while `isEnabled`, disabled otherwise. A default button keeps its blue fill while disabled, so it stops being the default, and looks like any other disabled button, when it cannot run.",
-    "sheetFieldBox": "The outlined box of a multi-line field in a sheet, like the title field's: a separator outline.",
-    "boardCardSelection": "The outline of a board card: the accent color while `isSelected`, nothing otherwise. The card's corners.",
-    "devBadgeBackground": "The orange capsule behind the DEV label of a development build.",
     "barBackground": "The system bar material behind a strip that sits over content, such as the conflict banner."
   }
 }

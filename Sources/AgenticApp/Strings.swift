@@ -1,7 +1,6 @@
 import AgenticCore
 
 enum Strings {
-    static let searchPrompt = "Search"
     static let newNote = "New Note"
     static let createNoteButton = "Create"
     static let deleteNote = "Delete note"
@@ -14,22 +13,15 @@ enum Strings {
     static let deleteButton = "Delete"
     static let cancelButton = "Cancel"
     static let closeButton = "Close"
-    static let noDescription = "This card has no description."
     static func deleteNoteMessage(note: String, repo: String) -> String {
         "\"\(note)\" in \(repo) will be moved to the Trash."
     }
     static let formatMenu = "Format"
-    static let cardMenu = "Card"
-    static let openDetails = "Open Details"
     static let bold = "Bold"
     static let headingItems = ["Heading 1", "Heading 2", "Heading 3"]
-    static let addReposInSettings = "Add repositories in Settings."
-    static let noResults = "No results"
-    static let noNoteSelected = "No Note Selected"
     static let createFailed = "Could not create the note."
     static let saveFailed = "Could not save the note. The text stays in the editor."
     static let deleteFailed = "Could not delete the note."
-    static let loadFailed = "Could not open the note."
     static let imageSaveFailed = "Could not save the image."
     static let conflictBanner = "This note was changed outside the app."
     static let keepMyVersion = "Keep my version"
@@ -153,11 +145,7 @@ enum Strings {
     static let menuBarLabel = "Agentic usage and sessions"
     static let menuNoRepos = "No repos yet. Add them in Settings."
 
-    static let appIconLabel = AgenticInfo.appName
-    static let devBuildHelp = "Development build"
     static let notesTitle = "Notes"
-    static let sectionsLabel = "Section"
-    static let boardTitle = "Board"
     static let dailyTitle = "Daily"
     static let repositoriesTitle = "Repositories"
 
@@ -205,16 +193,9 @@ enum Strings {
     static let taskChoice = "Task"
     static let requiredField = "Required"
     static let descriptionField = "Description"
-    static let additionalTextField = "Additional text"
-    static let detailSourceLabel = "Source"
-    static let editButton = "Edit"
-    static let saveButton = "Save"
-    static let editDetailTitle = "Edit Details"
 
-    static let showWindow = "Show Window"
     static let blankTaskTitle = "The title is empty."
 
-    static let startTask = "Start"
     static let startTaskTitle = "Start Task"
     static let startButton = "Start"
     static let openButton = "Open"
@@ -242,15 +223,7 @@ enum Strings {
         }
     }
 
-
-
-
-
-
-
-
-
-    static func boardActionFailed(_ detail: String) -> String {
+    static func newTaskActionFailed(_ detail: String) -> String {
         "Could not complete the action: \(detail)"
     }
 
@@ -269,7 +242,6 @@ enum Strings {
         "bkf replied unexpectedly: \(detail)"
     }
 
-
     static let terminalTab = "Terminal"
     static let repositoriesTab = "Repositories"
     static let sizeSection = "Size"
@@ -280,7 +252,6 @@ enum Strings {
     static let shortcutsTab = "Shortcuts"
     static let typeShortcut = "Type shortcut…"
     static let noShortcut = "None"
-    static let viewMenu = "View"
     static let expandAllRepositories = "Expand All Repositories"
     static let collapseAllRepositories = "Collapse All Repositories"
     static let shortcutNeedsModifier = "A shortcut needs Command (⌘) or Control (⌃)."
@@ -290,7 +261,6 @@ enum Strings {
     static func shortcutInUse(_ name: String) -> String {
         "Already used by \"\(name)\". Type another shortcut, or press Escape to keep the current one."
     }
-
 
     static let arrangeWindows = "Arrange Windows"
     static let settingsMenuItem = "Settings…"

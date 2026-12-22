@@ -4,7 +4,6 @@ import UniformTypeIdentifiers
 
 struct NewTaskForm: View {
     @Bindable var model: NewTaskModel
-    let presentation: AddPresentation
     @State private var repoSelection = AddRepoSelection(repoID: nil)
     @State private var isChoosingFolder = false
     @State private var details = ""
@@ -14,10 +13,9 @@ struct NewTaskForm: View {
     @State private var folderPickGeneration = 0
     @State private var folderPickStarted = 0
 
-    init(model: NewTaskModel, presentation: AddPresentation) {
+    init(model: NewTaskModel) {
         self.model = model
-        self.presentation = presentation
-        _choice = State(initialValue: presentation.openingChoice(
+        _choice = State(initialValue: AddFormRules.openingChoice(
             requested: model.addDraft?.choice, remembered: NewTaskMemory.addChoice()
         ))
     }
@@ -28,7 +26,7 @@ struct NewTaskForm: View {
         } content: {
             Section {
                 Picker(Strings.addOrStartLabel, selection: $choice) {
-                    ForEach(presentation.offeredChoices, id: \.self) { option in
+                    ForEach(AddTaskChoice.allCases, id: \.self) { option in
                         Text(Strings.addChoiceSegment(option)).tag(option)
                     }
                 }
@@ -50,7 +48,7 @@ struct NewTaskForm: View {
                 NewTaskEditorSection(
                     label: Strings.descriptionField, text: $details,
                     prompt: descriptionRequired ? Strings.requiredField : nil,
-                    height: choice == .start ? DesignSystem.boardStartSheetEditorHeight : DesignSystem.boardSheetEditorHeight,
+                    height: choice == .start ? DesignSystem.newTaskFormStartEditorHeight : DesignSystem.newTaskFormEditorHeight,
                     focusRequest: detailsFocusRequest,
                     imagePaths: model.addImagePaths(details: details, target: target),
                     onPasteImage: { model.pastedImageMarkdown($0, folder: model.folderPath(for: target)) }
@@ -153,7 +151,7 @@ struct NewTaskForm: View {
 
     private var showsDescriptionEditor: Bool {
         switch choice {
-        case .note: presentation.showsNoteDescription
+        case .note: true
         case .start: true
         case .session: false
         }
@@ -168,7 +166,9 @@ struct NewTaskForm: View {
     }
 
     private var isSubmittable: Bool {
-        if choice == .note { return presentation.canSubmitNote(hasRepository: target != nil, text: details) }
+        if choice == .note {
+            return AddFormRules.canSubmitNote(isOpen: model.isAddFormOpen, hasRepository: target != nil, text: details)
+        }
         if choice == .session { return target != nil }
         return model.canAddTask(body: details, target: target, start: startValues)
     }

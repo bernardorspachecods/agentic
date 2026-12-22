@@ -52,9 +52,9 @@ func promptImagesChecks() -> [Outcome] {
     outcomes.append(expectEqual("title: a line with only an image gives no title",
                                 TaskTitle.fromSelection("![](a.png)") ?? "nil", "nil"))
     outcomes.append(expectEqual("selection draft: the body's images are absolute and the title ignores them",
-                                SelectionDraft.make(selection: "Fix login ![](x.png)", root: root).map { "\($0.title)|\($0.body)" } ?? "nil",
-                                "Fix login|Fix login ![](/work/repo/x.png)"))
+                                SelectionDraft.make(selection: "Fix login ![](x.png)", root: root) ?? "nil",
+                                "Fix login ![](/work/repo/x.png)"))
     outcomes.append(expectEqual("selection draft: an images-only selection has no draft",
-                                SelectionDraft.make(selection: "![](x.png)", root: root).map { "\($0.title)" } ?? "nil", "nil"))
+                                SelectionDraft.make(selection: "![](x.png)", root: root) ?? "nil", "nil"))
     return outcomes
 }

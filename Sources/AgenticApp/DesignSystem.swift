@@ -13,15 +13,6 @@ enum DesignSystem {
         static let lg: CGFloat = 16
     }
 
-    static let toolbarIconSize: CGFloat = 20
-
-    static let toolbarIconLeading: CGFloat = 11
-
-    static let windowMinWidth: CGFloat = 700
-    static let windowMinHeight: CGFloat = 480
-    static let sidebarMinWidth: CGFloat = 220
-    static let sidebarIdealWidth: CGFloat = 260
-    static let sidebarMaxWidth: CGFloat = 340
     static let editorFontSize: CGFloat = 16
     static let editorHorizontalInset: CGFloat = 28
     static let editorVerticalInset: CGFloat = 16
@@ -31,8 +22,6 @@ enum DesignSystem {
     static let usageChevronWidth: CGFloat = 8
     static let usagePopoverWidth: CGFloat = 300
     static let usageWarning: Color = .orange
-
-    static let devChannelColor: Color = Color(red: 1, green: 149.0 / 255.0, blue: 0)
 
     static let menuBarIconSize: CGFloat = 18
     static let menuBarHoldColor: NSColor = .controlAccentColor
@@ -54,27 +43,18 @@ enum DesignSystem {
     static let settingsWidth: CGFloat = 580
     static let settingsFieldWidth: CGFloat = 64
     static let settingsFieldSpacing: CGFloat = Space.sm
-    static let boardCardPadding: CGFloat = Space.sm
-    static let boardCardCornerRadius: CGFloat = 8
-    static let boardCardBodyLines: Int = 3
-    static let boardCardSelectionWidth: CGFloat = 2
     static let groupedFormInset: CGFloat = 20
     static let startSheetWidth: CGFloat = 460
-    static let detailSheetWidth: CGFloat = 520
-    static let detailBodyHeight: CGFloat = 280
-    static let boardSheetEditorHeight: CGFloat = 160
+    static let newTaskFormEditorHeight: CGFloat = 160
     static let promptImageThumbnailHeight: CGFloat = 56
     static let promptImageSpacing: CGFloat = Space.sm
     static let promptImageCornerRadius: CGFloat = 6
     static let promptImagePopoverWidth: CGFloat = 480
-    static let boardStartSheetEditorHeight: CGFloat = 80
+    static let newTaskFormStartEditorHeight: CGFloat = 80
     static let textEditorTextInset: CGFloat = 5
-    static let boardSheetFieldCornerRadius: CGFloat = 6
     static let newTaskPanelCornerRadius: CGFloat = 12
     static let newTaskPanelHandleHeight: CGFloat = 48
     static let newTaskPanelBackground: Color = Color(nsColor: .windowBackgroundColor)
-    static let searchHighlight: Color = Color(nsColor: .findHighlightColor)
-    static let searchHighlightText: Color = .black
 
     static let repoChevronWidth: CGFloat = Space.md
     static let repoSymbolWidth: CGFloat = Space.lg

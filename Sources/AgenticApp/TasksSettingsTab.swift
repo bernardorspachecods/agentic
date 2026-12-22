@@ -9,7 +9,7 @@ struct TasksSettingsTab: View {
                 TextEditor(text: $prefill)
                     .textRole(.body)
                     .scrollContentBackground(.hidden)
-                    .frame(height: DesignSystem.boardSheetEditorHeight)
+                    .frame(height: DesignSystem.newTaskFormEditorHeight)
                     .accessibilityLabel(Strings.taskPrefillSection)
             } header: {
                 Text(Strings.taskPrefillSection)

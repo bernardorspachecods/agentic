@@ -6,7 +6,7 @@ struct AgenticMain: App {
     @NSApplicationDelegateAdaptor(AgenticAppDelegate.self) private var appDelegate
     @State private var reposModel: ReposModel
     @State private var usage: UsageModel
-    @State private var board: NewTaskModel
+    @State private var newTaskModel: NewTaskModel
     @State private var sidePanel: SidePanelModel
     @State private var shortcuts: ShortcutSettingsModel
     @State private var keepAwake: KeepAwakeModel
@@ -39,9 +39,9 @@ struct AgenticMain: App {
             createNoteFromPanel: { [sideModel] repoID, text in sideModel.createNote(in: repoID, text: text) }
         )
         newTaskModel.openSessionInFolder = { [repos] launch, folder in repos.openSession(launch, folder: folder) }
-        _board = State(initialValue: newTaskModel)
+        _newTaskModel = State(initialValue: newTaskModel)
         sideModel.openDraft = { [newTaskModel] draft in newTaskModel.beginQuickAdd(draft) }
-        let taskPanel = NewTaskPanelController(board: newTaskModel)
+        let taskPanel = NewTaskPanelController(model: newTaskModel)
         newTaskModel.showNewTaskPanel = { [weak taskPanel] in taskPanel?.present() }
         newTaskPanel = taskPanel
         let shortcutsModel = ShortcutSettingsModel()
@@ -69,7 +69,7 @@ struct AgenticMain: App {
         AgentTestLaunch.pasteIntoPanelOnRequest()
         AgentTestLaunch.openSidePanelIfRequested(sideController)
         AgentTestLaunch.showMenuPanelIfRequested(
-            MenuBarPanel(usage: usageModel, repos: repos, board: newTaskModel, newTask: taskPanel)
+            MenuBarPanel(usage: usageModel, repos: repos, newTaskModel: newTaskModel, newTask: taskPanel)
         )
     }
 
@@ -85,7 +85,7 @@ struct AgenticMain: App {
 
     var body: some Scene {
         MenuBarExtra {
-            MenuBarPanel(usage: usage, repos: reposModel, board: board, newTask: newTaskPanel)
+            MenuBarPanel(usage: usage, repos: reposModel, newTaskModel: newTaskModel, newTask: newTaskPanel)
         } label: {
             UsageMenuLabel(keepAwake: keepAwake, lidClosed: lidClosed,
                            sidePanel: sidePanel, sidePanelController: sidePanelController)

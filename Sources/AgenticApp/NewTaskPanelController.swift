@@ -5,16 +5,16 @@ import SwiftUI
 
 @MainActor
 final class NewTaskPanelController {
-    private let board: NewTaskModel
+    private let model: NewTaskModel
     private var panel: NewTaskPanel?
 
-    init(board: NewTaskModel) {
-        self.board = board
+    init(model: NewTaskModel) {
+        self.model = model
         watch()
     }
 
     func show(choice: AddTaskChoice, repoID: String? = nil) {
-        board.beginQuickAdd(choice: choice, repoID: repoID)
+        model.beginQuickAdd(choice: choice, repoID: repoID)
     }
 
     func present() {
@@ -25,7 +25,7 @@ final class NewTaskPanelController {
             return
         }
         let shape = RoundedRectangle(cornerRadius: DesignSystem.newTaskPanelCornerRadius, style: .continuous)
-        let form = NewTaskForm(model: board, presentation: board.addPresentation)
+        let form = NewTaskForm(model: model)
             .fixedSize()
             .background(DesignSystem.newTaskPanelBackground, in: shape)
             .clipShape(shape)
@@ -40,13 +40,13 @@ final class NewTaskPanelController {
 
     private func makePanel() -> NewTaskPanel {
         let panel = NewTaskPanel()
-        panel.onCancel = { [board] in board.cancelAddTask() }
+        panel.onCancel = { [model] in model.cancelAddTask() }
         return panel
     }
 
     private func watch() {
         withObservationTracking {
-            _ = board.addPresentation
+            _ = model.isAddFormOpen
         } onChange: { [weak self] in
             Task { @MainActor in
                 self?.placeChanged()
@@ -56,7 +56,7 @@ final class NewTaskPanelController {
     }
 
     private func placeChanged() {
-        guard !board.addPresentation.isOpen, let panel else { return }
+        guard !model.isAddFormOpen, let panel else { return }
         Foreground.hide(panel)
     }
 }

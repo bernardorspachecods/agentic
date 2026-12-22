@@ -16,34 +16,9 @@ extension View {
         )
     }
 
-    func boardCardBackground() -> some View {
-        background(
-            RoundedRectangle(cornerRadius: DesignSystem.boardCardCornerRadius, style: .continuous)
-                .fill(Color(nsColor: .controlBackgroundColor))
-        )
-    }
-
     func sheetPrimaryButton(isEnabled: Bool) -> some View {
         keyboardShortcut(isEnabled ? .defaultAction : nil)
             .disabled(!isEnabled)
-    }
-
-    func sheetFieldBox() -> some View {
-        background(
-            RoundedRectangle(cornerRadius: DesignSystem.boardSheetFieldCornerRadius, style: .continuous)
-                .strokeBorder(.separator)
-        )
-    }
-
-    func boardCardSelection(_ isSelected: Bool) -> some View {
-        overlay(
-            RoundedRectangle(cornerRadius: DesignSystem.boardCardCornerRadius, style: .continuous)
-                .strokeBorder(isSelected ? Color.accentColor : Color.clear, lineWidth: DesignSystem.boardCardSelectionWidth)
-        )
-    }
-
-    func devBadgeBackground() -> some View {
-        background(Capsule().fill(DesignSystem.devChannelColor))
     }
 
     func barBackground() -> some View {

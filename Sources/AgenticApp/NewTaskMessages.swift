@@ -12,7 +12,7 @@ enum NewTaskMessages {
         case is BkfError, is AppleScriptFailure, is TmuxError, is LaunchFailure:
             return RepoMessages.message(for: error)
         default:
-            return Strings.boardActionFailed(error.localizedDescription)
+            return Strings.newTaskActionFailed(error.localizedDescription)
         }
     }
 }
