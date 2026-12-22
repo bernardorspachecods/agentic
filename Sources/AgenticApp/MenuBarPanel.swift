@@ -32,7 +32,6 @@ struct MenuBarPanel: View {
     let newTaskModel: NewTaskModel
     let newTask: NewTaskPanelController
     @State private var panelWindow = MenuPanelWindow()
-    @Environment(\.openSettings) private var openSettings
     @AppStorage(SettingsKeys.menuBarAction) private var storedAction = MenuBarAction.default.storageValue
     @State private var hideCount = 0
 
@@ -46,17 +45,6 @@ struct MenuBarPanel: View {
             Button(Strings.arrangeWindows) {
                 panelWindow.close()
                 arrangeWindows()
-            }
-            .buttonStyle(MenuRowButtonStyle())
-            separator
-            Button(Strings.settingsMenuItem) {
-                panelWindow.close()
-                openSettings()
-                Foreground.activateApp()
-            }
-            .buttonStyle(MenuRowButtonStyle())
-            Button(Strings.quitAgentic) {
-                NSApplication.shared.terminate(nil)
             }
             .buttonStyle(MenuRowButtonStyle())
         }

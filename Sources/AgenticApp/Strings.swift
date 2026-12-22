@@ -264,8 +264,6 @@ enum Strings {
     }
 
     static let arrangeWindows = "Arrange Windows"
-    static let settingsMenuItem = "Settings…"
-    static let quitAgentic = "Quit Agentic"
     static let gridSection = "Window grid"
     static let gridColumnsLabel = "Columns"
     static let gridRowsLabel = "Rows"

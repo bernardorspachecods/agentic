@@ -8,7 +8,7 @@ tags: [product, intent, notes, sessions, usage]
 
 Agentic is a small Mac app for one owner. It keeps notes in their repositories, starts agent sessions for them in tmux and iTerm, and shows how much agent usage is left. The files it works on are the source of truth. The app keeps only its own settings and the repository list.
 
-It has no main window and no Dock icon, on purpose: the owner uses only the side panel and the menu bar button, whose panel holds Settings and Quit. Opening the running app again opens the side panel, or Settings when the side panel is off.
+It has no main window and no Dock icon, on purpose: the owner uses only the side panel and the menu bar button. Settings and Quit have no rows there, by the owner's choice: Command-Comma and Command-Q do both. Opening the running app again opens the side panel, or Settings when the side panel is off.
 
 ## Navigation map
 
