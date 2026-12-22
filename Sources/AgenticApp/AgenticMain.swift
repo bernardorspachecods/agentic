@@ -14,7 +14,6 @@ struct AgenticMain: App {
     private let windowNumberHotKeys: [GlobalHotKey]
     private let lifecycle: AppLifecycle
     private let sidePanelController: SidePanelController
-    private let panelLaunchAlert: PanelLaunchAlert
     private let newTaskPanel: NewTaskPanelController
     private let gridAutoArrange: GridAutoArrange
     private let gridDragSwap: GridDragSwap
@@ -38,7 +37,6 @@ struct AgenticMain: App {
             },
             createNoteFromPanel: { [sideModel] repoID, text in sideModel.createNote(in: repoID, text: text) }
         )
-        newTaskModel.openSessionInFolder = { [repos] launch, folder in repos.openSession(launch, folder: folder) }
         _newTaskModel = State(initialValue: newTaskModel)
         sideModel.openDraft = { [newTaskModel] draft in newTaskModel.beginQuickAdd(draft) }
         let taskPanel = NewTaskPanelController(model: newTaskModel)
@@ -56,7 +54,6 @@ struct AgenticMain: App {
         sideController.start()
         sidePanelController = sideController
         lifecycle = AppLifecycle(side: sideModel)
-        panelLaunchAlert = PanelLaunchAlert(repos: repos)
         gridAutoArrange = GridAutoArrange(repos: repos)
         gridAutoArrange.start()
         gridDragSwap = GridDragSwap(repos: repos)

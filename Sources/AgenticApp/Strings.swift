@@ -43,7 +43,7 @@ enum Strings {
     }
     static func menuBarActionTitle(_ action: MenuBarAction) -> String {
         switch action {
-        case .session: openSession(SessionLaunch.standard.agent)
+        case .session: openSession(SessionLaunch.agent)
         case .start: startTaskTitle
         case .note: newNote
         }
@@ -171,19 +171,18 @@ enum Strings {
     static let otherFolderItem = "Other…"
     static let addTask = "New Task"
     static var addOrStartLabel: String {
-        "Note, Task or \(implementerName(SessionLaunch.standard.agent))"
+        "Note, Task or \(implementerName(SessionLaunch.agent))"
     }
     static func addChoiceSegment(_ choice: AddTaskChoice) -> String {
         switch choice {
         case .note: noteChoice
         case .start: taskChoice
-        case .session: implementerName(SessionLaunch.standard.agent)
+        case .session: implementerName(SessionLaunch.agent)
         }
     }
     static func sessionIgnoresDescription() -> String {
-        "\(openSession(SessionLaunch.standard.agent)) does not use the description."
+        "\(openSession(SessionLaunch.agent)) does not use the description."
     }
-    static let sessionAlreadyOpening = "A session is already opening."
 
     static func addChoiceButton(_ choice: AddTaskChoice) -> String {
         switch choice {

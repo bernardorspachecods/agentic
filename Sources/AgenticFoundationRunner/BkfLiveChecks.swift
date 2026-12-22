@@ -13,7 +13,7 @@ func bkfLiveChecks() throws -> [Outcome] {
         let repo = base.appendingPathComponent("repo", isDirectory: true)
         try makeLiveRepo(repo)
         let launched = try client.launch(BkfLaunchRequest(agent: .claude, dir: repo.path, title: "Live check",
-                                                          newWorktree: true))
+                                                          worktree: .new))
         let sessionName = try client.sessionName(forRepoAt: repo.path)
         return [
             expect("bkf live: launch returns a session and a window",

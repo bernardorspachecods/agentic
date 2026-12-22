@@ -2,36 +2,26 @@ import AgenticCore
 import Foundation
 
 extension NewTaskModel {
-    func openSession(target: AddRepoTarget) {
+    func openSession(target: AddRepoTarget, model: String) {
         guard !isStarting, target.isAllowed(for: .session) else { return }
         guard let folder = folderPath(for: target) else {
             report(Strings.unknownRepo)
             return
         }
+        let session: SessionLaunch
         do {
-            try Self.requireFolder(folder)
+            session = try SessionLaunch(model: model)
         } catch {
             report(NewTaskMessages.message(for: error))
             return
         }
-        guard let launch = openSessionInFolder(.standard, folder) else {
-            report(Strings.sessionAlreadyOpening)
-            return
-        }
         isStarting = true
         Task {
-            let result = await launch.value
+            let opened = await runLaunch(folder: folder, remember: { NewTaskMemory.rememberOpenModel(session.model) }) {
+                session.request(folder: folder, size: $0)
+            }
+            if opened { closeAddForm() }
             isStarting = false
-            finishOpenSession(result)
-        }
-    }
-
-    private func finishOpenSession(_ result: OpenSessionResult) {
-        switch result {
-        case .opened:
-            closeAddForm()
-        case .failed(let text):
-            report(text)
         }
     }
 }

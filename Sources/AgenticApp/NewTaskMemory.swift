@@ -50,6 +50,14 @@ enum NewTaskMemory {
         defaults.set(repoID, forKey: StartTaskKeys.addRepo)
     }
 
+    static func openModel(_ defaults: UserDefaults = .standard) -> String {
+        defaults.string(forKey: StartTaskKeys.openModel) ?? defaultModel(for: SessionLaunch.agent)
+    }
+
+    static func rememberOpenModel(_ model: String, _ defaults: UserDefaults = .standard) {
+        defaults.set(model, forKey: StartTaskKeys.openModel)
+    }
+
     static func efforts(for agent: TaskImplementer) -> [String] {
         switch agent {
         case .claude: ["low", "medium", "high", "xhigh", "max"]

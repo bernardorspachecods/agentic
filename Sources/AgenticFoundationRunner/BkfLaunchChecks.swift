@@ -4,7 +4,7 @@ import AgenticCore
 func bkfLaunchChecks() throws -> [Outcome] {
     let titleRecorder = BkfRecorder { _ in ProcessResult(status: 0, stdout: bkfSampleLaunch, stderr: "") }
     _ = try bkfTestClient(titleRecorder).launch(BkfLaunchRequest(
-        agent: .claude, dir: "/Volumes/Sample/repo", title: "Sample title", newWorktree: true
+        agent: .claude, dir: "/Volumes/Sample/repo", title: "Sample title", worktree: .new
     ))
     let plainRecorder = BkfRecorder { _ in ProcessResult(status: 0, stdout: bkfSampleLaunch, stderr: "") }
     _ = try bkfTestClient(plainRecorder).launch(BkfLaunchRequest(agent: .codex, dir: "/Volumes/Sample/repo"))

@@ -9,6 +9,7 @@ struct NewTaskForm: View {
     @State private var details = ""
     @State private var choice: AddTaskChoice
     @State private var startValues = NewTaskMemory.values(visibility: UsageVisibility.stored())
+    @State private var openModel = NewTaskMemory.openModel()
     @State private var detailsFocusRequest = 0
     @State private var folderPickGeneration = 0
     @State private var folderPickStarted = 0
@@ -34,6 +35,9 @@ struct NewTaskForm: View {
                 .labelsHidden()
                 NewTaskRepoMenu(repos: model.availableRepos, choice: choice, selection: $repoSelection) {
                     beginFolderPick()
+                }
+                if choice == .session {
+                    NewTaskModelPicker(agent: SessionLaunch.agent, model: $openModel)
                 }
             }
             if choice == .start {
@@ -145,7 +149,7 @@ struct NewTaskForm: View {
         switch choice {
         case .note: Strings.newNote
         case .start: Strings.startTaskTitle
-        case .session: Strings.openSession(SessionLaunch.standard.agent)
+        case .session: Strings.openSession(SessionLaunch.agent)
         }
     }
 
@@ -181,7 +185,7 @@ struct NewTaskForm: View {
             return
         }
         if choice == .session {
-            model.openSession(target: chosen)
+            model.openSession(target: chosen, model: openModel)
             return
         }
         model.addTask(target: chosen, body: details, start: startValues)

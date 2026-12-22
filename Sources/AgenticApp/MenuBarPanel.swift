@@ -95,10 +95,12 @@ struct MenuBarPanel: View {
                 ForEach(repos.repos) { repo in
                     Button(repo.name) {
                         panelWindow.close()
-                        run(action, in: repo)
+                        newTask.show(choice: action.choice, repoID: repo.id)
                     }
                     .buttonStyle(MenuRowButtonStyle())
-                    .disabled(!isEnabled(action, folderAvailable: repo.isAvailable))
+                    .disabled(!MenuBarAction.isEnabled(
+                        repoFolderAvailable: repo.isAvailable, startRunning: newTaskModel.isStarting
+                    ))
                 }
             }
         }
@@ -106,21 +108,6 @@ struct MenuBarPanel: View {
 
     private var action: MenuBarAction {
         MenuBarAction(stored: storedAction)
-    }
-
-    private func run(_ action: MenuBarAction, in repo: Repo) {
-        switch action {
-        case .session: repos.openSession(.standard, in: repo)
-        case .start, .note: newTask.show(choice: action.choice, repoID: repo.id)
-        }
-    }
-
-    private func isEnabled(_ action: MenuBarAction, folderAvailable: Bool) -> Bool {
-        action.isEnabled(
-            repoFolderAvailable: folderAvailable,
-            launching: repos.isLaunching,
-            startRunning: newTaskModel.isStarting
-        )
     }
 
     private func arrangeWindows() {

@@ -46,14 +46,23 @@ struct NewTaskStartSection: View {
             }
             .pickerStyle(.segmented)
         }
-        Picker(Strings.modelLabel, selection: slot.model) {
-            ForEach(NewTaskMemory.models(for: slot.wrappedValue.agent, keeping: slot.wrappedValue.model), id: \.self) { name in
-                Text(name).tag(name)
-            }
-        }
+        NewTaskModelPicker(agent: slot.wrappedValue.agent, model: slot.model)
         Picker(Strings.effortLabel, selection: slot.effort) {
             ForEach(NewTaskMemory.efforts(for: slot.wrappedValue.agent), id: \.self) { effort in
                 Text(effort).tag(effort)
+            }
+        }
+    }
+}
+
+struct NewTaskModelPicker: View {
+    let agent: TaskImplementer
+    @Binding var model: String
+
+    var body: some View {
+        Picker(Strings.modelLabel, selection: $model) {
+            ForEach(NewTaskMemory.models(for: agent, keeping: model), id: \.self) { name in
+                Text(name).tag(name)
             }
         }
     }

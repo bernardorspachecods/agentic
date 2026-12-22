@@ -24,25 +24,12 @@ func menuBarActionChecks() -> [Outcome] {
 }
 
 private func menuBarEnablementChecks() -> [Outcome] {
-    func enabled(
-        _ action: MenuBarAction, folder: Bool = true, launching: Bool = false, start: Bool = false
-    ) -> Bool {
-        action.isEnabled(
-            repoFolderAvailable: folder, launching: launching, startRunning: start
-        )
-    }
-    return [
-        expectEqual("menu bar enabled: an idle row is enabled for every action",
-                    MenuBarAction.allCases.map { enabled($0) }, [true, true, true]),
-        expectEqual("menu bar enabled: a row with a missing folder is disabled for every action",
-                    MenuBarAction.allCases.map { enabled($0, folder: false) }, [false, false, false]),
-        expectEqual("menu bar enabled: Open Claude's row is disabled while a launch runs",
-                    enabled(.session, launching: true), false),
-        expectEqual("menu bar enabled: Open Claude's row ignores a running start",
-                    enabled(.session, start: true), true),
-        expectEqual("menu bar enabled: Start Task's row ignores a launch",
-                    enabled(.start, launching: true), true),
-        expectEqual("menu bar enabled: New Note's row is disabled while a start runs",
-                    enabled(.note, start: true), false),
+    [
+        expectEqual("menu bar enabled: an idle row is enabled",
+                    MenuBarAction.isEnabled(repoFolderAvailable: true, startRunning: false), true),
+        expectEqual("menu bar enabled: a row with a missing folder is disabled",
+                    MenuBarAction.isEnabled(repoFolderAvailable: false, startRunning: false), false),
+        expectEqual("menu bar enabled: every row is disabled while a session starts, because the form ignores requests",
+                    MenuBarAction.isEnabled(repoFolderAvailable: true, startRunning: true), false),
     ]
 }

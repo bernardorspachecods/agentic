@@ -21,7 +21,6 @@ final class NewTaskModel {
     private(set) var addFormRequest: AddFormRequest?
     private var addFormRequestCount = 0
     var noteLinks = NewTaskNoteLinks()
-    var openSessionInFolder: @MainActor (SessionLaunch, String) -> Task<OpenSessionResult, Never>? = { _, _ in nil }
     var isStarting = false
 
     init(repos: @escaping @MainActor () -> [Repo], client: BkfClient = BkfClient()) {
