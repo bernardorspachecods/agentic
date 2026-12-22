@@ -252,8 +252,6 @@ enum Strings {
     static let shortcutsTab = "Shortcuts"
     static let typeShortcut = "Type shortcut…"
     static let noShortcut = "None"
-    static let expandAllRepositories = "Expand All Repositories"
-    static let collapseAllRepositories = "Collapse All Repositories"
     static let shortcutNeedsModifier = "A shortcut needs Command (⌘) or Control (⌃)."
     static let shortcutUnsupportedKey = "This key cannot be used in a shortcut."
     static let shortcutReserved = "macOS reserves this shortcut."

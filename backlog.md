@@ -41,7 +41,7 @@ Decisions already made (2026-11-20):
   `Codable` types, and the design-system tokens carry over. The views are new, since an
   iPhone fits lists and a `NavigationStack`, not a side panel.
 - A separate headless executable on the Mac (`agentic-server`) that depends only on
-  Core, so it keeps running when the app window is closed. It listens on localhost
+  Core, so it keeps running when the Mac app is quit. It listens on localhost
   only and is reached through `tailscale serve` (HTTPS, the owner's tailnet only), so
   the app builds no authentication of its own.
 - A free Apple ID (Personal Team) to start: the installed app expires after 7 days and

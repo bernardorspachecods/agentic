@@ -66,14 +66,6 @@ public struct NotesFolder: Sendable {
         return trashed as URL?
     }
 
-    @discardableResult
-    public func discardIfBlank(_ id: String) throws -> Bool {
-        let url = try noteURL(for: id)
-        guard NoteRules.isBlank(try String(contentsOf: url, encoding: .utf8)) else { return false }
-        try FileManager.default.removeItem(at: url)
-        return true
-    }
-
     func ensureRoot() throws {
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
     }

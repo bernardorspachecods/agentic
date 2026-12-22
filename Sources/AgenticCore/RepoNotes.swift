@@ -8,10 +8,6 @@ public struct NoteKey: Hashable, Sendable {
         self.repoID = repoID
         self.noteID = noteID
     }
-
-    public var documentID: String {
-        repoID + "/" + noteID
-    }
 }
 
 public struct RepoSection: Equatable, Identifiable, Sendable {

@@ -58,8 +58,6 @@ func repoNotesKeyChecks() throws -> [Outcome] {
             expectEqual("stamps are keyed by repo and note",
                         Set(stamps.keys), Set([alphaNotes, NoteKey(repoID: "a1", noteID: "notes2"), betaNotes])),
             expect("the same note name in two repos gives two keys", alphaNotes != betaNotes),
-            expectEqual("a document id is unique across repos", alphaNotes.documentID, "a1/notes"),
-            expect("two repos give different document ids", alphaNotes.documentID != betaNotes.documentID),
         ]
         try setModified(URL(fileURLWithPath: fixture.beta.path).appendingPathComponent("notes.md"),
                         localDate(2030, 1, 1, 9, 0))

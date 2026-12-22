@@ -23,10 +23,6 @@ final class ReposModel {
         !isLaunching && repo.isAvailable
     }
 
-    var hasAvailableRepo: Bool {
-        repos.contains(where: \.isAvailable)
-    }
-
     func add(folder url: URL) {
         do {
             _ = try store.add(path: url.path)

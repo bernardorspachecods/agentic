@@ -2,8 +2,6 @@ import Foundation
 import AgenticCore
 
 let groups: [(name: String, run: () async throws -> [Outcome])] = [
-    ("app identity", { [Outcome(name: "AgenticCore app name is Agentic",
-                                failure: AgenticInfo.appName == "Agentic" ? nil : "name is \(AgenticInfo.appName)")] }),
     ("list", listChecks),
     ("create", createChecks),
     ("read and write", readWriteChecks),
@@ -12,7 +10,6 @@ let groups: [(name: String, run: () async throws -> [Outcome])] = [
     ("note link safety", noteLinkSafetyChecks),
     ("title", titleChecks),
     ("title markers", titleMarkerChecks),
-    ("blank note discard", discardChecks),
     ("image save and import", imageSaveImportChecks),
     ("image import", imageImportChecks),
     ("image markdown", imageMarkdownChecks),
@@ -25,7 +22,6 @@ let groups: [(name: String, run: () async throws -> [Outcome])] = [
     ("repo notes list", repoNotesListChecks),
     ("repo notes create", repoNotesCreateChecks),
     ("repo notes case", repoNotesCaseChecks),
-    ("repo notes blank", repoNotesBlankChecks),
     ("repo notes sections", repoNotesSectionChecks),
     ("repo notes keys", repoNotesKeyChecks),
     ("repo notes unreadable", repoNotesUnreadableChecks),

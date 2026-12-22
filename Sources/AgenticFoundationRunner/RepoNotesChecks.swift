@@ -58,9 +58,6 @@ func repoNotesListChecks() throws -> [Outcome] {
             expectThrows("repo delete of todo throws invalidNoteID", .invalidNoteID("todo")) {
                 try folder.delete("todo")
             },
-            expectThrows("repo discard of todo throws invalidNoteID", .invalidNoteID("todo")) {
-                try folder.discardIfBlank("todo")
-            },
             expectThrows("repo read through a link leading outside throws unknownNote", .unknownNote("notes6")) {
                 try folder.read("notes6")
             },
@@ -130,29 +127,5 @@ func repoNotesCaseChecks() throws -> [Outcome] {
             expectEqual("Notes.md is not listed", try folder.list().map(\.id), ["notes2"]),
             expectEqual("Notes.md keeps its text", contents(root.appendingPathComponent("Notes.md")), "capital"),
         ]
-    }
-}
-
-func repoNotesBlankChecks() throws -> [Outcome] {
-    try withSandbox { base in
-        let root = base.appendingPathComponent("repo", isDirectory: true)
-        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-        let folder = NotesFolder(root: root, scheme: .repoNotes)
-        let fresh = try folder.create()
-        let spaced = try folder.create()
-        try folder.write(spaced, text: " \n\t\n  ")
-        let typed = try folder.create()
-        try folder.write(typed, text: "Something\n")
-
-        var outcomes = [
-            expectEqual("a new repo note is blank", try folder.discardIfBlank(fresh), true),
-            expectEqual("a whitespace-only repo note is blank", try folder.discardIfBlank(spaced), true),
-            expectEqual("a repo note with text is kept", try folder.discardIfBlank(typed), false),
-        ]
-        outcomes.append(expect("the blank notes are gone", !exists(root.appendingPathComponent("notes.md"))
-                               && !exists(root.appendingPathComponent("notes2.md"))))
-        outcomes.append(expectEqual("the repo note with text keeps its text",
-                                    contents(root.appendingPathComponent("notes3.md")), "Something\n"))
-        return outcomes
     }
 }

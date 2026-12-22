@@ -1,12 +1,14 @@
 ---
 bkf: document
-description: "What Agentic is for and the intent, boundaries, decided rules, refusals and open gaps of its notes, board, sessions, usage, Keep Awake, Lid Closed, settings and window grid."
-tags: [product, intent, notes, board, sessions, usage]
+description: "What Agentic is for and the intent, boundaries, decided rules, refusals and open gaps of its surfaces, notes, sessions, usage, Keep Awake, Lid Closed, settings and window grid."
+tags: [product, intent, notes, sessions, usage]
 ---
 
 # Product
 
-Agentic is a small Mac app for one owner. It keeps notes and a backlog in their repositories, starts agent sessions for them in tmux and iTerm, and shows how much agent usage is left. The files it works on are the source of truth. The app keeps only its own settings and the repository list.
+Agentic is a small Mac app for one owner. It keeps notes in their repositories, starts agent sessions for them in tmux and iTerm, and shows how much agent usage is left. The files it works on are the source of truth. The app keeps only its own settings and the repository list.
+
+It has no main window and no Dock icon, on purpose: the owner uses only the side panel and the menu bar button, whose panel holds Settings and Quit. Opening the running app again opens the side panel, or Settings when the side panel is off.
 
 ## Navigation map
 
@@ -17,7 +19,6 @@ Agentic is a small Mac app for one owner. It keeps notes and a backlog in their 
 | Notes | [Notes](#notes) |
 | Daily | [Daily](#daily) |
 | Side panel | [Side panel](#side-panel) |
-| To-do list and backlog entries | [Board](#board) |
 | Starting sessions and the New form | [Starting sessions](#starting-sessions) |
 | Usage | [Usage](#usage) |
 | Settings | [Settings](#settings) |
@@ -31,6 +32,7 @@ Agentic is a small Mac app for one owner. It keeps notes and a backlog in their 
 - Usage numbers belong to CodexBar. The app reads them and asks no provider directly. It never reads CodexBar's credentials, cookies or keychain.
 - The app never closes, kills, detaches or deletes a tmux session or an iTerm window. It moves iTerm windows only to arrange the grid or to swap two of them when the owner drags one onto the other, see [Window grid](#window-grid).
 - The app does not commit or change `.gitignore`.
+- Backlogs belong to their repositories. The app has no board or to-do list and never reads or writes `backlog.md`.
 
 ## Repositories
 
@@ -44,13 +46,13 @@ Agentic is a small Mac app for one owner. It keeps notes and a backlog in their 
 - A note is a file in a repository's root named `notes`, `notes2`, `notes3`, and so on. Any other Markdown file, a subfolder or a link out of the repository is not a note.
 - A new note takes the first free name, so it never overwrites a file. The app never deletes a note on its own. Deleting asks first and moves the note to the Trash.
 - Edits are saved without asking, shortly after typing and before the selection changes.
-- Outside changes are followed by comparing text. If the owner has unsaved text when a change arrives, nothing is overwritten: the owner picks one version, and the other is kept as a new note.
+- Outside changes are followed by comparing text. If the owner has unsaved text when a change arrives, nothing is overwritten: the owner picks one version, and the other is kept as a new note. Unsaved text of a note that disappears from disk is kept as a new note too.
 - Pasted images go to `.notes-assets/` in the repository and are never removed automatically.
 - Gaps:
   - Notes carry no privacy marker, and nothing stops an agent from reading them. A committed note is visible to anyone with the repository.
   - Outside changes arrive about a second late; two changes within that second show only the last.
   - There is no merge and no undo of a removed selection.
-  - If a repository is removed while its open note has unsaved text, the note cannot be left until the text is put back or the folder returns. Quitting then drops the text without asking.
+  - A note whose save fails, or whose repository folder goes away, can be left with its text unsaved. Quitting then drops that text without asking.
   - An image copied in Finder that fails to save may still paste its file name as text.
 
 ## Daily
@@ -64,24 +66,16 @@ Agentic is a small Mac app for one owner. It keeps notes and a backlog in their 
 
 - A thin tab sits on the right edge of the primary screen, centered vertically. Pointing at it opens a panel of the full visible height, over any app and any Space, without taking keyboard focus. Clicking in the panel gives it focus.
 - Unpinned, the panel closes as soon as the pointer leaves it, even while typing, unless a menu or sheet is open. Opened by the hotkey with the pointer elsewhere, it stays until the pointer has entered and left, or it loses keyboard focus. Escape closes it unless it is pinned. A global shortcut, Control-Option-N unless changed in Settings, Shortcuts, toggles it, pinned or not, and gives it focus when it opens.
-- The sidebar runs the full height of the panel; the header above the editor holds the app logo, a New Note button and the pin. A list in the panel selects daily.md (the same text as the main window's Daily), the Markdown or plain-text files the owner adds in Settings, Side Panel, and the notes of each repository; the selected file is shown and edited beside the list. New Note opens the same add form as the main window's plus, with Note chosen and the repository of the selected file preselected, or agentic when the file is outside every repository. Removing a file from the list never touches it.
+- The sidebar runs the full height of the panel; the header above the editor holds the app logo, a New Note button and the pin. A list in the panel selects daily.md, the Markdown or plain-text files the owner adds in Settings, Side Panel, and the notes of each repository; the selected file is shown and edited beside the list. New Note opens the New form, with Note chosen and the repository of the selected file preselected, or agentic when the file is outside every repository. Removing a file from the list never touches it.
 - A file that no longer exists shows "File not found" and is never created again. Image paste works only for a file at the root of an added repository.
 - Settings turns the panel off, which also unregisters its global shortcut. It is on by default.
-- Right-clicking selected text offers New To-do and Start Task, as in the main window.
+- Right-clicking selected text offers Start Task.
 - Gap: the panel has no resizing and no other screen edge.
-
-## Board
-
-- The board is one To-do list: the `###` entries of `backlog.md` or `plans/backlog.md` in each repository, in file order.
-- The board is read-only except for two actions. New To-do appends an entry to `backlog.md`. The detail view edits one entry.
-- The app never deletes or reorders entries. An edit is refused if the entry changed or disappeared since it was opened, and text outside that entry is kept byte-identical. Writes are atomic and go only to regular files, never symlinks.
-- Add refuses an entry that would not read back as written, such as a description with its own heading.
-- Gaps: starting an entry does not mark it, so it can be started twice. Entries cannot be reordered or deleted in the app.
 
 ## Starting sessions
 
-- The New and Start form is one floating window, wherever it is opened from. It opens centered and stays where the owner drags it, by its top strip, on the first click even without focus. It stays above the main window while the app is in front. Text sent to an open form is added after what it already holds.
-- Starting a task runs through `bkf`. Its prompt carries the entry's text and any extra text the owner adds. The prompt names no implementer.
+- The New and Start form is one floating window, wherever it is opened from. It opens centered and stays where the owner drags it, by its top strip, on the first click even without focus. It stays above other windows while the app is in front. Text sent to an open form is added after what it already holds.
+- Starting a task runs through `bkf`. Its prompt carries the task's text and any extra text the owner adds. The prompt names no implementer.
 - The form closes as soon as the session exists. Attaching and placing the iTerm window come afterwards. A problem there shows in an alert, because the session is already running and a retry would open another one.
 - A launch that fails before the session exists keeps the form open with everything typed and the error shown inside it.
 - Launches run one after another, so a second request cannot open a duplicate window while one is still opening.
@@ -93,7 +87,7 @@ Agentic is a small Mac app for one owner. It keeps notes and a backlog in their 
 
 - The panel shows Claude and Codex usage as CodexBar reports it. Antigravity can be shown too, but the app does not start tasks with it.
 - A warning color appears when a window would run out before its reset at the current rate. It is off below 5% spent, because early readings are noise. CodexBar reports a pace only for some providers, so the app applies this one rule to all of them.
-- Reads run on a timer whether or not the app is active, because the app is mostly a menu bar item and would otherwise go stale. After a failure, retries back off. Reads never overlap.
+- Reads run on a timer whether or not the app is active, because the app is a menu bar item and would otherwise go stale. After a failure, retries back off. Reads never overlap.
 - CodexBar's error text is never shown, because it may contain account details.
 - Sign-in happens in CodexBar, for every provider. The app only opens it and has no sign-in flow of its own.
 - Gaps: the output format was verified against one CodexBar version only; a different one makes the read fail rather than guess. The numbers can be minutes old. A failing provider does not say why.
@@ -102,7 +96,7 @@ Agentic is a small Mac app for one owner. It keeps notes and a backlog in their 
 
 - Shortcuts must hold Command or Control. macOS and text-editing keys are refused, and a shortcut already in use is refused. A plain key is never taken from typing.
 - A new terminal size never resizes an existing session.
-- The opening text for tasks fills only an empty Task description in the add form, and does not name the task unless nothing else is written.
+- The opening text for tasks fills only an empty Task description in the New form, and does not name the task unless nothing else is written.
 
 ## Keep Awake
 

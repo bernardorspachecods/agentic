@@ -4,10 +4,10 @@
   <p>A macOS app for working with coding agents across your repositories.</p>
 </div>
 
-- **Notes**: plain-Markdown notes kept as files in the root of each repository, and a daily document, edited with [swift-markdown-engine](https://github.com/nodes-app/swift-markdown-engine).
-- **Board**: each repository's to-dos, started as Claude or Codex sessions in tmux and iTerm.
+- **Side panel**: a tab on the right edge of the screen opens a panel over any app (Control-Option-N toggles it unless you change it).
+- **Notes**: plain-Markdown notes kept as files in the root of each repository, a daily document and any other Markdown file you add, edited in the side panel with [swift-markdown-engine](https://github.com/nodes-app/swift-markdown-engine).
+- **Sessions**: starts tasks as Claude or Codex sessions in tmux and iTerm, from the menu bar or from text selected in a note.
 - **Windows**: arranges the iTerm windows in a grid and focuses them by number.
-- **Side panel**: a tab on the right edge of the screen opens a panel over any app to edit `daily.md` or another Markdown file (Control-Option-N toggles it unless you change it).
 - **Usage**: Claude and Codex usage in the menu bar.
 - **Keep Awake**: keeps the Mac awake, always or while Claude Code is working.
 - **Lid Closed**: keeps the Mac working with the lid closed and no monitor or charger, until you turn it off.

@@ -17,8 +17,8 @@ The repository map is [MAP.md](/MAP.md). The sources say what the code does; thi
 
 - Views send intents to main-actor models and render what they publish. Views never touch files, processes or AppleScript. Models live at app level, so the menu bar and usage work with no window open.
 - Outside changes are polled, not watched. File-system event APIs are out of scope by decision.
-- Text is saved 0.5 s after the last keystroke, and before the selection changes, a note is created or deleted, or the app resigns active or quits. A failed write keeps the selection, so no text is lost.
-- One model and one view edit every single text file (`TextFileModel`, `TextFileView`): Daily and the side panel's files. Notes have their own model because each note is one of many files. Every save first compares the disk text with the last loaded text: a change made outside is never overwritten. `NoteSync.save` decides what a save does, for both models.
+- Text is saved 0.5 s after the last keystroke, and before the selected file changes, a note is deleted, the panel closes or loses focus, or the app resigns active or quits. A failed write keeps the text in its editor, and the next save tries again.
+- One model and one view edit every text file, notes included (`TextFileModel`, `TextFileView`). Every save first compares the disk text with the last loaded text: a change made outside is never overwritten. `NoteSync.save` decides what a save does.
 - The side panel's open and close rules, the file list and the file selection are pure functions in Core (`SidePanelRules`, `SidePanelFiles`). The windows stay in the app.
 - Sidebars are flat lists, never `DisclosureGroup` or `OutlineGroup`, which kept stale rows.
 
@@ -61,6 +61,7 @@ The repository map is [MAP.md](/MAP.md). The sources say what the code does; thi
 - `Foreground` is the one place that activates the app, orders a window or sets a window level.
 - The installed and debug apps share a bundle id on purpose, so they share the owner's settings. Only the exact build channel `release` is the installed app.
 - The agent test copy has its own bundle id, never activates, and keeps its windows behind the owner's.
+- `bkf open` asks a running copy to quit through a one-shot launchd job in the desktop session. An agent shell descends from a tmux server in launchd's `Background` session, where AppKit finds no desktop app.
 - The Markdown engine is pinned by revision in `Package.swift` and `Package.resolved`; change both together.
 
 ## Verification

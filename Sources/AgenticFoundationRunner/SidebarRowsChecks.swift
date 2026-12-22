@@ -13,7 +13,7 @@ private func rowNames(_ rows: [SidebarRow]) -> [String] {
     rows.map { row in
         switch row.id {
         case .repo(let id): return "repo:" + id
-        case .note(let key): return "note:" + key.documentID
+        case .note(let key): return "note:" + key.repoID + "/" + key.noteID
         }
     }
 }
