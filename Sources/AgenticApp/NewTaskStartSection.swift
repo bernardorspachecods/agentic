@@ -1,9 +1,9 @@
 import AgenticCore
 import SwiftUI
 
-struct BoardStartForm: View {
-    let model: BoardModel
-    @Binding var values: BoardStartValues
+struct NewTaskStartSection: View {
+    let model: NewTaskModel
+    @Binding var values: NewTaskStartValues
     @AppStorage(SettingsKeys.usageShowsClaude) private var storedClaude: Bool?
     @AppStorage(SettingsKeys.usageShowsCodex) private var storedCodex: Bool?
 
@@ -32,7 +32,7 @@ struct BoardStartForm: View {
             values.session = model.startSlot(.session, agent: agent)
         }
         .onChange(of: visibility) { _, shown in
-            values = BoardStartMemory.corrected(values, for: shown)
+            values = NewTaskMemory.corrected(values, for: shown)
         }
     }
 
@@ -47,12 +47,12 @@ struct BoardStartForm: View {
             .pickerStyle(.segmented)
         }
         Picker(Strings.modelLabel, selection: slot.model) {
-            ForEach(BoardStartMemory.models(for: slot.wrappedValue.agent, keeping: slot.wrappedValue.model), id: \.self) { name in
+            ForEach(NewTaskMemory.models(for: slot.wrappedValue.agent, keeping: slot.wrappedValue.model), id: \.self) { name in
                 Text(name).tag(name)
             }
         }
         Picker(Strings.effortLabel, selection: slot.effort) {
-            ForEach(BoardStartMemory.efforts(for: slot.wrappedValue.agent), id: \.self) { effort in
+            ForEach(NewTaskMemory.efforts(for: slot.wrappedValue.agent), id: \.self) { effort in
                 Text(effort).tag(effort)
             }
         }

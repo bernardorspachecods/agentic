@@ -1,10 +1,10 @@
 import AgenticCore
 import Foundation
 
-extension BoardModel {
+extension NewTaskModel {
     func openingAddRepoID(for draft: TaskDraft?) -> String? {
         AddRepoChoice.defaultRepoID(
-            draft: draft?.repoID, remembered: BoardStartMemory.addRepoID(), available: availableRepos.map(\.id)
+            draft: draft?.repoID, remembered: NewTaskMemory.addRepoID(), available: availableRepos.map(\.id)
         )
     }
 
@@ -34,7 +34,7 @@ extension BoardModel {
         closeAddForm()
     }
 
-    func canAddTask(body: String, target: AddRepoTarget?, start: BoardStartValues) -> Bool {
+    func canAddTask(body: String, target: AddRepoTarget?, start: NewTaskStartValues) -> Bool {
         guard target != nil, Self.addedTitle(body: body) != nil else { return false }
         return startProblem(start) == nil
     }

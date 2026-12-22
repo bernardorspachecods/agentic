@@ -1,7 +1,7 @@
 import AgenticCore
 import SwiftUI
 
-struct BoardAddRepoMenu: View {
+struct NewTaskRepoMenu: View {
     let repos: [Repo]
     let choice: AddTaskChoice
     @Binding var selection: AddRepoSelection

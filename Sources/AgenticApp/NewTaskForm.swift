@@ -2,28 +2,28 @@ import AgenticCore
 import SwiftUI
 import UniformTypeIdentifiers
 
-struct BoardAddSheet: View {
-    @Bindable var model: BoardModel
+struct NewTaskForm: View {
+    @Bindable var model: NewTaskModel
     let presentation: AddPresentation
     @State private var repoSelection = AddRepoSelection(repoID: nil)
     @State private var isChoosingFolder = false
     @State private var details = ""
     @State private var choice: AddTaskChoice
-    @State private var startValues = BoardStartMemory.values(visibility: UsageVisibility.stored())
+    @State private var startValues = NewTaskMemory.values(visibility: UsageVisibility.stored())
     @State private var detailsFocusRequest = 0
     @State private var folderPickGeneration = 0
     @State private var folderPickStarted = 0
 
-    init(model: BoardModel, presentation: AddPresentation) {
+    init(model: NewTaskModel, presentation: AddPresentation) {
         self.model = model
         self.presentation = presentation
         _choice = State(initialValue: presentation.openingChoice(
-            requested: model.addDraft?.choice, remembered: BoardStartMemory.addChoice()
+            requested: model.addDraft?.choice, remembered: NewTaskMemory.addChoice()
         ))
     }
 
     var body: some View {
-        BoardSheetLayout {
+        NewTaskFormLayout {
             heading
         } content: {
             Section {
@@ -34,12 +34,12 @@ struct BoardAddSheet: View {
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
-                BoardAddRepoMenu(repos: model.availableRepos, choice: choice, selection: $repoSelection) {
+                NewTaskRepoMenu(repos: model.availableRepos, choice: choice, selection: $repoSelection) {
                     beginFolderPick()
                 }
             }
             if choice == .start {
-                BoardStartForm(model: model, values: $startValues)
+                NewTaskStartSection(model: model, values: $startValues)
                 if model.offersSelectionToggle {
                     Section {
                         Toggle(Strings.removeSelectionLabel, isOn: $startValues.removesSelection)
@@ -47,7 +47,7 @@ struct BoardAddSheet: View {
                 }
             }
             if showsDescriptionEditor {
-                BoardSheetEditorSection(
+                NewTaskEditorSection(
                     label: Strings.descriptionField, text: $details,
                     prompt: descriptionRequired ? Strings.requiredField : nil,
                     height: choice == .start ? DesignSystem.boardStartSheetEditorHeight : DesignSystem.boardSheetEditorHeight,
@@ -58,7 +58,7 @@ struct BoardAddSheet: View {
             }
         } footer: {
             if let message = model.message {
-                BoardSheetMessage(text: message) { model.dismissMessage() }
+                NewTaskFormMessage(text: message) { model.dismissMessage() }
             }
             if choice == .start, let problem = model.startProblem(startValues) {
                 Text(problem)
@@ -175,7 +175,7 @@ struct BoardAddSheet: View {
 
     private func submit() {
         guard let chosen = target else { return }
-        BoardStartMemory.rememberAddChoice(choice)
+        NewTaskMemory.rememberAddChoice(choice)
         if choice == .note {
             if let repoID = chosen.listedRepoID { model.createNote(repoID: repoID, text: details) }
             return

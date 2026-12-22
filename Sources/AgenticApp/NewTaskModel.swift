@@ -3,8 +3,14 @@ import Foundation
 import Observation
 
 @MainActor
+struct NewTaskNoteLinks {
+    var removeSelectedText: @MainActor (TaskSelection) -> Bool = { _ in false }
+    var createNoteFromPanel: @MainActor (_ repoID: String, _ text: String) -> String? = { _, _ in Strings.createFailed }
+}
+
+@MainActor
 @Observable
-final class BoardModel {
+final class NewTaskModel {
     let reposProvider: @MainActor () -> [Repo]
     let client: BkfClient
     private(set) var availableRepos: [Repo] = []
@@ -14,7 +20,7 @@ final class BoardModel {
     private(set) var addDraft: TaskDraft?
     private(set) var addFormRequest: AddFormRequest?
     private var addFormRequestCount = 0
-    var noteLinks = BoardNoteLinks()
+    var noteLinks = NewTaskNoteLinks()
     var openSessionInFolder: @MainActor (SessionLaunch, String) -> Task<OpenSessionResult, Never>? = { _, _ in nil }
     var isStarting = false
 
@@ -79,7 +85,7 @@ final class BoardModel {
         addPresentation = .none
     }
 
-    func addTask(target: AddRepoTarget, body: String, start: BoardStartValues) {
+    func addTask(target: AddRepoTarget, body: String, start: NewTaskStartValues) {
         guard !isStarting, target.isAllowed(for: .start) else { return }
         guard let title = Self.addedTitle(body: body) else {
             message = Strings.blankTaskTitle
@@ -92,7 +98,7 @@ final class BoardModel {
         do {
             try Self.requireFolder(folder)
         } catch {
-            message = BoardMessages.message(for: error)
+            message = NewTaskMessages.message(for: error)
             return
         }
         guard let options = try? start.launchOptions() else { return }
@@ -111,8 +117,8 @@ final class BoardModel {
     }
 
     private func rememberAdd(_ target: AddRepoTarget, shownRemoval: Bool?) {
-        if let listed = target.listedRepoID { BoardStartMemory.rememberAddRepo(listed) }
-        if let shownRemoval { BoardStartMemory.rememberRemoveSelection(shownRemoval) }
+        if let listed = target.listedRepoID { NewTaskMemory.rememberAddRepo(listed) }
+        if let shownRemoval { NewTaskMemory.rememberRemoveSelection(shownRemoval) }
     }
 
     func dismissMessage() {

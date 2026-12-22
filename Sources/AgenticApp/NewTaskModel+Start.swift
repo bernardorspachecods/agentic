@@ -1,7 +1,7 @@
 import AgenticCore
 import Foundation
 
-extension BoardModel {
+extension NewTaskModel {
     enum StartRefusal: Error, Equatable {
         case folderMissing(String)
     }
@@ -14,15 +14,15 @@ extension BoardModel {
     }
 
     func startSlot(_ slot: StartSlot, agent: TaskImplementer) -> RoleSlot {
-        BoardStartMemory.slot(slot, agent: agent)
+        NewTaskMemory.slot(slot, agent: agent)
     }
 
-    func startProblem(_ values: BoardStartValues) -> String? {
+    func startProblem(_ values: NewTaskStartValues) -> String? {
         do {
             _ = try values.launchOptions()
             return nil
         } catch {
-            return BoardMessages.message(for: error)
+            return NewTaskMessages.message(for: error)
         }
     }
 
@@ -40,13 +40,13 @@ extension BoardModel {
     ) async -> Bool {
         do {
             try Self.requireFolder(target.folder)
-            BoardStartMemory.remember(options)
+            NewTaskMemory.remember(options)
             _ = try await RepoSessionFlow.open(folder: target.folder, client: client, arrange: arrange) {
                 try Self.launchTask(target, options: options, client: client, size: size)
             }
             return true
         } catch {
-            report(BoardMessages.message(for: error))
+            report(NewTaskMessages.message(for: error))
             return false
         }
     }

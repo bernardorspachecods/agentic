@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-struct BoardSheetLayout<Heading: View, Content: View, Footer: View>: View {
+struct NewTaskFormLayout<Heading: View, Content: View, Footer: View>: View {
     let heading: Heading
     let content: Content
     let footer: Footer
@@ -36,7 +36,7 @@ struct BoardSheetLayout<Heading: View, Content: View, Footer: View>: View {
     }
 }
 
-struct BoardSheetMessage: View {
+struct NewTaskFormMessage: View {
     let text: String
     let onOK: () -> Void
 
@@ -53,7 +53,7 @@ struct BoardSheetMessage: View {
     }
 }
 
-struct BoardSheetEditorSection: View {
+struct NewTaskEditorSection: View {
     let label: String
     @Binding var text: String
     var prompt: String?

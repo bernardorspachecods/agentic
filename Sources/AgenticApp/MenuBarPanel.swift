@@ -29,7 +29,7 @@ struct UsageMenuLabel: View {
 struct MenuBarPanel: View {
     let usage: UsageModel
     let repos: ReposModel
-    let board: BoardModel
+    let board: NewTaskModel
     let newTask: NewTaskPanelController
     @State private var panelWindow = MenuPanelWindow()
     @Environment(\.openSettings) private var openSettings

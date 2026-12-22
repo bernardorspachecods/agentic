@@ -1,7 +1,7 @@
 import AgenticCore
 import Foundation
 
-extension BoardModel {
+extension NewTaskModel {
     func openSession(target: AddRepoTarget) {
         guard !isStarting, target.isAllowed(for: .session) else { return }
         guard let folder = folderPath(for: target) else {
@@ -11,7 +11,7 @@ extension BoardModel {
         do {
             try Self.requireFolder(folder)
         } catch {
-            report(BoardMessages.message(for: error))
+            report(NewTaskMessages.message(for: error))
             return
         }
         guard let launch = openSessionInFolder(.standard, folder) else {

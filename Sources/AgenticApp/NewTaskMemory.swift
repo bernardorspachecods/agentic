@@ -15,7 +15,7 @@ struct RoleSlot: Equatable {
     }
 }
 
-struct BoardStartValues: Equatable {
+struct NewTaskStartValues: Equatable {
     var mode: TaskMode = .free
     var session: RoleSlot
     var remoteControl = true
@@ -26,7 +26,7 @@ struct BoardStartValues: Equatable {
     }
 }
 
-enum BoardStartMemory {
+enum NewTaskMemory {
     static let defaultEffort = "high"
 
     static func addChoice(_ defaults: UserDefaults = .standard) -> AddTaskChoice {
@@ -79,9 +79,9 @@ enum BoardStartMemory {
         return RoleSlot(agent: agent, model: model, effort: effort)
     }
 
-    static func values(visibility: UsageVisibility, _ defaults: UserDefaults = .standard) -> BoardStartValues {
+    static func values(visibility: UsageVisibility, _ defaults: UserDefaults = .standard) -> NewTaskStartValues {
         let mode = defaults.string(forKey: StartTaskKeys.mode).flatMap(TaskMode.init(rawValue:)) ?? .free
-        return BoardStartValues(
+        return NewTaskStartValues(
             mode: mode,
             session: slot(.session, agent: visibility.effective(agent(.session, defaults)), defaults),
             remoteControl: defaults.object(forKey: StartTaskKeys.remoteControl) as? Bool ?? true,
@@ -89,8 +89,8 @@ enum BoardStartMemory {
         )
     }
 
-    static func corrected(_ values: BoardStartValues, for visibility: UsageVisibility,
-                          _ defaults: UserDefaults = .standard) -> BoardStartValues {
+    static func corrected(_ values: NewTaskStartValues, for visibility: UsageVisibility,
+                          _ defaults: UserDefaults = .standard) -> NewTaskStartValues {
         var corrected = values
         let sessionAgent = visibility.effective(values.session.agent)
         if sessionAgent != values.session.agent {

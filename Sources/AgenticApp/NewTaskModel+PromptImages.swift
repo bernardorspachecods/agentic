@@ -2,7 +2,7 @@ import AgenticCore
 import AppKit
 import Foundation
 
-extension BoardModel {
+extension NewTaskModel {
     nonisolated static func promptImagePaths(in text: String, folder: String) -> [String] {
         PromptImages.paths(in: text, root: URL(fileURLWithPath: folder))
             .filter { FileManager.default.fileExists(atPath: $0) }

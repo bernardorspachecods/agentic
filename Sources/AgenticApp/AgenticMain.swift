@@ -6,7 +6,7 @@ struct AgenticMain: App {
     @NSApplicationDelegateAdaptor(AgenticAppDelegate.self) private var appDelegate
     @State private var reposModel: ReposModel
     @State private var usage: UsageModel
-    @State private var board: BoardModel
+    @State private var board: NewTaskModel
     @State private var sidePanel: SidePanelModel
     @State private var shortcuts: ShortcutSettingsModel
     @State private var keepAwake: KeepAwakeModel
@@ -30,19 +30,19 @@ struct AgenticMain: App {
         let usageModel = UsageModel()
         _reposModel = State(initialValue: repos)
         _usage = State(initialValue: usageModel)
-        let boardModel = BoardModel(repos: { repos.repos })
-        boardModel.noteLinks = BoardNoteLinks(
+        let newTaskModel = NewTaskModel(repos: { repos.repos })
+        newTaskModel.noteLinks = NewTaskNoteLinks(
             removeSelectedText: { [sideModel] selection in
                 guard case .file(let url) = selection.place else { return false }
                 return sideModel.editor(for: url).removeSelection(selection, in: url)
             },
             createNoteFromPanel: { [sideModel] repoID, text in sideModel.createNote(in: repoID, text: text) }
         )
-        boardModel.openSessionInFolder = { [repos] launch, folder in repos.openSession(launch, folder: folder) }
-        _board = State(initialValue: boardModel)
-        sideModel.openDraft = { [boardModel] draft in boardModel.beginQuickAdd(draft) }
-        let taskPanel = NewTaskPanelController(board: boardModel)
-        boardModel.showNewTaskPanel = { [weak taskPanel] in taskPanel?.present() }
+        newTaskModel.openSessionInFolder = { [repos] launch, folder in repos.openSession(launch, folder: folder) }
+        _board = State(initialValue: newTaskModel)
+        sideModel.openDraft = { [newTaskModel] draft in newTaskModel.beginQuickAdd(draft) }
+        let taskPanel = NewTaskPanelController(board: newTaskModel)
+        newTaskModel.showNewTaskPanel = { [weak taskPanel] in taskPanel?.present() }
         newTaskPanel = taskPanel
         let shortcutsModel = ShortcutSettingsModel()
         _shortcuts = State(initialValue: shortcutsModel)
@@ -69,7 +69,7 @@ struct AgenticMain: App {
         AgentTestLaunch.pasteIntoPanelOnRequest()
         AgentTestLaunch.openSidePanelIfRequested(sideController)
         AgentTestLaunch.showMenuPanelIfRequested(
-            MenuBarPanel(usage: usageModel, repos: repos, board: boardModel, newTask: taskPanel)
+            MenuBarPanel(usage: usageModel, repos: repos, board: newTaskModel, newTask: taskPanel)
         )
     }
 

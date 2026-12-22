@@ -5,10 +5,10 @@ import SwiftUI
 
 @MainActor
 final class NewTaskPanelController {
-    private let board: BoardModel
+    private let board: NewTaskModel
     private var panel: NewTaskPanel?
 
-    init(board: BoardModel) {
+    init(board: NewTaskModel) {
         self.board = board
         watch()
     }
@@ -25,7 +25,7 @@ final class NewTaskPanelController {
             return
         }
         let shape = RoundedRectangle(cornerRadius: DesignSystem.newTaskPanelCornerRadius, style: .continuous)
-        let form = BoardAddSheet(model: board, presentation: board.addPresentation)
+        let form = NewTaskForm(model: board, presentation: board.addPresentation)
             .fixedSize()
             .background(DesignSystem.newTaskPanelBackground, in: shape)
             .clipShape(shape)
