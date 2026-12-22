@@ -1,6 +1,6 @@
 ---
 bkf: document
-description: "Open work that is not scheduled yet, one `###` entry per item, each shown as a To-do card on the board."
+description: "Open work that is not scheduled yet, one `###` entry per item."
 tags: [backlog]
 ---
 
@@ -17,28 +17,21 @@ sentence. The body has two parts:
 - **Reason:** why the item matters, plus any detail it needs (files, links, open
   questions).
 
-The Agentic app's board shows each `###` as one To-do card, and the heading is the
-card's title. The body becomes the prompt of the agent that works on the item, so each
-entry must stand alone: say what to do and why, without relying on the other entries.
+The body becomes the prompt of the agent that works on the item, so each entry must
+stand alone: say what to do and why, without relying on the other entries.
 
 ## Not a priority yet
-
-### Hide a started backlog entry from To-do
-
-**Result:** A backlog entry that was started from the board leaves To-do while its session runs, with no store kept by the app.
-
-**Reason:** Today a started entry stays in To-do next to its running session. The rule considered (match the tmux window name to the heading), its limits and an alternative are in `~/.plan-runs-pending/agentic/hide-started-todo/plan.md`.
 
 ### Use Agentic from the iPhone through a native iOS app
 
 **Result:** A native iOS app, for the owner only, that talks to a server on the Mac
 and works the same way as the Mac app: an overview of every session per repository
 with its state (working, waiting for input, and the other attention labels `bkf`
-gives), the notes (read and write), and launching sessions and board actions.
+gives), the notes (read and write), and launching sessions.
 
 **Reason:** The Claude mobile app can reply to sessions through Remote Control, but it
 has no overview of which sessions are waiting for the owner and which are working.
-The Agentic board already has that state. Replying inside a session stays outside this
+Replying inside a session stays outside this
 app: Remote Control in the Claude app, or SSH plus `tmux attach` from a phone terminal
 app over Tailscale.
 
@@ -46,7 +39,7 @@ Decisions already made (2026-11-20):
 
 - Native iOS in SwiftUI, not a web page: the server and the app share the same
   `Codable` types, and the design-system tokens carry over. The views are new, since an
-  iPhone fits lists and a `NavigationStack`, not board columns or a sidebar.
+  iPhone fits lists and a `NavigationStack`, not a side panel.
 - A separate headless executable on the Mac (`agentic-server`) that depends only on
   Core, so it keeps running when the app window is closed. It listens on localhost
   only and is reached through `tailscale serve` (HTTPS, the owner's tailnet only), so
@@ -65,15 +58,15 @@ Steps, each one adds to the previous without rewriting it:
    `NSColor`.
 1. `agentic-server` plus a read-only iOS app: sessions per repository with their state.
 2. Notes: read and write.
-3. Actions: launch sessions and the board actions, through `bkf launch`.
+3. Actions: launch sessions, through `bkf launch`.
 4. Jump into a session: a Remote Control link if `bkf` or Claude exposes one (unknown),
    otherwise the `tmux attach` command for an SSH app.
 5. Push notifications when a task starts waiting for input.
 
 Open questions and risks:
 
-- How much board coordination (polling, actions) still lives in `BoardModel` in the
-  App target and must move to Core before step 1 is unknown.
+- How much of starting sessions still lives in the App target and must move to Core
+  before step 3 is unknown.
 - What happens when the same note is edited on the phone and on the Mac at once must be
   checked against the current "Changes made outside the app" rule in
   [product.md](/docs/product.md), not assumed.
@@ -81,5 +74,3 @@ Open questions and risks:
   covers macOS only, so shared logic stays checked by the runner on the Mac.
 - The HTTP server is either a minimal one on `Network.framework` or a dependency such as
   Hummingbird; the repository has one dependency today.
-- Start only after the board work in progress at the time of writing is committed,
-  since step 0 touches the same Core files.
