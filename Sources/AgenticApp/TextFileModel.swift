@@ -77,8 +77,7 @@ final class TextFileModel {
         case .conflict:
             conflict = true
         case .gone:
-            status = .missing
-            loadedText = nil
+            return noteVanished()
         }
         return true
     }
@@ -103,6 +102,7 @@ final class TextFileModel {
         guard conflict, let url else { return }
         do {
             let disk = try TextFile(url: url).read()
+            if isRepoNote, !saveAsNewNote(editorText) { return }
             loadedText = disk
             editorText = disk ?? ""
             edited = false
@@ -148,6 +148,38 @@ final class TextFileModel {
         editorText = kept
         edited = false
         cancelSave()
+        return true
+    }
+
+    private var isRepoNote: Bool {
+        guard let url else { return false }
+        return SidePanelFiles.isRepoNote(url, in: repos())
+    }
+
+    private func noteVanished() -> Bool {
+        guard status != .missing else { return true }
+        if NoteSync.savesCopyWhenGone(loaded: loadedText, editor: editorText, isRepoNote: isRepoNote) {
+            guard saveAsNewNote(editorText) else { return false }
+            edited = false
+            cancelSave()
+        }
+        status = .missing
+        loadedText = nil
+        return true
+    }
+
+    private func saveAsNewNote(_ text: String) -> Bool {
+        guard let url, let repo = SidePanelFiles.repoRoot(for: url, in: repos()),
+              let folder = try? RepoNotesLibrary(repos: [repo]).folder(for: repo.id) else {
+            errorMessage = Strings.saveFailed
+            return false
+        }
+        do {
+            _ = try folder.create(text: text, excluding: url.deletingPathExtension().lastPathComponent)
+        } catch {
+            errorMessage = Strings.saveFailed
+            return false
+        }
         return true
     }
 
@@ -215,9 +247,13 @@ final class TextFileModel {
             return
         }
         guard let disk else {
-            loadedText = nil
             conflict = false
-            status = recreatesMissing ? .ready : .missing
+            if recreatesMissing {
+                status = .ready
+                loadedText = nil
+            } else {
+                _ = noteVanished()
+            }
             return
         }
         status = .ready

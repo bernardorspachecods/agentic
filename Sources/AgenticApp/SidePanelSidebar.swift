@@ -33,6 +33,11 @@ struct SidePanelSidebar: View {
                             NoteRow(title: title)
                                 .tag(file)
                                 .padding(.leading, DesignSystem.sidebarChildIndent)
+                                .contextMenu {
+                                    Button(Strings.deleteNote, systemImage: "trash", role: .destructive) {
+                                        side.requestDeleteNote(key)
+                                    }
+                                }
                         }
                     case .todo:
                         EmptyView()

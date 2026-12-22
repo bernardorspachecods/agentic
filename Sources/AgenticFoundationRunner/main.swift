@@ -22,6 +22,8 @@ let groups: [(name: String, run: () async throws -> [Outcome])] = [
     ("image assets link", imageAssetsLinkChecks),
     ("image asset names", imageAssetNamesChecks),
     ("repo note names", { repoNoteNameChecks() }),
+    ("repo note files", { try repoNoteFileChecks() }),
+    ("copy when gone", { savesCopyWhenGoneChecks() }),
     ("repo notes list", repoNotesListChecks),
     ("repo notes create", repoNotesCreateChecks),
     ("repo notes case", repoNotesCaseChecks),

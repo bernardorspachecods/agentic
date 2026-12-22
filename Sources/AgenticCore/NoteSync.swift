@@ -25,6 +25,10 @@ public enum NoteSync {
         case conflict
     }
 
+    public static func savesCopyWhenGone(loaded: String?, editor: String, isRepoNote: Bool) -> Bool {
+        isRepoNote && editor != (loaded ?? "")
+    }
+
     public static func save(loaded: String?, editor: String, disk: String?, recreatesMissing: Bool) -> SaveAction {
         guard editor != (loaded ?? "") else { return .unchanged }
         guard let disk else { return recreatesMissing ? .write : .gone }

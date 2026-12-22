@@ -19,6 +19,33 @@ struct SidePanelView: View {
         .frame(maxHeight: .infinity)
         .background(DesignSystem.sidePanelBackground)
         .ignoresSafeArea()
+        .alert(Strings.deleteNoteTitle, isPresented: deleteIsPresented) {
+            Button(Strings.deleteButton, role: .destructive) { side.confirmDeleteNote() }
+            Button(Strings.cancelButton, role: .cancel) { side.cancelDeleteNote() }
+        } message: {
+            if let pending = side.pendingNoteDeletion {
+                Text(Strings.deleteNoteMessage(note: pending.key.noteID, repo: pending.repo))
+            }
+        }
+        .alert(Strings.errorTitle, isPresented: errorIsPresented) {
+            Button(Strings.okButton) { side.panelErrorMessage = nil }
+        } message: {
+            Text(side.panelErrorMessage ?? "")
+        }
+    }
+
+    private var deleteIsPresented: Binding<Bool> {
+        Binding(
+            get: { side.pendingNoteDeletion != nil },
+            set: { if !$0 { side.cancelDeleteNote() } }
+        )
+    }
+
+    private var errorIsPresented: Binding<Bool> {
+        Binding(
+            get: { side.panelErrorMessage != nil },
+            set: { if !$0 { side.panelErrorMessage = nil } }
+        )
     }
 
     @ViewBuilder

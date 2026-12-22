@@ -19,6 +19,11 @@ private struct NotesState: Equatable {
 final class SidePanelModel {
     private static let pollInterval: Duration = .seconds(1)
 
+    struct PendingNoteDeletion {
+        let key: NoteKey
+        let repo: String
+    }
+
     let daily: TextFileModel
     private let repos: @MainActor () -> [Repo]
     private let defaults: UserDefaults
@@ -36,6 +41,8 @@ final class SidePanelModel {
     var focusRequest = 0
     var hotKeyFailed = false
     var errorMessage: String?
+    var panelErrorMessage: String?
+    private(set) var pendingNoteDeletion: PendingNoteDeletion?
     @ObservationIgnored var openDraft: @MainActor (TaskDraft) -> Void = { _ in }
 
     init(daily: TextFileModel, repos: @escaping @MainActor () -> [Repo], defaults: UserDefaults = .standard) {
@@ -78,9 +85,48 @@ final class SidePanelModel {
         }
         refreshNotes()
         if let file = noteFile(NoteKey(repoID: repoID, noteID: id)) {
+            editors[file.path] = nil
             select(file)
         }
         return nil
+    }
+
+    func requestDeleteNote(_ key: NoteKey) {
+        guard noteFiles[key] != nil, let repo = repos().first(where: { $0.id == key.repoID }) else { return }
+        pendingNoteDeletion = PendingNoteDeletion(key: key, repo: repo.name)
+    }
+
+    func confirmDeleteNote() {
+        guard let pending = pendingNoteDeletion else { return }
+        pendingNoteDeletion = nil
+        deleteNote(pending.key)
+    }
+
+    func cancelDeleteNote() {
+        pendingNoteDeletion = nil
+    }
+
+    private func deleteNote(_ key: NoteKey) {
+        guard let file = noteFiles[key] else {
+            refreshNotes()
+            return
+        }
+        let model = editor(for: file)
+        guard model.flush(), !model.conflict, model.status != .unreadable else {
+            panelErrorMessage = Strings.deleteFailed
+            return
+        }
+        if model.status == .ready {
+            do {
+                try RepoNotesLibrary(repos: repos()).folder(for: key.repoID).delete(key.noteID)
+            } catch {
+                panelErrorMessage = Strings.deleteFailed
+                return
+            }
+        }
+        editors[file.path] = nil
+        forgetSelection(at: file.path)
+        refreshNotes()
     }
 
     func resumeFolderWatch() {
@@ -158,10 +204,13 @@ final class SidePanelModel {
         guard canRemove(url) else { return }
         added.removeAll { $0.path == path }
         persistAdded()
-        if storedSelection == path {
-            storedSelection = nil
-            defaults.removeObject(forKey: SettingsKeys.sidePanelSelected)
-        }
+        forgetSelection(at: path)
+    }
+
+    private func forgetSelection(at path: String) {
+        guard storedSelection == path else { return }
+        storedSelection = nil
+        defaults.removeObject(forKey: SettingsKeys.sidePanelSelected)
     }
 
     func editor(for url: URL) -> TextFileModel {

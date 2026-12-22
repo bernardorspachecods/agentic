@@ -54,4 +54,11 @@ public enum SidePanelFiles {
         let folder = canonical(file).deletingLastPathComponent().path
         return repos.first { canonical(URL(fileURLWithPath: $0.path, isDirectory: true)).path == folder }
     }
+
+    public static func isRepoNote(_ file: URL, in repos: [Repo]) -> Bool {
+        let path = canonical(file)
+        guard path.pathExtension == NoteRules.noteExtension,
+              let repo = repoRoot(for: path, in: repos), repo.isAvailable else { return false }
+        return NoteScheme.repoNotes.accepts(path.deletingPathExtension().lastPathComponent)
+    }
 }
