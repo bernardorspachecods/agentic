@@ -1,13 +1,10 @@
 import AgenticCore
 import AppKit
-import SwiftUI
 
 @MainActor
 enum Foreground {
     private static let stayBehind = StayBehind(channel: BuildChannel.current, arguments: CommandLine.arguments)
     private static let behindLevel = NSWindow.Level(rawValue: StayBehind.behindLevel)
-    private static var hasBeenActive = false
-    private static weak var heldWindow: NSWindow?
 
     static func armAtLaunch() {
         guard stayBehind == .always else { return }
@@ -16,13 +13,6 @@ enum Foreground {
                 lowerWindows()
             }
         }
-    }
-
-    static func appBecameActive() {
-        hasBeenActive = true
-        guard stayBehind == .untilActive, let window = heldWindow else { return }
-        setLevel(.normal, of: window)
-        heldWindow = nil
     }
 
     static func activateApp() {
@@ -79,16 +69,6 @@ enum Foreground {
         setLevel(BuildChannel.current.takesForeground ? .floating : behindLevel, of: panel)
     }
 
-    static func prepare(_ window: NSWindow) {
-        if !BuildChannel.current.takesForeground {
-            window.collectionBehavior.insert(.canJoinAllSpaces)
-        }
-        if stayBehind.staysBehind(hasBeenActive: hasBeenActive) {
-            setLevel(behindLevel, of: window)
-            heldWindow = window
-        }
-    }
-
     private static func lowerWindows() {
         for window in NSApplication.shared.windows where StayBehind.lowers(level: window.level.rawValue) {
             setLevel(behindLevel, of: window)
@@ -98,27 +78,6 @@ enum Foreground {
     private static func setLevel(_ level: NSWindow.Level, of window: NSWindow) {
         if window.level != level {
             window.level = level
-        }
-    }
-}
-
-struct ForegroundWindowHook: NSViewRepresentable {
-    func makeNSView(context: Context) -> HookView {
-        HookView()
-    }
-
-    func updateNSView(_ nsView: HookView, context: Context) {}
-
-    final class HookView: NSView {
-        override func viewDidMoveToWindow() {
-            super.viewDidMoveToWindow()
-            if let window {
-                Foreground.prepare(window)
-            }
-        }
-
-        override func hitTest(_ point: NSPoint) -> NSView? {
-            nil
         }
     }
 }

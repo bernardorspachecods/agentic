@@ -2,6 +2,12 @@ import AgenticCore
 import MarkdownEngine
 import SwiftUI
 
+enum FormatRequest {
+    static let sidePanelBold = Notification.Name("agentic.sidePanel.format.bold")
+    static let sidePanelHeading = Notification.Name("agentic.sidePanel.format.heading")
+    static let levelKey = "level"
+}
+
 struct NoteEditorView: View {
     @Binding var text: String
     let documentId: String
@@ -17,8 +23,7 @@ struct NoteEditorView: View {
         isFocused: Binding<Bool>,
         imageFolder: NotesFolder?,
         onPasteImage: @escaping @MainActor (NSPasteboard) -> String?,
-        onSelectionAction: @escaping (AddTaskChoice, String, NSRange) -> Void,
-        commands: EditorCommands = .mainWindow
+        onSelectionAction: @escaping (AddTaskChoice, String, NSRange) -> Void
     ) {
         _text = text
         self.documentId = documentId
@@ -26,7 +31,7 @@ struct NoteEditorView: View {
         self.imageFolder = imageFolder
         self.onPasteImage = onPasteImage
         self.onSelectionAction = onSelectionAction
-        configuration = Self.makeConfiguration(imageFolder: imageFolder, commands: commands)
+        configuration = Self.makeConfiguration(imageFolder: imageFolder)
     }
 
     var body: some View {
@@ -54,27 +59,16 @@ struct NoteEditorView: View {
         }
     }
 
-    private static func makeConfiguration(imageFolder: NotesFolder?, commands: EditorCommands) -> MarkdownEditorConfiguration {
+    private static func makeConfiguration(imageFolder: NotesFolder?) -> MarkdownEditorConfiguration {
         var configuration = MarkdownEditorConfiguration.default
         configuration.textInsets = TextInsets(
             horizontal: DesignSystem.editorHorizontalInset,
             vertical: DesignSystem.editorVerticalInset
         )
-        let bus: MarkdownEditorBus
-        switch commands {
-        case .mainWindow:
-            bus = MarkdownEditorBus(
-                applyBoldRequest: FormatRequest.bold,
-                applyHeadingRequest: FormatRequest.heading,
-                findClearHighlights: FindRequest.clear,
-                findQuery: FindRequest.query
-            )
-        case .sidePanel:
-            bus = MarkdownEditorBus(
-                applyBoldRequest: FormatRequest.sidePanelBold,
-                applyHeadingRequest: FormatRequest.sidePanelHeading
-            )
-        }
+        let bus = MarkdownEditorBus(
+            applyBoldRequest: FormatRequest.sidePanelBold,
+            applyHeadingRequest: FormatRequest.sidePanelHeading
+        )
         if let imageFolder {
             configuration.services = MarkdownEditorServices(images: NoteImageProvider(folder: imageFolder), bus: bus)
         } else {
@@ -82,9 +76,4 @@ struct NoteEditorView: View {
         }
         return configuration
     }
-}
-
-enum EditorCommands {
-    case mainWindow
-    case sidePanel
 }

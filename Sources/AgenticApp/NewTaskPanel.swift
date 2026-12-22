@@ -77,6 +77,11 @@ final class NewTaskPanel: NSPanel {
         onCancel?()
     }
 
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if super.performKeyEquivalent(with: event) { return true }
+        return EditKeys.perform(event, in: self)
+    }
+
     override func becomeKey() {
         super.becomeKey()
         Foreground.floatPanel(self)

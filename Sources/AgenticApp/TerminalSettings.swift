@@ -49,10 +49,6 @@ enum StartTaskKeys {
     }
 }
 
-enum SectionKeys {
-    static let selected = "agenticSelectedSection"
-}
-
 enum SidebarKeys {
     static let collapsedRepos = "sidebarCollapsedRepos"
 }

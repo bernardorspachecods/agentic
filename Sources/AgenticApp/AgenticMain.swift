@@ -1,21 +1,13 @@
 import AgenticCore
 import SwiftUI
 
-enum AgenticWindow {
-    static let main = "main"
-}
-
 @main
 struct AgenticMain: App {
     @NSApplicationDelegateAdaptor(AgenticAppDelegate.self) private var appDelegate
-    @State private var model: NotesModel
     @State private var reposModel: ReposModel
     @State private var usage: UsageModel
     @State private var board: BoardModel
-    @State private var sections: SectionModel
-    @State private var daily: TextFileModel
     @State private var sidePanel: SidePanelModel
-    @State private var expansion: RepoExpansion
     @State private var shortcuts: ShortcutSettingsModel
     @State private var keepAwake: KeepAwakeModel
     @State private var lidClosed: LidClosedModel
@@ -35,41 +27,23 @@ struct AgenticMain: App {
             recreatesMissing: true
         )
         let sideModel = SidePanelModel(daily: dailyModel, repos: { repos.repos })
-        let notes = NotesModel(repos: { repos.repos }, daily: dailyModel)
         let usageModel = UsageModel()
-        _model = State(initialValue: notes)
         _reposModel = State(initialValue: repos)
         _usage = State(initialValue: usageModel)
         let boardModel = BoardModel(repos: { repos.repos })
-        let sectionModel = SectionModel()
         boardModel.noteLinks = BoardNoteLinks(
-            removeSelectedText: { [notes, sideModel] selection in
-                if case .file(let url) = selection.place {
-                    return sideModel.editor(for: url).removeSelection(selection, in: url)
-                }
-                return notes.removeStartedSelection(selection)
-            },
-            createNote: { [notes, sectionModel] repoID, text in
-                let failure = notes.createNoteFromBoard(in: repoID, text: text)
-                if failure == nil { sectionModel.select(.notes) }
-                return failure
+            removeSelectedText: { [sideModel] selection in
+                guard case .file(let url) = selection.place else { return false }
+                return sideModel.editor(for: url).removeSelection(selection, in: url)
             },
             createNoteFromPanel: { [sideModel] repoID, text in sideModel.createNote(in: repoID, text: text) }
         )
         boardModel.openSessionInFolder = { [repos] launch, folder in repos.openSession(launch, folder: folder) }
         _board = State(initialValue: boardModel)
-        sideModel.openDraft = { draft in
-            Task {
-                await boardModel.reload()
-                boardModel.beginQuickAdd(draft)
-            }
-        }
+        sideModel.openDraft = { [boardModel] draft in boardModel.beginQuickAdd(draft) }
         let taskPanel = NewTaskPanelController(board: boardModel)
         boardModel.showNewTaskPanel = { [weak taskPanel] in taskPanel?.present() }
         newTaskPanel = taskPanel
-        _sections = State(initialValue: sectionModel)
-        _daily = State(initialValue: dailyModel)
-        _expansion = State(initialValue: RepoExpansion())
         let shortcutsModel = ShortcutSettingsModel()
         _shortcuts = State(initialValue: shortcutsModel)
         let keepAwakeModel = KeepAwakeModel()
@@ -81,7 +55,7 @@ struct AgenticMain: App {
         let sideController = SidePanelController(side: sideModel, shortcuts: shortcutsModel)
         sideController.start()
         sidePanelController = sideController
-        lifecycle = AppLifecycle(notes: notes, side: sideModel)
+        lifecycle = AppLifecycle(side: sideModel)
         panelLaunchAlert = PanelLaunchAlert(repos: repos)
         gridAutoArrange = GridAutoArrange(repos: repos)
         gridAutoArrange.start()
@@ -110,16 +84,6 @@ struct AgenticMain: App {
     }
 
     var body: some Scene {
-        Window(AgenticInfo.appName, id: AgenticWindow.main) {
-            ContentView(model: model, board: board, sections: sections, daily: daily,
-                        expansion: expansion, keepAwake: keepAwake, lidClosed: lidClosed, repos: reposModel)
-        }
-        .commands {
-            NotesCommands(model: model, board: board, sections: sections, shortcuts: shortcuts)
-            SectionCommands(sections: sections, notes: model, board: board, expansion: expansion, shortcuts: shortcuts)
-            BoardCommands(sections: sections, shortcuts: shortcuts)
-        }
-
         MenuBarExtra {
             MenuBarPanel(usage: usage, repos: reposModel, board: board, newTask: newTaskPanel)
         } label: {

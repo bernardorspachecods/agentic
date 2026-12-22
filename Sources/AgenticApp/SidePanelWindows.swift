@@ -41,25 +41,7 @@ final class SidePanelWindow: NSPanel {
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         if onShortcut?(event) == true { return true }
         if super.performKeyEquivalent(with: event) { return true }
-        guard let action = Self.editAction(for: event), let text = firstResponder as? NSTextView else { return false }
-        return text.tryToPerform(action, with: nil)
-    }
-
-    private static func editAction(for event: NSEvent) -> Selector? {
-        let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
-        guard flags.contains(.command), !flags.contains(.option), !flags.contains(.control) else { return nil }
-        let key = event.charactersIgnoringModifiers?.lowercased()
-        if flags.contains(.shift) {
-            return key == "z" ? Selector(("redo:")) : nil
-        }
-        switch key {
-        case "c": return #selector(NSText.copy(_:))
-        case "v": return #selector(NSText.paste(_:))
-        case "x": return #selector(NSText.cut(_:))
-        case "a": return #selector(NSText.selectAll(_:))
-        case "z": return Selector(("undo:"))
-        default: return nil
-        }
+        return EditKeys.perform(event, in: self)
     }
 }
 

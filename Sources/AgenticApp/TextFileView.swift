@@ -6,7 +6,6 @@ struct TextFileView: View {
     @Bindable var model: TextFileModel
     let documentId: String
     var focusRequest = 0
-    var commands = EditorCommands.mainWindow
     let onSelectionAction: (AddTaskChoice, String, NSRange) -> Void
     @State private var isFocused = false
 
@@ -38,8 +37,7 @@ struct TextFileView: View {
                 isFocused: $isFocused,
                 imageFolder: model.imageFolder,
                 onPasteImage: model.markdownForPastedImage,
-                onSelectionAction: onSelectionAction,
-                commands: commands
+                onSelectionAction: onSelectionAction
             )
             .safeAreaInset(edge: .top) {
                 if model.conflict {

@@ -41,17 +41,10 @@ extension ShortcutAction {
     var title: String {
         switch self {
         case .newNote: Strings.newNote
-        case .addSelectionToBoard: Strings.addSelectionToBoard
         case .bold: Strings.bold
-        case .showNotes: AppSection.notes.title
-        case .showBoard: AppSection.board.title
         case .heading1: Strings.headingItems[0]
         case .heading2: Strings.headingItems[1]
         case .heading3: Strings.headingItems[2]
-        case .cardOpenDetails: Strings.openDetails
-        case .cardStart: Strings.startTask
-        case .expandAllRepositories: Strings.expandAllRepositories
-        case .collapseAllRepositories: Strings.collapseAllRepositories
         case .toggleSidePanel: Strings.toggleSidePanel
         }
     }

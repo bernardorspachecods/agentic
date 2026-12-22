@@ -33,10 +33,7 @@ extension BoardModel {
 
     func createNote(repoID: String, text: String) {
         guard !isStarting else { return }
-        let failure = addPresentation == .quick
-            ? noteLinks.createNoteFromPanel(repoID, text)
-            : noteLinks.createNote(repoID, text)
-        if let failure {
+        if let failure = noteLinks.createNoteFromPanel(repoID, text) {
             report(failure)
             return
         }

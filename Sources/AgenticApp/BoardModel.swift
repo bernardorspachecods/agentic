@@ -43,10 +43,6 @@ final class BoardModel {
         Task { await reload() }
     }
 
-    func beginAddTask(_ draft: TaskDraft? = nil) {
-        presentAddForm(.window, draft: draft)
-    }
-
     func beginQuickAdd(choice: AddTaskChoice, repoID: String? = nil) {
         presentAddForm(.quick, choice: choice, repoID: repoID)
     }

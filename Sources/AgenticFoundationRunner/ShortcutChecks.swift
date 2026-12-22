@@ -52,14 +52,8 @@ func shortcutChecks() -> [Outcome] {
 
     outcomes += [
         expectEqual("shortcut default: New Note", ShortcutAction.newNote.defaultBinding, command),
-        expectEqual("shortcut default: New To-do from Selection",
-                    ShortcutAction.addSelectionToBoard.defaultBinding, shiftCommandT),
         expectEqual("shortcut default: Bold", ShortcutAction.bold.defaultBinding,
                     ShortcutBinding(key: "b", modifiers: .command)),
-        expectEqual("shortcut default: Notes is Command 1", ShortcutAction.showNotes.defaultBinding,
-                    ShortcutBinding(key: "1", modifiers: .command)),
-        expectEqual("shortcut default: Board is Command 2", ShortcutAction.showBoard.defaultBinding,
-                    ShortcutBinding(key: "2", modifiers: .command)),
         expectEqual("shortcut default: the side panel is Control Option N",
                     ShortcutAction.toggleSidePanel.defaultBinding,
                     ShortcutBinding(key: "n", modifiers: [.control, .option])),
@@ -139,18 +133,19 @@ func shortcutAssignChecks() -> [Outcome] {
     ]
 
     var resolved = ShortcutSettings()
+    let sidePanelDefault = ShortcutBinding(key: "n", modifiers: [.control, .option])
     outcomes.append(expectEqual("shortcut resolve: no override gives the default",
-                                resolved.binding(for: .showBoard), ShortcutBinding(key: "2", modifiers: .command)))
-    _ = resolved.assign(ShortcutBinding(key: "k", modifiers: [.control, .option]), to: .showBoard)
+                                resolved.binding(for: .toggleSidePanel), sidePanelDefault))
+    _ = resolved.assign(ShortcutBinding(key: "k", modifiers: [.control, .option]), to: .toggleSidePanel)
     outcomes.append(expectEqual("shortcut resolve: an override replaces the default",
-                                resolved.binding(for: .showBoard),
+                                resolved.binding(for: .toggleSidePanel),
                                 ShortcutBinding(key: "k", modifiers: [.control, .option])))
-    _ = resolved.assign(nil, to: .showBoard)
+    _ = resolved.assign(nil, to: .toggleSidePanel)
     outcomes.append(expectEqual("shortcut resolve: a none override removes the default",
-                                resolved.binding(for: .showBoard), nil))
+                                resolved.binding(for: .toggleSidePanel), nil))
     resolved.restoreDefaults()
     outcomes.append(expectEqual("shortcut resolve: restore brings the default back",
-                                resolved.binding(for: .showBoard), ShortcutBinding(key: "2", modifiers: .command)))
+                                resolved.binding(for: .toggleSidePanel), sidePanelDefault))
     outcomes.append(expectEqual("shortcut resolve: restore keeps no overrides",
                                 resolved.overrides.count, 0))
 
@@ -182,26 +177,28 @@ func shortcutStoredChecks() -> [Outcome] {
     return outcomes
 }
 
-func shortcutCommandActionChecks() -> [Outcome] {
-    let added: [ShortcutAction] = [
-        .cardOpenDetails, .cardStart,
-        .expandAllRepositories, .collapseAllRepositories,
+func shortcutRemovedActionChecks() -> [Outcome] {
+    let removedIDs = [
+        "addSelectionToBoard", "showNotes", "showBoard",
+        "cardOpenDetails", "cardStart", "expandAllRepositories", "collapseAllRepositories",
     ]
     let command = ShortcutBinding(key: "j", modifiers: .command)
     var outcomes: [Outcome] = [
-        expectEqual("shortcut command: the card and sidebar actions have no default",
-                    added.compactMap(\.defaultBinding).count, 0),
-        expectEqual("shortcut id: the existing ids keep their text",
-                    [ShortcutAction.newNote, .addSelectionToBoard, .bold, .showNotes, .showBoard, .heading1]
-                        .map(\.rawValue),
-                    ["newNote", "addSelectionToBoard", "bold", "showNotes", "showBoard", "heading1"]),
+        expectEqual("shortcut id: the kept actions keep their text",
+                    ShortcutAction.allCases.map(\.rawValue),
+                    ["newNote", "bold", "heading1", "heading2", "heading3", "toggleSidePanel"]),
     ]
-    for action in added {
+    for id in removedIDs {
         outcomes.append(expectEqual(
-            "shortcut override: \(action.rawValue) reads back a stored binding",
-            ShortcutSettings(stored: [action.rawValue: command.display]).binding(for: action), command
+            "shortcut stored: a removed action \(id) is ignored",
+            ShortcutSettings(stored: [id: command.display]), ShortcutSettings()
         ))
     }
+    outcomes.append(expectEqual(
+        "shortcut stored: a removed action beside a kept one leaves the kept one alone",
+        ShortcutSettings(stored: ["showBoard": command.display, "bold": command.display]).binding(for: .bold),
+        command
+    ))
     return outcomes
 }
 

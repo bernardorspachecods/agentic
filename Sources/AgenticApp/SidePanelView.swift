@@ -52,7 +52,6 @@ struct SidePanelView: View {
     private var content: some View {
         if let url = side.selectedURL {
             TextFileView(model: side.editor(for: url), documentId: url.path, focusRequest: side.focusRequest,
-                         commands: .sidePanel,
                          onSelectionAction: { side.addSelection(in: url, choice: $0, text: $1, range: $2) })
                 .id(url)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)

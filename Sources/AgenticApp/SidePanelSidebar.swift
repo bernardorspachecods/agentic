@@ -82,3 +82,29 @@ private struct FileRow: View {
         }
     }
 }
+
+struct DailyRow: View {
+    var body: some View {
+        HStack(spacing: DesignSystem.repoRowSpacing) {
+            Image(systemName: "chevron.right")
+                .frame(width: DesignSystem.repoChevronWidth)
+                .hidden()
+                .accessibilityHidden(true)
+            Image(systemName: "calendar")
+                .frame(width: DesignSystem.repoSymbolWidth)
+            Text(DailyLocation.fileName)
+                .textRole(.body)
+                .lineLimit(1)
+        }
+    }
+}
+
+struct NoteRow: View {
+    let title: String
+
+    var body: some View {
+        Text(title)
+            .textRole(.body)
+            .lineLimit(1)
+    }
+}

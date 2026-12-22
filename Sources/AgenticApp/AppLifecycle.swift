@@ -9,25 +9,9 @@ final class AgenticAppDelegate: NSObject, NSApplicationDelegate {
         false
     }
 
-    func applicationDidFinishLaunching(_ notification: Notification) {
-        applyDockBadge()
-    }
-
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         WindowOpener.reopen?()
         return false
-    }
-
-    func applicationDidBecomeActive(_ notification: Notification) {
-        applyDockBadge()
-        Foreground.appBecameActive()
-    }
-
-    private func applyDockBadge() {
-        let label: String? = BuildChannel.current.isDevelopment ? BuildChannel.labelText : nil
-        if NSApp.dockTile.badgeLabel != label {
-            NSApp.dockTile.badgeLabel = label
-        }
     }
 }
 
@@ -40,21 +24,15 @@ enum WindowOpener {
 final class AppLifecycle {
     private var subscriptions: Set<AnyCancellable> = []
 
-    init(notes: NotesModel, side: SidePanelModel) {
+    init(side: SidePanelModel) {
         NotificationCenter.default.publisher(for: NSApplication.willResignActiveNotification)
             .sink { _ in
-                MainActor.assumeIsolated {
-                    _ = notes.flushPendingSave()
-                    side.flushAll()
-                }
+                MainActor.assumeIsolated { side.flushAll() }
             }
             .store(in: &subscriptions)
         NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)
             .sink { _ in
-                MainActor.assumeIsolated {
-                    notes.prepareToQuit()
-                    side.flushAll()
-                }
+                MainActor.assumeIsolated { side.flushAll() }
             }
             .store(in: &subscriptions)
     }

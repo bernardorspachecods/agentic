@@ -120,7 +120,7 @@ let groups: [(name: String, run: () async throws -> [Outcome])] = [
     ("shortcuts", { shortcutChecks() }),
     ("shortcut assign", { shortcutAssignChecks() }),
     ("shortcut stored", { shortcutStoredChecks() }),
-    ("shortcut commands", { shortcutCommandActionChecks() }),
+    ("shortcut removed actions", { shortcutRemovedActionChecks() }),
     ("shortcut match", { shortcutMatchChecks() }),
     ("keep awake decision", { keepAwakeDecisionChecks() }),
     ("keep awake mode", { keepAwakeModeChecks() }),
