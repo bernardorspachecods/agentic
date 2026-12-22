@@ -19,6 +19,7 @@ struct AgenticMain: App {
     private let gridDragSwap: GridDragSwap
 
     init() {
+        TextViewRelayout.armAtLaunch()
         let repos = ReposModel()
         let dailyModel = TextFileModel(
             locate: { DailyLocation.availableFile(in: repos.repos) },
