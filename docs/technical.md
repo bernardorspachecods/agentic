@@ -1,7 +1,7 @@
 ---
 bkf: document
-description: "Technical rules of the Agentic app: the Core and App boundary, saving, storage, sessions, refusals, verification and accepted gaps."
-tags: [architecture, verification, gaps]
+description: "Technical rules of the Agentic app: the Core and App boundary, saving, storage, sessions, usage, Lid Closed, builds and verification."
+tags: [architecture, verification]
 ---
 
 # Technical
@@ -11,7 +11,7 @@ The repository map is [MAP.md](/MAP.md). The sources say what the code does; thi
 ## Core and App
 
 - `Sources/AgenticCore/` holds logic that needs no UI framework. It imports no SwiftUI or AppKit and has no dependencies, so the runner checks it without a window. Core returns values; App models apply them.
-- There is no XCTest or Swift Testing target: the machine has Command Line Tools only. `AgenticFoundationRunner` is the test harness.
+- `AgenticFoundationRunner` is the test harness. There is no XCTest or Swift Testing target, so the checks run with Command Line Tools alone.
 
 ## State and saving
 
@@ -24,20 +24,17 @@ The repository map is [MAP.md](/MAP.md). The sources say what the code does; thi
 
 ## Storage
 
-- Files are the only source of truth for notes.
 - A note is one file in a repo's root, named by repo and id, because ids repeat across repos.
 - Note and image files are read and written only inside repo roots. Links leading outside a root are refused. The one exception is the files the owner picks for the side panel, which are resolved through their symlinks when chosen and written only where they are.
-- Deletion moves a note to the Trash after confirmation. Nothing else removes a note, except undoing a failed first write of a new note.
 - Images go in a hidden `.notes-assets/` folder in the repo root: a visible folder could collide with one the repo has, and a central folder would separate an image from its note.
 - Pasting is conservative: an image that comes with text (often HTML, from a web page) pastes as text, never guessed to be a picture.
-- The repo list is a JSON file under Application Support, because it describes the machine, not the notes. Adding or removing a repo never touches its folder. A corrupt list fails every operation and is never overwritten; the owner repairs it by hand.
+- The repo list is a JSON file under Application Support, because it describes the machine, not the notes.
 
 ## Sessions
 
-- `bkf` makes worktrees, windows, sessions and merges. Core keeps no task store, launcher or merge queue.
 - Prompts name no folder, source file or command: a session starts in its own worktree.
 - The app drops `TMUX` and `TMUX_PANE` from `bkf`'s environment, so `bkf launch` cannot place a window beside the app's shell pane.
-- The app never creates, types into, sizes, kills or detaches a tmux session. It attaches an iTerm window only when `bkf` says one is needed.
+- The app attaches an iTerm window only when `bkf` says one is needed.
 - iTerm windows are addressed by integer id, never as "the current window". Geometry changes through Accessibility (size, position, size again, then raise) when the app is trusted, and otherwise only through AppleScript `bounds`: `position`, `origin` and `size` fail on the owner's iTerm (3.7.6).
 - Window arrangements run one at a time in `WindowArranger`. A request that arrives while one runs replaces the waiting one, so a burst runs at most the current and the latest. Windows are listed from the CoreGraphics on-screen list, so only the current Space is arranged. AppleScript is asked only for the tmux pane of a window id not yet classified. A window that is not tmux is asked again for 10 seconds after it first appears, then not again until it leaves the screen.
 - The arrangement, auto-arrange and drag-swap flows never run AppleScript, `osascript` or a wait on the main thread. Main reads only `NSScreen` and `NSEvent`.
@@ -69,9 +66,5 @@ The repository map is [MAP.md](/MAP.md). The sources say what the code does; thi
 - `bkf check` runs the steps of `bkf.json`: `swift` (the build, then the runner), `limits` (the size and style checks), `scripts` (the install-guard and restart checks) and `documents` (`bkf validate`), each only when its inputs changed.
 - Every Core or coordination behavior change needs a runner check; view changes are exempt. Limits and baselines only go down.
 - Drive the app only through `scripts/agent-test-app.sh`, which builds a test copy with its own repo list. It never writes the owner's list and never takes the owner's windows. Drive only the actions a check needs.
-- `bkf visual` shows a visible change before and after it. It needs Screen Recording.
-
-## Safety
-
 - Never kill a running copy of the app; quit it normally.
-- Never overwrite a corrupt repo list. Delete notes only to the Trash.
+- `bkf visual` shows a visible change before and after it. It needs Screen Recording.

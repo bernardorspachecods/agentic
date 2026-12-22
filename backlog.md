@@ -24,10 +24,10 @@ stand alone: say what to do and why, without relying on the other entries.
 
 ### Use Agentic from the iPhone through a native iOS app
 
-**Result:** A native iOS app, for the owner only, that talks to a server on the Mac
-and works the same way as the Mac app: an overview of every session per repository
-with its state (working, waiting for input, and the other attention labels `bkf`
-gives), the notes (read and write), and launching sessions.
+**Result:** A native iOS app, for the owner only, that talks to a server on the Mac and
+gives an overview of every session per repository with its state (working, waiting for
+input, and the other attention labels `bkf` gives), the notes (read and write), and
+launching sessions.
 
 **Reason:** The Claude mobile app can reply to sessions through Remote Control, but it
 has no overview of which sessions are waiting for the owner and which are working.
@@ -68,8 +68,8 @@ Open questions and risks:
 - How much of starting sessions still lives in the App target and must move to Core
   before step 3 is unknown.
 - What happens when the same note is edited on the phone and on the Mac at once must be
-  checked against the current "Changes made outside the app" rule in
-  [product.md](/docs/product.md), not assumed.
+  checked against the rules for outside changes in
+  [Notes](/docs/product.md#notes), not assumed.
 - An iOS app needs an Xcode project or a generator such as XcodeGen; `bkf check`
   covers macOS only, so shared logic stays checked by the runner on the Mac.
 - The HTTP server is either a minimal one on `Network.framework` or a dependency such as

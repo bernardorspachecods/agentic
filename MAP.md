@@ -23,5 +23,5 @@ Agentic is a personal macOS notes app. Its scope is in [README.md](/README.md).
 | Agent rules for this repository: structural rules for code, and the `bkf open install` step that follows merging a change to app use. | [AGENTS.md](/AGENTS.md) |
 | Open work that is not scheduled yet, one `###` entry per item. | [backlog.md](/backlog.md) |
 | What Agentic is for and the intent, boundaries, decided rules, refusals and open gaps of its surfaces, notes, sessions, usage, Keep Awake, Lid Closed, settings and window grid. | [product.md](/docs/product.md) |
-| Technical rules of the Agentic app: the Core and App boundary, saving, storage, sessions, refusals, verification and accepted gaps. | [technical.md](/docs/technical.md) |
+| Technical rules of the Agentic app: the Core and App boundary, saving, storage, sessions, usage, Lid Closed, builds and verification. | [technical.md](/docs/technical.md) |
 <!-- BKF:GENERATED-MEMBER-INVENTORY:END -->

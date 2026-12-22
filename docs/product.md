@@ -30,7 +30,7 @@ It has no main window and no Dock icon, on purpose: the owner uses only the side
 
 - Worktrees, branches, the merge queue and agent launches belong to `bkf`. The app asks `bkf` to start work and does not do it itself.
 - Usage numbers belong to CodexBar. The app reads them and asks no provider directly. It never reads CodexBar's credentials, cookies or keychain.
-- The app never closes, kills, detaches or deletes a tmux session or an iTerm window. It moves iTerm windows only to arrange the grid or to swap two of them when the owner drags one onto the other, see [Window grid](#window-grid).
+- The app never types into, resizes, closes, kills, detaches or deletes a tmux session, and never closes an iTerm window. It moves iTerm windows only to arrange the grid or to swap two of them when the owner drags one onto the other, see [Window grid](#window-grid).
 - The app does not commit or change `.gitignore`.
 - Backlogs belong to their repositories. The app has no board or to-do list and never reads or writes `backlog.md`.
 
@@ -66,7 +66,7 @@ It has no main window and no Dock icon, on purpose: the owner uses only the side
 
 - A thin tab sits on the right edge of the primary screen, centered vertically. Pointing at it opens a panel of the full visible height, over any app and any Space, without taking keyboard focus. Clicking in the panel gives it focus.
 - Unpinned, the panel closes as soon as the pointer leaves it, even while typing, unless a menu or sheet is open. Opened by the hotkey with the pointer elsewhere, it stays until the pointer has entered and left, or it loses keyboard focus. Escape closes it unless it is pinned. A global shortcut, Control-Option-N unless changed in Settings, Shortcuts, toggles it, pinned or not, and gives it focus when it opens.
-- The sidebar runs the full height of the panel; the header above the editor holds the app logo, a New Note button and the pin. A list in the panel selects daily.md, the Markdown or plain-text files the owner adds in Settings, Side Panel, and the notes of each repository; the selected file is shown and edited beside the list. New Note opens the New form, with Note chosen and the repository of the selected file preselected, or agentic when the file is outside every repository. Removing a file from the list never touches it.
+- The panel lists and edits daily.md, the Markdown or plain-text files the owner adds in Settings, Side Panel, and the notes of each repository. New Note opens the New form, with Note chosen and the repository of the selected file preselected, or agentic when the file is outside every repository. Removing a file from the list never touches it.
 - An added file that no longer exists stays listed, shows "File not found" and is never created again. Image paste works only for a file at the root of an added repository.
 - Settings turns the panel off, which also unregisters its global shortcut. It is on by default.
 - Right-clicking selected text offers Start Task.
@@ -81,7 +81,8 @@ It has no main window and no Dock icon, on purpose: the owner uses only the side
 - Launches run one after another, so a second request cannot open a duplicate window while one is still opening.
 - A task started from a note selection may remove that selected text from the note, only after a successful launch and only while the removal option is on. The text is not removed when it occurs more than once, and the file is never deleted.
 - A task started from a selection opens the form on the repository that the headings above the selection name, the deepest first, because the owner files tasks under a repository's name. A heading names a repository by its full name, or by its first word when only one repository starts with it; without a match the choice of repository is unaffected.
-- Open Claude opens a repository's session with no prompt. If iTerm already shows that session, the new window joins it as a tab.
+- Open Claude is a task without the description and the other options: the owner picks only the repository and the model. It launches like a task, in its own prepared worktree. A folder that is not a git repository can have no worktree, so there Claude opens in the folder itself. Its model is remembered apart from the task's, so a quick session does not change the next task.
+- If iTerm already shows the repository's session, the new window joins it as a tab.
 - Gaps: this depends on `bkf`, tmux and claude being on the login PATH. The tab join needs an iTerm setting the app does not set. A session shown only by another tmux client is not found.
 
 ## Usage
@@ -96,7 +97,6 @@ It has no main window and no Dock icon, on purpose: the owner uses only the side
 ## Settings
 
 - Shortcuts must hold Command or Control. macOS and text-editing keys are refused, and a shortcut already in use is refused. A plain key is never taken from typing.
-- A new terminal size never resizes an existing session.
 - The opening text for tasks fills only an empty Task description in the New form, and does not name the task unless nothing else is written.
 
 ## Keep Awake
