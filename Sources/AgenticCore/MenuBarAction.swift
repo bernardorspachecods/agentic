@@ -1,7 +1,6 @@
 import Foundation
 
 public enum MenuBarAction: String, CaseIterable, Equatable, Sendable {
-    case session
     case start
     case note
 
@@ -15,7 +14,6 @@ public enum MenuBarAction: String, CaseIterable, Equatable, Sendable {
 
     public var choice: AddTaskChoice {
         switch self {
-        case .session: .session
         case .start: .start
         case .note: .note
         }

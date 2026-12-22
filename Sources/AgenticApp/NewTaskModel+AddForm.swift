@@ -8,7 +8,11 @@ extension NewTaskModel {
         )
     }
 
-    nonisolated static func addedTitle(body: String) -> String? {
+    nonisolated static func writtenDescription(_ body: String) -> String? {
+        TaskPrefill.written(body, prefill: TaskSettings.prefill())
+    }
+
+    nonisolated static func sessionTitle(body: String) -> String? {
         TaskTitle.fromSelection(TaskPrefill.nameSource(body: body, prefill: TaskSettings.prefill()))
     }
 
@@ -34,9 +38,8 @@ extension NewTaskModel {
         closeAddForm()
     }
 
-    func canAddTask(body: String, target: AddRepoTarget?, start: NewTaskStartValues) -> Bool {
-        guard target != nil, Self.addedTitle(body: body) != nil else { return false }
-        return startProblem(start) == nil
+    func canStartSession(target: AddRepoTarget?, start: NewTaskStartValues) -> Bool {
+        target != nil && startProblem(start) == nil
     }
 
     func folderPickFailed(_ error: Error) {

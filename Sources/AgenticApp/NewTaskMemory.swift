@@ -29,15 +29,6 @@ struct NewTaskStartValues: Equatable {
 enum NewTaskMemory {
     static let defaultEffort = "high"
 
-    static func addChoice(_ defaults: UserDefaults = .standard) -> AddTaskChoice {
-        defaults.string(forKey: StartTaskKeys.addChoice).flatMap(AddTaskChoice.init(rawValue:)) ?? .start
-    }
-
-    static func rememberAddChoice(_ choice: AddTaskChoice, _ defaults: UserDefaults = .standard) {
-        guard choice.isRemembered else { return }
-        defaults.set(choice.rawValue, forKey: StartTaskKeys.addChoice)
-    }
-
     static func rememberRemoveSelection(_ removes: Bool, _ defaults: UserDefaults = .standard) {
         defaults.set(removes, forKey: StartTaskKeys.removeSelection)
     }
@@ -48,14 +39,6 @@ enum NewTaskMemory {
 
     static func rememberAddRepo(_ repoID: String, _ defaults: UserDefaults = .standard) {
         defaults.set(repoID, forKey: StartTaskKeys.addRepo)
-    }
-
-    static func openModel(_ defaults: UserDefaults = .standard) -> String {
-        defaults.string(forKey: StartTaskKeys.openModel) ?? defaultModel(for: SessionLaunch.agent)
-    }
-
-    static func rememberOpenModel(_ model: String, _ defaults: UserDefaults = .standard) {
-        defaults.set(model, forKey: StartTaskKeys.openModel)
     }
 
     static func efforts(for agent: TaskImplementer) -> [String] {

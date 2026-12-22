@@ -13,8 +13,4 @@ public enum AddFormRules {
     public static func canSubmitNote(isOpen: Bool, hasRepository: Bool, text: String) -> Bool {
         isOpen && hasRepository && !NoteRules.isBlank(text)
     }
-
-    public static func openingChoice(requested: AddTaskChoice?, remembered: AddTaskChoice?) -> AddTaskChoice {
-        requested ?? remembered ?? .start
-    }
 }

@@ -4,7 +4,7 @@ import AgenticCore
 func bkfClientCallChecks() throws -> [Outcome] {
     let launchRecorder = BkfRecorder { _ in ProcessResult(status: 0, stdout: bkfSampleLaunchWithWorktree, stderr: "") }
     let launched = try bkfTestClient(launchRecorder).launch(BkfLaunchRequest(
-        agent: .codex, dir: "/Volumes/Sample/repo", title: "Sample title", worktree: .new,
+        agent: .codex, dir: "/Volumes/Sample/repo", title: "Sample title", newWorktree: true,
         promptFile: "/Volumes/Sample/prompt.md", model: "gpt-5", effort: "high",
         size: TerminalSize.clamped(columns: 100, rows: 30)
     ))

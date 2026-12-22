@@ -13,7 +13,7 @@ final class NewTaskPanel: NSPanel {
             backing: .buffered,
             defer: true
         )
-        title = Strings.addTask
+        title = Strings.newPanelTitle
         isOpaque = false
         backgroundColor = .clear
         hasShadow = true

@@ -27,8 +27,8 @@ public struct BkfClient: Sendable {
         if let title = request.title {
             arguments += ["--title", title]
         }
-        if let worktree = request.worktree {
-            arguments += ["--worktree", worktree.rawValue]
+        if request.newWorktree {
+            arguments += ["--worktree", "new"]
         }
         if let promptFile = request.promptFile {
             arguments += ["--prompt-file", promptFile]

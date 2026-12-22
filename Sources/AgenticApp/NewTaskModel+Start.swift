@@ -6,13 +6,6 @@ extension NewTaskModel {
         case folderMissing(String)
     }
 
-    struct StartTarget: Sendable {
-        let name: String
-        let heading: String?
-        let body: String
-        let folder: String
-    }
-
     func startSlot(_ slot: StartSlot, agent: TaskImplementer) -> RoleSlot {
         NewTaskMemory.slot(slot, agent: agent)
     }
@@ -26,24 +19,19 @@ extension NewTaskModel {
         }
     }
 
-    func runStart(_ target: StartTarget, options: TaskLaunchOptions) async -> Bool {
-        await runLaunch(folder: target.folder, remember: { NewTaskMemory.remember(options) }) {
-            try Self.taskRequest(target, options: options, size: $0)
-        }
-    }
-
-    func runLaunch(
-        folder: String, remember: () -> Void,
-        request: @escaping @Sendable (TerminalSize) throws -> BkfLaunchRequest
-    ) async -> Bool {
+    func runStart(folder: String, body: String, options: TaskLaunchOptions) async -> Bool {
         let arrange = TerminalSettings.newWindowArrange(repoFolders: availableRepos.map(\.path))
         let size = TerminalSettings.current()
+        let description = Self.writtenDescription(body)
         let client = self.client
         do {
-            try Self.requireFolder(folder)
-            remember()
+            NewTaskMemory.remember(options)
             _ = try await RepoSessionFlow.open(folder: folder, client: client, arrange: arrange) {
-                try client.launch(request(size))
+                let images = Self.promptImagePaths(in: description ?? "", folder: folder)
+                let promptFile = try options.prompt(description: description, images: images).map(Self.writePrompt)
+                return try client.launch(options.request(
+                    folder: folder, title: description.flatMap(Self.sessionTitle), promptFile: promptFile, size: size
+                ))
             }
             return true
         } catch {
@@ -52,22 +40,11 @@ extension NewTaskModel {
         }
     }
 
-    nonisolated private static func taskRequest(
-        _ target: StartTarget, options: TaskLaunchOptions, size: TerminalSize
-    ) throws -> BkfLaunchRequest {
-        let images = Self.promptImagePaths(in: target.body, folder: target.folder)
-        let prompt = TaskPrompt.text(
-            heading: target.heading, body: target.body,
-            mode: options.mode, images: images
-        )
-        let promptFile = FileManager.default.temporaryDirectory
+    nonisolated private static func writePrompt(_ prompt: String) throws -> String {
+        let file = FileManager.default.temporaryDirectory
             .appendingPathComponent("agentic-prompt-\(UUID().uuidString).md")
-        try Data(prompt.utf8).write(to: promptFile)
-        return BkfLaunchRequest(
-            agent: BkfAgent.agent(for: options.session.agent), dir: target.folder, title: target.name,
-            worktree: .new, promptFile: promptFile.path, model: options.session.model,
-            effort: options.session.effort, size: size, remoteControl: options.launchesWithRemoteControl
-        )
+        try Data(prompt.utf8).write(to: file)
+        return file.path
     }
 
     nonisolated static func requireFolder(_ path: String) throws {

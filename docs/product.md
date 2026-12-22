@@ -69,25 +69,26 @@ It has no main window and no Dock icon, on purpose: the owner uses only the side
 - The panel lists and edits daily.md, the Markdown or plain-text files the owner adds in Settings, Side Panel, and the notes of each repository. New Note opens the New form, with Note chosen and the repository of the selected file preselected, or agentic when the file is outside every repository. Removing a file from the list never touches it.
 - An added file that no longer exists stays listed, shows "File not found" and is never created again. Image paste works only for a file at the root of an added repository.
 - Settings turns the panel off, which also unregisters its global shortcut. It is on by default.
-- Right-clicking selected text offers Start Task.
+- Right-clicking selected text offers Open Claude.
 - Gap: the panel has no resizing and no other screen edge.
 
 ## Starting sessions
 
 - The New and Start form is one floating window, wherever it is opened from. It opens centered and stays where the owner drags it, by its top strip, on the first click even without focus. It stays above other windows while the app is in front. Text sent to an open form is added after what it already holds.
-- Starting a task runs through `bkf`. Its prompt carries the task's text and any extra text the owner adds. The prompt names no implementer.
+- There is one way to start a session, by the owner's choice: a session with no description and a task are the same form and the same launch through `bkf`, never two flows.
+- The description is optional. The mode belongs to it: without a description no prompt is sent and the mode does not apply. An untouched opening text is not a description.
+- The session works in its own prepared worktree. A folder outside git can have no worktree, so there it works in the folder itself.
 - The form closes as soon as the session exists. Attaching and placing the iTerm window come afterwards. A problem there shows in an alert, because the session is already running and a retry would open another one.
 - A launch that fails before the session exists keeps the form open with everything typed and the error shown inside it.
 - Launches run one after another, so a second request cannot open a duplicate window while one is still opening.
-- A task started from a note selection may remove that selected text from the note, only after a successful launch and only while the removal option is on. The text is not removed when it occurs more than once, and the file is never deleted.
-- A task started from a selection opens the form on the repository that the headings above the selection name, the deepest first, because the owner files tasks under a repository's name. A heading names a repository by its full name, or by its first word when only one repository starts with it; without a match the choice of repository is unaffected.
-- Open Claude is a task without the description and the other options: the owner picks only the repository and the model. It launches like a task, in its own prepared worktree. A folder that is not a git repository can have no worktree, so there Claude opens in the folder itself. Its model is remembered apart from the task's, so a quick session does not change the next task.
+- A session started from a note selection may remove that selected text from the note, only after a successful launch and only while the removal option is on. The text is not removed when it occurs more than once, and the file is never deleted.
+- Open Claude on a selection opens the form on the repository that the headings above the selection name, the deepest first, because the owner files tasks under a repository's name. A heading names a repository by its full name, or by its first word when only one repository starts with it; without a match the choice of repository is unaffected.
 - If iTerm already shows the repository's session, the new window joins it as a tab.
 - Gaps: this depends on `bkf`, tmux and claude being on the login PATH. The tab join needs an iTerm setting the app does not set. A session shown only by another tmux client is not found.
 
 ## Usage
 
-- The panel shows Claude and Codex usage as CodexBar reports it. Antigravity can be shown too, but the app does not start tasks with it.
+- The panel shows Claude and Codex usage as CodexBar reports it. Antigravity can be shown too, but the app does not start sessions with it.
 - A warning color appears when a window would run out before its reset at the current rate. It is off below 5% spent, because early readings are noise. CodexBar reports a pace only for some providers, so the app applies this one rule to all of them.
 - Reads run on a timer whether or not the app is active, because the app is a menu bar item and would otherwise go stale. After a failure, retries back off. Reads never overlap.
 - CodexBar's error text is never shown, because it may contain account details.
@@ -97,7 +98,7 @@ It has no main window and no Dock icon, on purpose: the owner uses only the side
 ## Settings
 
 - Shortcuts must hold Command or Control. macOS and text-editing keys are refused, and a shortcut already in use is refused. A plain key is never taken from typing.
-- The opening text for tasks fills only an empty Task description in the New form, and does not name the task unless nothing else is written.
+- The opening text fills only an empty Claude description in the New form, and does not name the session.
 
 ## Keep Awake
 

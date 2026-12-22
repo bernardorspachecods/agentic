@@ -6,7 +6,7 @@
 
 - **Side panel**: a tab on the right edge of the screen opens a panel over any app (Control-Option-N toggles it unless you change it).
 - **Notes**: plain-Markdown notes kept as files in the root of each repository, a daily document and any other Markdown file you add, edited in the side panel with [swift-markdown-engine](https://github.com/nodes-app/swift-markdown-engine).
-- **Sessions**: starts tasks as Claude or Codex sessions in tmux and iTerm, from the menu bar or from text selected in a note.
+- **Sessions**: opens Claude or Codex sessions, with or without a description, in tmux and iTerm, from the menu bar or from text selected in a note.
 - **Windows**: arranges the iTerm windows in a grid and focuses them by number.
 - **Usage**: Claude and Codex usage in the menu bar.
 - **Keep Awake**: keeps the Mac awake, always or while Claude Code is working.

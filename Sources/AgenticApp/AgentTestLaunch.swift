@@ -10,12 +10,10 @@ enum AgentTestLaunch {
     static let pasteNotification = Notification.Name("com.bernardopacheco.agentic.agenttest.paste")
 
     static func openNewTaskPanelIfRequested(_ panel: NewTaskPanelController) {
-        let arguments = CommandLine.arguments
-        guard !BuildChannel.current.takesForeground, let index = arguments.firstIndex(of: newTaskArgument) else { return }
-        let choice = arguments.dropFirst(index + 1).first.flatMap(AddTaskChoice.init(rawValue:)) ?? .start
+        guard !BuildChannel.current.takesForeground, CommandLine.arguments.contains(newTaskArgument) else { return }
         Task {
             try? await Task.sleep(for: .seconds(1))
-            panel.show(choice: choice)
+            panel.show(choice: .start)
         }
     }
 

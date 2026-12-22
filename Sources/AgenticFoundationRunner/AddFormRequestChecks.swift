@@ -11,7 +11,7 @@ func addFormRequestChecks() -> [Outcome] {
     let switched = AddFormRequest(choice: .note, repoID: nil, serial: 1).applied(to: plain, available: available)
     let kept = AddFormRequest(choice: nil, repoID: nil, serial: 2).applied(to: open, available: available)
     let chosen = AddFormRequest(choice: .start, repoID: "b", serial: 3).applied(to: open, available: available)
-    let unavailable = AddFormRequest(choice: .session, repoID: "x", serial: 4).applied(to: open, available: available)
+    let unavailable = AddFormRequest(choice: .note, repoID: "x", serial: 4).applied(to: open, available: available)
     let folderKept = AddFormRequest(choice: .note, repoID: nil, serial: 5).applied(to: open, available: available)
     let repeated = AddFormRequest(choice: .note, repoID: "b", serial: 6)
     let once = repeated.applied(to: open, available: available)
@@ -44,7 +44,7 @@ func addFormRequestChecks() -> [Outcome] {
         expect("add form request: a repo that is not available leaves no target for any choice",
                AddTaskChoice.allCases.allSatisfy { unavailable.repoSelection.target(for: $0) == nil }),
         expectEqual("add form request: a repo that is not available still switches the choice",
-                    unavailable.choice, .session),
+                    unavailable.choice, .note),
         expectEqual("add form request: no repo keeps the folder outside the list",
                     folderKept.repoSelection.otherFolder, outside),
         expectEqual("add form request: no repo keeps the listed repo under the folder",
@@ -52,7 +52,7 @@ func addFormRequestChecks() -> [Outcome] {
         expectEqual("add form request: a repo request applies the same way twice",
                     repeated.applied(to: once, available: available), once),
         expectEqual("add form request: a repo request discards a folder for a choice that uses it",
-                    once.repoSelection.target(for: .session), .listed("b")),
+                    once.repoSelection.target(for: .start), .listed("b")),
         expect("add form request: a request that repeats is a new one once its serial changes",
                AddFormRequest(choice: .note, repoID: "b", serial: 6) != AddFormRequest(choice: .note, repoID: "b", serial: 7)),
         expectEqual("add form request: a request with no repo and the form's own repo keeps the repo selection",

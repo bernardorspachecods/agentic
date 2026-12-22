@@ -12,6 +12,12 @@ public enum TaskPrefill {
         return current == opening ? "" : current
     }
 
+    public static func written(_ body: String, prefill: String) -> String? {
+        let text = body.trimmingCharacters(in: .whitespacesAndNewlines)
+        let untouched = prefill.trimmingCharacters(in: .whitespacesAndNewlines)
+        return NoteRules.isBlank(body) || text == untouched ? nil : body
+    }
+
     public static func nameSource(body: String, prefill: String) -> String {
         let fixed = prefill.trimmingCharacters(in: .whitespacesAndNewlines)
         let text = body.trimmingCharacters(in: .whitespacesAndNewlines)

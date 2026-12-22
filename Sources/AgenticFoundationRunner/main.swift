@@ -90,7 +90,7 @@ let groups: [(name: String, run: () async throws -> [Outcome])] = [
     ("bkf client errors", bkfClientErrorChecks),
     ("bkf late install", { bkfLateInstallChecks() }),
     ("bkf launch", bkfLaunchChecks),
-    ("session launch", { try sessionLaunchChecks() }),
+    ("session request", { try sessionRequestChecks() }),
     ("add form open", { addFormOpenChecks() }),
     ("panel placement", { panelPlacementChecks() }),
     ("add task choice", { addTaskChoiceChecks() }),

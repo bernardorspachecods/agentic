@@ -42,7 +42,7 @@ func addRepoSelectionChecks() throws -> [Outcome] {
         }
 
         return [
-            expect("add repo selection: every choice targets the folder outside the list only under Task and Claude",
+            expect("add repo selection: every choice targets the folder outside the list only under Claude",
                    everyChoice),
             expectEqual("add repo selection: a folder outside the list is stored as its canonical path",
                         picked.otherFolder, outsideCanonical),
@@ -50,8 +50,6 @@ func addRepoSelectionChecks() throws -> [Outcome] {
                         picked.repoID, "b"),
             expectEqual("add repo selection: a start uses the folder outside the list",
                         picked.target(for: .start), .folder(outsideCanonical)),
-            expectEqual("add repo selection: Claude uses the folder outside the list",
-                        picked.target(for: .session), .folder(outsideCanonical)),
             expectEqual("add repo selection: note uses the listed repo chosen before",
                         picked.target(for: .note), .listed("b")),
             expectEqual("add repo selection: the folder's name is its last path component",
@@ -89,9 +87,8 @@ func addRepoSelectionChecks() throws -> [Outcome] {
                         AddRepoSelection(repoID: nil).target(for: .note), nil),
             expectEqual("add repo selection: no repo chosen still starts in the folder outside the list",
                         noRepo.target(for: .start), .folder(outsideCanonical)),
-            expect("add repo selection: the folder outside the list is for Task and Claude only",
+            expect("add repo selection: the folder outside the list is for Claude only",
                    AddRepoTarget.folder(outsideCanonical).isAllowed(for: .start)
-                       && AddRepoTarget.folder(outsideCanonical).isAllowed(for: .session)
                        && !AddRepoTarget.folder(outsideCanonical).isAllowed(for: .note)),
             expect("add repo selection: a listed repo is allowed for every choice",
                    AddTaskChoice.allCases.allSatisfy { AddRepoTarget.listed("a").isAllowed(for: $0) }),

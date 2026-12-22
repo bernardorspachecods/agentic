@@ -9,16 +9,13 @@ struct NewTaskForm: View {
     @State private var details = ""
     @State private var choice: AddTaskChoice
     @State private var startValues = NewTaskMemory.values(visibility: UsageVisibility.stored())
-    @State private var openModel = NewTaskMemory.openModel()
     @State private var detailsFocusRequest = 0
     @State private var folderPickGeneration = 0
     @State private var folderPickStarted = 0
 
     init(model: NewTaskModel) {
         self.model = model
-        _choice = State(initialValue: AddFormRules.openingChoice(
-            requested: model.addDraft?.choice, remembered: NewTaskMemory.addChoice()
-        ))
+        _choice = State(initialValue: model.addDraft?.choice ?? .start)
     }
 
     var body: some View {
@@ -28,7 +25,7 @@ struct NewTaskForm: View {
             Section {
                 Picker(Strings.addOrStartLabel, selection: $choice) {
                     ForEach(AddTaskChoice.allCases, id: \.self) { option in
-                        Text(Strings.addChoiceSegment(option)).tag(option)
+                        Text(Strings.addChoiceSegment(option, agent: startValues.session.agent)).tag(option)
                     }
                 }
                 .pickerStyle(.segmented)
@@ -36,27 +33,27 @@ struct NewTaskForm: View {
                 NewTaskRepoMenu(repos: model.availableRepos, choice: choice, selection: $repoSelection) {
                     beginFolderPick()
                 }
-                if choice == .session {
-                    NewTaskModelPicker(agent: SessionLaunch.agent, model: $openModel)
-                }
             }
             if choice == .start {
                 NewTaskStartSection(model: model, values: $startValues)
+            }
+            NewTaskEditorSection(
+                label: Strings.descriptionField, text: $details,
+                prompt: choice == .note ? Strings.requiredField : Strings.optionalField,
+                height: choice == .start ? DesignSystem.newTaskFormStartEditorHeight : DesignSystem.newTaskFormEditorHeight,
+                focusRequest: detailsFocusRequest,
+                imagePaths: model.addImagePaths(details: details, target: target),
+                onPasteImage: { model.pastedImageMarkdown($0, folder: model.folderPath(for: target)) }
+            )
+            if choice == .start {
+                NewTaskModeSection(
+                    mode: $startValues.mode, hasDescription: NewTaskModel.writtenDescription(details) != nil
+                )
                 if model.offersSelectionToggle {
                     Section {
                         Toggle(Strings.removeSelectionLabel, isOn: $startValues.removesSelection)
                     }
                 }
-            }
-            if showsDescriptionEditor {
-                NewTaskEditorSection(
-                    label: Strings.descriptionField, text: $details,
-                    prompt: descriptionRequired ? Strings.requiredField : nil,
-                    height: choice == .start ? DesignSystem.newTaskFormStartEditorHeight : DesignSystem.newTaskFormEditorHeight,
-                    focusRequest: detailsFocusRequest,
-                    imagePaths: model.addImagePaths(details: details, target: target),
-                    onPasteImage: { model.pastedImageMarkdown($0, folder: model.folderPath(for: target)) }
-                )
             }
         } footer: {
             if let message = model.message {
@@ -64,10 +61,6 @@ struct NewTaskForm: View {
             }
             if choice == .start, let problem = model.startProblem(startValues) {
                 Text(problem)
-                    .textRole(.captionSecondary)
-            }
-            if choice == .session, !NoteRules.isBlank(details) {
-                Text(Strings.sessionIgnoresDescription())
                     .textRole(.captionSecondary)
             }
             HStack {
@@ -96,11 +89,10 @@ struct NewTaskForm: View {
             repoSelection = AddRepoSelection(repoID: model.openingAddRepoID(for: model.addDraft))
             details = model.addDraft?.body ?? ""
             applyPrefill()
-            if let request = model.addFormRequest { applyRequest(request) } else { focusField(for: choice) }
+            if let request = model.addFormRequest { applyRequest(request) } else { detailsFocusRequest += 1 }
         }
-        .onChange(of: choice) { _, new in
+        .onChange(of: choice) {
             applyPrefill()
-            if new == .session { detailsFocusRequest = 0 }
         }
         .onChange(of: model.addFormRequest) { _, request in
             if let request { applyRequest(request) }
@@ -118,7 +110,7 @@ struct NewTaskForm: View {
             folderPickGeneration += 1
             isChoosingFolder = false
         }
-        focusField(for: result.choice)
+        detailsFocusRequest += 1
     }
 
     private func applyPrefill() {
@@ -126,13 +118,6 @@ struct NewTaskForm: View {
         guard adjusted != details else { return }
         details = adjusted
         if choice == .start { detailsFocusRequest += 1 }
-    }
-
-    private func focusField(for choice: AddTaskChoice) {
-        switch choice {
-        case .note, .start: detailsFocusRequest += 1
-        case .session: break
-        }
     }
 
     private func beginFolderPick() {
@@ -148,16 +133,7 @@ struct NewTaskForm: View {
     private var headingName: String {
         switch choice {
         case .note: Strings.newNote
-        case .start: Strings.startTaskTitle
-        case .session: Strings.openSession(SessionLaunch.agent)
-        }
-    }
-
-    private var showsDescriptionEditor: Bool {
-        switch choice {
-        case .note: true
-        case .start: true
-        case .session: false
+        case .start: Strings.openSession(startValues.session.agent)
         }
     }
 
@@ -165,29 +141,19 @@ struct NewTaskForm: View {
         repoSelection.target(for: choice)
     }
 
-    private var descriptionRequired: Bool {
-        choice == .start || choice == .note
-    }
-
     private var isSubmittable: Bool {
         if choice == .note {
             return AddFormRules.canSubmitNote(isOpen: model.isAddFormOpen, hasRepository: target != nil, text: details)
         }
-        if choice == .session { return target != nil }
-        return model.canAddTask(body: details, target: target, start: startValues)
+        return model.canStartSession(target: target, start: startValues)
     }
 
     private func submit() {
         guard let chosen = target else { return }
-        NewTaskMemory.rememberAddChoice(choice)
         if choice == .note {
             if let repoID = chosen.listedRepoID { model.createNote(repoID: repoID, text: details) }
             return
         }
-        if choice == .session {
-            model.openSession(target: chosen, model: openModel)
-            return
-        }
-        model.addTask(target: chosen, body: details, start: startValues)
+        model.startSession(target: chosen, body: details, start: startValues)
     }
 }

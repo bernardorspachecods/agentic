@@ -57,4 +57,18 @@ public struct TaskLaunchOptions: Equatable, Sendable {
     public var launchesWithRemoteControl: Bool {
         remoteControl && session.agent == .claude
     }
+
+    public func prompt(description: String?, images: [String]) -> String? {
+        description.map { TaskPrompt.text(body: $0, mode: mode, images: images) }
+    }
+
+    public func request(
+        folder: String, title: String?, promptFile: String?, size: TerminalSize?
+    ) -> BkfLaunchRequest {
+        BkfLaunchRequest(
+            agent: BkfAgent.agent(for: session.agent), dir: folder, title: title,
+            newWorktree: GitFolder.isInRepository(folder), promptFile: promptFile, model: session.model,
+            effort: session.effort, size: size, remoteControl: launchesWithRemoteControl
+        )
+    }
 }

@@ -15,14 +15,6 @@ struct NewTaskStartSection: View {
         Group {
             Section(Strings.sessionSection) {
                 slotRows($values.session)
-            }
-            Section {
-                Picker(Strings.modeLabel, selection: $values.mode) {
-                    ForEach(TaskMode.allCases, id: \.self) { mode in
-                        Text(Strings.modeName(mode)).tag(mode)
-                    }
-                }
-                .pickerStyle(.segmented)
                 if values.session.agent == .claude {
                     Toggle(Strings.remoteControlLabel, isOn: $values.remoteControl)
                 }
@@ -46,7 +38,11 @@ struct NewTaskStartSection: View {
             }
             .pickerStyle(.segmented)
         }
-        NewTaskModelPicker(agent: slot.wrappedValue.agent, model: slot.model)
+        Picker(Strings.modelLabel, selection: slot.model) {
+            ForEach(NewTaskMemory.models(for: slot.wrappedValue.agent, keeping: slot.wrappedValue.model), id: \.self) { name in
+                Text(name).tag(name)
+            }
+        }
         Picker(Strings.effortLabel, selection: slot.effort) {
             ForEach(NewTaskMemory.efforts(for: slot.wrappedValue.agent), id: \.self) { effort in
                 Text(effort).tag(effort)
@@ -55,15 +51,19 @@ struct NewTaskStartSection: View {
     }
 }
 
-struct NewTaskModelPicker: View {
-    let agent: TaskImplementer
-    @Binding var model: String
+struct NewTaskModeSection: View {
+    @Binding var mode: TaskMode
+    let hasDescription: Bool
 
     var body: some View {
-        Picker(Strings.modelLabel, selection: $model) {
-            ForEach(NewTaskMemory.models(for: agent, keeping: model), id: \.self) { name in
-                Text(name).tag(name)
+        Section {
+            Picker(Strings.modeLabel, selection: $mode) {
+                ForEach(TaskMode.allCases, id: \.self) { mode in
+                    Text(Strings.modeName(mode)).tag(mode)
+                }
             }
+            .pickerStyle(.segmented)
+            .disabled(!hasDescription)
         }
     }
 }

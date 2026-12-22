@@ -83,12 +83,8 @@ final class NewTaskModel {
         isAddFormOpen = false
     }
 
-    func addTask(target: AddRepoTarget, body: String, start: NewTaskStartValues) {
+    func startSession(target: AddRepoTarget, body: String, start: NewTaskStartValues) {
         guard !isStarting, target.isAllowed(for: .start) else { return }
-        guard let title = Self.addedTitle(body: body) else {
-            message = Strings.blankTaskTitle
-            return
-        }
         guard let folder = folderPath(for: target) else {
             message = Strings.unknownRepo
             return
@@ -105,8 +101,7 @@ final class NewTaskModel {
         isStarting = true
         Task {
             rememberAdd(target, shownRemoval: shownRemoval)
-            let launch = StartTarget(name: title, heading: nil, body: body, folder: folder)
-            if await runStart(launch, options: options) {
+            if await runStart(folder: folder, body: body, options: options) {
                 if let removal { removeStartedSelection(removal) }
                 closeAddForm()
             }

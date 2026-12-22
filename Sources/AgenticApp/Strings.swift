@@ -6,9 +6,10 @@ enum Strings {
     static let deleteNote = "Delete note"
     static let expandRepo = "Expand"
     static let collapseRepo = "Collapse"
-    static let startTaskMenuItem = "Start Task…"
+    static let openClaude = openSession(.claude)
+    static let openClaudeMenuItem = "\(openClaude)…"
     static let selectTextFirst = "Select text in the note first."
-    static let selectionNotRemoved = "The task started, but the selected text could not be removed from the note."
+    static let selectionNotRemoved = "The session started, but the selected text could not be removed from the note."
     static let deleteNoteTitle = "Delete note?"
     static let deleteButton = "Delete"
     static let cancelButton = "Cancel"
@@ -43,8 +44,7 @@ enum Strings {
     }
     static func menuBarActionTitle(_ action: MenuBarAction) -> String {
         switch action {
-        case .session: openSession(SessionLaunch.agent)
-        case .start: startTaskTitle
+        case .start: openClaude
         case .note: newNote
         }
     }
@@ -139,7 +139,7 @@ enum Strings {
     static let providerFailed = "CodexBar could not read it"
 
     static let modelsSettingsTab = "Models"
-    static let tasksTab = "Tasks"
+    static let tasksTab = claudeName
     static let taskPrefillSection = "Opening text"
     static let agentsSection = "Agents"
     static let accountsSection = "Accounts"
@@ -169,37 +169,26 @@ enum Strings {
 
     static let repositoryLabel = "Repository"
     static let otherFolderItem = "Other…"
-    static let addTask = "New Task"
-    static var addOrStartLabel: String {
-        "Note, Task or \(implementerName(SessionLaunch.agent))"
-    }
-    static func addChoiceSegment(_ choice: AddTaskChoice) -> String {
+    static let newPanelTitle = "New"
+    static let addOrStartLabel = "\(noteChoice) or \(claudeName)"
+    static func addChoiceSegment(_ choice: AddTaskChoice, agent: TaskImplementer) -> String {
         switch choice {
         case .note: noteChoice
-        case .start: taskChoice
-        case .session: implementerName(SessionLaunch.agent)
+        case .start: implementerName(agent)
         }
-    }
-    static func sessionIgnoresDescription() -> String {
-        "\(openSession(SessionLaunch.agent)) does not use the description."
     }
 
     static func addChoiceButton(_ choice: AddTaskChoice) -> String {
         switch choice {
         case .note: createNoteButton
-        case .start: startButton
-        case .session: openButton
+        case .start: openButton
         }
     }
     static let noteChoice = "Note"
-    static let taskChoice = "Task"
     static let requiredField = "Required"
+    static let optionalField = "Optional"
     static let descriptionField = "Description"
 
-    static let blankTaskTitle = "The title is empty."
-
-    static let startTaskTitle = "Start Task"
-    static let startButton = "Start"
     static let openButton = "Open"
     static let agentLabel = "Agent"
     static let modelLabel = "Model"
