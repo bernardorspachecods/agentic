@@ -3,6 +3,7 @@ import AppKit
 @MainActor
 final class SidePanelWindow: NSPanel {
     var onEscape: (() -> Void)?
+    var onShortcut: ((NSEvent) -> Bool)?
 
     init() {
         super.init(
@@ -38,6 +39,7 @@ final class SidePanelWindow: NSPanel {
     }
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if onShortcut?(event) == true { return true }
         if super.performKeyEquivalent(with: event) { return true }
         guard let action = Self.editAction(for: event), let text = firstResponder as? NSTextView else { return false }
         return text.tryToPerform(action, with: nil)

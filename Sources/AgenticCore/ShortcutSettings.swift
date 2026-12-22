@@ -52,6 +52,10 @@ public struct ShortcutSettings: Equatable, Sendable {
         return action.defaultBinding
     }
 
+    public func action(for binding: ShortcutBinding, among actions: [ShortcutAction]) -> ShortcutAction? {
+        actions.first { self.binding(for: $0) == binding }
+    }
+
     public func conflict(for action: ShortcutAction, binding: ShortcutBinding) -> ShortcutAction? {
         ShortcutAction.allCases.first { other in
             other != action && self.binding(for: other) == binding

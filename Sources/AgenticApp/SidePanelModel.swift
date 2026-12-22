@@ -2,9 +2,23 @@ import AgenticCore
 import Foundation
 import Observation
 
+private struct NotesState: Equatable {
+    let repos: [Repo]
+    let available: [Repo]
+    let stamps: [NoteKey: Date]
+
+    init(_ library: RepoNotesLibrary) {
+        repos = library.repos
+        available = library.availableRepos
+        stamps = library.stamps()
+    }
+}
+
 @MainActor
 @Observable
 final class SidePanelModel {
+    private static let pollInterval: Duration = .seconds(1)
+
     let daily: TextFileModel
     private let repos: @MainActor () -> [Repo]
     private let defaults: UserDefaults
@@ -12,6 +26,8 @@ final class SidePanelModel {
     private(set) var added: [URL]
     private(set) var sections: [RepoSection] = []
     @ObservationIgnored private var noteFiles: [NoteKey: URL] = [:]
+    @ObservationIgnored private var notesState: NotesState?
+    @ObservationIgnored private var pollTask: Task<Void, Never>?
     private var storedSelection: String?
     var isEnabled: Bool {
         didSet { defaults.set(isEnabled, forKey: SettingsKeys.sidePanelEnabled) }
@@ -49,8 +65,50 @@ final class SidePanelModel {
     }
 
     func refreshNotes() {
+        apply(RepoNotesLibrary(repos: repos()))
+    }
+
+    func createNote(in repoID: String, text: String) -> String? {
+        let excluded = selectedNoteID(in: repoID)
+        let id: String
+        do {
+            id = try RepoNotesLibrary(repos: repos()).folder(for: repoID).create(text: text, excluding: excluded)
+        } catch {
+            return Strings.createFailed
+        }
+        refreshNotes()
+        if let file = noteFile(NoteKey(repoID: repoID, noteID: id)) {
+            select(file)
+        }
+        return nil
+    }
+
+    func resumeFolderWatch() {
+        checkFolder()
+        guard pollTask == nil else { return }
+        pollTask = Task { [weak self] in
+            while true {
+                try? await Task.sleep(for: Self.pollInterval)
+                guard !Task.isCancelled, let self else { return }
+                self.checkFolder()
+            }
+        }
+    }
+
+    func pauseFolderWatch() {
+        pollTask?.cancel()
+        pollTask = nil
+    }
+
+    private func checkFolder() {
         let library = RepoNotesLibrary(repos: repos())
+        guard NotesState(library) != notesState else { return }
+        apply(library)
+    }
+
+    private func apply(_ library: RepoNotesLibrary) {
         sections = library.sections(matching: "")
+        notesState = NotesState(library)
         noteFiles = [:]
         for section in sections {
             guard let folder = try? library.folder(for: section.repo.id) else { continue }
@@ -59,6 +117,11 @@ final class SidePanelModel {
                 noteFiles[NoteKey(repoID: section.repo.id, noteID: note.id)] = file
             }
         }
+    }
+
+    private func selectedNoteID(in repoID: String) -> String? {
+        guard let url = selectedURL else { return nil }
+        return noteFiles.first { $0.key.repoID == repoID && $0.value.path == url.path }?.key.noteID
     }
 
     func beginNewNote() {

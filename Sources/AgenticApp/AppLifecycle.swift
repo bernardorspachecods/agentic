@@ -14,8 +14,8 @@ final class AgenticAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        MainWindowOpener.open?()
-        return true
+        WindowOpener.reopen?()
+        return false
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {
@@ -32,8 +32,8 @@ final class AgenticAppDelegate: NSObject, NSApplicationDelegate {
 }
 
 @MainActor
-enum MainWindowOpener {
-    static var open: (() -> Void)?
+enum WindowOpener {
+    static var reopen: (() -> Void)?
 }
 
 @MainActor

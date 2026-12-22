@@ -4,6 +4,9 @@ import SwiftUI
 enum FormatRequest {
     static let bold = Notification.Name("agentic.format.bold")
     static let heading = Notification.Name("agentic.format.heading")
+    static let sidePanelBold = Notification.Name("agentic.sidePanel.format.bold")
+    static let sidePanelHeading = Notification.Name("agentic.sidePanel.format.heading")
+    static let levelKey = "level"
 }
 
 enum FindRequest {
@@ -51,7 +54,7 @@ struct NotesCommands: Commands {
             ForEach(Array(Strings.headingItems.enumerated()), id: \.offset) { index, title in
                 Button(title) {
                     NotificationCenter.default.post(
-                        name: FormatRequest.heading, object: nil, userInfo: ["level": index + 1]
+                        name: FormatRequest.heading, object: nil, userInfo: [FormatRequest.levelKey: index + 1]
                     )
                 }
                 .shortcut(ShortcutAction.headings[index], shortcuts)

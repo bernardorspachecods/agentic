@@ -34,12 +34,19 @@ public struct NotesFolder: Sendable {
         return stamps
     }
 
-    public func create(excluding excluded: String? = nil) throws -> String {
+    public func create(text: String = "", excluding excluded: String? = nil) throws -> String {
         try prepareRoot()
         let id = scheme.newID(now: now()) {
             $0 == excluded || FileManager.default.fileExists(atPath: fileURL(for: $0).path)
         }
-        try Data().write(to: fileURL(for: id), options: .withoutOverwriting)
+        let url = fileURL(for: id)
+        try Data().write(to: url, options: .withoutOverwriting)
+        do {
+            try Data((NoteRules.isBlank(text) ? "" : text).utf8).write(to: url, options: .atomic)
+        } catch {
+            try? FileManager.default.removeItem(at: url)
+            throw error
+        }
         return id
     }
 

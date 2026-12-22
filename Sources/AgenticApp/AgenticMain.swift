@@ -54,7 +54,7 @@ struct AgenticMain: App {
                 if failure == nil { sectionModel.select(.notes) }
                 return failure
             },
-            createNoteFromPanel: { [notes] repoID, text in notes.createNoteFromPanel(in: repoID, text: text) }
+            createNoteFromPanel: { [sideModel] repoID, text in sideModel.createNote(in: repoID, text: text) }
         )
         boardModel.openSessionInFolder = { [repos] launch, folder in repos.openSession(launch, folder: folder) }
         _board = State(initialValue: boardModel)
@@ -123,7 +123,8 @@ struct AgenticMain: App {
         MenuBarExtra {
             MenuBarPanel(usage: usage, repos: reposModel, board: board, newTask: newTaskPanel)
         } label: {
-            UsageMenuLabel(keepAwake: keepAwake, lidClosed: lidClosed)
+            UsageMenuLabel(keepAwake: keepAwake, lidClosed: lidClosed,
+                           sidePanel: sidePanel, sidePanelController: sidePanelController)
         }
         .menuBarExtraStyle(.window)
 

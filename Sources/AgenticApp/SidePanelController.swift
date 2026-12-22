@@ -25,6 +25,7 @@ final class SidePanelController {
         host.sizingOptions = []
         panel.contentView = host
         panel.onEscape = { [weak self] in self?.escape() }
+        panel.onShortcut = { [weak self] event in self?.runShortcut(event) ?? false }
     }
 
     func start() {
@@ -36,6 +37,10 @@ final class SidePanelController {
             MainActor.assumeIsolated { self?.screenChanged() }
         }
         applyEnabled()
+    }
+
+    func openWithFocus() {
+        open(takesFocus: true)
     }
 
     func openPinnedForTest() {
@@ -100,7 +105,7 @@ final class SidePanelController {
         panelFrame = target
         pointerHasEntered = false
         panel.setFrame(target, display: false)
-        side.refreshNotes()
+        side.resumeFolderWatch()
         Foreground.showSidePanel(panel, takesFocus: takesFocus)
         if takesFocus {
             side.focusRequest += 1
@@ -111,6 +116,7 @@ final class SidePanelController {
     private func closePanel() {
         guard panel.isVisible else { return }
         side.flushAll()
+        side.pauseFolderWatch()
         Foreground.hide(panel)
         returnHoverFocus()
     }
@@ -118,6 +124,27 @@ final class SidePanelController {
     private func escape() {
         guard SidePanelRules.escapeCloses(facts) else { return }
         closePanel()
+    }
+
+    private static let panelShortcutActions: [ShortcutAction] = [.newNote, .bold, .heading1, .heading2, .heading3]
+
+    private func runShortcut(_ event: NSEvent) -> Bool {
+        guard let binding = ShortcutBinding.from(event),
+              let action = shortcuts.settings.action(for: binding, among: Self.panelShortcutActions) else { return false }
+        switch action {
+        case .newNote:
+            side.beginNewNote()
+        case .bold:
+            NotificationCenter.default.post(name: FormatRequest.sidePanelBold, object: nil)
+        case .heading1, .heading2, .heading3:
+            let level = (ShortcutAction.headings.firstIndex(of: action) ?? 0) + 1
+            NotificationCenter.default.post(
+                name: FormatRequest.sidePanelHeading, object: nil, userInfo: [FormatRequest.levelKey: level]
+            )
+        default:
+            return false
+        }
+        return true
     }
 
     private func toggleFromHotKey() {

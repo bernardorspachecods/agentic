@@ -204,3 +204,29 @@ func shortcutCommandActionChecks() -> [Outcome] {
     }
     return outcomes
 }
+
+func shortcutMatchChecks() -> [Outcome] {
+    let panelActions: [ShortcutAction] = [.newNote, .bold, .heading1, .heading2, .heading3]
+    let command = ShortcutBinding(key: "n", modifiers: .command)
+    let commandB = ShortcutBinding(key: "b", modifiers: .command)
+    var settings = ShortcutSettings()
+    var outcomes: [Outcome] = [
+        expectEqual("shortcut match: a default binding finds its action",
+                    settings.action(for: command, among: panelActions), .newNote),
+        expectEqual("shortcut match: a binding outside the list finds nothing",
+                    settings.action(for: ShortcutBinding(key: "2", modifiers: .command), among: panelActions), nil),
+        expectEqual("shortcut match: a binding the list does not name finds nothing",
+                    settings.action(for: command, among: [.bold, .heading1]), nil),
+    ]
+    _ = settings.assign(nil, to: .bold)
+    outcomes.append(expectEqual("shortcut match: a removed shortcut finds nothing",
+                                settings.action(for: commandB, among: panelActions), nil))
+    _ = settings.assign(ShortcutBinding(key: "j", modifiers: .command), to: .heading2)
+    outcomes += [
+        expectEqual("shortcut match: an overridden binding finds its action",
+                    settings.action(for: ShortcutBinding(key: "j", modifiers: .command), among: panelActions), .heading2),
+        expectEqual("shortcut match: the replaced default finds nothing",
+                    settings.action(for: ShortcutBinding(key: "j", modifiers: .command), among: [.bold]), nil),
+    ]
+    return outcomes
+}

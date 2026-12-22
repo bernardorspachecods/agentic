@@ -5,13 +5,23 @@ import SwiftUI
 struct UsageMenuLabel: View {
     let keepAwake: KeepAwakeModel
     let lidClosed: LidClosedModel
-    @Environment(\.openWindow) private var openWindow
+    let sidePanel: SidePanelModel
+    let sidePanelController: SidePanelController
+    @Environment(\.openSettings) private var openSettings
 
     var body: some View {
         MenuBarIcon.glyph(holding: keepAwake.isHolding, lidClosed: lidClosed.isOn)
             .accessibilityLabel(Strings.menuBarLabel)
             .onAppear {
-                MainWindowOpener.open = { openWindow(id: AgenticWindow.main) }
+                let openSettingsAction = self.openSettings
+                WindowOpener.reopen = { [sidePanel, sidePanelController] in
+                    switch ReopenTarget.choose(sidePanelEnabled: sidePanel.isEnabled) {
+                    case .sidePanel: sidePanelController.openWithFocus()
+                    case .settings:
+                        openSettingsAction()
+                        Foreground.activateApp()
+                    }
+                }
             }
     }
 }
@@ -22,6 +32,7 @@ struct MenuBarPanel: View {
     let board: BoardModel
     let newTask: NewTaskPanelController
     @State private var panelWindow = MenuPanelWindow()
+    @Environment(\.openSettings) private var openSettings
     @AppStorage(SettingsKeys.menuBarAction) private var storedAction = MenuBarAction.default.storageValue
     @State private var hideCount = 0
 
@@ -35,6 +46,17 @@ struct MenuBarPanel: View {
             Button(Strings.arrangeWindows) {
                 panelWindow.close()
                 arrangeWindows()
+            }
+            .buttonStyle(MenuRowButtonStyle())
+            separator
+            Button(Strings.settingsMenuItem) {
+                panelWindow.close()
+                openSettings()
+                Foreground.activateApp()
+            }
+            .buttonStyle(MenuRowButtonStyle())
+            Button(Strings.quitAgentic) {
+                NSApplication.shared.terminate(nil)
             }
             .buttonStyle(MenuRowButtonStyle())
         }

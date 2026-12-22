@@ -31,6 +31,7 @@ let groups: [(name: String, run: () async throws -> [Outcome])] = [
     ("repo notes unreadable", repoNotesUnreadableChecks),
     ("repo notes new note target", repoNotesNewNoteChecks),
     ("note excluded id", excludedIDChecks),
+    ("note create text", noteCreateTextChecks),
     ("repo notes images", repoNotesImageChecks),
     ("repo notes image safety", repoNotesImageSafetyChecks),
     ("folder stamps", stampsChecks),
@@ -118,6 +119,7 @@ let groups: [(name: String, run: () async throws -> [Outcome])] = [
     ("shortcut assign", { shortcutAssignChecks() }),
     ("shortcut stored", { shortcutStoredChecks() }),
     ("shortcut commands", { shortcutCommandActionChecks() }),
+    ("shortcut match", { shortcutMatchChecks() }),
     ("keep awake decision", { keepAwakeDecisionChecks() }),
     ("keep awake mode", { keepAwakeModeChecks() }),
     ("keep awake scope", { keepAwakeScopeChecks() }),
@@ -132,6 +134,7 @@ let groups: [(name: String, run: () async throws -> [Outcome])] = [
     ("lid closed setup", { lidClosedSetupChecks() }),
     ("lid closed visudo", { try lidClosedVisudoChecks() }),
     ("menu bar action", { menuBarActionChecks() }),
+    ("reopen target", { reopenTargetChecks() }),
     ("window grid", { windowGridChecks() }),
     ("launch queue", launchQueueChecks),
 ]
