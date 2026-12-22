@@ -1,6 +1,5 @@
 public enum AddTaskChoice: String, CaseIterable, Sendable {
     case note
-    case add
     case start
     case session
 

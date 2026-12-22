@@ -7,8 +7,6 @@ enum Strings {
     static let deleteNote = "Delete note"
     static let expandRepo = "Expand"
     static let collapseRepo = "Collapse"
-    static let addSelectionToBoard = "New To-do from Selection"
-    static let addToBoardMenuItem = "New To-do…"
     static let startTaskMenuItem = "Start Task…"
     static let selectTextFirst = "Select text in the note first."
     static let selectionNotRemoved = "The task started, but the selected text could not be removed from the note."
@@ -180,15 +178,13 @@ enum Strings {
 
     static let repositoryLabel = "Repository"
     static let otherFolderItem = "Other…"
-    static let addTask = "New To-do"
-    static let addTaskButton = "Add"
+    static let addTask = "New Task"
     static var addOrStartLabel: String {
-        "Note, To-do, Task or \(implementerName(SessionLaunch.standard.agent))"
+        "Note, Task or \(implementerName(SessionLaunch.standard.agent))"
     }
     static func addChoiceSegment(_ choice: AddTaskChoice) -> String {
         switch choice {
         case .note: noteChoice
-        case .add: todoChoice
         case .start: taskChoice
         case .session: implementerName(SessionLaunch.standard.agent)
         }
@@ -201,30 +197,19 @@ enum Strings {
     static func addChoiceButton(_ choice: AddTaskChoice) -> String {
         switch choice {
         case .note: createNoteButton
-        case .add: addTaskButton
         case .start: startButton
         case .session: openButton
         }
     }
     static let noteChoice = "Note"
-    static let todoChoice = "To-do"
     static let taskChoice = "Task"
-    static let titleField = "Title"
     static let requiredField = "Required"
     static let descriptionField = "Description"
     static let additionalTextField = "Additional text"
-    static let todoList = "To-do"
     static let detailSourceLabel = "Source"
-    static func detailBacklogSource(file: String) -> String { "Backlog, \(file)" }
-    static let backlogLabel = "Backlog"
     static let editButton = "Edit"
     static let saveButton = "Save"
     static let editDetailTitle = "Edit Details"
-    static let backlogEntryChanged = "This backlog entry changed on disk. Reload the board and try again."
-    static let backlogEntryUnsafe = "This backlog file is missing, linked, or is not a regular file."
-    static let backlogEntryInvalidTitle = "Enter a one-line title."
-    static let backlogEntryInvalidBody = "The text has a heading that would start another entry."
-    static let backlogEditFailed = "Could not save the backlog entry."
 
     static let showWindow = "Show Window"
     static let blankTaskTitle = "The title is empty."
@@ -263,9 +248,6 @@ enum Strings {
 
 
 
-    static func backlogOrigin(file: String) -> String {
-        "\(backlogLabel) · \(file)"
-    }
 
 
     static func boardActionFailed(_ detail: String) -> String {

@@ -43,7 +43,7 @@ final class BoardModel {
             if let draft {
                 addDraft = draft
                 addFormRequest = nextAddFormRequest(
-                    choice: draft.choice, repoID: draft.repoID, title: draft.title, body: draft.body
+                    choice: draft.choice, repoID: draft.repoID, body: draft.body
                 )
             } else if let choice {
                 addFormRequest = nextAddFormRequest(choice: choice, repoID: repoID)
@@ -55,10 +55,10 @@ final class BoardModel {
     }
 
     private func nextAddFormRequest(
-        choice: AddTaskChoice?, repoID: String?, title: String = "", body: String = ""
+        choice: AddTaskChoice?, repoID: String?, body: String = ""
     ) -> AddFormRequest {
         addFormRequestCount += 1
-        return AddFormRequest(choice: choice, repoID: repoID, serial: addFormRequestCount, title: title, body: body)
+        return AddFormRequest(choice: choice, repoID: repoID, serial: addFormRequestCount, body: body)
     }
 
     private func refreshAvailableRepos() {
@@ -79,9 +79,9 @@ final class BoardModel {
         addPresentation = .none
     }
 
-    func addTask(target: AddRepoTarget, title: String, body: String, start: BoardStartValues? = nil) {
-        guard !isStarting, target.isAllowed(for: start == nil ? .add : .start) else { return }
-        guard let clean = Self.addedTitle(typed: title, body: body, start: start) else {
+    func addTask(target: AddRepoTarget, body: String, start: BoardStartValues) {
+        guard !isStarting, target.isAllowed(for: .start) else { return }
+        guard let title = Self.addedTitle(body: body) else {
             message = Strings.blankTaskTitle
             return
         }
@@ -90,40 +90,21 @@ final class BoardModel {
             return
         }
         do {
-            if start != nil { try Self.requireFolder(folder) }
+            try Self.requireFolder(folder)
         } catch {
             message = BoardMessages.message(for: error)
             return
         }
-        let options: TaskLaunchOptions?
-        if let start {
-            guard let launch = try? start.launchOptions() else { return }
-            options = launch
-        } else {
-            options = nil
-        }
-        let removal = start.flatMap { selectionToRemove(removes: $0.removesSelection) }
-        let shownRemoval: Bool? = start.flatMap { offersSelectionToggle ? $0.removesSelection : nil }
-        let folderURL = URL(fileURLWithPath: folder, isDirectory: true)
-        isStarting = options != nil
+        guard let options = try? start.launchOptions() else { return }
+        let removal = selectionToRemove(removes: start.removesSelection)
+        let shownRemoval: Bool? = offersSelectionToggle ? start.removesSelection : nil
+        isStarting = true
         Task {
-            do {
-                if let options {
-                    rememberAdd(target, shownRemoval: shownRemoval)
-                    let launch = StartTarget(name: clean, heading: nil, body: body, folder: folder)
-                    if await runStart(launch, options: options) {
-                        if let removal { removeStartedSelection(removal) }
-                        closeAddForm()
-                    }
-                } else {
-                    _ = try await Task.detached {
-                        try BacklogWriter.append(repoRoot: folderURL, title: clean, body: body)
-                    }.value
-                    rememberAdd(target, shownRemoval: nil)
-                    closeAddForm()
-                }
-            } catch {
-                message = BoardMessages.message(for: error)
+            rememberAdd(target, shownRemoval: shownRemoval)
+            let launch = StartTarget(name: title, heading: nil, body: body, folder: folder)
+            if await runStart(launch, options: options) {
+                if let removal { removeStartedSelection(removal) }
+                closeAddForm()
             }
             isStarting = false
         }

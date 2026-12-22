@@ -6,7 +6,6 @@ struct TaskDraft: Equatable {
     static let manualSource = "manual"
 
     let repoID: String?
-    let title: String
     let body: String
     let source: String
     var choice: AddTaskChoice? = nil
@@ -30,7 +29,7 @@ extension TaskDraft {
     ) -> TaskDraft? {
         guard let made = SelectionDraft.make(selection: text, root: root) else { return nil }
         return TaskDraft(
-            repoID: repoID, title: made.title, body: made.body, source: source, choice: choice, selection: removable
+            repoID: repoID, body: made.body, source: source, choice: choice, selection: removable
         )
     }
 }

@@ -173,7 +173,7 @@ final class SidePanelModel {
     func beginNewNote() {
         let repoID = SidePanelFiles.newNoteRepoID(selected: selectedURL, repos: repos())
         openDraft(TaskDraft(
-            repoID: repoID, title: "", body: "", source: TaskDraft.manualSource, choice: .note
+            repoID: repoID, body: "", source: TaskDraft.manualSource, choice: .note
         ))
     }
 

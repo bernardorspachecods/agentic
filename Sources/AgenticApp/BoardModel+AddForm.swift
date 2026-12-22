@@ -8,9 +8,8 @@ extension BoardModel {
         )
     }
 
-    nonisolated static func addedTitle(typed: String, body: String, start: BoardStartValues?) -> String? {
-        if start == nil { return try? TaskTitle.clean(typed) }
-        return TaskTitle.fromSelection(TaskPrefill.nameSource(body: body, prefill: TaskSettings.prefill()))
+    nonisolated static func addedTitle(body: String) -> String? {
+        TaskTitle.fromSelection(TaskPrefill.nameSource(body: body, prefill: TaskSettings.prefill()))
     }
 
     var offersSelectionToggle: Bool {
@@ -35,9 +34,8 @@ extension BoardModel {
         closeAddForm()
     }
 
-    func canAddTask(title: String, body: String, target: AddRepoTarget?, start: BoardStartValues?) -> Bool {
-        guard target != nil, Self.addedTitle(typed: title, body: body, start: start) != nil else { return false }
-        guard let start else { return true }
+    func canAddTask(body: String, target: AddRepoTarget?, start: BoardStartValues) -> Bool {
+        guard target != nil, Self.addedTitle(body: body) != nil else { return false }
         return startProblem(start) == nil
     }
 

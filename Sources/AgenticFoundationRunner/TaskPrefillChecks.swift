@@ -13,7 +13,7 @@ func taskPrefillChecks() -> [Outcome] {
         expectEqual("task prefill: another choice drops an untouched prefill",
                     TaskPrefill.description(opening, for: .note, prefill: prefill), ""),
         expectEqual("task prefill: another choice keeps an edited description",
-                    TaskPrefill.description(opening + "Fix it", for: .add, prefill: prefill), opening + "Fix it"),
+                    TaskPrefill.description(opening + "Fix it", for: .note, prefill: prefill), opening + "Fix it"),
         expectEqual("task prefill: the name comes from what follows the prefill",
                     TaskTitle.fromSelection(TaskPrefill.nameSource(body: opening + "Fix it", prefill: prefill)), "Fix it"),
         expectEqual("task prefill: a prefill alone still names the task",

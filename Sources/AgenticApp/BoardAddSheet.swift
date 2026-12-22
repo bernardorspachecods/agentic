@@ -7,11 +7,9 @@ struct BoardAddSheet: View {
     let presentation: AddPresentation
     @State private var repoSelection = AddRepoSelection(repoID: nil)
     @State private var isChoosingFolder = false
-    @State private var title = ""
     @State private var details = ""
     @State private var choice: AddTaskChoice
     @State private var startValues = BoardStartMemory.values(visibility: UsageVisibility.stored())
-    @FocusState private var titleFocused: Bool
     @State private var detailsFocusRequest = 0
     @State private var folderPickGeneration = 0
     @State private var folderPickStarted = 0
@@ -38,10 +36,6 @@ struct BoardAddSheet: View {
                 .labelsHidden()
                 BoardAddRepoMenu(repos: model.availableRepos, choice: choice, selection: $repoSelection) {
                     beginFolderPick()
-                }
-                if choice == .add {
-                    TextField(Strings.titleField, text: $title, prompt: Text(Strings.requiredField))
-                        .focused($titleFocused)
                 }
             }
             if choice == .start {
@@ -98,7 +92,6 @@ struct BoardAddSheet: View {
         }
         .onAppear {
             repoSelection = AddRepoSelection(repoID: model.openingAddRepoID(for: model.addDraft))
-            title = model.addDraft?.title ?? ""
             details = model.addDraft?.body ?? ""
             applyPrefill()
             if let request = model.addFormRequest { applyRequest(request) } else { focusField(for: choice) }
@@ -118,7 +111,6 @@ struct BoardAddSheet: View {
         )
         choice = result.choice
         repoSelection = result.repoSelection
-        title = request.title(after: title)
         details = request.description(after: details)
         if request.repoID != nil {
             folderPickGeneration += 1
@@ -136,7 +128,6 @@ struct BoardAddSheet: View {
 
     private func focusField(for choice: AddTaskChoice) {
         switch choice {
-        case .add: DispatchQueue.main.async { titleFocused = true }
         case .note, .start: detailsFocusRequest += 1
         case .session: break
         }
@@ -155,7 +146,6 @@ struct BoardAddSheet: View {
     private var headingName: String {
         switch choice {
         case .note: Strings.newNote
-        case .add: Strings.addTask
         case .start: Strings.startTaskTitle
         case .session: Strings.openSession(SessionLaunch.standard.agent)
         }
@@ -164,13 +154,9 @@ struct BoardAddSheet: View {
     private var showsDescriptionEditor: Bool {
         switch choice {
         case .note: presentation.showsNoteDescription
-        case .add, .start: true
+        case .start: true
         case .session: false
         }
-    }
-
-    private var startOrNil: BoardStartValues? {
-        choice == .start ? startValues : nil
     }
 
     private var target: AddRepoTarget? {
@@ -184,7 +170,7 @@ struct BoardAddSheet: View {
     private var isSubmittable: Bool {
         if choice == .note { return presentation.canSubmitNote(hasRepository: target != nil, text: details) }
         if choice == .session { return target != nil }
-        return model.canAddTask(title: title, body: details, target: target, start: startOrNil)
+        return model.canAddTask(body: details, target: target, start: startValues)
     }
 
     private func submit() {
@@ -198,6 +184,6 @@ struct BoardAddSheet: View {
             model.openSession(target: chosen)
             return
         }
-        model.addTask(target: chosen, title: title, body: details, start: startOrNil)
+        model.addTask(target: chosen, body: details, start: startValues)
     }
 }

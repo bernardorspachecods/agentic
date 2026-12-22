@@ -4,9 +4,8 @@ import AppKit
 @MainActor
 enum SelectionMenu {
     static func adding(to menu: NSMenu, choose: @escaping (AddTaskChoice) -> Void) -> NSMenu {
-        menu.insertItem(ClosureMenuItem(title: Strings.addToBoardMenuItem) { choose(.add) }, at: 0)
-        menu.insertItem(ClosureMenuItem(title: Strings.startTaskMenuItem) { choose(.start) }, at: 1)
-        menu.insertItem(.separator(), at: 2)
+        menu.insertItem(ClosureMenuItem(title: Strings.startTaskMenuItem) { choose(.start) }, at: 0)
+        menu.insertItem(.separator(), at: 1)
         return menu
     }
 }

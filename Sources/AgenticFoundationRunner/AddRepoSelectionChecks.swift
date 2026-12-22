@@ -52,8 +52,6 @@ func addRepoSelectionChecks() throws -> [Outcome] {
                         picked.target(for: .start), .folder(outsideCanonical)),
             expectEqual("add repo selection: Claude uses the folder outside the list",
                         picked.target(for: .session), .folder(outsideCanonical)),
-            expectEqual("add repo selection: add uses the listed repo chosen before",
-                        picked.target(for: .add), .listed("b")),
             expectEqual("add repo selection: note uses the listed repo chosen before",
                         picked.target(for: .note), .listed("b")),
             expectEqual("add repo selection: the folder's name is its last path component",
@@ -80,24 +78,20 @@ func addRepoSelectionChecks() throws -> [Outcome] {
                         picked.target(for: .start)?.listedRepoID, nil),
             expectEqual("add repo selection: a listed target is the one remembered",
                         AddRepoTarget.listed("a").listedRepoID, "a"),
-            expect("add repo selection: the folder outside the list survives add and note and is used again by a start",
-                   picked.target(for: .add) == .listed("b")
-                       && picked.target(for: .note) == .listed("b")
+            expect("add repo selection: the folder outside the list survives note and is used again by a start",
+                   picked.target(for: .note) == .listed("b")
                        && picked.target(for: .start) == .folder(outsideCanonical)),
             expectEqual("add repo selection: choosing the listed repo in use discards the folder for start",
                         rechosen.target(for: .start), .listed("b")),
-            expectEqual("add repo selection: choosing the listed repo in use discards the folder for add",
-                        rechosen.target(for: .add), .listed("b")),
             expectEqual("add repo selection: choosing the listed repo in use discards the folder for note",
                         rechosen.target(for: .note), .listed("b")),
             expectEqual("add repo selection: no repo chosen and no folder outside the list gives nil",
-                        AddRepoSelection(repoID: nil).target(for: .add), nil),
+                        AddRepoSelection(repoID: nil).target(for: .note), nil),
             expectEqual("add repo selection: no repo chosen still starts in the folder outside the list",
                         noRepo.target(for: .start), .folder(outsideCanonical)),
             expect("add repo selection: the folder outside the list is for Task and Claude only",
                    AddRepoTarget.folder(outsideCanonical).isAllowed(for: .start)
                        && AddRepoTarget.folder(outsideCanonical).isAllowed(for: .session)
-                       && !AddRepoTarget.folder(outsideCanonical).isAllowed(for: .add)
                        && !AddRepoTarget.folder(outsideCanonical).isAllowed(for: .note)),
             expect("add repo selection: a listed repo is allowed for every choice",
                    AddTaskChoice.allCases.allSatisfy { AddRepoTarget.listed("a").isAllowed(for: $0) }),

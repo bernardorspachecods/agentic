@@ -23,7 +23,7 @@ public enum AddPresentation: Equatable, Sendable {
     public var offeredChoices: [AddTaskChoice] {
         switch self {
         case .none: []
-        case .quick: [.note, .add, .start, .session]
+        case .quick: [.note, .start, .session]
         }
     }
 

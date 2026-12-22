@@ -12,19 +12,17 @@ func addFormRequestChecks() -> [Outcome] {
     let kept = AddFormRequest(choice: nil, repoID: nil, serial: 2).applied(to: open, available: available)
     let chosen = AddFormRequest(choice: .start, repoID: "b", serial: 3).applied(to: open, available: available)
     let unavailable = AddFormRequest(choice: .session, repoID: "x", serial: 4).applied(to: open, available: available)
-    let folderKept = AddFormRequest(choice: .add, repoID: nil, serial: 5).applied(to: open, available: available)
-    let repeated = AddFormRequest(choice: .add, repoID: "b", serial: 6)
+    let folderKept = AddFormRequest(choice: .note, repoID: nil, serial: 5).applied(to: open, available: available)
+    let repeated = AddFormRequest(choice: .note, repoID: "b", serial: 6)
     let once = repeated.applied(to: open, available: available)
 
-    let text = AddFormRequest(choice: nil, repoID: nil, serial: 9, title: "New", body: "new")
+    let text = AddFormRequest(choice: nil, repoID: nil, serial: 9, body: "new")
 
     return [
         expectEqual("add form request: text goes after what the form holds", text.description(after: "typed"), "typed\n\nnew"),
         expectEqual("add form request: text fills a blank description", text.description(after: " "), "new"),
         expectEqual("add form request: a request with no text keeps the description",
-                    AddFormRequest(choice: .add, repoID: nil, serial: 10).description(after: "typed"), "typed"),
-        expectEqual("add form request: a typed title is kept", text.title(after: "typed"), "typed"),
-        expectEqual("add form request: a blank title takes the request's", text.title(after: ""), "New"),
+                    AddFormRequest(choice: .note, repoID: nil, serial: 10).description(after: "typed"), "typed"),
         expectEqual("add form request: a choice switches the form to it",
                     switched.choice, .note),
         expectEqual("add form request: a choice keeps the repo the form has",
@@ -56,9 +54,9 @@ func addFormRequestChecks() -> [Outcome] {
         expectEqual("add form request: a repo request discards a folder for a choice that uses it",
                     once.repoSelection.target(for: .session), .listed("b")),
         expect("add form request: a request that repeats is a new one once its serial changes",
-               AddFormRequest(choice: .add, repoID: "b", serial: 6) != AddFormRequest(choice: .add, repoID: "b", serial: 7)),
+               AddFormRequest(choice: .note, repoID: "b", serial: 6) != AddFormRequest(choice: .note, repoID: "b", serial: 7)),
         expectEqual("add form request: a request with no repo and the form's own repo keeps the repo selection",
-                    AddFormRequest(choice: .add, repoID: nil, serial: 8).applied(to: plain, available: available).repoSelection,
+                    AddFormRequest(choice: .note, repoID: nil, serial: 8).applied(to: plain, available: available).repoSelection,
                     plain.repoSelection),
     ]
 }
