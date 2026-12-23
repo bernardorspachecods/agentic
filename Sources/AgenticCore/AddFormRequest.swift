@@ -15,7 +15,9 @@ public struct AddFormRequest: Equatable, Sendable {
 
     public func description(after typed: String) -> String {
         if NoteRules.isBlank(body) { return typed }
-        return NoteRules.isBlank(typed) ? body : "\(typed)\n\n\(body)"
+        if NoteRules.isBlank(typed) { return body }
+        let end = typed.lastIndex { !$0.isWhitespace } ?? typed.startIndex
+        return "\(typed[...end])\n\n\(body)"
     }
 
     public func applied(to selection: AddFormSelection, available: [String]) -> AddFormSelection {

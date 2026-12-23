@@ -98,7 +98,7 @@ It has no main window and no Dock icon, on purpose: the owner uses only the side
 ## Settings
 
 - Shortcuts must hold Command or Control. macOS and text-editing keys are refused, and a shortcut already in use is refused. A plain key is never taken from typing.
-- The opening text fills only an empty Claude description in the New form, and does not name the session.
+- The opening text goes at the top of the Claude description in the New form, above selected or typed text, once. A note never gets it. It does not name the session.
 
 ## Keep Awake
 

@@ -105,7 +105,9 @@ struct NewTaskForm: View {
         )
         choice = result.choice
         repoSelection = result.repoSelection
+        let wasBlank = NoteRules.isBlank(details)
         details = request.description(after: details)
+        if wasBlank { applyPrefill() }
         if request.repoID != nil {
             folderPickGeneration += 1
             isChoosingFolder = false

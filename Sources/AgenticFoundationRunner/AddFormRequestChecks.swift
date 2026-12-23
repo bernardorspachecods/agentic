@@ -20,6 +20,8 @@ func addFormRequestChecks() -> [Outcome] {
 
     return [
         expectEqual("add form request: text goes after what the form holds", text.description(after: "typed"), "typed\n\nnew"),
+        expectEqual("add form request: text after an untouched opening text starts one paragraph below it",
+                    text.description(after: "Read first.\n\n"), "Read first.\n\nnew"),
         expectEqual("add form request: text fills a blank description", text.description(after: " "), "new"),
         expectEqual("add form request: a request with no text keeps the description",
                     AddFormRequest(choice: .note, repoID: nil, serial: 10).description(after: "typed"), "typed"),
