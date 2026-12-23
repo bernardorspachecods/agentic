@@ -4,7 +4,7 @@ import AppKit
 @MainActor
 enum ITermNumberFocus {
     static func focus(number: Int) {
-        guard !NSRunningApplication.runningApplications(withBundleIdentifier: ITermFocus.iTermBundleID).isEmpty,
+        guard ITermProcess.pid != nil,
               let area = ITermPlacement.currentScreenArea(),
               let text = try? AppleScriptRunner.evaluate(ITermWindowScripts.listVisibleWindowFrames()),
               let windowID = TerminalSettings.windowGrid()

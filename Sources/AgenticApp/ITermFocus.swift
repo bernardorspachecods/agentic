@@ -3,11 +3,10 @@ import AppKit
 
 @MainActor
 enum ITermFocus {
-    nonisolated static let iTermBundleID = "com.googlecode.iterm2"
     static let settleTime = Duration.milliseconds(250)
 
     static func bringForward(panes paneNumbers: [Int]) async {
-        guard !NSRunningApplication.runningApplications(withBundleIdentifier: iTermBundleID).isEmpty,
+        guard ITermProcess.pid != nil,
               let windowID = windowID(showing: paneNumbers) else { return }
         do {
             try AppleScriptRunner.run(ITermWindowScripts.selectWindow(windowID: windowID))

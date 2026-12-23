@@ -35,10 +35,10 @@ enum AccessibilityWindows {
     }
 
     private static func iTermWindowElements() throws -> [Int: AXUIElement] {
-        guard let iTerm = NSRunningApplication.runningApplications(withBundleIdentifier: ITermFocus.iTermBundleID).first else {
+        guard let pid = ITermProcess.pid else {
             throw WindowMoveFailure.iTermNotRunning
         }
-        let application = AXUIElementCreateApplication(iTerm.processIdentifier)
+        let application = AXUIElementCreateApplication(pid)
         var value: CFTypeRef?
         let status = AXUIElementCopyAttributeValue(application, kAXWindowsAttribute as CFString, &value)
         guard status == .success else { throw WindowMoveFailure.refused(status.rawValue) }

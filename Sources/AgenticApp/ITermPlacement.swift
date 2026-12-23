@@ -21,12 +21,12 @@ enum ITermPlacement {
     }
 
     nonisolated static func iTermWindowBounds() -> [Int: WindowBounds]? {
-        guard let iTerm = NSRunningApplication.runningApplications(withBundleIdentifier: ITermFocus.iTermBundleID).first,
+        guard let pid = ITermProcess.pid,
               let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
                 as? [[String: Any]] else { return nil }
         var windows: [Int: WindowBounds] = [:]
         for info in list {
-            guard info[kCGWindowOwnerPID as String] as? pid_t == iTerm.processIdentifier,
+            guard info[kCGWindowOwnerPID as String] as? pid_t == pid,
                   info[kCGWindowLayer as String] as? Int == 0,
                   let number = info[kCGWindowNumber as String] as? Int,
                   let dictionary = info[kCGWindowBounds as String] as? NSDictionary,

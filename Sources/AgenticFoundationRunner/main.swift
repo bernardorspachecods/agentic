@@ -66,6 +66,7 @@ let groups: [(name: String, run: () async throws -> [Outcome])] = [
     ("iterm focus scripts", { iTermFocusScriptChecks() }),
     ("osascript listing", { osascriptListingChecks() }),
     ("process timeout", processTimeoutChecks),
+    ("process table", { processTableChecks() }),
     ("usage parser", usageParserChecks),
     ("usage privacy", usagePrivacyChecks),
     ("codexbar client", codexBarClientChecks),
