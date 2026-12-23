@@ -2,8 +2,8 @@ import AgenticCore
 
 struct ArrangeRequest: Sendable {
     let grid: WindowGrid
-    let repoFolders: [String]
     let screen: ScreenChoice
+    var newWindows: Set<Int> = []
 }
 
 struct SwapRequest: Sendable {
@@ -12,7 +12,6 @@ struct SwapRequest: Sendable {
     let point: (x: Int, y: Int)
     let area: ScreenArea
     let grid: WindowGrid
-    let repoFolders: [String]
 }
 
 enum ArrangeJob: Sendable {

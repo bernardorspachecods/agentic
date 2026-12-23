@@ -257,7 +257,6 @@ enum Strings {
     static let gridRowsLabel = "Rows"
     static let gridHorizontalOverlapLabel = "Horizontal overlap"
     static let gridVerticalOverlapLabel = "Vertical overlap"
-    static let gridGroupByRepoLabel = "Group by repository"
     static let gridSwapOnDragLabel = "Swap windows by dragging"
     static let gridAlwaysForNewWindowsLabel = "Always arrange new windows"
     static let gridArrangeOnCloseLabel = "Rearrange when a window is closed"

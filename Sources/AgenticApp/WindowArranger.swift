@@ -48,15 +48,14 @@ actor WindowArranger {
         guard !frames.isEmpty else { return Strings.noTmuxWindows }
         let screens = await MainActor.run { ITermPlacement.screenReading() }
         guard let area = request.screen.area(for: frames, in: screens) else { return Strings.noScreenForGrid }
-        let assignments = request.grid.assignWindows(frames, in: area, repoFolders: request.repoFolders)
+        let assignments = request.grid.assign(windows: frames, opening: request.newWindows, in: area)
         return await move(assignments)
     }
 
     private func swapWindows(_ request: SwapRequest) async -> String? {
         let frames = await tmuxFrames(request.before)
         let assignments = request.grid.dropAssignments(
-            dragging: request.windowID, to: request.point, among: frames,
-            in: request.area, repoFolders: request.repoFolders
+            dragging: request.windowID, to: request.point, among: frames, in: request.area
         )
         return await move(assignments)
     }

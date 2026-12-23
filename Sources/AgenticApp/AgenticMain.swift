@@ -55,9 +55,9 @@ struct AgenticMain: App {
         sideController.start()
         sidePanelController = sideController
         lifecycle = AppLifecycle(side: sideModel)
-        gridAutoArrange = GridAutoArrange(repos: repos)
+        gridAutoArrange = GridAutoArrange()
         gridAutoArrange.start()
-        gridDragSwap = GridDragSwap(repos: repos)
+        gridDragSwap = GridDragSwap()
         gridDragSwap.start()
         usageModel.start()
         keepAwakeModel.start()

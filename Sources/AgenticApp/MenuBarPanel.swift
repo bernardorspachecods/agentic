@@ -111,9 +111,7 @@ struct MenuBarPanel: View {
     }
 
     private func arrangeWindows() {
-        let request = ArrangeRequest(
-            grid: TerminalSettings.windowGrid(), repoFolders: repos.repos.map(\.path), screen: .pointer
-        )
+        let request = ArrangeRequest(grid: TerminalSettings.windowGrid(), screen: .pointer)
         Task {
             guard let message = await WindowArranger.shared.submit(.arrange(request)) else { return }
             PanelLaunchAlert.present(message)

@@ -8,7 +8,6 @@ struct TerminalSettingsTab: View {
     @AppStorage(SettingsKeys.gridRows) private var gridRows = WindowGrid.default.rows
     @AppStorage(SettingsKeys.gridHorizontalOverlap) private var gridHorizontalOverlap = WindowGrid.default.horizontalOverlap
     @AppStorage(SettingsKeys.gridVerticalOverlap) private var gridVerticalOverlap = WindowGrid.default.verticalOverlap
-    @AppStorage(SettingsKeys.gridGroupByRepo) private var gridGroupByRepo = WindowGrid.default.groupByRepo
     @AppStorage(SettingsKeys.gridAlwaysForNewWindows) private var gridAlwaysForNewWindows = false
 
     @AppStorage(SettingsKeys.gridArrangeOnClose) private var gridArrangeOnClose = false
@@ -58,7 +57,6 @@ struct TerminalSettingsTab: View {
                     range: WindowGrid.overlapRange,
                     clamp: WindowGrid.clampOverlap
                 )
-                Toggle(Strings.gridGroupByRepoLabel, isOn: $gridGroupByRepo)
                 Toggle(Strings.gridSwapOnDragLabel, isOn: $gridSwapOnDrag)
                 Toggle(Strings.gridAlwaysForNewWindowsLabel, isOn: $gridAlwaysForNewWindows)
                 Toggle(Strings.gridArrangeOnCloseLabel, isOn: $gridArrangeOnClose)
@@ -74,7 +72,6 @@ struct TerminalSettingsTab: View {
                     gridRows = WindowGrid.default.rows
                     gridHorizontalOverlap = WindowGrid.default.horizontalOverlap
                     gridVerticalOverlap = WindowGrid.default.verticalOverlap
-                    gridGroupByRepo = WindowGrid.default.groupByRepo
                     gridAlwaysForNewWindows = false
                     gridArrangeOnClose = false
                     gridArrangeOnMove = false

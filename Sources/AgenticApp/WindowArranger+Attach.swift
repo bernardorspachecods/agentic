@@ -32,7 +32,7 @@ extension WindowArranger {
                     lastNew = ContinuousClock.now
                     if WindowGrid.arrangesNewWindows(fresh, among: frames, always: arrange.always, repoFolders: arrange.repoFolders) {
                         arranged = true
-                        if problem == nil { problem = await submitPointerArrange(arrange) }
+                        if problem == nil { problem = await place(fresh, on: arrange.grid) }
                     }
                 }
             }
@@ -41,11 +41,11 @@ extension WindowArranger {
             }
         }
         guard arranged else { return problem }
-        if problem == nil { problem = await submitPointerArrange(arrange) }
+        if problem == nil { problem = await place(fresh, on: arrange.grid) }
         return problem
     }
 
-    private func submitPointerArrange(_ setting: NewWindowArrange) async -> String? {
-        await submit(.arrange(ArrangeRequest(grid: setting.grid, repoFolders: setting.repoFolders, screen: .pointer)))
+    private func place(_ newWindows: Set<Int>, on grid: WindowGrid) async -> String? {
+        await submit(.arrange(ArrangeRequest(grid: grid, screen: .pointer, newWindows: newWindows)))
     }
 }

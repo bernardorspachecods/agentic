@@ -15,14 +15,12 @@ final class GridDragSwap {
         case dragging(windowID: Int, before: [Int: WindowBounds])
     }
 
-    private let repos: ReposModel
     private let zone = GridDropZonePanel()
     private var phase = Phase.idle
     private let events: AsyncStream<Event>
     private let feed: AsyncStream<Event>.Continuation
 
-    init(repos: ReposModel) {
-        self.repos = repos
+    init() {
         let stream = AsyncStream.makeStream(of: Event.self)
         events = stream.stream
         feed = stream.continuation
@@ -83,7 +81,7 @@ final class GridDragSwap {
               let area = ITermPlacement.currentScreenArea() else { return }
         let request = SwapRequest(
             windowID: windowID, before: before, point: point, area: area,
-            grid: TerminalSettings.windowGrid(), repoFolders: repos.repos.map(\.path)
+            grid: TerminalSettings.windowGrid()
         )
         Task { _ = await WindowArranger.shared.submit(.swap(request)) }
     }

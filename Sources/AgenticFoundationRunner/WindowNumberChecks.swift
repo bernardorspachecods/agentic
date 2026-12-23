@@ -6,7 +6,10 @@ func windowNumberChecks() -> [Outcome] {
     func frame(_ id: Int, _ bounds: WindowBounds) -> WindowFrame {
         WindowFrame(windowID: id, bounds: bounds)
     }
-    let arranged = cells.enumerated().map { frame($0.offset + 1, $0.element) }
+    func rowByRow(_ cells: [WindowBounds]) -> [WindowBounds] {
+        cells.sorted { ($0.top, $0.left) < ($1.top, $1.left) }
+    }
+    let arranged = rowByRow(cells).enumerated().map { frame($0.offset + 1, $0.element) }
     func number(_ n: Int, _ windows: [WindowFrame], _ grid: WindowGrid = .default) -> Int? {
         grid.windowID(forNumber: n, among: windows, in: area)
     }
@@ -14,7 +17,7 @@ func windowNumberChecks() -> [Outcome] {
     let sameCell = [frame(7, cells[0]), frame(3, cells[0])]
     let twoByTwo = WindowGrid.resolved(columns: 2, rows: 2)
     let twoByTwoCells = twoByTwo.cells(in: area)
-    let twoByTwoWindows = twoByTwoCells.enumerated().map { frame($0.offset + 1, $0.element) }
+    let twoByTwoWindows = rowByRow(twoByTwoCells).enumerated().map { frame($0.offset + 1, $0.element) }
     return [
         expectEqual("window number: 1 is the top-left window", number(1, arranged), 1),
         expectEqual("window number: 2 is the bottom-left window, not top-middle", number(2, arranged), 4),

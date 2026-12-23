@@ -8,7 +8,6 @@ enum SettingsKeys {
     static let gridRows = "gridRows"
     static let gridHorizontalOverlap = "gridHorizontalOverlap"
     static let gridVerticalOverlap = "gridVerticalOverlap"
-    static let gridGroupByRepo = "gridGroupByRepo"
     static let gridAlwaysForNewWindows = "gridAlwaysForNewWindows"
     static let taskPrefill = "taskPrefill"
     static let gridArrangeOnClose = "gridArrangeOnClose"
@@ -71,8 +70,7 @@ enum TerminalSettings {
             columns: defaults.object(forKey: SettingsKeys.gridColumns) as? Int,
             rows: defaults.object(forKey: SettingsKeys.gridRows) as? Int,
             horizontalOverlap: defaults.object(forKey: SettingsKeys.gridHorizontalOverlap) as? Int,
-            verticalOverlap: defaults.object(forKey: SettingsKeys.gridVerticalOverlap) as? Int,
-            groupByRepo: defaults.object(forKey: SettingsKeys.gridGroupByRepo) as? Bool
+            verticalOverlap: defaults.object(forKey: SettingsKeys.gridVerticalOverlap) as? Int
         )
     }
 

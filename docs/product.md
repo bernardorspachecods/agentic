@@ -122,9 +122,10 @@ It has no main window and no Dock icon, on purpose: the owner uses only the side
 
 - Arrange Windows places the iTerm windows that show tmux sessions, on screen in the current Space, in a grid on the screen under the pointer. Minimized windows and windows of other Spaces are left out. Other windows are not touched.
 - Moving windows needs the Accessibility permission for Agentic. The app asks once per run; without it, the windows move through AppleScript, as before.
-- Windows of one repository are kept together by default.
+- The grid fills down each column, from the left: top left, bottom left, then the top and bottom of the next column. Control with a digit counts in the same order. The repository of a window does not change its place: keeping repositories together, in columns of their own, was tried and removed by the owner's choice, because it moved open windows and was more complex.
+- A new session window takes the next free place, and the windows already open keep their order.
 - Rearranging after a window is closed and after one is moved are separate options, both off by default. They follow the same order rules as Arrange Windows, with no swapping, and use the screen that holds most of the windows, so a window dragged to another screen comes back.
-- Swap windows by dragging is on by default. While an iTerm window is dragged, the grid cell under the pointer is highlighted; releasing the window swaps it with the window in that cell, which goes to the dragged window's old place. With Group by repository on, when each column holds windows of one repository only, dropping onto another repository's window trades the two repositories' whole columns instead. In a repository swap, floating windows stay where they are. Off, the drag does nothing.
+- Swap windows by dragging is on by default. While an iTerm window is dragged, the grid cell under the pointer is highlighted; releasing the window swaps it with the window in that cell, which goes to the dragged window's old place. Off, the drag does nothing.
 - Windows that exceed the grid's cells keep the cell size and float above it, centered where columns meet, in layers spaced evenly down the screen, so no window fully hides another. Control with a digit never reaches them.
 - A new session window is arranged automatically only when another window of the same repository is open, or when the owner has chosen to arrange every new window.
 - Control with a digit focuses the window in that cell. These keys are global and count every iTerm window, tmux or not.

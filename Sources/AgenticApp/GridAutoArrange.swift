@@ -17,13 +17,8 @@ actor WindowChangeWatch {
 
 @MainActor
 final class GridAutoArrange {
-    private let repos: ReposModel
     private let watch = WindowChangeWatch()
     private var spaceObserver: NSObjectProtocol?
-
-    init(repos: ReposModel) {
-        self.repos = repos
-    }
 
     func start() {
         let watch = watch
@@ -32,16 +27,15 @@ final class GridAutoArrange {
         ) { _ in
             Task { await watch.reset() }
         }
-        let repos = repos
         Task.detached {
             while true {
                 try? await Task.sleep(for: autoArrangePollInterval)
-                await GridAutoArrange.check(watch, repos)
+                await GridAutoArrange.check(watch)
             }
         }
     }
 
-    private nonisolated static func check(_ watch: WindowChangeWatch, _ repos: ReposModel) async {
+    private nonisolated static func check(_ watch: WindowChangeWatch) async {
         let wanted = wantedChanges()
         guard !wanted.isEmpty else {
             await watch.reset()
@@ -53,9 +47,7 @@ final class GridAutoArrange {
         }
         let mouseDown = await MainActor.run { NSEvent.pressedMouseButtons != 0 }
         guard await watch.observe(windows, mouseDown: mouseDown, wanted: wanted) else { return }
-        let request = await MainActor.run {
-            ArrangeRequest(grid: TerminalSettings.windowGrid(), repoFolders: repos.repos.map(\.path), screen: .mostWindows)
-        }
+        let request = ArrangeRequest(grid: TerminalSettings.windowGrid(), screen: .mostWindows)
         _ = await WindowArranger.shared.submit(.arrange(request))
         await watch.reset()
     }

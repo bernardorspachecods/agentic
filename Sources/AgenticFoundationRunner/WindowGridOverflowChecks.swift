@@ -13,11 +13,11 @@ func windowGridOverflowChecks() -> [Outcome] {
     func floating(_ count: Int) -> [[Int]] {
         grid.assign(windows: stacked(count), in: area).filter(\.floats).map { [$0.bounds.left, $0.bounds.top] }
     }
-    let grouped = WindowGrid.resolved()
+    let overlapping = WindowGrid.default
     let layouts = [7, 8, 9, 10, 11, 14].flatMap { count in
-        [grid, grouped].map { layout -> Bool in
-            let first = layout.assignWindows(stacked(count), in: area, repoFolders: [])
-            return layout.assignWindows(moved(first), in: area, repoFolders: []) == first
+        [grid, overlapping].map { layout -> Bool in
+            let first = layout.assign(windows: stacked(count), in: area)
+            return layout.assign(windows: moved(first), in: area) == first
         }
     }
     let ten = grid.assign(windows: stacked(10), in: area)
@@ -40,6 +40,6 @@ func windowGridOverflowChecks() -> [Outcome] {
         expectEqual("window overflow: a closed grid window is refilled and three extras stay floating",
                     [afterClosing.filter(\.floats).count, afterClosing.filter { !$0.floats }.count], [3, 6]),
         expectEqual("window overflow: the script raises extras top layer first", raised, [7, 8, 9, 10]),
-        expectEqual("window overflow: numbers reach only grid windows", numbered, [1, 4, 2, 5, 3, 6]),
+        expectEqual("window overflow: numbers reach only grid windows, in the order they fill the grid", numbered, [1, 2, 3, 4, 5, 6]),
     ]
 }

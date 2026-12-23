@@ -28,30 +28,27 @@ public struct WindowGrid: Equatable, Sendable {
     public static let columnRange = 1...6
     public static let rowRange = 1...4
     public static let overlapRange = 0...200
-    public static let `default` = WindowGrid(columns: 3, rows: 2, horizontalOverlap: 20, verticalOverlap: 20, groupByRepo: true)
+    public static let `default` = WindowGrid(columns: 3, rows: 2, horizontalOverlap: 20, verticalOverlap: 20)
 
     public let columns: Int
     public let rows: Int
     public let horizontalOverlap: Int
     public let verticalOverlap: Int
-    public let groupByRepo: Bool
 
-    private init(columns: Int, rows: Int, horizontalOverlap: Int, verticalOverlap: Int, groupByRepo: Bool) {
+    private init(columns: Int, rows: Int, horizontalOverlap: Int, verticalOverlap: Int) {
         self.columns = columns
         self.rows = rows
         self.horizontalOverlap = horizontalOverlap
         self.verticalOverlap = verticalOverlap
-        self.groupByRepo = groupByRepo
     }
 
     public static func resolved(columns: Int? = nil, rows: Int? = nil, horizontalOverlap: Int? = nil,
-                                verticalOverlap: Int? = nil, groupByRepo: Bool? = nil) -> WindowGrid {
+                                verticalOverlap: Int? = nil) -> WindowGrid {
         WindowGrid(
             columns: columns.map(clampColumns) ?? WindowGrid.default.columns,
             rows: rows.map(clampRows) ?? WindowGrid.default.rows,
             horizontalOverlap: horizontalOverlap.map(clampOverlap) ?? WindowGrid.default.horizontalOverlap,
-            verticalOverlap: verticalOverlap.map(clampOverlap) ?? WindowGrid.default.verticalOverlap,
-            groupByRepo: groupByRepo ?? WindowGrid.default.groupByRepo
+            verticalOverlap: verticalOverlap.map(clampOverlap) ?? WindowGrid.default.verticalOverlap
         )
     }
 
@@ -71,17 +68,15 @@ public struct WindowGrid: Equatable, Sendable {
         guard (1...(columns * rows)).contains(number) else { return nil }
         let spans = gridSpans(in: area)
         return windows.first { frame in
-            guard let position = spans.cellPosition(of: frame.bounds, windowCount: windows.count) else { return false }
-            return position.column * rows + position.row + 1 == number
+            spans.slotIndex(of: frame.bounds, windowCount: windows.count) == number - 1
         }?.windowID
     }
 
-    public func assign(windows: [WindowFrame], in area: ScreenArea) -> [WindowAssignment] {
+    public func assign(windows: [WindowFrame], opening newIDs: Set<Int> = [], in area: ScreenArea) -> [WindowAssignment] {
         let spans = gridSpans(in: area)
         let slots = spans.slots(for: windows.count)
         func index(of frame: WindowFrame) -> Int {
-            spans.floatingIndex(of: frame.bounds, windowCount: windows.count)
-                .map { spans.cellCount + $0 } ?? spans.cellIndex(of: frame.bounds)
+            newIDs.contains(frame.windowID) ? slots.count : spans.slotIndex(of: frame.bounds, windowCount: windows.count)
         }
         let ordered = windows.sorted { lhs, rhs in
             let lhsIndex = index(of: lhs)
@@ -124,20 +119,23 @@ struct GridSpans {
     let rows: [Span]
 
     func cells() -> [WindowBounds] {
-        rows.flatMap { row in
-            columns.map { column in
-                WindowBounds(left: column.start, top: row.start, right: column.end, bottom: row.end)
-            }
+        columns.indices.flatMap { column in
+            rows.indices.map { row in cell(column: column, row: row) }
         }
     }
 
-    func position(of bounds: WindowBounds) -> (column: Int, row: Int) {
-        (WindowGrid.nearest(columns, toDoubledCenter: bounds.left + bounds.right),
-         WindowGrid.nearest(rows, toDoubledCenter: bounds.top + bounds.bottom))
+    func cell(column: Int, row: Int) -> WindowBounds {
+        WindowBounds(left: columns[column].start, top: rows[row].start,
+                     right: columns[column].end, bottom: rows[row].end)
     }
 
-    func cellIndex(of bounds: WindowBounds) -> Int {
-        let position = position(of: bounds)
-        return position.row * columns.count + position.column
+    func cellIndex(column: Int, row: Int) -> Int {
+        column * rows.count + row
+    }
+
+    func slotIndex(of bounds: WindowBounds, windowCount: Int) -> Int {
+        if let floating = floatingIndex(of: bounds, windowCount: windowCount) { return cellCount + floating }
+        return cellIndex(column: WindowGrid.nearest(columns, toDoubledCenter: bounds.left + bounds.right),
+                         row: WindowGrid.nearest(rows, toDoubledCenter: bounds.top + bounds.bottom))
     }
 }
