@@ -6,6 +6,8 @@ public struct ScreenArea: Equatable, Sendable {
     public let width: Int
     public let height: Int
 
+    private static let lineWindowsCannotReach = 1
+
     public init(x: Int, y: Int, width: Int, height: Int) {
         self.x = x
         self.y = y
@@ -22,7 +24,7 @@ public struct ScreenArea: Equatable, Sendable {
             x: Int(visibleFrame.minX.rounded()),
             y: Int((primaryScreenHeight - maxY).rounded()),
             width: Int(visibleFrame.width.rounded()),
-            height: Int(visibleFrame.height.rounded())
+            height: Int(visibleFrame.height.rounded()) - lineWindowsCannotReach
         )
     }
 }
