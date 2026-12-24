@@ -17,7 +17,7 @@ enum ITermWindowMover {
             switch failure {
             case .iTermNotRunning: return Strings.iTermNotRunning
             case .notListed: return Strings.windowNotListed
-            case .refused(let code): return Strings.windowMoveRefused(code)
+            case .refused(let code): return Strings.accessibilityRefused(code)
             }
         }
         return RepoMessages.message(for: error)

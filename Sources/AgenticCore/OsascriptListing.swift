@@ -33,8 +33,9 @@ public enum OsascriptListing {
         }
     }
 
+    @discardableResult
     public static func execute(_ script: String, runner: any ProcessRunning,
-                               timeout: TimeInterval = actionTimeout) throws {
+                               timeout: TimeInterval = actionTimeout) throws -> String {
         let result: ProcessResult
         do {
             result = try runner.run(
@@ -47,6 +48,7 @@ public enum OsascriptListing {
             throw AppleScriptFailure(number: nil, message: "iTerm did not answer in time.")
         }
         guard result.status == 0 else { throw failure(stderr: result.stderr) }
+        return result.stdout
     }
 
     public static func failure(stderr: String) -> AppleScriptFailure {

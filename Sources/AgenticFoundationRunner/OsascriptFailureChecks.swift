@@ -4,6 +4,7 @@ import Foundation
 func osascriptFailureChecks() -> [Outcome] {
     let script = "tell application \"iTerm\"\nend tell"
     let succeeding = OsascriptRunner { ProcessResult(status: 0, stdout: "", stderr: "") }
+    let printing = OsascriptRunner { ProcessResult(status: 0, stdout: "7\t0\t31\t1146\t695\n", stderr: "") }
     let refused = OsascriptRunner {
         ProcessResult(status: 1, stdout: "", stderr: "29:46: execution error: iTerm got an error: Can’t get window id 9. (-1728)\n")
     }
@@ -19,6 +20,8 @@ func osascriptFailureChecks() -> [Outcome] {
         },
         expect("osascript execute: a successful run throws nothing",
                (try? OsascriptListing.execute(script, runner: succeeding, timeout: 30)) != nil, "a clean run threw"),
+        expectEqual("osascript execute: a successful run returns what the script printed",
+                    try? OsascriptListing.execute(script, runner: printing), "7\t0\t31\t1146\t695\n"),
         expectEqual("osascript execute: the run uses the action timeout",
                     { () -> TimeInterval? in
                         try? OsascriptListing.execute(script, runner: succeeding)

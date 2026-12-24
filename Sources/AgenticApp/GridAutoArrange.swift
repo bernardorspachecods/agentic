@@ -41,8 +41,17 @@ final class GridAutoArrange {
             await watch.reset()
             return
         }
-        guard let windows = await Background.run({ ITermPlacement.iTermWindowBounds() }) else {
+        guard await WindowArranger.shared.accessGranted() else {
             await watch.reset()
+            return
+        }
+        let windows: [Int: WindowBounds]
+        do {
+            windows = try await ITermWindowReader.onScreenWindows(scriptWithoutAccess: false)
+        } catch WindowMoveFailure.iTermNotRunning {
+            await watch.reset()
+            return
+        } catch {
             return
         }
         let mouseDown = await MainActor.run { NSEvent.pressedMouseButtons != 0 }

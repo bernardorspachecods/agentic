@@ -7,8 +7,7 @@ extension WindowArranger {
     private static let settleTime = Duration.milliseconds(1500)
 
     func attach(_ script: String, arrange: NewWindowArrange) async throws -> String? {
-        let windows = await Background.run { ITermPlacement.iTermWindowBounds() }
-        let before = Set((windows ?? [:]).keys)
+        let before = await Background.run { ITermProcess.pid.flatMap(ITermPlacement.onScreenWindowIDs) } ?? []
         try await Background.runThrowing {
             try OsascriptListing.execute(script, runner: FoundationProcessRunner())
         }
@@ -23,7 +22,7 @@ extension WindowArranger {
         var lastNew = start
         while ContinuousClock.now - start < Self.pollTimeout {
             try? await Task.sleep(for: Self.pollInterval)
-            if let windows = await Background.run({ ITermPlacement.iTermWindowBounds() }) {
+            if let windows = try? await ITermWindowReader.onScreenWindows(scriptWithoutAccess: true) {
                 let newIDs = Set(windows.keys).subtracting(before)
                 let frames = await tmuxFrames(windows, looking: newIDs)
                 let found = Set(frames.map(\.windowID)).subtracting(before)

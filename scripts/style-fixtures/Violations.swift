@@ -42,6 +42,7 @@ struct Violations: View {
             RoundedRectangle(cornerRadius: 6) // expect: geometry
             let swatch = NSColor.red // expect: color
             let other = Color(red: 1, green: 0, blue: 0) // expect: color
+            let drawn = info[kCGWindowBounds as String] // expect: window-bounds
             HStack(spacing: 0) { // expect: geometry
                 Spacer(minLength: 8) // expect: geometry
             }

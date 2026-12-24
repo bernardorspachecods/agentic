@@ -60,13 +60,9 @@ public enum ITermWindowScripts {
     public static func listVisibleWindowFrames() -> String {
         """
         set sep to character id 9
-        try
-            tell application "iTerm"
-                set {ids, bs, ms} to {id, bounds, miniaturized} of windows
-            end tell
-        on error
-            return ""
-        end try
+        tell application "iTerm"
+            set {ids, bs, ms} to {id, bounds, miniaturized} of windows
+        end tell
         set out to ""
         repeat with i from 1 to count of ids
             if item i of ms is false then

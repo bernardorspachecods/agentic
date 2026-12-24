@@ -41,8 +41,13 @@ actor WindowArranger {
     }
 
     private func arrangeWindows(_ request: ArrangeRequest) async -> String? {
-        guard let windows = await Background.run({ ITermPlacement.iTermWindowBounds() }) else {
+        let windows: [Int: WindowBounds]
+        do {
+            windows = try await ITermWindowReader.onScreenWindows(scriptWithoutAccess: true)
+        } catch WindowMoveFailure.iTermNotRunning {
             return Strings.iTermNotRunning
+        } catch {
+            return Strings.arrangeFailed(ITermWindowMover.reason(for: error))
         }
         let frames = await tmuxFrames(windows)
         guard !frames.isEmpty else { return Strings.noTmuxWindows }
@@ -83,7 +88,7 @@ actor WindowArranger {
         }
     }
 
-    private func accessGranted() async -> Bool {
+    func accessGranted() async -> Bool {
         if AccessibilityWindows.isTrusted { return true }
         if !accessAsked {
             accessAsked = true

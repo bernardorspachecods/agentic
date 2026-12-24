@@ -55,7 +55,7 @@ final class GridDragSwap {
 
     private func pressed() async {
         guard TerminalSettings.swapsOnDrag(),
-              let windows = await Background.run({ ITermPlacement.iTermWindowBounds() }) else {
+              let windows = try? await ITermWindowReader.onScreenWindows(scriptWithoutAccess: false) else {
             phase = .idle
             return
         }
@@ -64,7 +64,7 @@ final class GridDragSwap {
 
     private func dragged() async {
         if case .pressed(let before) = phase {
-            guard let now = await Background.run({ ITermPlacement.iTermWindowBounds() }),
+            guard let now = try? await ITermWindowReader.onScreenWindows(scriptWithoutAccess: false),
                   let windowID = GridDrag.movedWindow(before: before, now: now) else { return }
             phase = .dragging(windowID: windowID, before: before)
         }

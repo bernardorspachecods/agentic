@@ -121,7 +121,8 @@ It has no main window and no Dock icon, on purpose: the owner uses only the side
 ## Window grid
 
 - Arrange Windows places the iTerm windows that show tmux sessions, on screen in the current Space, in a grid on the screen under the pointer. Minimized windows and windows of other Spaces are left out. Other windows are not touched.
-- Moving windows needs the Accessibility permission for Agentic. The app asks once per run; without it, the windows move through AppleScript, as before.
+- Mission Control, App Exposé and Show Desktop never move or reorder windows.
+- The app asks for the Accessibility permission once per run. Without it, Arrange Windows and new session windows still work, through AppleScript, but rearranging after a close or a move and swapping by dragging do nothing.
 - The grid fills down each column, from the left: top left, bottom left, then the top and bottom of the next column. Control with a digit counts in the same order. The repository of a window does not change its place: keeping repositories together, in columns of their own, was tried and removed by the owner's choice, because it moved open windows and was more complex.
 - A new session window takes the next free place, and the windows already open keep their order.
 - Rearranging after a window is closed and after one is moved are separate options, both off by default. They follow the same order rules as Arrange Windows, with no swapping, and use the screen that holds most of the windows, so a window dragged to another screen comes back.

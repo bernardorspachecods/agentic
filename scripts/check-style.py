@@ -45,6 +45,7 @@ GEOMETRY_LABELS = ("spacing", "lineSpacing", "cornerRadius", "minLength", "fontS
 CALL_RE = re.compile(r"(?<![\w])\.(%s)\s*\(" % "|".join(sorted(set(STYLE_CALLS) | set(GEOMETRY_CALLS))))
 LABEL_RE = re.compile(r"(?<![\w.])(%s)\s*:" % "|".join(GEOMETRY_LABELS))
 COLOR_RE = re.compile(r"(?<![\w])(?:(?:Color|NSColor|UIColor|CGColor)\s*[.(]|(?:NSFont|UIFont)\b)")
+WINDOW_BOUNDS_RE = re.compile(r"kCGWindowBounds")
 NUMBER_RE = re.compile(r"(?<![\w])\.?\d")
 IMPLICIT_MEMBER_RE = re.compile(r"(?<![\w)\]?!.])\.[A-Za-z_]")
 TYPE_TOKEN_RE = re.compile(r"(?<![\w])(?:Color|NSColor|UIColor|CGColor|Font|NSFont|UIFont|Material)\b")
@@ -85,6 +86,18 @@ def label_value_end(text, start):
 
 def has_style_literal(args):
     return bool(NUMBER_RE.search(args) or IMPLICIT_MEMBER_RE.search(args) or TYPE_TOKEN_RE.search(args))
+
+
+def scan_window_bounds(text):
+    return [(text.count("\n", 0, match.start()) + 1, "window-bounds", match.group(0))
+            for match in WINDOW_BOUNDS_RE.finditer(text)]
+
+
+def scan_file(relpath, text):
+    found = scan_window_bounds(text)
+    if not is_exempt(relpath):
+        found += scan_text(text)
+    return sorted(found)
 
 
 def scan_text(text):
@@ -135,11 +148,10 @@ def collect_counts(root=ROOT):
                 continue
             path = os.path.join(dirpath, filename)
             relpath = os.path.relpath(path, root).replace(os.sep, "/")
-            if is_exempt(relpath):
-                continue
-            scanned += 1
+            if not is_exempt(relpath):
+                scanned += 1
             with open(path, encoding="utf-8") as handle:
-                found = scan_text(handle.read())
+                found = scan_file(relpath, handle.read())
             if found:
                 violations[relpath] = found
     return violations, scanned
@@ -213,6 +225,7 @@ def fix_text(rule):
         "background": "A background style is a meaning: use a modifier from %s (`.menuRowBackground(isHighlighted:)`, `.barBackground()`) or add one there." % STYLES_FILE,
         "shape-style": "A fill, stroke, border or shadow is part of a style: add a modifier in %s and use it." % STYLES_FILE,
         "geometry": "A spacing, size or radius is a constant, never a number in a view: use `DesignSystem.Space.<step>` (scale below) or a named constant in %s, and add one there when none fits." % SYSTEM_FILE,
+        "window-bounds": "While Mission Control, App Exposé or Show Desktop is open, the CoreGraphics window list gives the picture macOS draws, not the window's place: read iTerm positions with `ITermWindowReader.onScreenWindows(scriptWithoutAccess:)` and take only ids from the list.",
     }[rule]
 
 
@@ -237,7 +250,8 @@ def reference_text():
 
 def describe(relpath, violation):
     line, rule, text = violation
-    return "%s:%d: [%s] `%s` names a style in a view. %s" % (relpath, line, rule, text, fix_text(rule))
+    problem = "reads where macOS draws a window" if rule == "window-bounds" else "names a style in a view"
+    return "%s:%d: [%s] `%s` %s. %s" % (relpath, line, rule, text, problem, fix_text(rule))
 
 
 def evaluate(violations, baseline):
@@ -292,20 +306,23 @@ def self_test():
         mark = re.search(r"// expect: ([\w-]+)", line)
         if mark:
             expected.add((number, mark.group(1)))
-    got = {(line, rule) for line, rule, _ in scan_text(source)}
+    got = {(line, rule) for line, rule, _ in scan_file(APP_DIR + "/Violations.swift", source)}
     expect("violations fixture: missing %s" % sorted(expected - got), expected <= got)
     expect("violations fixture: unexpected %s" % sorted(got - expected), got <= expected)
     rules = {rule for _, rule in expected}
-    for rule in ("font", "foreground", "tint", "opacity", "color", "background", "shape-style", "geometry"):
+    for rule in ("font", "foreground", "tint", "opacity", "color", "background", "shape-style", "geometry", "window-bounds"):
         expect("violations fixture: rule %s has no failing case" % rule, rule in rules)
 
     with open(os.path.join(FIXTURES, "Clean.swift"), encoding="utf-8") as handle:
-        clean = scan_text(handle.read())
+        clean = scan_file(APP_DIR + "/Clean.swift", handle.read())
     expect("clean fixture: false positives %s" % clean, not clean)
 
     expect("DesignSystem files are exempt", is_exempt("Sources/AgenticApp/DesignSystemText.swift")
            and is_exempt("Sources/AgenticApp/DesignSystem.swift"))
     expect("other app files are not exempt", not is_exempt("Sources/AgenticApp/MenuBarPanel.swift"))
+
+    expect("window bounds are refused in DesignSystem files too",
+           [rule for _, rule, _ in scan_file(SYSTEM_FILE, "info[kCGWindowBounds as String]")] == ["window-bounds"])
 
     one = {"a.swift": [(1, "font", ".font(.caption)")]}
     two = {"a.swift": [(1, "font", "x"), (2, "font", "y")]}

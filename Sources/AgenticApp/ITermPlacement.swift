@@ -3,8 +3,6 @@ import AppKit
 
 @MainActor
 enum ITermPlacement {
-    private nonisolated static let smallestWindow = CGSize(width: 200, height: 100)
-
     static func currentScreenArea() -> ScreenArea? {
         let pointer = NSEvent.mouseLocation
         return (NSScreen.screens.first(where: { $0.frame.contains(pointer) }) ?? NSScreen.main).flatMap(area(of:))
@@ -20,23 +18,14 @@ enum ITermPlacement {
         return (Int(pointer.x.rounded()), Int((height - pointer.y).rounded()))
     }
 
-    nonisolated static func iTermWindowBounds() -> [Int: WindowBounds]? {
-        guard let pid = ITermProcess.pid,
-              let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
-                as? [[String: Any]] else { return nil }
-        var windows: [Int: WindowBounds] = [:]
-        for info in list {
+    nonisolated static func onScreenWindowIDs(of pid: pid_t) -> Set<Int>? {
+        guard let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
+            as? [[String: Any]] else { return nil }
+        return Set(list.compactMap { info in
             guard info[kCGWindowOwnerPID as String] as? pid_t == pid,
-                  info[kCGWindowLayer as String] as? Int == 0,
-                  let number = info[kCGWindowNumber as String] as? Int,
-                  let dictionary = info[kCGWindowBounds as String] as? NSDictionary,
-                  let rect = CGRect(dictionaryRepresentation: dictionary),
-                  rect.width >= smallestWindow.width, rect.height >= smallestWindow.height else { continue }
-            windows[number] = WindowBounds(
-                left: Int(rect.minX), top: Int(rect.minY), right: Int(rect.maxX), bottom: Int(rect.maxY)
-            )
-        }
-        return windows
+                  info[kCGWindowLayer as String] as? Int == 0 else { return nil }
+            return info[kCGWindowNumber as String] as? Int
+        })
     }
 
     private static func area(of screen: NSScreen) -> ScreenArea? {

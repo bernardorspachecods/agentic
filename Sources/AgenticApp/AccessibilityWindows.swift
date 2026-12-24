@@ -12,6 +12,8 @@ enum WindowMoveFailure: Error, Equatable {
 }
 
 enum AccessibilityWindows {
+    private static let readTimeout: Float = 1
+
     static var isTrusted: Bool {
         AXIsProcessTrusted()
     }
@@ -23,7 +25,8 @@ enum AccessibilityWindows {
     }
 
     static func move(_ assignments: [WindowAssignment]) throws {
-        let elements = try iTermWindowElements()
+        guard let pid = ITermProcess.pid else { throw WindowMoveFailure.iTermNotRunning }
+        let elements = try windowElements(of: pid)
         for assignment in assignments {
             guard let element = elements[assignment.windowID] else { throw WindowMoveFailure.notListed }
             try setFrame(element, assignment.bounds)
@@ -34,18 +37,48 @@ enum AccessibilityWindows {
         }
     }
 
-    private static func iTermWindowElements() throws -> [Int: AXUIElement] {
-        guard let pid = ITermProcess.pid else {
-            throw WindowMoveFailure.iTermNotRunning
-        }
+    static func bounds(of pid: pid_t) throws -> [Int: WindowBounds] {
+        try windowElements(of: pid, timeout: readTimeout).compactMapValues(visibleBounds)
+    }
+
+    private static func visibleBounds(_ element: AXUIElement) throws -> WindowBounds? {
+        guard let minimized = try answer(element, kAXMinimizedAttribute) as? Bool, !minimized,
+              let position = try answer(element, kAXPositionAttribute),
+              let size = try answer(element, kAXSizeAttribute) else { return nil }
+        var frame = CGRect.zero
+        guard CFGetTypeID(position) == AXValueGetTypeID(), CFGetTypeID(size) == AXValueGetTypeID(),
+              AXValueGetValue(position as! AXValue, .cgPoint, &frame.origin),
+              AXValueGetValue(size as! AXValue, .cgSize, &frame.size) else { return nil }
+        return WindowBounds(
+            left: Int(frame.minX), top: Int(frame.minY), right: Int(frame.maxX), bottom: Int(frame.maxY)
+        )
+    }
+
+    private static func answer(_ element: AXUIElement, _ attribute: String) throws -> CFTypeRef? {
+        var value: CFTypeRef?
+        let status = AXUIElementCopyAttributeValue(element, attribute as CFString, &value)
+        return try answered(status) ? value : nil
+    }
+
+    private static func answered(_ status: AXError) throws -> Bool {
+        guard status != .cannotComplete else { throw WindowMoveFailure.refused(status.rawValue) }
+        return status == .success
+    }
+
+    private static func windowElements(of pid: pid_t, timeout: Float? = nil) throws -> [Int: AXUIElement] {
         let application = AXUIElementCreateApplication(pid)
+        if let timeout { try check(AXUIElementSetMessagingTimeout(application, timeout)) }
         var value: CFTypeRef?
         let status = AXUIElementCopyAttributeValue(application, kAXWindowsAttribute as CFString, &value)
-        guard status == .success else { throw WindowMoveFailure.refused(status.rawValue) }
+        try check(status)
+        guard let windows = value as? [AXUIElement] else {
+            throw WindowMoveFailure.refused(AXError.failure.rawValue)
+        }
         var elements: [Int: AXUIElement] = [:]
-        for window in (value as? [AXUIElement]) ?? [] {
+        for window in windows {
+            if let timeout, try !answered(AXUIElementSetMessagingTimeout(window, timeout)) { continue }
             var number: CGWindowID = 0
-            if axWindowNumber(window, &number) == .success {
+            if try answered(axWindowNumber(window, &number)) {
                 elements[Int(number)] = window
             }
         }

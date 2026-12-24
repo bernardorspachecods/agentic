@@ -271,8 +271,8 @@ enum Strings {
 
     static let windowNotListed = "Accessibility can't find that iTerm window to move."
 
-    static func windowMoveRefused(_ code: Int32) -> String {
-        "iTerm refused the window move (Accessibility error \(code))."
+    static func accessibilityRefused(_ code: Int32) -> String {
+        "iTerm refused the Accessibility request (error \(code))."
     }
 
     static let keepAwakeFailed = "Could not keep the Mac awake."
