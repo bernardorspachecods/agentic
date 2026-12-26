@@ -20,6 +20,10 @@ public struct BuildChannel: Equatable, Sendable {
         !isAgentTest
     }
 
+    public var switchesDevlabLights: Bool {
+        !isAgentTest
+    }
+
     public var supportFolderName: String {
         isAgentTest ? "Agentic-agenttest" : "Agentic"
     }

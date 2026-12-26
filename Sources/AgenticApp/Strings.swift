@@ -308,4 +308,10 @@ enum Strings {
     static let lidClosedPausedOnBattery = "Paused: on battery, and Work on battery is off."
     static let lidClosedPausedLowBattery = "Paused: the battery is at or below the limit."
     static let lidClosedPausedNotWorking = "Paused: no Claude session is busy."
+
+    static let devlabTab = "Devlab"
+    static let devlabLightsToggle = "Lights"
+    static let devlabHomelabNotFound = "The homelab command is not installed."
+    static let devlabNoAnswer = "Devlab does not answer. It may be off, in Windows, or offline."
+    static let devlabLightsFailed = "Could not reach the lights on devlab."
 }

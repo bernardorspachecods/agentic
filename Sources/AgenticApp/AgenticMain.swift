@@ -11,6 +11,7 @@ struct AgenticMain: App {
     @State private var shortcuts: ShortcutSettingsModel
     @State private var keepAwake: KeepAwakeModel
     @State private var lidClosed: LidClosedModel
+    @State private var devlabLights = DevlabLightsModel()
     private let windowNumberHotKeys: [GlobalHotKey]
     private let lifecycle: AppLifecycle
     private let sidePanelController: SidePanelController
@@ -96,6 +97,7 @@ struct AgenticMain: App {
                 .environment(shortcuts)
                 .environment(keepAwake)
                 .environment(lidClosed)
+                .environment(devlabLights)
                 .environment(usage)
                 .environment(sidePanel)
         }

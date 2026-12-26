@@ -1,6 +1,6 @@
 ---
 bkf: document
-description: "What Agentic is for and the intent, boundaries, decided rules, refusals and open gaps of its surfaces, notes, sessions, usage, Keep Awake, Lid Closed, settings and window grid."
+description: "What Agentic is for and the intent, boundaries, decided rules, refusals and open gaps of its surfaces, notes, sessions, usage, Keep Awake, Lid Closed, devlab's lights, settings and window grid."
 tags: [product, intent, notes, sessions, usage]
 ---
 
@@ -24,6 +24,7 @@ It has no main window and no Dock icon, on purpose: the owner uses only the side
 | Settings | [Settings](#settings) |
 | Keep Awake | [Keep Awake](#keep-awake) |
 | Lid Closed | [Lid Closed](#lid-closed) |
+| The switch for devlab's lights | [Devlab](#devlab) |
 | Arranging and swapping iTerm windows | [Window grid](#window-grid) |
 
 ## Boundaries
@@ -117,6 +118,12 @@ It has no main window and no Dock icon, on purpose: the owner uses only the side
 - A pause leaves the switch on: on battery with Work on battery off, a battery at or below the limit, or, while working, no busy Claude session. The Mac sleeps normally until the pause ends.
 - The switch and its options are remembered across launches.
 - Gaps: a closed Mac in a bag or a hot car can overheat. After a kill or a crash, sleep stays disabled until the app opens again. Quitting or restarting the app restores sleep. While the switch is active, the Mac does not sleep, not even from the Apple menu.
+
+## Devlab
+
+- Settings has a switch for the lights of devlab, the owner's Linux PC, because the owner asked to turn them off from the Mac.
+- Reaching devlab belongs to the `homelab` command. The app asks it and never connects to devlab itself.
+- The switch shows the last setting asked for, from here or elsewhere, because the light controller cannot be read.
 
 ## Window grid
 

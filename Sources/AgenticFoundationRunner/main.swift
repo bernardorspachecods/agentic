@@ -124,6 +124,7 @@ let groups: [(name: String, run: () async throws -> [Outcome])] = [
     ("lid closed permission", { lidClosedSleepPermissionChecks() }),
     ("lid closed setup", { lidClosedSetupChecks() }),
     ("lid closed visudo", { try lidClosedVisudoChecks() }),
+    ("devlab lights", { devlabLightsChecks() }),
     ("menu bar action", { menuBarActionChecks() }),
     ("reopen target", { reopenTargetChecks() }),
     ("window grid", { windowGridChecks() }),
