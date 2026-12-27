@@ -13,6 +13,7 @@ enum SettingsKeys {
     static let gridArrangeOnClose = "gridArrangeOnClose"
     static let gridArrangeOnMove = "gridArrangeOnMove"
     static let gridSwapOnDrag = "gridSwapOnDrag"
+    static let menuShowsArrangeWindows = "menuShowsArrangeWindows"
     static let selectedTab = "settingsSelectedTab"
     static let shortcutOverrides = "shortcutOverrides"
     static let keepAwakeMode = "keepAwakeMode"

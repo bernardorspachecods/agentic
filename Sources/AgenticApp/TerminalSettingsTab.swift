@@ -13,6 +13,7 @@ struct TerminalSettingsTab: View {
     @AppStorage(SettingsKeys.gridArrangeOnClose) private var gridArrangeOnClose = false
     @AppStorage(SettingsKeys.gridArrangeOnMove) private var gridArrangeOnMove = false
     @AppStorage(SettingsKeys.gridSwapOnDrag) private var gridSwapOnDrag = TerminalSettings.swapOnDragDefault
+    @AppStorage(SettingsKeys.menuShowsArrangeWindows) private var menuShowsArrangeWindows = false
 
     var body: some View {
         Form {
@@ -61,6 +62,7 @@ struct TerminalSettingsTab: View {
                 Toggle(Strings.gridAlwaysForNewWindowsLabel, isOn: $gridAlwaysForNewWindows)
                 Toggle(Strings.gridArrangeOnCloseLabel, isOn: $gridArrangeOnClose)
                 Toggle(Strings.gridArrangeOnMoveLabel, isOn: $gridArrangeOnMove)
+                Toggle(Strings.menuShowsArrangeWindowsLabel, isOn: $menuShowsArrangeWindows)
             } header: {
                 Text(Strings.gridSection)
             }
@@ -76,6 +78,7 @@ struct TerminalSettingsTab: View {
                     gridArrangeOnClose = false
                     gridArrangeOnMove = false
                     gridSwapOnDrag = TerminalSettings.swapOnDragDefault
+                    menuShowsArrangeWindows = false
                 }
             }
         }

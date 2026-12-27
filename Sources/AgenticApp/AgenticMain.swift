@@ -11,7 +11,7 @@ struct AgenticMain: App {
     @State private var shortcuts: ShortcutSettingsModel
     @State private var keepAwake: KeepAwakeModel
     @State private var lidClosed: LidClosedModel
-    @State private var devlabLights = DevlabLightsModel()
+    @State private var devlabLights: DevlabLightsModel
     private let windowNumberHotKeys: [GlobalHotKey]
     private let lifecycle: AppLifecycle
     private let sidePanelController: SidePanelController
@@ -50,6 +50,8 @@ struct AgenticMain: App {
         _keepAwake = State(initialValue: keepAwakeModel)
         let lidClosedModel = LidClosedModel()
         _lidClosed = State(initialValue: lidClosedModel)
+        let devlabLightsModel = DevlabLightsModel()
+        _devlabLights = State(initialValue: devlabLightsModel)
         windowNumberHotKeys = Self.registerWindowNumberHotKeys()
         _sidePanel = State(initialValue: sideModel)
         let sideController = SidePanelController(side: sideModel, shortcuts: shortcutsModel)
@@ -68,7 +70,8 @@ struct AgenticMain: App {
         AgentTestLaunch.pasteIntoPanelOnRequest()
         AgentTestLaunch.openSidePanelIfRequested(sideController)
         AgentTestLaunch.showMenuPanelIfRequested(
-            MenuBarPanel(usage: usageModel, repos: repos, newTaskModel: newTaskModel, newTask: taskPanel)
+            MenuBarPanel(usage: usageModel, repos: repos, newTaskModel: newTaskModel, newTask: taskPanel,
+                         devlabLights: devlabLightsModel)
         )
     }
 
@@ -84,7 +87,8 @@ struct AgenticMain: App {
 
     var body: some Scene {
         MenuBarExtra {
-            MenuBarPanel(usage: usage, repos: reposModel, newTaskModel: newTaskModel, newTask: newTaskPanel)
+            MenuBarPanel(usage: usage, repos: reposModel, newTaskModel: newTaskModel, newTask: newTaskPanel,
+                         devlabLights: devlabLights)
         } label: {
             UsageMenuLabel(keepAwake: keepAwake, lidClosed: lidClosed,
                            sidePanel: sidePanel, sidePanelController: sidePanelController)

@@ -31,22 +31,20 @@ struct MenuBarPanel: View {
     let repos: ReposModel
     let newTaskModel: NewTaskModel
     let newTask: NewTaskPanelController
+    let devlabLights: DevlabLightsModel
     @State private var panelWindow = MenuPanelWindow()
     @AppStorage(SettingsKeys.menuBarAction) private var storedAction = MenuBarAction.default.storageValue
     @State private var hideCount = 0
+    @AppStorage(SettingsKeys.menuShowsArrangeWindows) private var showsArrangeWindows = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: DesignSystem.Space.none) {
             UsageSection(model: usage)
                 .id(hideCount)
             separator
-            actionSection
+            controlSection
             separator
-            Button(Strings.arrangeWindows) {
-                panelWindow.close()
-                arrangeWindows()
-            }
-            .buttonStyle(MenuRowButtonStyle())
+            actionSection
         }
         .padding(.horizontal, DesignSystem.menuPanelHorizontalInset)
         .padding(.top, DesignSystem.menuPanelTopInset)
@@ -55,10 +53,12 @@ struct MenuBarPanel: View {
         .background(MenuPanelWindowCapture(handle: panelWindow))
         .onAppear {
             usage.refresh(.panelOpened)
+            devlabLights.refresh()
         }
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { note in
             if let window = note.object as? NSWindow, window === panelWindow.window {
                 panelWindow.pinOrigin()
+                devlabLights.refresh()
             }
             usage.refresh(.panelOpened)
         }
@@ -80,6 +80,34 @@ struct MenuBarPanel: View {
     private var separator: some View {
         Divider()
             .padding(.vertical, DesignSystem.menuSeparatorInset)
+    }
+
+    private var controlSection: some View {
+        VStack(alignment: .leading, spacing: DesignSystem.menuRowSpacing) {
+            HStack {
+                Text(Strings.devlabLightsMenuToggle)
+                    .textRole(.menuRow)
+                Spacer()
+                DevlabLightsToggle(title: Strings.devlabLightsMenuToggle, lights: devlabLights)
+                    .labelsHidden()
+                    .toggleStyle(.switch)
+                    .controlSize(.mini)
+            }
+            .padding(.vertical, DesignSystem.menuRowVerticalInset)
+            if let failure = devlabLights.failure {
+                Text(Strings.devlabFailure(failure))
+                    .textRole(.bodySecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.vertical, DesignSystem.menuRowVerticalInset)
+            }
+            if showsArrangeWindows {
+                Button(Strings.arrangeWindows) {
+                    panelWindow.close()
+                    arrangeWindows()
+                }
+                .buttonStyle(MenuRowButtonStyle())
+            }
+        }
     }
 
     private var actionSection: some View {

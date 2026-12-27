@@ -7,14 +7,10 @@ struct DevlabSettingsTab: View {
     var body: some View {
         Form {
             Section {
-                Toggle(Strings.devlabLightsToggle, isOn: Binding(
-                    get: { lights.state?.looksOn ?? false },
-                    set: { lights.setOn($0) }
-                ))
-                .disabled(lights.isBusy || lights.state == nil)
+                DevlabLightsToggle(title: Strings.devlabLightsToggle, lights: lights)
             } footer: {
                 if let failure = lights.failure {
-                    Text(Self.text(failure))
+                    Text(Strings.devlabFailure(failure))
                 }
             }
         }
@@ -24,12 +20,17 @@ struct DevlabSettingsTab: View {
         .navigationTitle(SettingsTab.devlab.title)
         .onAppear { lights.refresh() }
     }
+}
 
-    private static func text(_ failure: DevlabLightsError) -> String {
-        switch failure {
-        case .homelabNotFound: Strings.devlabHomelabNotFound
-        case .noAnswer: Strings.devlabNoAnswer
-        case .failed: Strings.devlabLightsFailed
-        }
+struct DevlabLightsToggle: View {
+    let title: String
+    let lights: DevlabLightsModel
+
+    var body: some View {
+        Toggle(title, isOn: Binding(
+            get: { lights.state?.looksOn ?? false },
+            set: { lights.setOn($0) }
+        ))
+        .disabled(lights.isBusy || lights.state == nil)
     }
 }

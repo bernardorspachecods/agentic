@@ -252,6 +252,7 @@ enum Strings {
     }
 
     static let arrangeWindows = "Arrange Windows"
+    static let menuShowsArrangeWindowsLabel = "Show Arrange Windows in the menu bar panel"
     static let gridSection = "Window grid"
     static let gridColumnsLabel = "Columns"
     static let gridRowsLabel = "Rows"
@@ -311,7 +312,16 @@ enum Strings {
 
     static let devlabTab = "Devlab"
     static let devlabLightsToggle = "Lights"
+    static let devlabLightsMenuToggle = "Devlab lights"
     static let devlabHomelabNotFound = "The homelab command is not installed."
     static let devlabNoAnswer = "Devlab does not answer. It may be off, in Windows, or offline."
     static let devlabLightsFailed = "Could not reach the lights on devlab."
+
+    static func devlabFailure(_ failure: DevlabLightsError) -> String {
+        switch failure {
+        case .homelabNotFound: devlabHomelabNotFound
+        case .noAnswer: devlabNoAnswer
+        case .failed: devlabLightsFailed
+        }
+    }
 }

@@ -121,13 +121,13 @@ It has no main window and no Dock icon, on purpose: the owner uses only the side
 
 ## Devlab
 
-- Settings has a switch for the lights of devlab, the owner's Linux PC, because the owner asked to turn them off from the Mac.
+- The menu bar panel, above the start rows, and Settings have a switch for the lights of devlab, the owner's Linux PC, because the owner asked to turn them off from the Mac.
 - Reaching devlab belongs to the `homelab` command. The app asks it and never connects to devlab itself.
 - The switch shows the last setting asked for, from here or elsewhere, because the light controller cannot be read.
 
 ## Window grid
 
-- Arrange Windows places the iTerm windows that show tmux sessions, on screen in the current Space, in a grid on the screen under the pointer. Minimized windows and windows of other Spaces are left out. Other windows are not touched.
+- Arrange Windows is a row of the menu bar panel that is off by default and turned on in Settings, under Terminal: the owner relies on the automatic arranging and wants the row back only if that is turned off. It places the iTerm windows that show tmux sessions, on screen in the current Space, in a grid on the screen under the pointer. Minimized windows and windows of other Spaces are left out. Other windows are not touched.
 - Mission Control, App Exposé and Show Desktop never move or reorder windows.
 - The app asks for the Accessibility permission once per run. Without it, Arrange Windows and new session windows still work, through AppleScript, but rearranging after a close or a move and swapping by dragging do nothing.
 - The grid fills down each column, from the left: top left, bottom left, then the top and bottom of the next column. Control with a digit counts in the same order. The repository of a window does not change its place: keeping repositories together, in columns of their own, was tried and removed by the owner's choice, because it moved open windows and was more complex.
