@@ -311,11 +311,11 @@ enum Strings {
     static let lidClosedPausedLowBattery = "Paused: the battery is at or below the limit."
     static let lidClosedPausedNotWorking = "Paused: no Claude session is busy."
 
-    static let devlabTab = "Devlab"
+    static let devlabTab = "devlab"
     static let devlabLightsToggle = "Lights"
-    static let devlabLightsMenuToggle = "Devlab lights"
+    static let devlabLightsMenuToggle = "devlab lights"
     static let devlabHomelabNotFound = "The homelab command is not installed."
-    static let devlabNoAnswer = "Devlab does not answer. It may be off, in Windows, or offline."
+    static let devlabNoAnswer = "devlab does not answer. It may be off, in Windows, or offline."
     static let devlabLightsFailed = "Could not reach the lights on devlab."
 
     static func devlabFailure(_ failure: DevlabLightsError) -> String {
