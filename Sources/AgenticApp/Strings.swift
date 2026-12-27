@@ -251,6 +251,7 @@ enum Strings {
         "Already used by \"\(name)\". Type another shortcut, or press Escape to keep the current one."
     }
 
+    static let menuControlsTitle = "Controls"
     static let arrangeWindows = "Arrange Windows"
     static let menuShowsArrangeWindowsLabel = "Show Arrange Windows in the menu bar panel"
     static let gridSection = "Window grid"

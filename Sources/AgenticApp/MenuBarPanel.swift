@@ -84,6 +84,9 @@ struct MenuBarPanel: View {
 
     private var controlSection: some View {
         VStack(alignment: .leading, spacing: DesignSystem.menuRowSpacing) {
+            Text(Strings.menuControlsTitle)
+                .textRole(.groupTitle)
+                .padding(.vertical, DesignSystem.menuRowVerticalInset)
             HStack {
                 Text(Strings.devlabLightsMenuToggle)
                     .textRole(.menuRow)
