@@ -58,6 +58,7 @@ The repository map is [MAP.md](/MAP.md). The sources say what the code does; thi
 
 - Views apply a text role, a modifier or a `DesignSystem` constant, never a raw font, color, opacity or number.
 - AppKit sizes the inner views that draw a text view's text at the start of its layout. A text view that changes height during that layout, as the Markdown engine's does when a note opens, keeps them short and cuts the text until the next layout. `TextViewRelayout` asks every text view for one more layout after its frame changes.
+- With the Markdown engine's text view inside its container, AppKit's scroll-to-cursor does nothing (also in the engine as of 2026-12-28), so `CaretFollow` reveals the cursor after a key press.
 - `Foreground` is the one place that activates the app, orders a window or sets a window level.
 - The installed and debug apps share a bundle id on purpose, so they share the owner's settings. Only the exact build channel `release` is the installed app.
 - The agent test copy has its own bundle id, never activates, and keeps its windows behind the owner's.

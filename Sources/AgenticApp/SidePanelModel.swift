@@ -39,6 +39,7 @@ final class SidePanelModel {
     }
     var pinned = false
     var focusRequest = 0
+    var browsingByKeyboard = false
     var hotKeyFailed = false
     var errorMessage: String?
     var panelErrorMessage: String?
@@ -86,6 +87,7 @@ final class SidePanelModel {
         refreshNotes()
         if let file = noteFile(NoteKey(repoID: repoID, noteID: id)) {
             if editors[file.path]?.keepText() == true { editors[file.path] = nil }
+            browsingByKeyboard = false
             select(file)
         }
         return nil

@@ -6,6 +6,7 @@ struct TextFileView: View {
     @Bindable var model: TextFileModel
     let documentId: String
     var focusRequest = 0
+    var focusesOnAppear = true
     let onSelectionAction: (AddTaskChoice, String, NSRange) -> Void
     @State private var isFocused = false
 
@@ -17,8 +18,8 @@ struct TextFileView: View {
             .onDisappear {
                 model.stopWatching()
             }
-            .onChange(of: focusRequest, initial: true) {
-                if focusRequest > 0 { isFocused = true }
+            .onChange(of: focusRequest, initial: true) { old, new in
+                if new > 0, old != new || focusesOnAppear { isFocused = true }
             }
             .alert(Strings.errorTitle, isPresented: errorIsPresented) {
                 Button(Strings.okButton) { model.errorMessage = nil }

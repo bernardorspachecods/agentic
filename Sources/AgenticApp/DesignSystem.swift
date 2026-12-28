@@ -16,6 +16,7 @@ enum DesignSystem {
     static let editorFontSize: CGFloat = 16
     static let editorHorizontalInset: CGFloat = 28
     static let editorVerticalInset: CGFloat = 16
+    static let caretRevealMargin: CGFloat = 24
 
     static let usageRowSpacing: CGFloat = 10
     static let usageLineSpacing: CGFloat = Space.xs

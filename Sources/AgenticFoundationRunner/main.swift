@@ -57,6 +57,8 @@ let groups: [(name: String, run: () async throws -> [Outcome])] = [
     ("task prefill", { taskPrefillChecks() }),
     ("on-screen windows", { onScreenWindowsChecks() }),
     ("window changes", { windowChangesChecks() }),
+    ("selection copy", { selectionCopyChecks() }),
+    ("caret reveal", { caretRevealChecks() }),
     ("tmux locator", tmuxLocatorChecks),
     ("iterm attach script", itermAttachChecks),
     ("window placement", { windowPlacementChecks() }),

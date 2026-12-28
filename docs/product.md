@@ -1,6 +1,6 @@
 ---
 bkf: document
-description: "What Agentic is for and the intent, boundaries, decided rules, refusals and open gaps of its surfaces, notes, sessions, usage, Keep Awake, Lid Closed, devlab's lights, settings and window grid."
+description: "What Agentic is for and the intent, boundaries, decided rules, refusals and open gaps of its surfaces, notes, sessions, usage, Keep Awake, Lid Closed, devlab's lights, settings, text selection and window grid."
 tags: [product, intent, notes, sessions, usage]
 ---
 
@@ -19,6 +19,7 @@ It has no main window and no Dock icon, on purpose: the owner uses only the side
 | Notes | [Notes](#notes) |
 | Daily | [Daily](#daily) |
 | Side panel | [Side panel](#side-panel) |
+| Copy on select | [Text selection](#text-selection) |
 | Starting sessions and the New form | [Starting sessions](#starting-sessions) |
 | Usage | [Usage](#usage) |
 | Settings | [Settings](#settings) |
@@ -71,7 +72,13 @@ It has no main window and no Dock icon, on purpose: the owner uses only the side
 - An added file that no longer exists stays listed, shows "File not found" and is never created again. Image paste works only for a file at the root of an added repository.
 - Settings turns the panel off, which also unregisters its global shortcut. It is on by default.
 - Right-clicking selected text offers Open Claude.
+- Arrow keys in the sidebar keep the keyboard there; clicking a note moves it to the text.
 - Gap: the panel has no resizing and no other screen edge.
+
+## Text selection
+
+- Selecting text with the mouse copies it, everywhere in the app, because the owner wants it to work as in the terminal and in Viewer. Selecting with the keyboard does not, and there is no setting.
+- Notes are editable, so pasting over the text just selected pastes what the clipboard held before: otherwise selecting a word to replace it would destroy what was about to be pasted. A clipboard manager still records both.
 
 ## Starting sessions
 

@@ -7,7 +7,7 @@ struct SidePanelSidebar: View {
     @State private var highlighted: URL?
 
     var body: some View {
-        List(selection: $highlighted) {
+        List(selection: userSelection) {
             Section(Strings.dailyTitle) {
                 if let dailyURL {
                     DailyRow()
@@ -50,6 +50,16 @@ struct SidePanelSidebar: View {
         .contentMargins(.top, DesignSystem.sidePanelSidebarTopInset, for: .scrollContent)
         .frame(width: DesignSystem.sidePanelSidebarWidth)
         .frame(maxHeight: .infinity)
+    }
+
+    private var userSelection: Binding<URL?> {
+        Binding(
+            get: { highlighted },
+            set: {
+                side.browsingByKeyboard = NSApp.currentEvent?.type == .keyDown
+                highlighted = $0
+            }
+        )
     }
 
     private var rows: [SidebarRow] {

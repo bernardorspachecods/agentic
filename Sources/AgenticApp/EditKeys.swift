@@ -4,6 +4,7 @@ import AppKit
 enum EditKeys {
     static func perform(_ event: NSEvent, in window: NSWindow) -> Bool {
         guard let action = action(for: event), let text = window.firstResponder as? NSTextView else { return false }
+        if action == #selector(NSText.paste(_:)) { CopyOnSelect.willPaste(into: text) }
         return text.tryToPerform(action, with: nil)
     }
 

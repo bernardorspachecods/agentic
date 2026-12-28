@@ -21,6 +21,8 @@ struct AgenticMain: App {
 
     init() {
         TextViewRelayout.armAtLaunch()
+        CopyOnSelect.armAtLaunch()
+        CaretFollow.armAtLaunch()
         let repos = ReposModel()
         let dailyModel = TextFileModel(
             locate: { DailyLocation.availableFile(in: repos.repos) },
