@@ -74,6 +74,7 @@ enum DesignSystem {
     static let sidePanelBackground: Color = Color(nsColor: .windowBackgroundColor)
     static let sidePanelHeaderPadding: CGFloat = Space.sm
     static let sidePanelLogoSize: CGFloat = 20
+    static let sidePanelLogoColor: Color = .primary
     static let sidePanelSidebarWidth: CGFloat = 170
     static let sidePanelSidebarTopInset: CGFloat = Space.lg
     static let gridDropZoneCornerRadius: CGFloat = Space.sm

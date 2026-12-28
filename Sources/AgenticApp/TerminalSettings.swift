@@ -30,6 +30,7 @@ enum SettingsKeys {
     static let sidePanelEnabled = "sidePanelEnabled"
     static let sidePanelAdded = "sidePanelAdded"
     static let sidePanelSelected = "sidePanelSelected"
+    static let sidePanelSidebarHidden = "sidePanelSidebarHidden"
 }
 
 enum StartTaskKeys {

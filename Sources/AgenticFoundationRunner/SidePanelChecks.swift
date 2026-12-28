@@ -105,9 +105,19 @@ func sidePanelRuleChecks() -> [Outcome] {
         expectEqual("side panel escape: closes an unpinned panel", SidePanelRules.escapeCloses(facts()), true),
         expectEqual("side panel escape: keeps a pinned panel", SidePanelRules.escapeCloses(facts(pinned: true)), false),
         expectEqual("side panel hotkey: opens a closed panel",
-                    SidePanelRules.hotKeyAction(isOpen: false), .open),
-        expectEqual("side panel hotkey: closes an open panel, pinned or not",
-                    SidePanelRules.hotKeyAction(isOpen: true), .close),
+                    SidePanelRules.hotKeyAction(facts(open: false, pinned: true)), .open),
+        expectEqual("side panel hotkey: closes an open unpinned panel",
+                    SidePanelRules.hotKeyAction(facts()), .close),
+        expectEqual("side panel hotkey: brings a pinned panel without the keyboard forward",
+                    SidePanelRules.hotKeyAction(facts(pinned: true)), .raise),
+        expectEqual("side panel hotkey: closes a pinned panel that has the keyboard",
+                    SidePanelRules.hotKeyAction(facts(pinned: true, focus: true)), .close),
+        expectEqual("side panel tab: hidden while a pinned panel is open",
+                    SidePanelRules.showsTab(isEnabled: true, isOpen: true, pinned: true), false),
+        expectEqual("side panel tab: back once a pinned panel is closed",
+                    SidePanelRules.showsTab(isEnabled: true, isOpen: false, pinned: true), true),
+        expectEqual("side panel tab: gone while the panel is turned off",
+                    SidePanelRules.showsTab(isEnabled: false, isOpen: false, pinned: false), false),
     ]
 }
 

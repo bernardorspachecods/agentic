@@ -36,9 +36,9 @@ enum Foreground {
         }
     }
 
-    static func showSidePanel(_ panel: NSPanel, takesFocus: Bool) {
+    static func showSidePanel(_ panel: NSPanel, takesFocus: Bool, pinned: Bool = false) {
         if BuildChannel.current.takesForeground {
-            setLevel(.floating, of: panel)
+            setLevel(pinned ? .normal : .floating, of: panel)
             if takesFocus {
                 panel.makeKeyAndOrderFront(nil)
             } else {

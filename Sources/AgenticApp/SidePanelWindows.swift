@@ -4,6 +4,9 @@ import AppKit
 final class SidePanelWindow: NSPanel {
     var onEscape: (() -> Void)?
     var onShortcut: ((NSEvent) -> Bool)?
+    var onMouseDown: (() -> Void)?
+
+    private static let everywhere: NSWindow.CollectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
 
     init() {
         super.init(
@@ -24,7 +27,16 @@ final class SidePanelWindow: NSPanel {
         becomesKeyOnlyIfNeeded = false
         isReleasedWhenClosed = false
         hasShadow = true
-        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+        collectionBehavior = Self.everywhere
+    }
+
+    func showsInMissionControl(_ shows: Bool) {
+        collectionBehavior = shows ? Self.everywhere.union(.managed) : Self.everywhere
+    }
+
+    override func sendEvent(_ event: NSEvent) {
+        if event.type == .leftMouseDown { onMouseDown?() }
+        super.sendEvent(event)
     }
 
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect {

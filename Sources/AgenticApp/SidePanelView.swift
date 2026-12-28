@@ -7,8 +7,10 @@ struct SidePanelView: View {
 
     var body: some View {
         HStack(spacing: DesignSystem.Space.none) {
-            SidePanelSidebar(side: side, expansion: expansion)
-            Divider()
+            if !side.isSidebarHidden {
+                SidePanelSidebar(side: side, expansion: expansion)
+                Divider()
+            }
             VStack(spacing: DesignSystem.Space.none) {
                 header
                 Divider()
@@ -64,9 +66,16 @@ struct SidePanelView: View {
 
     private var header: some View {
         HStack(spacing: DesignSystem.Space.sm) {
-            Image(nsImage: NSApp.applicationIconImage)
+            Button(sidebarTitle, systemImage: "sidebar.left") {
+                toggleSidebar()
+            }
+            .labelStyle(.iconOnly)
+            .buttonStyle(.borderless)
+            .help(sidebarTitle)
+            MenuBarIcon.glyph(holding: false, lidClosed: false)
                 .resizable()
                 .frame(width: DesignSystem.sidePanelLogoSize, height: DesignSystem.sidePanelLogoSize)
+                .foregroundStyle(DesignSystem.sidePanelLogoColor)
                 .accessibilityHidden(true)
             Spacer()
             Button(Strings.newNote, systemImage: "plus") {
@@ -83,6 +92,17 @@ struct SidePanelView: View {
             .help(pinTitle)
         }
         .padding(DesignSystem.sidePanelHeaderPadding)
+    }
+
+    private var sidebarTitle: String {
+        side.isSidebarHidden ? Strings.sidePanelShowSidebar : Strings.sidePanelHideSidebar
+    }
+
+    private func toggleSidebar() {
+        side.isSidebarHidden.toggle()
+        if side.isSidebarHidden {
+            side.focusRequest += 1
+        }
     }
 
     private var pinTitle: String {

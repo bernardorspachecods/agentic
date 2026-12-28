@@ -67,7 +67,9 @@ It has no main window and no Dock icon, on purpose: the owner uses only the side
 ## Side panel
 
 - A thin tab sits on the right edge of the primary screen, centered vertically. Pointing at it opens a panel of the full visible height, over any app and any Space, without taking keyboard focus. Clicking in the panel gives it focus.
-- Unpinned, the panel closes as soon as the pointer leaves it, even while typing, unless a menu or sheet is open. Opened by the hotkey with the pointer elsewhere, it stays until the pointer has entered and left, or it loses keyboard focus. Escape closes it unless it is pinned. A global shortcut, Control-Option-N unless changed in Settings, Shortcuts, toggles it, pinned or not, and gives it focus when it opens.
+- Unpinned, the panel closes as soon as the pointer leaves it, even while typing, unless a menu or sheet is open. Opened by the hotkey with the pointer elsewhere, it stays until the pointer has entered and left, or it loses keyboard focus. Escape closes it unless it is pinned. A global shortcut, Control-Option-N unless changed in Settings, Shortcuts, toggles it and gives it focus when it opens.
+- Pinned, the panel is an ordinary window, by the owner's choice: others can cover it, and it is brought forward from Mission Control. So the pointer never gives it focus, the tab is gone while it is open, and the shortcut brings it forward when it lacks focus instead of closing it.
+- The header logo is the menu bar glyph in one color, without its state colors, so it does not repeat the menu bar.
 - The panel lists and edits daily.md, the Markdown or plain-text files the owner adds in Settings, Side Panel, and the notes of each repository. New Note opens the New form, with Note chosen and the repository of the selected file preselected, or agentic when the file is outside every repository. Removing a file from the list never touches it.
 - An added file that no longer exists stays listed, shows "File not found" and is never created again. Image paste works only for a file at the root of an added repository.
 - Settings turns the panel off, which also unregisters its global shortcut. It is on by default.

@@ -26,6 +26,7 @@ final class SidePanelController {
         panel.contentView = host
         panel.onEscape = { [weak self] in self?.escape() }
         panel.onShortcut = { [weak self] event in self?.runShortcut(event) ?? false }
+        panel.onMouseDown = { [weak self] in self?.raiseOnClick() }
     }
 
     func start() {
@@ -40,7 +41,11 @@ final class SidePanelController {
     }
 
     func openWithFocus() {
-        open(takesFocus: true)
+        if panel.isVisible {
+            raise(takesFocus: true)
+        } else {
+            open(takesFocus: true)
+        }
     }
 
     func openPinnedForTest() {
@@ -60,7 +65,7 @@ final class SidePanelController {
     private func enable() {
         guard monitors.isEmpty else { return }
         placeTab()
-        Foreground.showSidePanel(tab, takesFocus: false)
+        updateTab()
         let global = NSEvent.addGlobalMonitorForEvents(matching: .mouseMoved) { [weak self] _ in
             MainActor.assumeIsolated { self?.pointerMoved() }
         }
@@ -73,7 +78,7 @@ final class SidePanelController {
 
     private func disable() {
         closePanel()
-        Foreground.hide(tab)
+        updateTab()
         monitors.forEach { NSEvent.removeMonitor($0) }
         monitors = []
     }
@@ -106,11 +111,42 @@ final class SidePanelController {
         pointerHasEntered = false
         panel.setFrame(target, display: false)
         side.resumeFolderWatch()
-        Foreground.showSidePanel(panel, takesFocus: takesFocus)
+        applyPinned()
+        raise(takesFocus: takesFocus)
+        updateTab()
+        reevaluate()
+    }
+
+    private func raise(takesFocus: Bool) {
+        Foreground.showSidePanel(panel, takesFocus: takesFocus, pinned: side.pinned)
         if takesFocus {
             side.focusRequest += 1
         }
-        reevaluate()
+    }
+
+    /// A click on a non-activating panel does not by itself put it over the active app's windows.
+    private func raiseOnClick() {
+        if side.pinned {
+            raise(takesFocus: false)
+        }
+    }
+
+    private func applyPinned() {
+        panel.showsInMissionControl(side.pinned)
+        if side.pinned {
+            hoverFocus = nil
+            Foreground.demotePanel(panel)
+        } else {
+            Foreground.floatPanel(panel)
+        }
+    }
+
+    private func updateTab() {
+        if SidePanelRules.showsTab(isEnabled: side.isEnabled, isOpen: panel.isVisible, pinned: side.pinned) {
+            Foreground.showSidePanel(tab, takesFocus: false)
+        } else {
+            Foreground.hide(tab)
+        }
     }
 
     private func closePanel() {
@@ -118,6 +154,7 @@ final class SidePanelController {
         side.flushAll()
         side.pauseFolderWatch()
         Foreground.hide(panel)
+        updateTab()
         returnHoverFocus()
     }
 
@@ -148,8 +185,9 @@ final class SidePanelController {
     }
 
     private func toggleFromHotKey() {
-        switch SidePanelRules.hotKeyAction(isOpen: panel.isVisible) {
+        switch SidePanelRules.hotKeyAction(facts) {
         case .open: open(takesFocus: true)
+        case .raise: raise(takesFocus: true)
         case .close: closePanel()
         }
     }
@@ -166,7 +204,7 @@ final class SidePanelController {
         if inside {
             pointerHasEntered = true
         }
-        if SidePanelHoverFocus.shouldTakeFocus(panelVisible: panel.isVisible, pointerInside: inside,
+        if SidePanelHoverFocus.shouldTakeFocus(panelVisible: panel.isVisible, pinned: side.pinned, pointerInside: inside,
                                                wasInside: pointerWasInside, panelIsKey: panel.isKeyWindow) {
             takeHoverFocus()
         }
@@ -212,6 +250,8 @@ final class SidePanelController {
 
     private func settingsChanged() {
         applyEnabled()
+        applyPinned()
+        updateTab()
         reevaluate()
     }
 

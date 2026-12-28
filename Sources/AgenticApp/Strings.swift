@@ -166,6 +166,8 @@ enum Strings {
     static let sidePanelPin = "Keep open"
     static let sidePanelUnpin = "Let it close"
     static let sidePanelNoFiles = "No files"
+    static let sidePanelShowSidebar = "Show sidebar"
+    static let sidePanelHideSidebar = "Hide sidebar"
 
     static let repositoryLabel = "Repository"
     static let otherFolderItem = "Other…"

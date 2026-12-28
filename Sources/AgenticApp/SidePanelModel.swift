@@ -38,6 +38,9 @@ final class SidePanelModel {
         didSet { defaults.set(isEnabled, forKey: SettingsKeys.sidePanelEnabled) }
     }
     var pinned = false
+    var isSidebarHidden: Bool {
+        didSet { defaults.set(isSidebarHidden, forKey: SettingsKeys.sidePanelSidebarHidden) }
+    }
     var focusRequest = 0
     var browsingByKeyboard = false
     var hotKeyFailed = false
@@ -53,6 +56,7 @@ final class SidePanelModel {
         isEnabled = defaults.object(forKey: SettingsKeys.sidePanelEnabled) == nil
             ? true
             : defaults.bool(forKey: SettingsKeys.sidePanelEnabled)
+        isSidebarHidden = defaults.bool(forKey: SettingsKeys.sidePanelSidebarHidden)
         added = (defaults.stringArray(forKey: SettingsKeys.sidePanelAdded) ?? [])
             .map { SidePanelFiles.canonical(URL(fileURLWithPath: $0)) }
         storedSelection = defaults.string(forKey: SettingsKeys.sidePanelSelected)
