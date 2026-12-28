@@ -78,18 +78,13 @@ struct SidePanelView: View {
             .labelStyle(.iconOnly)
             .buttonStyle(.borderless)
             .help(Strings.newNote)
+            Spacer()
             Button(pinTitle, systemImage: side.pinned ? "pin.fill" : "pin") {
                 side.pinned.toggle()
             }
             .labelStyle(.iconOnly)
             .buttonStyle(.borderless)
             .help(pinTitle)
-            Spacer()
-            MenuBarIcon.glyph(holding: false, lidClosed: false)
-                .resizable()
-                .frame(width: DesignSystem.sidePanelLogoSize, height: DesignSystem.sidePanelLogoSize)
-                .foregroundStyle(DesignSystem.sidePanelLogoColor)
-                .accessibilityHidden(true)
         }
         .padding(DesignSystem.sidePanelHeaderPadding)
     }

@@ -73,8 +73,6 @@ enum DesignSystem {
     static let sidePanelTabColor: NSColor = .systemGray
     static let sidePanelBackground: Color = Color(nsColor: .windowBackgroundColor)
     static let sidePanelHeaderPadding: CGFloat = Space.sm
-    static let sidePanelLogoSize: CGFloat = 20
-    static let sidePanelLogoColor: Color = .primary
     static let sidePanelSidebarWidth: CGFloat = 170
     static func sidePanelWidth(sidebarHidden: Bool) -> CGFloat {
         sidebarHidden ? sidePanelWidth - sidePanelSidebarWidth : sidePanelWidth
