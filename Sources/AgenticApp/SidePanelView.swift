@@ -17,7 +17,7 @@ struct SidePanelView: View {
                 content
             }
         }
-        .frame(width: DesignSystem.sidePanelWidth)
+        .frame(width: DesignSystem.sidePanelWidth(sidebarHidden: side.isSidebarHidden))
         .frame(maxHeight: .infinity)
         .background(DesignSystem.sidePanelBackground)
         .ignoresSafeArea()
@@ -72,12 +72,6 @@ struct SidePanelView: View {
             .labelStyle(.iconOnly)
             .buttonStyle(.borderless)
             .help(sidebarTitle)
-            MenuBarIcon.glyph(holding: false, lidClosed: false)
-                .resizable()
-                .frame(width: DesignSystem.sidePanelLogoSize, height: DesignSystem.sidePanelLogoSize)
-                .foregroundStyle(DesignSystem.sidePanelLogoColor)
-                .accessibilityHidden(true)
-            Spacer()
             Button(Strings.newNote, systemImage: "plus") {
                 side.beginNewNote()
             }
@@ -90,6 +84,12 @@ struct SidePanelView: View {
             .labelStyle(.iconOnly)
             .buttonStyle(.borderless)
             .help(pinTitle)
+            Spacer()
+            MenuBarIcon.glyph(holding: false, lidClosed: false)
+                .resizable()
+                .frame(width: DesignSystem.sidePanelLogoSize, height: DesignSystem.sidePanelLogoSize)
+                .foregroundStyle(DesignSystem.sidePanelLogoColor)
+                .accessibilityHidden(true)
         }
         .padding(DesignSystem.sidePanelHeaderPadding)
     }

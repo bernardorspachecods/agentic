@@ -76,6 +76,9 @@ enum DesignSystem {
     static let sidePanelLogoSize: CGFloat = 20
     static let sidePanelLogoColor: Color = .primary
     static let sidePanelSidebarWidth: CGFloat = 170
+    static func sidePanelWidth(sidebarHidden: Bool) -> CGFloat {
+        sidebarHidden ? sidePanelWidth - sidePanelSidebarWidth : sidePanelWidth
+    }
     static let sidePanelSidebarTopInset: CGFloat = Space.lg
     static let gridDropZoneCornerRadius: CGFloat = Space.sm
     static let gridDropZoneBorderWidth: CGFloat = Space.hairline

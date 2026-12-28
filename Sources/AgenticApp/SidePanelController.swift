@@ -17,10 +17,12 @@ final class SidePanelController {
     private var pointerWasInside = false
     private var hoverFocus: PriorFocus?
     private var menuOpen = false
+    private var sidebarHidden: Bool
 
     init(side: SidePanelModel, shortcuts: ShortcutSettingsModel) {
         self.side = side
         self.shortcuts = shortcuts
+        sidebarHidden = side.isSidebarHidden
         let host = NSHostingView(rootView: SidePanelView(side: side))
         host.sizingOptions = []
         panel.contentView = host
@@ -106,7 +108,7 @@ final class SidePanelController {
 
     private func open(takesFocus: Bool) {
         guard !panel.isVisible, let screen = NSScreen.screens.first else { return }
-        let target = Self.panelFrame(on: screen)
+        let target = panelFrame(on: screen)
         panelFrame = target
         pointerHasEntered = false
         panel.setFrame(target, display: false)
@@ -251,15 +253,27 @@ final class SidePanelController {
         applyEnabled()
         applyPinned()
         updateTab()
+        applySidebar()
         reevaluate()
+    }
+
+    private func applySidebar() {
+        guard sidebarHidden != side.isSidebarHidden else { return }
+        sidebarHidden = side.isSidebarHidden
+        pointerHasEntered = false
+        pointerWasInside = false
+        reframe()
+    }
+
+    private func reframe() {
+        guard panel.isVisible, let screen = NSScreen.screens.first else { return }
+        panelFrame = panelFrame(on: screen)
+        panel.setFrame(panelFrame, display: true)
     }
 
     private func screenChanged() {
         placeTab()
-        if panel.isVisible, let screen = NSScreen.screens.first {
-            panelFrame = Self.panelFrame(on: screen)
-            panel.setFrame(panelFrame, display: true)
-        }
+        reframe()
         reevaluate()
     }
 
@@ -277,19 +291,21 @@ final class SidePanelController {
         NSScreen.screens.first?.visibleFrame
     }
 
-    private static func panelFrame(on screen: NSScreen) -> NSRect {
+    private func panelFrame(on screen: NSScreen) -> NSRect {
+        let width = DesignSystem.sidePanelWidth(sidebarHidden: side.isSidebarHidden)
         let placed = SidePanelGeometry.placement(
-            width: Double(DesignSystem.sidePanelWidth), screenMinY: Double(screen.frame.minY),
+            width: Double(width), screenMinY: Double(screen.frame.minY),
             visibleMinY: Double(screen.visibleFrame.minY), visibleMaxX: Double(screen.visibleFrame.maxX),
             visibleHeight: Double(screen.visibleFrame.height)
         )
-        return NSRect(x: placed.x, y: placed.y, width: DesignSystem.sidePanelWidth, height: placed.height)
+        return NSRect(x: placed.x, y: placed.y, width: width, height: placed.height)
     }
 
     private func observeSettings() {
         withObservationTracking {
             _ = side.isEnabled
             _ = side.pinned
+            _ = side.isSidebarHidden
             _ = shortcuts.binding(for: .toggleSidePanel)
         } onChange: { [weak self] in
             Task { @MainActor in
