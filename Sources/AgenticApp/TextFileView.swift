@@ -28,7 +28,7 @@ struct TextFileView: View {
             }
     }
 
-    // The editor only acts on a change, and this stays true after focus has moved elsewhere.
+    // ext: MarkdownEngine acts only on a change of this binding and never resets it when focus leaves.
     private func takeFocus() {
         isFocused = false
         Task { @MainActor in isFocused = true }
