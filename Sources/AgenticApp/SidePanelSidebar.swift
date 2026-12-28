@@ -45,6 +45,10 @@ struct SidePanelSidebar: View {
             }
         }
         .listStyle(.sidebar)
+        .onKeyPress(.return) {
+            side.focusRequest += 1
+            return .handled
+        }
         .onChange(of: side.selectedURL, initial: true) { highlighted = side.selectedURL }
         .onChange(of: highlighted) { selectHighlighted() }
         .contentMargins(.top, DesignSystem.sidePanelSidebarTopInset, for: .scrollContent)

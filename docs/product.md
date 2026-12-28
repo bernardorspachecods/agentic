@@ -72,7 +72,7 @@ It has no main window and no Dock icon, on purpose: the owner uses only the side
 - An added file that no longer exists stays listed, shows "File not found" and is never created again. Image paste works only for a file at the root of an added repository.
 - Settings turns the panel off, which also unregisters its global shortcut. It is on by default.
 - Right-clicking selected text offers Open Claude.
-- Arrow keys in the sidebar keep the keyboard there; clicking a note moves it to the text.
+- Arrow keys in the sidebar keep the keyboard there; Return or clicking a note moves it to the text.
 - Gap: the panel has no resizing and no other screen edge.
 
 ## Text selection

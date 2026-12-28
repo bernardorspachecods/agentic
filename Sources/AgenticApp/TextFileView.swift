@@ -19,13 +19,19 @@ struct TextFileView: View {
                 model.stopWatching()
             }
             .onChange(of: focusRequest, initial: true) { old, new in
-                if new > 0, old != new || focusesOnAppear { isFocused = true }
+                if new > 0, old != new || focusesOnAppear { takeFocus() }
             }
             .alert(Strings.errorTitle, isPresented: errorIsPresented) {
                 Button(Strings.okButton) { model.errorMessage = nil }
             } message: {
                 Text(model.errorMessage ?? "")
             }
+    }
+
+    // The editor only acts on a change, and this stays true after focus has moved elsewhere.
+    private func takeFocus() {
+        isFocused = false
+        Task { @MainActor in isFocused = true }
     }
 
     @ViewBuilder
