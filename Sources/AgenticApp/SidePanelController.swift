@@ -124,7 +124,6 @@ final class SidePanelController {
         }
     }
 
-    /// A click on a non-activating panel does not by itself put it over the active app's windows.
     private func raiseOnClick() {
         if side.pinned {
             raise(takesFocus: false)

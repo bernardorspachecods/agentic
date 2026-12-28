@@ -35,13 +35,11 @@ public enum SidePanelRules {
         case close
     }
 
-    /// A pinned panel without the keyboard may be behind other windows, where closing it would look like nothing.
     public static func hotKeyAction(_ facts: SidePanelFacts) -> HotKeyAction {
         guard facts.isOpen else { return .open }
         return facts.pinned && !facts.hasKeyboardFocus ? .raise : .close
     }
 
-    /// An open pinned panel is an ordinary window, which the tab would be drawn over.
     public static func showsTab(isEnabled: Bool, isOpen: Bool, pinned: Bool) -> Bool {
         isEnabled && !(isOpen && pinned)
     }
