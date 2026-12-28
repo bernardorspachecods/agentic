@@ -7,17 +7,16 @@ struct SidePanelView: View {
 
     var body: some View {
         HStack(spacing: DesignSystem.Space.none) {
-            if !side.isSidebarHidden {
-                SidePanelSidebar(side: side, expansion: expansion)
-                Divider()
-            }
+            SidePanelSidebar(side: side, expansion: expansion)
+                .overlay(alignment: .trailing) { Divider() }
+                .accessibilityHidden(side.isSidebarHidden)
             VStack(spacing: DesignSystem.Space.none) {
                 header
                 Divider()
                 content
             }
         }
-        .frame(width: DesignSystem.sidePanelWidth(sidebarHidden: side.isSidebarHidden))
+        .frame(width: DesignSystem.sidePanelWidth)
         .frame(maxHeight: .infinity)
         .background(DesignSystem.sidePanelBackground)
         .ignoresSafeArea()

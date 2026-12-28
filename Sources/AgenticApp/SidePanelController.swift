@@ -25,7 +25,7 @@ final class SidePanelController {
         sidebarHidden = side.isSidebarHidden
         let host = NSHostingView(rootView: SidePanelView(side: side))
         host.sizingOptions = []
-        panel.contentView = host
+        panel.showPinnedRight(host, width: DesignSystem.sidePanelWidth)
         panel.onEscape = { [weak self] in self?.escape() }
         panel.onShortcut = { [weak self] event in self?.runShortcut(event) ?? false }
         panel.onMouseDown = { [weak self] in self?.raiseOnClick() }

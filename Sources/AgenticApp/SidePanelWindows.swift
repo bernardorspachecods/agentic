@@ -30,6 +30,14 @@ final class SidePanelWindow: NSPanel {
         collectionBehavior = Self.everywhere
     }
 
+    func showPinnedRight(_ view: NSView, width: CGFloat) {
+        let container = NSView(frame: NSRect(x: 0, y: 0, width: width, height: 0))
+        view.frame = container.bounds
+        view.autoresizingMask = [.minXMargin, .height]
+        container.addSubview(view)
+        contentView = container
+    }
+
     func showsInMissionControl(_ shows: Bool) {
         collectionBehavior = shows ? Self.everywhere.union(.managed) : Self.everywhere
     }
